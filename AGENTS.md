@@ -101,6 +101,18 @@ tooling).
   present-tense English description`, details in body after blank line; no `!`,
   `BREAKING CHANGE`, or agent/tool/model/session attribution).
 
+## Issues
+
+- Track unfixed problems and planned work as GitHub issues in `nulz-org/08it`
+  (English). Search open issues first and extend matches instead of
+  duplicating.
+- State observed behavior, relevant paths, impact, proposed fix, and checkable
+  acceptance criteria. Assign type (`Bug`/`Task`/`Feature`), `area:` and
+  `priority:` labels, and attach as sub-issue of the track `epic` when one
+  exists.
+- Read open subsystem issues before changing a subsystem; update criteria and
+  close resolved (or not-planned) issues with the resolving commit.
+
 ## Authorized project operations
 
 - Local read-only analysis and extraction of in-scope files from working
@@ -110,9 +122,12 @@ tooling).
 - Tracked Memgraph loaders may replace project-owned graph nodes,
   relationships, indexes, and schema after their complete preflight passes.
   Ad hoc durable graph mutations are not allowed.
+- `nulz-org/08it` issue management under the Issues section.
+- Pushing reviewed local commits on `master` to `origin` (force push, history
+  rewrites, and other remote branches/tags require confirmation).
 - These permissions do not cover writes to physical media, hardware flashing,
-  publication, messages, pull requests, deployment, or unrelated systems.
-- Do not push unless the user explicitly requests it.
+  publication outside `origin/master`, messages, pull requests, deployment, or
+  unrelated systems.
 
 ## Working conventions
 
