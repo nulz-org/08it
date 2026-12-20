@@ -85,9 +85,9 @@ CARPLAY_CODE_MAX_SIZE = int(ABI["slots"]["carplay_code"]["size"])
 CARPLAY_STATE_VA = int(ABI["slots"]["carplay_state"]["start_va"])
 CARPLAY_STATE_SIZE = int(ABI["slots"]["carplay_state"]["size"])
 
-EXPECTED_BLOB_SIZE = 4508
+EXPECTED_BLOB_SIZE = 4512
 EXPECTED_BLOB_SHA256 = (
-    "88fa84e23e8ad04c0746ecdfb128d3a356c9c574794c2db4cebc9e69169e75af"
+    "68d7da32d7a8cbc3b0baf2701496b986e18e56689a574697975ac905cc17fa83"
 )
 
 LOAD_BASE = CARPLAY_VA
@@ -493,15 +493,21 @@ class CarplayQemuHooks:
                 "timeout": r7, "rc": rc,
             })
         elif pc == ADDR_USB_DRV_INSTALL:
-            s = self._read_stack_u32(gdb, sp, 10)
+            # Exact X2J92044 0x084c1b08 ABI: 4 regs + 11 stack words (0x2c B);
+            # s[5] is ignored delete slot; pInit (s[0]), open (s[6]), close (s[7]), ioctl (s[10]) required != 0!
+            s = self._read_stack_u32(gdb, sp, 11)
+            assert s[0] != 0 and s[6] != 0 and s[7] != 0 and s[10] != 0, (
+                f"usbClassDrvInstall required callback NULL in 15-arg ABI: {[hex(x) for x in s]}"
+            )
             result = self.usb_drv_install_rc
             detail.update({
                 "fn": "usbClassDrvInstall",
                 "class": r4, "subclass": r5, "vid": r6, "pid": r7,
                 "pInit": _hex32(s[0]), "pCheck": _hex32(s[1]),
                 "pInsert": _hex32(s[2]), "pRemove": _hex32(s[3]),
-                "create": _hex32(s[4]), "open": _hex32(s[5]), "close": _hex32(s[6]),
-                "read": _hex32(s[7]), "write": _hex32(s[8]), "ioctl": _hex32(s[9]),
+                "create": _hex32(s[4]), "delete": _hex32(s[5]),
+                "open": _hex32(s[6]), "close": _hex32(s[7]),
+                "read": _hex32(s[8]), "write": _hex32(s[9]), "ioctl": _hex32(s[10]),
                 "rc": result,
             })
         elif pc == ADDR_USB_DRV_UNINSTALL:

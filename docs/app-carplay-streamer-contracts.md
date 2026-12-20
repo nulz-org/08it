@@ -160,7 +160,7 @@ PID)` matching.
 
 | Function | Address | Exact contract |
 |---|---|---|
-| `usbClassDrvInstall` | `0x084c1b08` | 14 args: `(cId, scId, vId, pId, pInit, pCheck, pInsert, pRemove, create, open, close, read, write, ioctl)`. Requires non-NULL `pInit`, `open`, `close`, and `ioctl` (returns `-1` otherwise); NULL optional slots default to internal no-op `PTR_LAB_084c1db0`. Live reference caller: `0x08509bec`. |
+| `usbClassDrvInstall` | `0x084c1b08` | 15 args (4 regs + 11 stack words `0x2c` B): `(cId, scId, vId, pId, pInit, pCheck, pInsert, pRemove, create, delete /* ignored */, open, close, read, write, ioctl)`. Requires non-NULL `pInit` (`+0x00`), `open` (`+0x18`), `close` (`+0x1c`), and `ioctl` (`+0x28`) (returns `-1` otherwise); NULL optional slots default to internal no-op `PTR_LAB_084c1db0`. Live reference caller: `0x08509bec`. |
 | `usbClassDrvUninstall` | `0x084c1f64` | `(drvNum)` -> removes previously installed USB class driver entry (or `-1` to uninstall all). |
 | `usbdAbortRequest` | `0x084c51ec` | `(pipe, req_id)` -> cancels an in-flight USB transfer (`req_id` `1..64`); required on `msgQReceive` timeout before reusing the DMA buffer (verified in live Bulk caller `0x084acc70`). |
 | `usbClassDrvJudge` | `0x084c8784` | Matches `(cId == entry+8 && scId == entry+9)` AND `((entry.vId == 0 && entry.pId == 0) || (entry.vId == vId && entry.pId == pId))`. |

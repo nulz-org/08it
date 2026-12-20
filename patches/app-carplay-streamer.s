@@ -2669,8 +2669,10 @@ mov #-0x1,r1
 cmp/eq r1,r0
 bt inst_rollback
 mov.l r0,@(0x18,r9)
-// Register USB class driver: (0xFF, 0xCA, 0x1209, 0x0817, ...)
-add #-0x28,r15
+// Register USB class driver: 15 args (4 regs + 11 stack words = 0x2c B):
+//   r4..r7 = (cId=0xFF, scId=0xCA, vId=0x1209, pId=0x0817)
+//   stack  = (pInit, pCheck, pInsert, pRemove, create, delete[ignored], open, close, read, write, ioctl)
+add #-0x2c,r15
 mov r10,r0
 add #0x10,r0
 mov.l r0,@(0x0,r15)
@@ -2684,14 +2686,15 @@ add #0x18,r0
 mov.l r0,@(0xc,r15)
 mov #0x0,r0
 mov.l r0,@(0x10,r15)
+mov.l r0,@(0x14,r15)
 mov r10,r0
 add #0x34,r0
-mov.l r0,@(0x14,r15)
 mov.l r0,@(0x18,r15)
+mov.l r0,@(0x1c,r15)
 mov #0x0,r1
-mov.l r1,@(0x1c,r15)
 mov.l r1,@(0x20,r15)
-mov.l r0,@(0x24,r15)
+mov.l r1,@(0x24,r15)
+mov.l r0,@(0x28,r15)
 mov.l c_usb_class,r4
 mov.l c_usb_subclass,r5
 mov.l c_usb_vid,r6
@@ -2699,7 +2702,7 @@ mov.l c_usb_pid,r7
 mov.l fn_usb_drv_install,r1
 jsr @r1
 nop
-add #0x28,r15
+add #0x2c,r15
 mov #-0x1,r1
 cmp/eq r1,r0
 bt inst_rollback
