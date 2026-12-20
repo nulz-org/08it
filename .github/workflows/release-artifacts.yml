@@ -1,0 +1,99 @@
+name: Release artifacts
+
+on:
+  workflow_run:
+    workflows: [Verify]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: release-artifacts-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  publish-release:
+    name: Publish the verified SH-4 blobs release
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_sha == github.sha)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    env:
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      VERIFY_RUN_ID: ${{ github.event.workflow_run.id || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve verified Verify run and download sh4-blobs.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_id="$VERIFY_RUN_ID"
+          if [[ -z "$run_id" ]]; then
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow verify.yml \
+              --branch master --commit "$SOURCE_SHA" --status success \
+              --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          fi
+          if [[ -z "$run_id" ]]; then
+            echo "::error::No successful Verify run for $SOURCE_SHA on master"
+            exit 1
+          fi
+          mkdir -p tmp/release
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" \
+            --name sh4-blobs --dir tmp/release
+          test -f tmp/release/sh4-blobs.zip
+
+      - name: Write release notes and checksums
+        run: |
+          python3 tools/ci/release_notes.py \
+            --commit "$SOURCE_SHA" \
+            --assets tmp/release \
+            --output tmp/release-notes.md
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # The commit's UTC timestamp keeps the tag stable across reruns and
+          # orders same-day releases chronologically on GitHub Releases.
+          build_stamp=$(TZ=UTC git show -s --format=%cd --date=format-local:%Y%m%d-%H%M%S "$SOURCE_SHA")
+          tag="build-$build_stamp-${SOURCE_SHA:0:8}"
+          tagged_commit=$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}" || true)
+          if [[ -n "$tagged_commit" && "$tagged_commit" != "$SOURCE_SHA" ]]; then
+            echo "::error::Tag $tag points to $tagged_commit instead of $SOURCE_SHA"
+            exit 1
+          fi
+
+          draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || true)
+          if [[ "$draft" == "false" ]]; then
+            echo "Release $tag is already published."
+            exit 0
+          fi
+
+          assets=(tmp/release/sh4-blobs.zip tmp/release/SHA256SUMS.txt)
+          if [[ "$draft" != "true" ]]; then
+            gh release create "$tag" --draft --target "$SOURCE_SHA" \
+              --title "$tag" --notes-file tmp/release-notes.md
+          fi
+          gh release upload "$tag" "${assets[@]}" --clobber
+          gh release edit "$tag" --target "$SOURCE_SHA" \
+            --notes-file tmp/release-notes.md --draft=false

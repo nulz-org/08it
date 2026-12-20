@@ -687,13 +687,36 @@ def test_github_actions_verify_workflow_structure() -> None:
         "master",
         "pull_request:",
         "workflow_dispatch:",
-        "ubuntu-latest",
+        "concurrency:",
+        "ubuntu-24.04",
         "astral-sh/setup-uv",
         "uv sync --frozen",
         "make check",
-        "make test-fast",
+        "make test-full",
+        "--assemble --synthetic-project",
+        "--package-blobs",
+        "sh4-blobs.zip",
     ):
         assert required_token in text, f"verify.yml missing {required_token!r}"
+
+
+def test_github_actions_release_workflow_structure() -> None:
+    wf_path = ROOT / ".github" / "workflows" / "release-artifacts.yml"
+    assert wf_path.is_file(), "Missing .github/workflows/release-artifacts.yml"
+    text = wf_path.read_text(encoding="utf-8")
+
+    for required_token in (
+        "workflow_run:",
+        "workflows: [Verify]",
+        "workflow_dispatch:",
+        "contents: write",
+        "gh run download",
+        "tools/ci/release_notes.py",
+        "sh4-blobs.zip",
+        "SHA256SUMS.txt",
+        "gh release create",
+    ):
+        assert required_token in text, f"release-artifacts.yml missing {required_token!r}"
 
 
 def test_trim_assembled_blob_used_align4_uses_listing_high_water(tmp_path: Path) -> None:

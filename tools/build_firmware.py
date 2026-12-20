@@ -110,6 +110,8 @@ from tools.mfd_config import compile_mfd_config_toml
 GHIDRA_PROJECT_DIR = Path("work/ghidra-projects")
 GHIDRA_PROJECT_NAME = "v36mfd-app"
 GHIDRA_PROGRAM_NAME = "APP.BIN"
+GHIDRA_SYNTHETIC_PROJECT_NAME = "v36mfd-sh4-asm"
+GHIDRA_SYNTHETIC_PROGRAM_NAME = "SH4_ASM.BIN"
 GHIDRA_HEADLESS_SCRIPT = Path("tools/ghidra/headless-analyze.sh")
 GHIDRA_SCRIPTS_DIR = Path("tools/ghidra")
 
@@ -457,31 +459,46 @@ def check_ghidra_available(root: Path = ROOT) -> tuple[bool, str]:
 def ensure_ghidra_project(
     *,
     app_path: Path | None = None,
+    synthetic_project: bool = False,
     root: Path = ROOT,
-) -> Path:
-    """Ensure work/ghidra-projects/v36mfd-app.gpr exists, importing APP.BIN if needed."""
+) -> tuple[Path, str, str]:
+    """Ensure a SuperH4:LE:32:default Ghidra project exists and return (gpr, proj, prog)."""
     proj_dir = root / GHIDRA_PROJECT_DIR
-    gpr_path = proj_dir / f"{GHIDRA_PROJECT_NAME}.gpr"
-    if gpr_path.is_file():
-        return gpr_path
+    if synthetic_project:
+        proj_name = GHIDRA_SYNTHETIC_PROJECT_NAME
+        prog_name = GHIDRA_SYNTHETIC_PROGRAM_NAME
+        gpr_path = proj_dir / f"{proj_name}.gpr"
+        if gpr_path.is_file():
+            return gpr_path, proj_name, prog_name
+        proj_dir.mkdir(parents=True, exist_ok=True)
+        dummy_bin = proj_dir / prog_name
+        dummy_bin.write_bytes(b"\x00" * 16)
+        candidate_app = dummy_bin
+    else:
+        proj_name = GHIDRA_PROJECT_NAME
+        prog_name = GHIDRA_PROGRAM_NAME
+        gpr_path = proj_dir / f"{proj_name}.gpr"
+        if gpr_path.is_file():
+            return gpr_path, proj_name, prog_name
 
-    candidate_app = app_path
-    if candidate_app is None:
-        default_app = root / _rel_to_root(DEFAULT_STOCK_BASE)
-        if default_app.is_file():
-            candidate_app = default_app
-    if candidate_app is None or not candidate_app.is_file():
-        raise BuildError(
-            f"Ghidra project {gpr_path} does not exist and no APP.BIN was found. "
-            "Pass --app path/to/APP.BIN to bootstrap the project, or pass "
-            "--blobs-dir <dir-or-zip> to build without Ghidra."
-        )
+        candidate_app = app_path
+        if candidate_app is None:
+            default_app = root / _rel_to_root(DEFAULT_STOCK_BASE)
+            if default_app.is_file():
+                candidate_app = default_app
+        if candidate_app is None or not candidate_app.is_file():
+            raise BuildError(
+                f"Ghidra project {gpr_path} does not exist and no APP.BIN was found. "
+                "Pass --app path/to/APP.BIN to bootstrap the project, pass "
+                "--synthetic-project to assemble SH-4 modules without APP.BIN, or "
+                "pass --blobs-dir <dir-or-zip> to build without Ghidra."
+            )
+        proj_dir.mkdir(parents=True, exist_ok=True)
 
-    proj_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
         str(root / GHIDRA_HEADLESS_SCRIPT),
         str(proj_dir),
-        GHIDRA_PROJECT_NAME,
+        proj_name,
         "-import",
         str(candidate_app.resolve()),
         "-processor",
@@ -498,7 +515,7 @@ def ensure_ghidra_project(
             f"Failed to import {candidate_app} into Ghidra project (rc={res.returncode}):\n"
             f"{res.stdout[-2000:]}\n{res.stderr[-2000:]}"
         )
-    return gpr_path
+    return gpr_path, proj_name, prog_name
 
 
 def _trim_assembled_blob(
@@ -552,6 +569,8 @@ def assemble_module(
     spec: Sh4ModuleSpec,
     *,
     force: bool = False,
+    project_name: str = GHIDRA_PROJECT_NAME,
+    program_name: str = GHIDRA_PROGRAM_NAME,
     root: Path = ROOT,
 ) -> dict[str, Any]:
     """Assemble one SH-4 module incrementally (skipping up-to-date outputs)."""
@@ -580,9 +599,9 @@ def assemble_module(
     cmd = [
         str(root / GHIDRA_HEADLESS_SCRIPT),
         str(root / GHIDRA_PROJECT_DIR),
-        GHIDRA_PROJECT_NAME,
+        project_name,
         "-process",
-        GHIDRA_PROGRAM_NAME,
+        program_name,
         "-noanalysis",
         "-readOnly",
         "-scriptPath",
@@ -654,6 +673,7 @@ def assemble_all(
     *,
     force: bool = False,
     app_path: Path | None = None,
+    synthetic_project: bool = False,
     include_carplay: bool = False,
     module_ids: tuple[str, ...] | None = None,
     root: Path = ROOT,
@@ -669,6 +689,8 @@ def assemble_all(
         or (root / s.source).stat().st_mtime > (root / s.output_path).stat().st_mtime
         for s in specs
     )
+    proj_name = GHIDRA_SYNTHETIC_PROJECT_NAME if synthetic_project else GHIDRA_PROJECT_NAME
+    prog_name = GHIDRA_SYNTHETIC_PROGRAM_NAME if synthetic_project else GHIDRA_PROGRAM_NAME
     if needs_ghidra:
         ok, detail = check_ghidra_available(root)
         if not ok:
@@ -677,9 +699,22 @@ def assemble_all(
                 "Install Ghidra 12.1.4 + JDK 21 (or set GHIDRA_HOME / GHIDRA_JAVA_HOME), "
                 "or pass --blobs-dir <dir-or-zip> to use prebuilt blobs."
             )
-        ensure_ghidra_project(app_path=app_path, root=root)
+        _, proj_name, prog_name = ensure_ghidra_project(
+            app_path=app_path,
+            synthetic_project=synthetic_project,
+            root=root,
+        )
 
-    results = [assemble_module(spec, force=force, root=root) for spec in specs]
+    results = [
+        assemble_module(
+            spec,
+            force=force,
+            project_name=proj_name,
+            program_name=prog_name,
+            root=root,
+        )
+        for spec in specs
+    ]
     mfd1_result: dict[str, Any] | None = None
     if any(s.id == "stage1" for s in specs):
         stage1_rebuilt = any(
@@ -1052,6 +1087,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Path to stock X2J92044 APP.BIN (required for --build; optional bootstrap for --assemble)",
     )
     p.add_argument(
+        "--synthetic-project",
+        action="store_true",
+        help="Bootstrap a standalone synthetic SuperH4:LE:32:default Ghidra project for --assemble without APP.BIN",
+    )
+    p.add_argument(
         "--blobs-dir",
         type=Path,
         help="Directory or .zip containing prebuilt SH-4 blobs (+ optional MANIFEST.json)",
@@ -1097,6 +1137,7 @@ def main(argv: list[str] | None = None) -> int:
             result = assemble_all(
                 force=args.force,
                 app_path=args.app,
+                synthetic_project=args.synthetic_project,
                 include_carplay=args.include_carplay,
             )
         elif args.package_blobs is not None:
