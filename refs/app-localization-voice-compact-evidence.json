@@ -1,0 +1,661 @@
+{
+  "inputs": {
+    "x2ed_app_id": "x2e-app-x2ed2001",
+    "x2ed_app_sha256": "ec63f4eabb68559b68b0427edcd23f6100df901c5c0e74adeb37d48af63d7757",
+    "x2j_app_id": "x2j-app-x2j92044",
+    "x2j_app_sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "lang_voice_contract": {
+    "compatibility_verdict": {
+      "blocking_incompatibilities": [
+        "X2J92044 VFM 0x08b4da98 dispatches only US/CF/MS/JP (no UK/RU slots) and GID resolver 0x08b636ec accepts only language_id==4 (JP) with hardcoded JPINDEX0.GID/JPPDATA0.GID entry names.",
+        "GID index tables differ in slot count, lang_flag, group count, and phrase inventory: JP (4000 slots, flag 0, 20 groups, 2177 phrases) vs UK (5000, flag 1, 19, 2015) vs RU (3000, flag 1, 10, 1020).",
+        "TTS uses incompatible engines/formats: JP VSJPX001.TTS (18 JP000001.DDT records) vs UK VSUKX001.SDB (5 UK000001.SDB records + TTSSA001.SDB).",
+        "VR acoustic/grammar models use incompatible formats: JP VRJPC001.AMO/.GRM (5/22 JP records) vs UK VRUK0001.AMO/.GRM (3 RUKA*.ACM / 44 RUK*.AGM records)."
+      ],
+      "drop_in_eu_voice_compatible": false,
+      "option_a_policy": "Keep X2J/LANG/VOICE/JP and X2J/SKIN untouched; Option A modifies only APP.BIN string data."
+    },
+    "containers": {
+      "x2e_ru_gid": {
+        "date": "20110415",
+        "entry_count": 2,
+        "first_entries": [
+          {
+            "name": "RUINDEX0.GID",
+            "offset": "0x50",
+            "size_aligned": 15780,
+            "size_logical": 15780
+          },
+          {
+            "name": "RUPDATA0.GID",
+            "offset": "0x3df4",
+            "size_aligned": 13004452,
+            "size_logical": 13004452
+          }
+        ],
+        "gid_index_header": {
+          "formula_matches_slots_x4_plus_64": true,
+          "header_len": 32,
+          "lang_flag": 1,
+          "max_groups": 10,
+          "slot_count": 3000,
+          "slot_table_end": 12064
+        },
+        "gid_pdata_header": {
+          "codec_id": 2,
+          "header_len": 64,
+          "lang_flag": 1,
+          "max_groups": 9,
+          "phrase_count": 1020,
+          "table_end": 12384
+        },
+        "header_size": 80,
+        "path": "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/RU/GUIDE/VSRUX000.GID",
+        "reserved": 0,
+        "size_bytes": 13020312,
+        "version": "00010009"
+      },
+      "x2e_uk_amo": {
+        "date": "20081128",
+        "entry_count": 3,
+        "first_entries": [
+          {
+            "name": "RUKA0001.ACM",
+            "offset": "0x68",
+            "size_aligned": 1320428,
+            "size_logical": 1320428
+          },
+          {
+            "name": "RUKA0002.ACM",
+            "offset": "0x142654",
+            "size_aligned": 844240,
+            "size_logical": 844240
+          },
+          {
+            "name": "RUKA0004.ACM",
+            "offset": "0x210824",
+            "size_aligned": 60940,
+            "size_logical": 60940
+          }
+        ],
+        "header_size": 104,
+        "path": "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/UK/VR/VRUK0001.AMO",
+        "reserved": 0,
+        "size_bytes": 2225712,
+        "version": "00010001"
+      },
+      "x2e_uk_gid": {
+        "date": "20110415",
+        "entry_count": 2,
+        "first_entries": [
+          {
+            "name": "UKINDEX0.GID",
+            "offset": "0x50",
+            "size_aligned": 26220,
+            "size_logical": 26218
+          },
+          {
+            "name": "UKPDATA0.GID",
+            "offset": "0x66bc",
+            "size_aligned": 22485588,
+            "size_logical": 22485588
+          }
+        ],
+        "gid_index_header": {
+          "formula_matches_slots_x4_plus_64": true,
+          "header_len": 32,
+          "lang_flag": 1,
+          "max_groups": 19,
+          "slot_count": 5000,
+          "slot_table_end": 20064
+        },
+        "gid_pdata_header": {
+          "codec_id": 2,
+          "header_len": 64,
+          "lang_flag": 1,
+          "max_groups": 19,
+          "phrase_count": 2015,
+          "table_end": 24320
+        },
+        "header_size": 80,
+        "path": "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/UK/GUIDE/VSUKX000.GID",
+        "reserved": 0,
+        "size_bytes": 22511888,
+        "version": "00010020"
+      },
+      "x2e_uk_grm": {
+        "date": "20110117",
+        "entry_count": 44,
+        "first_entries": [
+          {
+            "name": "RUK00000.AGM",
+            "offset": "0x440",
+            "size_aligned": 1724,
+            "size_logical": 1724
+          },
+          {
+            "name": "RUK00010.AGM",
+            "offset": "0xafc",
+            "size_aligned": 4,
+            "size_logical": 4
+          },
+          {
+            "name": "RUK00020.AGM",
+            "offset": "0xb00",
+            "size_aligned": 4,
+            "size_logical": 4
+          },
+          {
+            "name": "RUK00030.AGM",
+            "offset": "0xb04",
+            "size_aligned": 4,
+            "size_logical": 4
+          }
+        ],
+        "header_size": 1088,
+        "path": "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/UK/VR/VRUK0001.GRM",
+        "reserved": 0,
+        "size_bytes": 4081132,
+        "version": "00010005"
+      },
+      "x2e_uk_sdb": {
+        "date": "20090408",
+        "entry_count": 5,
+        "first_entries": [
+          {
+            "name": "UK000001.SDB",
+            "offset": "0x98",
+            "size_aligned": 5754664,
+            "size_logical": 5754664
+          },
+          {
+            "name": "UK000002.SDB",
+            "offset": "0x57cfc0",
+            "size_aligned": 49528784,
+            "size_logical": 49528784
+          },
+          {
+            "name": "UK000003.SDB",
+            "offset": "0x34b8f90",
+            "size_aligned": 4,
+            "size_logical": 4
+          },
+          {
+            "name": "UK000004.SDB",
+            "offset": "0x34b8f94",
+            "size_aligned": 476,
+            "size_logical": 474
+          }
+        ],
+        "header_size": 152,
+        "path": "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/UK/TTS/VSUKX001.SDB",
+        "reserved": 0,
+        "size_bytes": 55284084,
+        "version": "00010003"
+      },
+      "x2j_jp_amo": {
+        "date": "20090514",
+        "entry_count": 5,
+        "first_entries": [
+          {
+            "name": "JP000001.AMO",
+            "offset": "0x98",
+            "size_aligned": 364296,
+            "size_logical": 364296
+          },
+          {
+            "name": "JP000002.AMO",
+            "offset": "0x58fa0",
+            "size_aligned": 513608,
+            "size_logical": 513608
+          },
+          {
+            "name": "JP000101.AMO",
+            "offset": "0xd65e8",
+            "size_aligned": 102400,
+            "size_logical": 102400
+          },
+          {
+            "name": "JP000102.AMO",
+            "offset": "0xef5e8",
+            "size_aligned": 102400,
+            "size_logical": 102400
+          }
+        ],
+        "header_size": 152,
+        "path": "work/hdd1-root/X2J/LANG/VOICE/JP/VR/VRJPC001.AMO",
+        "reserved": 0,
+        "size_bytes": 1185256,
+        "version": "00010050"
+      },
+      "x2j_jp_gid": {
+        "date": "20120328",
+        "entry_count": 2,
+        "first_entries": [
+          {
+            "name": "JPINDEX0.GID",
+            "offset": "0x50",
+            "size_aligned": 23520,
+            "size_logical": 23520
+          },
+          {
+            "name": "JPPDATA0.GID",
+            "offset": "0x5c30",
+            "size_aligned": 39146124,
+            "size_logical": 39146124
+          }
+        ],
+        "gid_index_header": {
+          "formula_matches_slots_x4_plus_64": true,
+          "header_len": 32,
+          "lang_flag": 0,
+          "max_groups": 20,
+          "slot_count": 4000,
+          "slot_table_end": 16064
+        },
+        "gid_pdata_header": {
+          "codec_id": 2,
+          "header_len": 64,
+          "lang_flag": 0,
+          "max_groups": 20,
+          "phrase_count": 2177,
+          "table_end": 26272
+        },
+        "header_size": 80,
+        "path": "work/hdd1-root/X2J/LANG/VOICE/JP/GUIDE/VSJPX000.GID",
+        "reserved": 0,
+        "size_bytes": 39169724,
+        "version": "00000020"
+      },
+      "x2j_jp_grm": {
+        "date": "20090514",
+        "entry_count": 22,
+        "first_entries": [
+          {
+            "name": "JP000001.GRM",
+            "offset": "0x230",
+            "size_aligned": 30044,
+            "size_logical": 30044
+          },
+          {
+            "name": "JP000002.GRM",
+            "offset": "0x778c",
+            "size_aligned": 2384,
+            "size_logical": 2384
+          },
+          {
+            "name": "JP000003.GRM",
+            "offset": "0x80dc",
+            "size_aligned": 70668,
+            "size_logical": 70668
+          },
+          {
+            "name": "JP000004.GRM",
+            "offset": "0x194e8",
+            "size_aligned": 52892,
+            "size_logical": 52892
+          }
+        ],
+        "header_size": 560,
+        "path": "work/hdd1-root/X2J/LANG/VOICE/JP/VR/VRJPC001.GRM",
+        "reserved": 0,
+        "size_bytes": 2234892,
+        "version": "00010050"
+      },
+      "x2j_jp_tts": {
+        "date": "20121128",
+        "entry_count": 18,
+        "first_entries": [
+          {
+            "name": "JP000001.DDT",
+            "offset": "0x1d0",
+            "size_aligned": 24492152,
+            "size_logical": 24492152
+          },
+          {
+            "name": "JP000001.TBL",
+            "offset": "0x175ba48",
+            "size_aligned": 0,
+            "size_logical": 0
+          },
+          {
+            "name": "JP000002.DDT",
+            "offset": "0x175ba48",
+            "size_aligned": 25779136,
+            "size_logical": 25779136
+          },
+          {
+            "name": "JP000002.TBL",
+            "offset": "0x2ff1608",
+            "size_aligned": 0,
+            "size_logical": 0
+          }
+        ],
+        "header_size": 464,
+        "path": "work/hdd1-root/X2J/LANG/VOICE/JP/TTS/VSJPX001.TTS",
+        "reserved": 0,
+        "size_bytes": 87215220,
+        "version": "00000008"
+      }
+    },
+    "gid_internal_name_resolver": {
+      "accepted_language_id_only": 4,
+      "function": "0x08b636ec",
+      "record_address": "0x0a021a80",
+      "record_pointer_literal": "0x08b6370c",
+      "required_index_entry": "JPINDEX0.GID",
+      "required_pdata_entry": "JPPDATA0.GID",
+      "returns_null_for_other_languages": true
+    },
+    "vfm_open_function": "0x08b4da98",
+    "vfm_supported_language_slots": [
+      "1=US",
+      "2=CF",
+      "3=MS",
+      "4=JP"
+    ],
+    "vfm_table_strings": {
+      "cf_guide_dir": "/X2J/LANG/VOICE/CF/GUIDE",
+      "jp_gid_file": "VSJPX000.GID",
+      "jp_guide_dir": "/X2J/LANG/VOICE/JP/GUIDE",
+      "jp_tts_file": "VSJPX001.TTS",
+      "ms_guide_dir": "/X2J/LANG/VOICE/MS/GUIDE",
+      "us_gid_file": "VSUSX000.GID",
+      "us_guide_dir": "/X2J/LANG/VOICE/US/GUIDE",
+      "us_tts_file": "VSUSX001.SDB"
+    }
+  },
+  "option_a_compact_polish": {
+    "compact_composite_option_a_plus_stage0_patch": {
+      "deployable": false,
+      "min_span_separation_bytes": 530708,
+      "order_commutative": true,
+      "output_sha256": "3c765578aaf3e898df58bfe11ac8f4680c7d006cff9cef9b3176250a4f6e3921",
+      "spans_strictly_disjoint": true,
+      "trailing_checksum_word": "0x3bc93c01"
+    },
+    "compact_standalone_option_a_patch": {
+      "deployable": false,
+      "output_sha256": "9c5daa79a8be30f8612e92298e20e7cdb365263024798aff767aa61505534901",
+      "pool_headroom_bytes": 8234,
+      "pool_used_bytes": 172092,
+      "trailing_checksum_word": "0x861f9b50",
+      "unique_strings": 6985
+    },
+    "compact_width_audit_at_24px": {
+      "gt_1_50x": 741,
+      "gt_2_00x": 223,
+      "le_1_50x": 3787,
+      "max_ratio": 6.104,
+      "median_ratio": 1.095,
+      "p90_ratio": 1.699,
+      "p95_ratio": 1.987,
+      "translated_slot_count": 4528
+    },
+    "mfd_full_window_0x1fd0_0x2090": {
+      "gt_2_00x_after_polish": [],
+      "gt_2_00x_before_polish": [
+        {
+          "ratio_24px": 2.097,
+          "slot_hex": "0x207f",
+          "x2ed_text": "ACCEL PEDAL",
+          "x2j_text": "ACCEL"
+        },
+        {
+          "ratio_24px": 2.113,
+          "slot_hex": "0x2081",
+          "x2ed_text": "BRAKE PEDAL",
+          "x2j_text": "BRAKE"
+        }
+      ],
+      "zero_mfd_overflows_gt_2_00x": true
+    },
+    "native_ascii_expansion_threshold": 1.5,
+    "preserved_native_ascii_count": 24,
+    "preserved_native_ascii_slots": [
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 100,
+        "rejected_ratio": 1.69,
+        "slot": 171,
+        "slot_hex": "0x00ab",
+        "x2ed_expanded_rejected": "Auto Recirc ON",
+        "x2ed_px_24": 169,
+        "x2j_ascii_kept": "Clean ON"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 109,
+        "rejected_ratio": 1.633,
+        "slot": 172,
+        "slot_hex": "0x00ac",
+        "x2ed_expanded_rejected": "Auto Recirc OFF",
+        "x2ed_px_24": 178,
+        "x2j_ascii_kept": "Clean OFF"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 29,
+        "rejected_ratio": 10.483,
+        "slot": 1826,
+        "slot_hex": "0x0722",
+        "x2ed_expanded_rejected": "AF (Alternative Frequency)",
+        "x2ed_px_24": 304,
+        "x2j_ascii_kept": "AF"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 42,
+        "rejected_ratio": 4.024,
+        "slot": 1947,
+        "slot_hex": "0x079b",
+        "x2ed_expanded_rejected": "REG (Regional)",
+        "x2ed_px_24": 169,
+        "x2j_ascii_kept": "REG"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 32,
+        "rejected_ratio": 9.688,
+        "slot": 2013,
+        "slot_hex": "0x07dd",
+        "x2ed_expanded_rejected": "TA (Traffic Announcement)",
+        "x2ed_px_24": 310,
+        "x2j_ascii_kept": "TA"
+      },
+      {
+        "in_mfd_window": true,
+        "jp_px_24": 104,
+        "rejected_ratio": 1.788,
+        "slot": 8204,
+        "slot_hex": "0x200c",
+        "x2ed_expanded_rejected": "CUSTOM VIEW 1",
+        "x2ed_px_24": 186,
+        "x2j_ascii_kept": "PRESET 1"
+      },
+      {
+        "in_mfd_window": true,
+        "jp_px_24": 104,
+        "rejected_ratio": 1.788,
+        "slot": 8205,
+        "slot_hex": "0x200d",
+        "x2ed_expanded_rejected": "CUSTOM VIEW 2",
+        "x2ed_px_24": 186,
+        "x2j_ascii_kept": "PRESET 2"
+      },
+      {
+        "in_mfd_window": true,
+        "jp_px_24": 104,
+        "rejected_ratio": 1.788,
+        "slot": 8206,
+        "slot_hex": "0x200e",
+        "x2ed_expanded_rejected": "CUSTOM VIEW 3",
+        "x2ed_px_24": 186,
+        "x2j_ascii_kept": "PRESET 3"
+      },
+      {
+        "in_mfd_window": true,
+        "jp_px_24": 104,
+        "rejected_ratio": 1.788,
+        "slot": 8207,
+        "slot_hex": "0x200f",
+        "x2ed_expanded_rejected": "CUSTOM VIEW 4",
+        "x2ed_px_24": 186,
+        "x2j_ascii_kept": "PRESET 4"
+      },
+      {
+        "in_mfd_window": true,
+        "jp_px_24": 113,
+        "rejected_ratio": 1.522,
+        "slot": 8282,
+        "slot_hex": "0x205a",
+        "x2ed_expanded_rejected": "TRIP DISTANCE",
+        "x2ed_px_24": 172,
+        "x2j_ascii_kept": "DISTANCE"
+      },
+      {
+        "in_mfd_window": true,
+        "jp_px_24": 72,
+        "rejected_ratio": 2.097,
+        "slot": 8319,
+        "slot_hex": "0x207f",
+        "x2ed_expanded_rejected": "ACCEL PEDAL",
+        "x2ed_px_24": 151,
+        "x2j_ascii_kept": "ACCEL"
+      },
+      {
+        "in_mfd_window": true,
+        "jp_px_24": 71,
+        "rejected_ratio": 2.113,
+        "slot": 8321,
+        "slot_hex": "0x2081",
+        "x2ed_expanded_rejected": "BRAKE PEDAL",
+        "x2ed_px_24": 150,
+        "x2j_ascii_kept": "BRAKE"
+      },
+      {
+        "in_mfd_window": true,
+        "jp_px_24": 119,
+        "rejected_ratio": 1.588,
+        "slot": 8327,
+        "slot_hex": "0x2087",
+        "x2ed_expanded_rejected": "FUEL EFFICIENCY",
+        "x2ed_px_24": 189,
+        "x2j_ascii_kept": "ECO LEVEL"
+      },
+      {
+        "in_mfd_window": true,
+        "jp_px_24": 113,
+        "rejected_ratio": 1.522,
+        "slot": 8332,
+        "slot_hex": "0x208c",
+        "x2ed_expanded_rejected": "TRIP DISTANCE",
+        "x2ed_px_24": 172,
+        "x2j_ascii_kept": "DISTANCE"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 51,
+        "rejected_ratio": 2.275,
+        "slot": 9766,
+        "slot_hex": "0x2626",
+        "x2ed_expanded_rejected": "Scale 50m",
+        "x2ed_px_24": 116,
+        "x2j_ascii_kept": "50m"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 66,
+        "rejected_ratio": 1.985,
+        "slot": 9767,
+        "slot_hex": "0x2627",
+        "x2ed_expanded_rejected": "Scale 200m",
+        "x2ed_px_24": 131,
+        "x2j_ascii_kept": "200m"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 89,
+        "rejected_ratio": 1.73,
+        "slot": 9768,
+        "slot_hex": "0x2628",
+        "x2ed_expanded_rejected": "Scale 164feet",
+        "x2ed_px_24": 154,
+        "x2j_ascii_kept": "164feet"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 89,
+        "rejected_ratio": 1.73,
+        "slot": 9769,
+        "slot_hex": "0x2629",
+        "x2ed_expanded_rejected": "Scale 656feet",
+        "x2ed_px_24": 154,
+        "x2j_ascii_kept": "656feet"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 24,
+        "rejected_ratio": 5.875,
+        "slot": 11605,
+        "slot_hex": "0x2d55",
+        "x2ed_expanded_rejected": "Inter Change",
+        "x2ed_px_24": 141,
+        "x2j_ascii_kept": "IC"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 15,
+        "rejected_ratio": 2.267,
+        "slot": 15599,
+        "slot_hex": "0x3cef",
+        "x2ed_expanded_rejected": "1st",
+        "x2ed_px_24": 34,
+        "x2j_ascii_kept": "1"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 15,
+        "rejected_ratio": 2.8,
+        "slot": 15600,
+        "slot_hex": "0x3cf0",
+        "x2ed_expanded_rejected": "2nd",
+        "x2ed_px_24": 42,
+        "x2j_ascii_kept": "2"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 15,
+        "rejected_ratio": 2.533,
+        "slot": 15601,
+        "slot_hex": "0x3cf1",
+        "x2ed_expanded_rejected": "3rd",
+        "x2ed_px_24": 38,
+        "x2j_ascii_kept": "3"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 15,
+        "rejected_ratio": 2.467,
+        "slot": 15602,
+        "slot_hex": "0x3cf2",
+        "x2ed_expanded_rejected": "4th",
+        "x2ed_px_24": 37,
+        "x2j_ascii_kept": "4"
+      },
+      {
+        "in_mfd_window": false,
+        "jp_px_24": 15,
+        "rejected_ratio": 2.467,
+        "slot": 15603,
+        "slot_hex": "0x3cf3",
+        "x2ed_expanded_rejected": "5th",
+        "x2ed_px_24": 37,
+        "x2j_ascii_kept": "5"
+      }
+    ]
+  },
+  "schema_version": 1,
+  "status": "verified LANG/VOICE incompatibility contract and compact Option A native-ASCII polish profile on X2J92044 APP.BIN; offline static evidence only; not approved for deployment"
+}

@@ -1,0 +1,450 @@
+#!/usr/bin/env python3
+"""Fast tear-free SH7770 Display Unit screenshot capture over the 08IT USB CDC console.
+
+Captures a frozen, tear-free front-buffer snapshot of a DU plane (default: Plane 1,
+main HMI/MFD layer, 800 x 480 XRGB1555):
+  1. Allocates a temporary snapshot buffer via `OSM_Malloc` (`0x08209608`).
+  2. Acquires `xglDispCtrl_take` (`0x08022150`) to prevent buffer swaps during copy,
+     queries the active front buffer via `DU_getActiveBufIdx(plane)` (`0x080b7340`),
+     copies the front buffer with `memcpy` (`0x093381e0`), and immediately releases
+     `xglDispCtrl_give` (`0x0802217c`) (~15 ms total lock time).
+  3. Streams the frozen snapshot over `/tyCo/usb` via `ioctl(1, FIOSETOPTIONS, 0x71)` +
+     binary `write(1, tmp, len)` (`0x0933faa0`) at ~900 KiB/s (~0.8 s per frame),
+     restores `0x7f`, frees `tmp` via `OSM_Free` (`0x082096bc`), and encodes lossless PNG.
+"""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime
+import glob
+from pathlib import Path
+import struct
+import sys
+import time
+import zlib
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.app_console_serial_adapter import (
+    BenchConsoleError,
+    BenchReadOnlyCollector,
+    ByteTransport,
+    ConsoleResponseFrameBuffer,
+    _encode_console_line,
+    _read_until_root_prompt,
+    display_call_line,
+    find_default_08it_device,
+    hex32,
+    open_serial_transport,
+    parse_call_result,
+    parse_display_words,
+)
+
+DU_BASE = 0xFFF80000
+DU_DS1PR = 0xFFF80018
+DU_GET_ACTIVE_BUF_IDX_VA = 0x080B7340
+XGL_DISP_CTRL_TAKE_VA = 0x08022150
+XGL_DISP_CTRL_GIVE_VA = 0x0802217C
+OSM_MALLOC_VA = 0x08209608
+OSM_FREE_VA = 0x082096BC
+MEMCPY_VA = 0x093381E0
+VX_WRITE_VA = 0x0933FAA0
+VX_IOCTL_VA = 0x0933FB00
+CRC32_VA = 0x0905D4E0
+FIOSETOPTIONS = 3
+OPT_TERMINAL_STOCK = 0x7F
+OPT_BINARY_LINE = 0x41  # OPT_LINE | OPT_ECHO only (disables CRMOD/TANDEM/7_BIT/ABORT/MON_TRAP)
+XRGB1555_TRANSPARENT_KEY = 0x7E1F
+
+
+def _png_chunk(tag: bytes, payload: bytes) -> bytes:
+    crc = zlib.crc32(tag)
+    crc = zlib.crc32(payload, crc) & 0xFFFFFFFF
+    return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", crc)
+
+
+def encode_rgb888_png(rgb_bytes: bytes, width: int, height: int) -> bytes:
+    """Encode packed 24-bit RGB rows into a standard PNG image."""
+    row_stride = width * 3
+    if len(rgb_bytes) != row_stride * height:
+        raise ValueError(
+            f"RGB buffer size {len(rgb_bytes)} != expected {row_stride * height}"
+        )
+    raw = bytearray((row_stride + 1) * height)
+    src = memoryview(rgb_bytes)
+    for y in range(height):
+        dst_off = y * (row_stride + 1)
+        raw[dst_off] = 0
+        raw[dst_off + 1 : dst_off + 1 + row_stride] = src[
+            y * row_stride : (y + 1) * row_stride
+        ]
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    idat = zlib.compress(bytes(raw), level=6)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", ihdr)
+        + _png_chunk(b"IDAT", idat)
+        + _png_chunk(b"IEND", b"")
+    )
+
+
+def pixel16_to_rgb888(
+    buf: bytes,
+    width: int,
+    height: int,
+    stride_pixels: int,
+    *,
+    fmt: str = "rgb555",
+    hide_transparent_key: bool = True,
+) -> bytes:
+    """Convert little-endian 16-bit DU framebuffer (XRGB1555 default, or RGB565) to RGB888."""
+    out = bytearray(width * height * 3)
+    out_idx = 0
+    if fmt == "rgb565":
+        for y in range(height):
+            row_off = y * stride_pixels * 2
+            row_pixels = struct.unpack_from(f"<{width}H", buf, row_off)
+            for px in row_pixels:
+                if hide_transparent_key and (px & 0x7FFF) == XRGB1555_TRANSPARENT_KEY:
+                    out_idx += 3
+                    continue
+                out[out_idx] = ((px >> 11) & 0x1F) * 255 // 31
+                out[out_idx + 1] = ((px >> 5) & 0x3F) * 255 // 63
+                out[out_idx + 2] = (px & 0x1F) * 255 // 31
+                out_idx += 3
+    else:
+        for y in range(height):
+            row_off = y * stride_pixels * 2
+            row_pixels = struct.unpack_from(f"<{width}H", buf, row_off)
+            for px in row_pixels:
+                if hide_transparent_key and (px & 0x7FFF) == XRGB1555_TRANSPARENT_KEY:
+                    out_idx += 3
+                    continue
+                out[out_idx] = ((px >> 10) & 0x1F) * 255 // 31
+                out[out_idx + 1] = ((px >> 5) & 0x1F) * 255 // 31
+                out[out_idx + 2] = (px & 0x1F) * 255 // 31
+                out_idx += 3
+    return bytes(out)
+
+
+def find_default_device() -> str:
+    return find_default_08it_device(BenchConsoleError)
+
+
+def _read_u32_words(
+    transport: ByteTransport,
+    frames: ConsoleResponseFrameBuffer,
+    address: int,
+    word_count: int,
+    timeout_seconds: float,
+) -> list[int]:
+    cmd = display_call_line(address, word_count, 4)
+    transport.write(_encode_console_line(cmd, b"\r"))
+    frame = _read_until_root_prompt(
+        transport, frames, timeout_seconds=timeout_seconds, read_chunk_bytes=4096
+    )
+    return parse_display_words(frame, address, word_count, 4)
+
+
+def _read_until_prompt(
+    transport: ByteTransport,
+    *,
+    min_bytes: int = 0,
+    timeout_seconds: float = 15.0,
+) -> bytes:
+    buf = bytearray()
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        chunk = transport.read(16384, min(0.25, max(0.01, deadline - time.monotonic())))
+        if chunk:
+            buf.extend(chunk)
+            if len(buf) >= min_bytes and b"xanavi>" in buf[-64:]:
+                return bytes(buf)
+    raise BenchConsoleError(
+        f"Timed out waiting for xanavi> (received {len(buf)} B, need >= {min_bytes} B)"
+    )
+
+
+def _call_u32(transport: ByteTransport, func_va: int, *args: int) -> int:
+    arg_str = ",".join(hex32(a) if a > 0xFFFF else str(a) for a in args)
+    cmd = f"call {hex32(func_va)}" + (f",{arg_str}" if arg_str else "")
+    transport.write((cmd + "\r").encode("ascii"))
+    raw = _read_until_prompt(transport, timeout_seconds=5.0)
+    return parse_call_result(raw)
+
+
+def _binary_read_chunk(
+    transport: ByteTransport,
+    addr: int,
+    n: int,
+    timeout_seconds: float,
+) -> bytes:
+    cmd = f"call 0x{VX_WRITE_VA:08x},1,0x{addr:08x},{n}\n".encode("ascii")
+    transport.write(cmd)
+    raw = _read_until_prompt(
+        transport, min_bytes=len(cmd) + n + 10, timeout_seconds=timeout_seconds
+    )
+    cmd_idx = raw.find(cmd)
+    if cmd_idx < 0:
+        raise BenchConsoleError(
+            f"Command echo missing at {hex32(addr)}: head={raw[:64]!r}"
+        )
+    p_start = cmd_idx + len(cmd)
+    p_end = p_start + n
+    trailer = raw[p_end:]
+    expected_val = f"value = {n}, = 0x{n:x}".encode("ascii")
+    if expected_val not in trailer:
+        raise BenchConsoleError(
+            f"Binary transfer framing mismatch at {hex32(addr)}: trailer={trailer[:80]!r}"
+        )
+    return raw[p_start:p_end]
+
+
+def _binary_read_region(
+    transport: ByteTransport,
+    start_addr: int,
+    total_bytes: int,
+    chunk_bytes: int,
+    timeout_seconds: float,
+    *,
+    verify_crc: bool = True,
+) -> tuple[bytes, int]:
+    """Stream raw bytes from target RAM via ioctl(1, 3, 0x41) + write(1, addr, n),
+    with optional hardware CRC-32 verification and per-chunk retry."""
+    hw_total_crc = (
+        _call_u32(transport, CRC32_VA, 0, start_addr, total_bytes) if verify_crc else 0
+    )
+
+    transport.write(
+        f"call 0x{VX_IOCTL_VA:08x},1,{FIOSETOPTIONS},0x{OPT_BINARY_LINE:02x}\r".encode("ascii")
+    )
+    _read_until_prompt(transport, timeout_seconds=5.0)
+
+    out = bytearray(total_bytes)
+    retries = 0
+    try:
+        offset = 0
+        while offset < total_bytes:
+            n = min(chunk_bytes, total_bytes - offset)
+            out[offset : offset + n] = _binary_read_chunk(
+                transport, start_addr + offset, n, timeout_seconds
+            )
+            offset += n
+
+        if verify_crc and (zlib.crc32(out) & 0xFFFFFFFF) != hw_total_crc:
+            # Locate and re-read only corrupted chunk(s) using hardware CRC-32
+            offset = 0
+            while offset < total_bytes:
+                n = min(chunk_bytes, total_bytes - offset)
+                cmd_crc = f"call 0x{CRC32_VA:08x},0,0x{start_addr + offset:08x},{n}\n".encode("ascii")
+                transport.write(cmd_crc)
+                hw_chunk_crc = parse_call_result(_read_until_prompt(transport, timeout_seconds=5.0))
+                if (zlib.crc32(out[offset : offset + n]) & 0xFFFFFFFF) != hw_chunk_crc:
+                    ok = False
+                    for _ in range(3):
+                        retries += 1
+                        chunk_data = _binary_read_chunk(
+                            transport, start_addr + offset, n, timeout_seconds
+                        )
+                        if (zlib.crc32(chunk_data) & 0xFFFFFFFF) == hw_chunk_crc:
+                            out[offset : offset + n] = chunk_data
+                            ok = True
+                            break
+                    if not ok:
+                        raise BenchConsoleError(
+                            f"CRC-32 mismatch persisted at {hex32(start_addr + offset)} after 3 retries"
+                        )
+                offset += n
+            if (zlib.crc32(out) & 0xFFFFFFFF) != hw_total_crc:
+                raise BenchConsoleError("Final CRC-32 mismatch after chunk recovery")
+    finally:
+        transport.write(
+            f"call 0x{VX_IOCTL_VA:08x},1,{FIOSETOPTIONS},0x{OPT_TERMINAL_STOCK:02x}\n".encode("ascii")
+        )
+        try:
+            _read_until_prompt(transport, timeout_seconds=5.0)
+        except BenchConsoleError:
+            pass
+
+    return bytes(out), retries
+
+
+def capture_screenshot(
+    device_path: str | None,
+    out_path: Path,
+    *,
+    plane: int = 1,
+    buf_index: int | None = None,
+    chunk_bytes: int = 65536,
+    timeout_seconds: float = 15.0,
+    pixel_format: str = "rgb555",
+    freeze: bool = True,
+) -> dict[str, object]:
+    resolved_dev = device_path or find_default_device()
+    transport = open_serial_transport(resolved_dev, error_cls=BenchConsoleError)
+    tmp_buf = 0
+    locked = False
+    try:
+        transport.read(8192, 0.05)
+        collector = BenchReadOnlyCollector(transport, timeout_seconds=5.0)
+        collector.sync_prompt()
+        frames = collector.frames
+
+        ds1pr = _read_u32_words(transport, frames, DU_DS1PR, 1, 5.0)[0]
+        plane_base = DU_BASE + (plane + 1) * 0x100
+        regs = _read_u32_words(transport, frames, plane_base, 16, 5.0)
+        pnmr = regs[0]
+        stride = regs[1] & 0x1FF0
+        width = regs[4]
+        height = regs[5]
+        dsas = (regs[8], regs[9], regs[10])
+        if width <= 0 or height <= 0 or stride < width or dsas[0] == 0:
+            raise RuntimeError(
+                f"Invalid DU Plane {plane} geometry: pnmr={hex32(pnmr)} "
+                f"stride={stride} {width}x{height} dsa0={hex32(dsas[0])}"
+            )
+
+        total_bytes = stride * height * 2
+        t0 = time.monotonic()
+
+        if freeze:
+            tmp_buf = _call_u32(transport, OSM_MALLOC_VA, total_bytes)
+            if tmp_buf == 0:
+                raise BenchConsoleError(f"OSM_Malloc({total_bytes}) failed")
+            take_rc = _call_u32(transport, XGL_DISP_CTRL_TAKE_VA)
+            if take_rc != 0:
+                raise BenchConsoleError(f"xglDispCtrl_take failed: {take_rc}")
+            locked = True
+            try:
+                if buf_index is None:
+                    active_idx = _call_u32(transport, DU_GET_ACTIVE_BUF_IDX_VA, plane)
+                    if active_idx not in (0, 1, 2) or dsas[active_idx] == 0:
+                        active_idx = 0
+                else:
+                    active_idx = buf_index
+                dsa_addr = dsas[active_idx]
+                uncached_src = 0xA0000000 | (dsa_addr & 0x1FFFFFFF)
+                _call_u32(transport, MEMCPY_VA, tmp_buf, uncached_src, total_bytes)
+            finally:
+                _call_u32(transport, XGL_DISP_CTRL_GIVE_VA)
+                locked = False
+            read_src = tmp_buf
+        else:
+            active_idx = 0 if buf_index is None else buf_index
+            dsa_addr = dsas[active_idx]
+            read_src = dsa_addr
+
+        raw_fb, crc_retries = _binary_read_region(
+            transport, read_src, total_bytes, chunk_bytes, timeout_seconds, verify_crc=freeze
+        )
+        elapsed = time.monotonic() - t0
+    finally:
+        if locked:
+            try:
+                _call_u32(transport, XGL_DISP_CTRL_GIVE_VA)
+            except Exception:
+                pass
+        if tmp_buf != 0:
+            try:
+                _call_u32(transport, OSM_FREE_VA, tmp_buf)
+            except Exception:
+                pass
+        transport.close()
+
+    rgb = pixel16_to_rgb888(raw_fb, width, height, stride, fmt=pixel_format)
+    png = encode_rgb888_png(rgb, width, height)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(png)
+    return {
+        "device": resolved_dev,
+        "output_path": str(out_path),
+        "plane": plane,
+        "active_buf_index": active_idx,
+        "frozen_snapshot": freeze,
+        "crc_verified": freeze,
+        "crc_retries": crc_retries,
+        "ds1pr": hex32(ds1pr),
+        "pnmr": hex32(pnmr),
+        "buffer_address": hex32(dsa_addr),
+        "width": width,
+        "height": height,
+        "stride_pixels": stride,
+        "elapsed_seconds": round(elapsed, 2),
+        "throughput_kib_s": round((total_bytes / elapsed) / 1024.0, 1) if elapsed > 0 else 0.0,
+        "png_bytes": len(png),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--device",
+        "--port",
+        dest="device",
+        default=None,
+        help="Serial console device path (default: auto-detect 08IT USB CDC)",
+    )
+    parser.add_argument(
+        "--plane",
+        type=int,
+        default=1,
+        choices=range(6),
+        help="SH7770 DU plane index (default: 1 = main HMI/MFD)",
+    )
+    parser.add_argument(
+        "--buf",
+        type=int,
+        default=None,
+        choices=(0, 1, 2),
+        help="Override DU buffer index DSA0/DSA1/DSA2 (default: live active front buffer)",
+    )
+    parser.add_argument(
+        "--chunk-bytes",
+        type=int,
+        default=65536,
+        help="Bytes per binary write(1) call (default: 65536)",
+    )
+    parser.add_argument(
+        "--format",
+        choices=("rgb555", "rgb565"),
+        default="rgb555",
+        help="16-bit DU pixel format (default: rgb555 = XRGB1555)",
+    )
+    parser.add_argument(
+        "--no-freeze",
+        action="store_true",
+        help="Skip xglDispCtrl lock + OSM_Malloc snapshot (read live framebuffer directly)",
+    )
+    parser.add_argument(
+        "--out",
+        "--output",
+        dest="out",
+        type=Path,
+        default=None,
+        help="Output PNG path (default: work/bench-screenshots/screen-<timestamp>.png)",
+    )
+    args = parser.parse_args(argv)
+    if args.out is None:
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        out_path = ROOT / "work" / "bench-screenshots" / f"screen-{stamp}.png"
+    else:
+        out_path = args.out
+    info = capture_screenshot(
+        args.device,
+        out_path,
+        plane=args.plane,
+        buf_index=args.buf,
+        chunk_bytes=args.chunk_bytes,
+        pixel_format=args.format,
+        freeze=not args.no_freeze,
+    )
+    for k, v in info.items():
+        print(f"{k}: {v}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

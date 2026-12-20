@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "image": {
+    "name": "MK4050GAC-full-40007761920.img",
+    "disk_model": "Toshiba MK4050GAC",
+    "size_bytes": 40007761920,
+    "sector_size_bytes": 512,
+    "sector_count": 78140160,
+    "sha256": "4acaca6c8128a60f7d7fa3cab3a8854bc0f88226f30ee9c33baebf8a2e377df9",
+    "first_1_mib_sha256": "64ce7e01b83eadeba015edabe49205515592f8cfe06160a64c062f1e6c9a7c3b",
+    "acquisition": {
+      "tool": "GNU ddrescue 1.30",
+      "status": "finished",
+      "rescued_bytes": 40007761920,
+      "non_tried_bytes": 0,
+      "bad_sector_bytes": 0
+    },
+    "verification": {
+      "date": "2026-08-15",
+      "method": "full SHA-256 of the backup image",
+      "result": "match"
+    }
+  },
+  "partition_table": {
+    "format": "MBR",
+    "entry_offset_bytes": 446,
+    "signature": "55aa",
+    "active_partition": null
+  },
+  "partitions": [
+    {
+      "id": "hdd1",
+      "index": 1,
+      "label": "ITM HDD1",
+      "mbr_type": "0x0b",
+      "filesystem": "FAT32",
+      "start_sector": 63,
+      "sector_count": 1526112,
+      "size_bytes": 781369344,
+      "sha256": "d189bbe5066e024d48140a83cefef4466bd2aa714835fba6be5f2bfc501523e0",
+      "scope": "in-scope system partition"
+    },
+    {
+      "id": "hdd2",
+      "index": 2,
+      "label": "ITM HDD2",
+      "mbr_type": "0x0c",
+      "filesystem": "FAT32 LBA",
+      "start_sector": 1526175,
+      "sector_count": 54492480,
+      "size_bytes": 27900149760,
+      "scope": "out of scope"
+    },
+    {
+      "id": "hdd3",
+      "index": 3,
+      "label": "ITM HDD3",
+      "mbr_type": "0x0c",
+      "filesystem": "FAT32 LBA",
+      "start_sector": 56018655,
+      "sector_count": 18603270,
+      "size_bytes": 9524874240,
+      "scope": "out of scope"
+    },
+    {
+      "id": "hdd4",
+      "index": 4,
+      "label": "ITM HDD4",
+      "mbr_type": "0x0c",
+      "filesystem": "FAT32 LBA",
+      "start_sector": 74621925,
+      "sector_count": 3518235,
+      "size_bytes": 1801336320,
+      "scope": "narrow non-personal system or model configuration only"
+    }
+  ]
+}

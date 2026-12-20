@@ -1,0 +1,35 @@
+schema_version = 1
+
+[[projection]]
+program_id = "x2j-app-x2j92044"
+program_sha256 = "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+ghidra_version = "12.1.4"
+function_count = 51917
+call_count = 161982
+xref_count = 1282042
+reviewed_function_count = 324
+entity_count = 173
+semantic_relationship_count = 528
+claim_count = 1346
+program_export_sha256 = "e2fdf0fb72ca5ae06549d7407e641f5b002ad9442f7ec14c68b6adb4483e28c8"
+function_export_sha256 = "4eb6420a8f5cd5c2903d980d8990103bd9cdcfd83f933ea10000ceedc48b97ad"
+call_export_sha256 = "b95788956a00692b51502ce4630d7336ed43dd1c9dbc776e3ae351bc0fc6e23e"
+xref_export_sha256 = "c4af3c1b5070f935d0f7efa1f168c24ae75d75dac3a0b6acde7812d3cfe3c59f"
+projection_sha256 = "8660bd00ba1ee4acd7f165ff76b9b5e8914bf40b594679b8b2de12d1fadb6ba3"
+
+[[projection]]
+program_id = "x2e-bot-x2ed0001"
+program_sha256 = "3bf5e714e99d9abfd8d5a777ef7a726b4102e0a382e388a7cb3b487136e1bc1b"
+ghidra_version = "12.1.4"
+function_count = 5975
+call_count = 12481
+xref_count = 85486
+reviewed_function_count = 20
+entity_count = 13
+semantic_relationship_count = 36
+claim_count = 87
+program_export_sha256 = "3ca4f1a8e6996ef1881e2ec2113bc6017894b3f26819b5bea9c033bb1ade4286"
+function_export_sha256 = "c03c997fea03e98466a14e5439b4a5a2bb88db46fcb2334a1e63be17a142b819"
+call_export_sha256 = "7ac8bbf175d3aaef76c1ac6836fd3124561c918c96209ed3648071b93183f0cd"
+xref_export_sha256 = "e495cb460cbdfa512b03f01976e3769a642cceebeec01cc66bcfff782bbc194e"
+projection_sha256 = "460974a30b4c803e1ad027720588bee1c2d82597a9f810439af337bd7f741397"

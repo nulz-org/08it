@@ -1,0 +1,518 @@
+{
+  "schema_version": 2,
+  "input": {
+    "path": "X2J/APP/APP.BIN",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "mapping_base_address": "0x08002000",
+  "startup_chain": {
+    "initialization_task": {
+      "address": "0x092a4ec0",
+      "file_offset": "0x012a2ec0",
+      "size_bytes": 444,
+      "sha256": "7f77263459de28ac07a62caa518b906e0a1c5c5f9846fc18c03fd06e42795b6b"
+    },
+    "initialization_task_final_call": {
+      "instruction_address": "0x092a5060",
+      "instruction_file_offset": "0x012a3060",
+      "opcode": "0xd13d",
+      "destination_register": "r1",
+      "literal_address": "0x092a5158",
+      "literal_file_offset": "0x012a3158",
+      "value": "0x08004ac0"
+    },
+    "callback_dispatcher_entry_window": {
+      "address": "0x08004ac0",
+      "file_offset": "0x00002ac0",
+      "size_bytes": 32,
+      "sha256": "7661145e28017feb94894ed4dd5460dd5150cf14a78a84ec6bf4beb3a6df06b7"
+    },
+    "callback_slot_load": {
+      "instruction_address": "0x08004b60",
+      "instruction_file_offset": "0x00002b60",
+      "opcode": "0xd11f",
+      "destination_register": "r1",
+      "literal_address": "0x08004be0",
+      "literal_file_offset": "0x00002be0",
+      "value": "0x09f67788"
+    },
+    "callback_slot_address": "0x09f67788",
+    "callback_slot_value": "0x08211638",
+    "secondary_header_file_offset": "0x00000104",
+    "secondary_header_value": "0x08211638",
+    "secondary_entry_window": {
+      "address": "0x08211638",
+      "file_offset": "0x0020f638",
+      "size_bytes": 128,
+      "sha256": "9ea24e5f505a0df387f40d30a1ae5955385127ced3857b5b863921491670c492"
+    },
+    "path_condition": "The callback dispatcher selects this non-null callback on a conditional path."
+  },
+  "secondary_configuration_reads": {
+    "auto_select_read_function": {
+      "address": "0x082c5330",
+      "file_offset": "0x002c3330",
+      "size_bytes": 170,
+      "sha256": "4b607de6b1a30be40d924d412e2f9d729ed15c467ed3b578fdf571f95269d77c"
+    },
+    "secondary_entry_sequence": {
+      "address": "0x08211698",
+      "file_offset": "0x0020f698",
+      "size_bytes": 28,
+      "sha256": "5d650522352a624dc0d0d2a3e072ac68991283d77313fb20ab741f7d826fa72f"
+    },
+    "secondary_entry_getters": [
+      {
+        "id": "navi_type_const",
+        "embedded_name": "root_getNaviType_Const",
+        "pointer_slot": "0x082118c0",
+        "getter_address": "0x08211534",
+        "stored_at": "r14+4",
+        "source_api": "SYS_InfoRead",
+        "data_id": 62,
+        "output_size_bytes": 4,
+        "return_contract": "low three bits on success; 0xff on failure",
+        "function": {
+          "address": "0x08211534",
+          "file_offset": "0x0020f534",
+          "size_bytes": 54,
+          "sha256": "1a23ad211c4639c6ace00ff54c6c55220843cb2c26ae5967f06e3c571d40e8b9"
+        },
+        "call_target": {
+          "instruction_address": "0x0821153e",
+          "instruction_file_offset": "0x0020f53e",
+          "opcode": "0xd10b",
+          "destination_register": "r1",
+          "literal_address": "0x0821156c",
+          "literal_file_offset": "0x0020f56c",
+          "value": "0x082cdbbc"
+        },
+        "identified_by": {
+          "ascii": "##### root_getNaviType_Const SYS_InfoRead ReadError #####\n",
+          "address": "0x093a6558",
+          "file_offset": "0x013a4558"
+        }
+      },
+      {
+        "id": "vehicle_type",
+        "embedded_name": "root_getVehicleType",
+        "pointer_slot": "0x082118c4",
+        "getter_address": "0x08211578",
+        "stored_at": "r14",
+        "source_api": "SYS_CNF_autoSelRead",
+        "data_id": 1,
+        "output_size_bytes": 2,
+        "return_contract": "zero-extended 16-bit value; 0xffff on failure",
+        "function": {
+          "address": "0x08211578",
+          "file_offset": "0x0020f578",
+          "size_bytes": 50,
+          "sha256": "0376843d7b1a12736cbbf97b0aceb0e0daaf1d4be0503c198727384ba2106670"
+        },
+        "call_target": {
+          "instruction_address": "0x08211580",
+          "instruction_file_offset": "0x0020f580",
+          "opcode": "0xd10a",
+          "destination_register": "r1",
+          "literal_address": "0x082115ac",
+          "literal_file_offset": "0x0020f5ac",
+          "value": "0x082c5330"
+        },
+        "identified_by": {
+          "ascii": "##### root_getVehicleType SYS_CNF_autoSelRead ReadError #####\n",
+          "address": "0x093a6594",
+          "file_offset": "0x013a4594"
+        }
+      },
+      {
+        "id": "hev_type",
+        "embedded_name": "root_getHevType",
+        "pointer_slot": "0x082118c8",
+        "getter_address": "0x082115b8",
+        "stored_at": "r14+8",
+        "source_api": "SYS_CNF_autoSelRead",
+        "data_id": 20,
+        "output_size_bytes": 1,
+        "return_contract": "zero-extended byte; 0xff on failure",
+        "function": {
+          "address": "0x082115b8",
+          "file_offset": "0x0020f5b8",
+          "size_bytes": 50,
+          "sha256": "ccca8caa6590f83915fe86856ca111fdd45fe36c806f09cc3c4467cd1d8a3b49"
+        },
+        "call_target": {
+          "instruction_address": "0x082115c0",
+          "instruction_file_offset": "0x0020f5c0",
+          "opcode": "0xd10a",
+          "destination_register": "r1",
+          "literal_address": "0x082115ec",
+          "literal_file_offset": "0x0020f5ec",
+          "value": "0x082c5330"
+        },
+        "identified_by": {
+          "ascii": "##### root_getHevType SYS_CNF_autoSelRead ReadError #####\n",
+          "address": "0x093a65d4",
+          "file_offset": "0x013a45d4"
+        }
+      },
+      {
+        "id": "dop_type",
+        "embedded_name": "root_getDopType",
+        "pointer_slot": "0x082118cc",
+        "getter_address": "0x082115f8",
+        "stored_at": "r14+12",
+        "source_api": "SYS_CNF_autoSelRead",
+        "data_id": 22,
+        "output_size_bytes": 1,
+        "return_contract": "zero-extended byte; 0xff on failure",
+        "function": {
+          "address": "0x082115f8",
+          "file_offset": "0x0020f5f8",
+          "size_bytes": 50,
+          "sha256": "c56fb0b7aadd621ee53d0bb3eaee8a71b109d7630a910546bec377c3a161eb07"
+        },
+        "call_target": {
+          "instruction_address": "0x08211600",
+          "instruction_file_offset": "0x0020f600",
+          "opcode": "0xd10a",
+          "destination_register": "r1",
+          "literal_address": "0x0821162c",
+          "literal_file_offset": "0x0020f62c",
+          "value": "0x082c5330"
+        },
+        "identified_by": {
+          "ascii": "##### root_getDopType SYS_CNF_autoSelRead ReadError #####\n",
+          "address": "0x093a6610",
+          "file_offset": "0x013a4610"
+        }
+      }
+    ],
+    "semantic_boundary": "The adjacent values are NaviType_Const, VehicleType, HevType, and DopType; they are not the first four SYS_CNF table items."
+  },
+  "mfd_activation_gate": {
+    "compared_value": "0x5245",
+    "vehicle_type_source": "zero-extended root_getVehicleType result stored at r14",
+    "direct_startup_literal_inventory": {
+      "range_start": "0x08211638",
+      "range_end_exclusive": "0x08212fdc",
+      "count": 4,
+      "loads": [
+        {
+          "instruction_address": "0x08212af6",
+          "instruction_file_offset": "0x00210af6",
+          "opcode": "0x9196",
+          "destination_register": "r1",
+          "literal_address": "0x08212c26",
+          "literal_file_offset": "0x00210c26",
+          "value": "0x5245"
+        },
+        {
+          "instruction_address": "0x08212bb4",
+          "instruction_file_offset": "0x00210bb4",
+          "opcode": "0x9137",
+          "destination_register": "r1",
+          "literal_address": "0x08212c26",
+          "literal_file_offset": "0x00210c26",
+          "value": "0x5245"
+        },
+        {
+          "instruction_address": "0x08212f54",
+          "instruction_file_offset": "0x00210f54",
+          "opcode": "0x9142",
+          "destination_register": "r1",
+          "literal_address": "0x08212fdc",
+          "literal_file_offset": "0x00210fdc",
+          "value": "0x5245"
+        },
+        {
+          "instruction_address": "0x08212f7a",
+          "instruction_file_offset": "0x00210f7a",
+          "opcode": "0x912f",
+          "destination_register": "r1",
+          "literal_address": "0x08212fdc",
+          "literal_file_offset": "0x00210fdc",
+          "value": "0x5245"
+        }
+      ],
+      "scope": "All raw PC-relative 16-bit loads of 0x5245 in the reviewed secondary-entry range."
+    },
+    "task_creator": {
+      "address": "0x082099dc",
+      "function": {
+        "address": "0x082099dc",
+        "file_offset": "0x002079dc",
+        "size_bytes": 216,
+        "sha256": "5766dabd622da7ec7719a3ee267d295160b3afee1a7332aadd88fff757095ce9"
+      },
+      "observed_role": "task and message-queue creation wrapper",
+      "underlying_task_target": "0x0936dbc0",
+      "message_queue_target": "0x0936a360"
+    },
+    "mfd_task_gate": {
+      "code": {
+        "address": "0x08212af6",
+        "file_offset": "0x00210af6",
+        "size_bytes": 84,
+        "sha256": "0b4cb4a90b928d1c6664f18cfd3f2018deec7ff3e90e278e9550e0ddf256bed6"
+      },
+      "constant_load": {
+        "instruction_address": "0x08212af6",
+        "instruction_file_offset": "0x00210af6",
+        "opcode": "0x9196",
+        "destination_register": "r1",
+        "literal_address": "0x08212c26",
+        "literal_file_offset": "0x00210c26",
+        "value": "0x5245"
+      },
+      "condition": "VehicleType == 0x5245",
+      "non_match_branch_target": "0x08212b4a",
+      "non_match_effect": "skips both MFD task creation calls",
+      "match_effect": "executes both MFD task creation calls",
+      "tasks": [
+        {
+          "id": "mfd_runtime_task",
+          "name": {
+            "ascii": "HDLMFD_Task",
+            "address": "0x093a6b74",
+            "file_offset": "0x013a4b74"
+          },
+          "entry_pointer_slot": "0x08212c64",
+          "entry": {
+            "address": "0x09200c1c",
+            "file_offset": "0x011fec1c",
+            "size_bytes": 58,
+            "sha256": "5a3e155462a7990dc0d06ea94ba6d8543ad572631f7aab82fe1b5538d2831b8f"
+          },
+          "caller_priority": 51,
+          "stack_size_argument": 10000,
+          "final_stack_argument": 64,
+          "result_storage_address": "0x0cbfed44"
+        },
+        {
+          "id": "mfd_file_task",
+          "name": {
+            "ascii": "HDLMFD_File",
+            "address": "0x093a6b80",
+            "file_offset": "0x013a4b80"
+          },
+          "entry_pointer_slot": "0x08212c70",
+          "entry": {
+            "address": "0x09216510",
+            "file_offset": "0x01214510",
+            "size_bytes": 58,
+            "sha256": "c3da832189de56e534a1bb54189032fe146cb382141c41b8b51915a4e34e2f83"
+          },
+          "caller_priority": 64,
+          "stack_size_argument": 8000,
+          "final_stack_argument": 64,
+          "result_storage_address": "0x0cbfeb08"
+        }
+      ]
+    },
+    "ems_task_gate": {
+      "code": {
+        "address": "0x08212bae",
+        "file_offset": "0x00210bae",
+        "size_bytes": 64,
+        "sha256": "7887d3f6fa75750671d6dc37aaacd9e89d1ed67d8578841d5d653cc7c28a8f6b"
+      },
+      "constant_load": {
+        "instruction_address": "0x08212bb4",
+        "instruction_file_offset": "0x00210bb4",
+        "opcode": "0x9137",
+        "destination_register": "r1",
+        "literal_address": "0x08212c26",
+        "literal_file_offset": "0x00210c26",
+        "value": "0x5245"
+      },
+      "condition": "HevType == 0 and VehicleType == 0x5245",
+      "false_condition_branch_target": "0x08212bee",
+      "task": {
+        "id": "ems_manager_task",
+        "name": {
+          "ascii": "EMS_mgr",
+          "address": "0x093a6bb8",
+          "file_offset": "0x013a4bb8"
+        },
+        "entry_pointer_slot": "0x08212ca4",
+        "entry": {
+          "address": "0x0928904c",
+          "file_offset": "0x0128704c",
+          "size_bytes": 64,
+          "sha256": "7cb895512796cfa7c593ddfc6820fdd39ae383dd0cf4dad1df60b4ccb4264d2c"
+        },
+        "caller_priority": 116,
+        "stack_size_argument": 12000,
+        "final_stack_argument": 32,
+        "result_storage_address": "0x0cbfeb7c"
+      },
+      "role_boundary": "The embedded task name is EMS_mgr; its complete subsystem semantics are not inferred from the name."
+    },
+    "root_initialization_gates": [
+      {
+        "id": "mfd_root_initialization",
+        "code": {
+          "address": "0x08212f54",
+          "file_offset": "0x00210f54",
+          "size_bytes": 20,
+          "sha256": "7eae837e70aac4b026a46d66cd86ec4d4086497507f65c25af5b0b74c4951cdf"
+        },
+        "constant_load": {
+          "instruction_address": "0x08212f54",
+          "instruction_file_offset": "0x00210f54",
+          "opcode": "0x9142",
+          "destination_register": "r1",
+          "literal_address": "0x08212fdc",
+          "literal_file_offset": "0x00210fdc",
+          "value": "0x5245"
+        },
+        "condition": "VehicleType == 0x5245",
+        "false_condition_branch_target": "0x08212f68",
+        "call_target": {
+          "instruction_address": "0x08212f62",
+          "instruction_file_offset": "0x00210f62",
+          "opcode": "0xd15e",
+          "destination_register": "r1",
+          "literal_address": "0x082130dc",
+          "literal_file_offset": "0x002110dc",
+          "value": "0x09200ecc"
+        },
+        "target_function": {
+          "address": "0x09200ecc",
+          "file_offset": "0x011feecc",
+          "size_bytes": 64,
+          "sha256": "5db16f48022eec6eaa27f92ce70cb58d99062b927520c452b2a984ff9efe2e47"
+        },
+        "identified_by": {
+          "ascii": "[ERR] SYS_Pwr_notifyReq(rc:%d) - HDLMFD_RootInit\n",
+          "address": "0x09f03be0",
+          "file_offset": "0x01f01be0"
+        },
+        "embedded_name": "HDLMFD_RootInit"
+      },
+      {
+        "id": "ems_root_initialization",
+        "code": {
+          "address": "0x08212f74",
+          "file_offset": "0x00210f74",
+          "size_bytes": 32,
+          "sha256": "5ae3b13c5bd7634551759481aa6491a67ed209785aaebcff1fb2a6c15c031579"
+        },
+        "constant_load": {
+          "instruction_address": "0x08212f7a",
+          "instruction_file_offset": "0x00210f7a",
+          "opcode": "0x912f",
+          "destination_register": "r1",
+          "literal_address": "0x08212fdc",
+          "literal_file_offset": "0x00210fdc",
+          "value": "0x5245"
+        },
+        "condition": "HevType == 0 and VehicleType == 0x5245",
+        "false_condition_branch_target": "0x08212f94",
+        "call_target": {
+          "instruction_address": "0x08212f8e",
+          "instruction_file_offset": "0x00210f8e",
+          "opcode": "0xd155",
+          "destination_register": "r1",
+          "literal_address": "0x082130e4",
+          "literal_file_offset": "0x002110e4",
+          "value": "0x0928953c"
+        },
+        "target_function": {
+          "address": "0x0928953c",
+          "file_offset": "0x0128753c",
+          "size_bytes": 20,
+          "sha256": "80180e4c7b144e8a38e44d664a6afca65c0cc67b53ede4a9a21e176918727964"
+        },
+        "identified_by": {
+          "ascii": "EMS_Mgr_initByRoot() called\n",
+          "address": "0x09f431bc",
+          "file_offset": "0x01f411bc"
+        },
+        "embedded_name": "EMS_Mgr_initByRoot"
+      }
+    ]
+  },
+  "console_write_path": {
+    "command_help": {
+      "ascii": "      ActionCommand        = 'sys 2 9 Table DataId WriteData'\n",
+      "address": "0x096259e0",
+      "file_offset": "0x016239e0"
+    },
+    "vehicle_type_help": {
+      "ascii": "       1  = Vehicle type\n",
+      "address": "0x09625b98",
+      "file_offset": "0x01623b98"
+    },
+    "candidate_command": "sys 2 9 1 1 0x5245",
+    "argument_mapping": {
+      "sys_group": 2,
+      "function": 9,
+      "table": 1,
+      "data_id": 1,
+      "write_data": "0x00005245"
+    },
+    "sys_dispatch": {
+      "table_load": {
+        "instruction_address": "0x082c010e",
+        "instruction_file_offset": "0x002be10e",
+        "opcode": "0xd115",
+        "destination_register": "r1",
+        "literal_address": "0x082c0164",
+        "literal_file_offset": "0x002be164",
+        "value": "0x096208dc"
+      },
+      "group_2_record_address": "0x096208ec",
+      "handler_address": "0x082c65f8",
+      "description": {
+        "ascii": "SYS Config table dbg.",
+        "address": "0x0962090c",
+        "file_offset": "0x0161e90c"
+      }
+    },
+    "configuration_handler": {
+      "entry_window": {
+        "address": "0x082c65f8",
+        "file_offset": "0x002c45f8",
+        "size_bytes": 44,
+        "sha256": "33787d955bc72a112243fba91c38647274d241a0187e5ab243c3f62686ef2ac7"
+      },
+      "stack_size_bytes": 1980,
+      "write_data_stack_offset": 1976,
+      "case_9_table_entry_address": "0x082c663c",
+      "case_9_signed_displacement": 2180,
+      "case_9_target": "0x082c6eb0",
+      "normal_write_path": {
+        "address": "0x082c6ff6",
+        "file_offset": "0x002c4ff6",
+        "size_bytes": 54,
+        "sha256": "4363582241acda907c5ebe0e1dc82bfc44faca758886d3774916d40e9006f96d"
+      },
+      "normal_write_buffer_stack_offset": 1976
+    },
+    "write_call": {
+      "target_address": "0x082c5754",
+      "target_function": {
+        "address": "0x082c5754",
+        "file_offset": "0x002c3754",
+        "size_bytes": 168,
+        "sha256": "e38e900c2dba49cefb2cb21d85cd318b9f23eee0d4f40a3cf9b9738097968c1c"
+      },
+      "table": 1,
+      "data_id": 1,
+      "buffer_source": "low bytes of the 32-bit WriteData argument",
+      "size_bytes": 2,
+      "payload_hex": "4552",
+      "payload_numeric_value": "0x5245"
+    }
+  },
+  "interpretation_limits": [
+    "This report proves static control flow for one exact APP.BIN hash.",
+    "Static task creation paths do not prove successful runtime initialization or display output.",
+    "The reviewed secondary entry contains four direct 0x5245 comparisons: MFD task creation, EMS task creation, MFD root initialization, and EMS root initialization.",
+    "The direct startup inventory does not exclude independent vehicle-type reads or table-driven behavior elsewhere in APP.BIN.",
+    "Console availability, persistence, reset behavior, and rollback remain unverified on hardware.",
+    "No firmware image, storage medium, configuration table, or target hardware was modified."
+  ]
+}

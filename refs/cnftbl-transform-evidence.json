@@ -1,0 +1,2067 @@
+{
+  "schema_version": 1,
+  "app_input": {
+    "id": "x2j-app-x2j92044",
+    "release": "X2J92044",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "contract": {
+    "verified_regions": [
+      {
+        "id": "cnftbl_selector",
+        "address": "0x08d7e99e",
+        "file_offset": "0x00d7c99e",
+        "size_bytes": 160,
+        "sha256": "91a9149b541129a6b46c488bbeb5c8807151e6fdf32aed6755df2f51d1ac51c1"
+      },
+      {
+        "id": "cnftbl_validator",
+        "address": "0x08d7ee04",
+        "file_offset": "0x00d7ce04",
+        "size_bytes": 44,
+        "sha256": "8234138c37e83213a10573184d4b2af11eb667719e2ebecd6aa0b0bf8c73aef5"
+      },
+      {
+        "id": "cnftbl_transformer",
+        "address": "0x08d7ee30",
+        "file_offset": "0x00d7ce30",
+        "size_bytes": 646,
+        "sha256": "e2a4c0d078fda07302be75284dba732c8cbbd405eddee3faabd4f3d3e7978782"
+      },
+      {
+        "id": "sys_cnf_checksum_wrapper",
+        "address": "0x082c5a74",
+        "file_offset": "0x002c3a74",
+        "size_bytes": 24,
+        "sha256": "cc4fc4df28b2685fc3cb07e8696509ff87ceb76c1b80f053cfd9c4ff7121bd75"
+      },
+      {
+        "id": "sys_cnf_checksum_dispatch",
+        "address": "0x082bccf8",
+        "file_offset": "0x002bacf8",
+        "size_bytes": 28,
+        "sha256": "96482fed3e587a86b66888079522d8979fab393abcdbfd814328c912c914c7af"
+      },
+      {
+        "id": "sys_cnf_verify_checksum",
+        "address": "0x082bcd14",
+        "file_offset": "0x002bad14",
+        "size_bytes": 144,
+        "sha256": "2ec621d78a1479207746684cc789f052d3f053771069f5c7affa3bcd410ca3bb"
+      },
+      {
+        "id": "sys_cnf_accumulate_word_sum",
+        "address": "0x082bcdec",
+        "file_offset": "0x002badec",
+        "size_bytes": 46,
+        "sha256": "f1efdf5be775c73b4266905d1c4b31e556830ca8c973584e0759ba31ca97c710"
+      },
+      {
+        "id": "sys_cnf_factory_mode_0x18_check",
+        "address": "0x082c031c",
+        "file_offset": "0x002be31c",
+        "size_bytes": 28,
+        "sha256": "3b475b8c079075c41f84512ed4cbff6f19c177b45836f129c550fda06016e129"
+      }
+    ],
+    "validator_contract": {
+      "validator_va": "0x08d7ee04",
+      "payload_start_offset": "0x10",
+      "payload_size_bytes": 1980,
+      "checksum_offset": "0x07cc",
+      "call_chain": [
+        "0x08d7ee04",
+        "0x082c5a74",
+        "0x082bccf8",
+        "0x082bcd14",
+        "0x082bcdec"
+      ],
+      "algorithm": "32-bit little-endian end-around-carry word sum over 494 words [0x10..0x7c8) plus plain mod-2^32 addition of word 495 [0x7c8..0x7cc), compared against stored u32_le at 0x7cc"
+    },
+    "transform_contract": {
+      "transformer_va": "0x08d7ee30",
+      "bcopy_va": "0x092e16c0",
+      "input_size_bytes": 2000,
+      "output_size_bytes": 1974,
+      "item_count": 38,
+      "reserved_file_gap_range": [
+        "0x02d",
+        "0x037"
+      ],
+      "reserved_file_gap_bytes": 10,
+      "output_alignment_pad_offsets": [
+        "0x001",
+        "0x01b",
+        "0x01d"
+      ],
+      "matches_sys_cnf_metadata_38_records": true,
+      "non_factory_mirror_predicate_va": "0x082c031c",
+      "non_factory_mirror_mode_byte_va": "0x09f7480c",
+      "non_factory_mirror_skip_value": "0x18",
+      "non_factory_mirror_buffer_ptr_va": "0x0e7462b8",
+      "non_factory_mirrored_data_ids": [
+        {
+          "data_id": 35,
+          "name": "Parameter of EQ"
+        },
+        {
+          "data_id": 3,
+          "name": "destination"
+        },
+        {
+          "data_id": 31,
+          "name": "Output information"
+        },
+        {
+          "data_id": 4,
+          "name": "Steering SW"
+        },
+        {
+          "data_id": 5,
+          "name": "Steering"
+        },
+        {
+          "data_id": 32,
+          "name": "Antenna information"
+        },
+        {
+          "data_id": 33,
+          "name": "Antenna information2"
+        }
+      ],
+      "field_map": [
+        {
+          "data_id": 0,
+          "name": "Vehicle-body shape",
+          "file_offset": "0x010",
+          "syscnf_offset": "0x000",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 1,
+          "name": "Vehicle type",
+          "file_offset": "0x011",
+          "syscnf_offset": "0x002",
+          "size_bytes": 2
+        },
+        {
+          "data_id": 2,
+          "name": "CAN generation",
+          "file_offset": "0x013",
+          "syscnf_offset": "0x004",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 3,
+          "name": "destination",
+          "file_offset": "0x014",
+          "syscnf_offset": "0x005",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 4,
+          "name": "Steering SW",
+          "file_offset": "0x015",
+          "syscnf_offset": "0x006",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 5,
+          "name": "Steering",
+          "file_offset": "0x016",
+          "syscnf_offset": "0x007",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 6,
+          "name": "Air conditioner",
+          "file_offset": "0x017",
+          "syscnf_offset": "0x008",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 7,
+          "name": "Air conditioner diagnosis",
+          "file_offset": "0x018",
+          "syscnf_offset": "0x009",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 8,
+          "name": "Background color",
+          "file_offset": "0x019",
+          "syscnf_offset": "0x00a",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 9,
+          "name": "Opening animation",
+          "file_offset": "0x01a",
+          "syscnf_offset": "0x00b",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 10,
+          "name": "Drive information",
+          "file_offset": "0x01b",
+          "syscnf_offset": "0x00c",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 11,
+          "name": "Fuel information",
+          "file_offset": "0x01c",
+          "syscnf_offset": "0x00d",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 12,
+          "name": "Average fuel consumption",
+          "file_offset": "0x01d",
+          "syscnf_offset": "0x00e",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 13,
+          "name": "TPMS information",
+          "file_offset": "0x01e",
+          "syscnf_offset": "0x00f",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 14,
+          "name": "Maintenance information",
+          "file_offset": "0x01f",
+          "syscnf_offset": "0x010",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 15,
+          "name": "Off-road information",
+          "file_offset": "0x020",
+          "syscnf_offset": "0x011",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 16,
+          "name": "half-shut warning information",
+          "file_offset": "0x021",
+          "syscnf_offset": "0x012",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 17,
+          "name": "Vehicle configuration",
+          "file_offset": "0x022",
+          "syscnf_offset": "0x013",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 18,
+          "name": "Display for clock",
+          "file_offset": "0x023",
+          "syscnf_offset": "0x014",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 19,
+          "name": "Anti-theft",
+          "file_offset": "0x024",
+          "syscnf_offset": "0x015",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 20,
+          "name": "HEV",
+          "file_offset": "0x025",
+          "syscnf_offset": "0x016",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 21,
+          "name": "Driving type(HEV)",
+          "file_offset": "0x026",
+          "syscnf_offset": "0x017",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 22,
+          "name": "Judgment for D-OP",
+          "file_offset": "0x027",
+          "syscnf_offset": "0x018",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 23,
+          "name": "VoiceRecognition",
+          "file_offset": "0x028",
+          "syscnf_offset": "0x019",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 24,
+          "name": "Roof interlock",
+          "file_offset": "0x029",
+          "syscnf_offset": "0x01a",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 25,
+          "name": "CAN With or Without",
+          "file_offset": "0x02a",
+          "syscnf_offset": "0x01c",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 26,
+          "name": "AUX kind",
+          "file_offset": "0x02b",
+          "syscnf_offset": "0x01e",
+          "size_bytes": 2
+        },
+        {
+          "data_id": 27,
+          "name": "Camera system",
+          "file_offset": "0x037",
+          "syscnf_offset": "0x020",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 28,
+          "name": "With or without anticipatory line",
+          "file_offset": "0x038",
+          "syscnf_offset": "0x021",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 29,
+          "name": "anticipatory line,Steering gear ratio",
+          "file_offset": "0x039",
+          "syscnf_offset": "0x022",
+          "size_bytes": 84
+        },
+        {
+          "data_id": 30,
+          "name": "Parameter of lens",
+          "file_offset": "0x08d",
+          "syscnf_offset": "0x076",
+          "size_bytes": 400
+        },
+        {
+          "data_id": 31,
+          "name": "Output information",
+          "file_offset": "0x21d",
+          "syscnf_offset": "0x206",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 32,
+          "name": "Antenna information",
+          "file_offset": "0x21e",
+          "syscnf_offset": "0x207",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 33,
+          "name": "Antenna information2",
+          "file_offset": "0x21f",
+          "syscnf_offset": "0x208",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 34,
+          "name": "2EQ",
+          "file_offset": "0x220",
+          "syscnf_offset": "0x209",
+          "size_bytes": 1
+        },
+        {
+          "data_id": 35,
+          "name": "Parameter of EQ",
+          "file_offset": "0x221",
+          "syscnf_offset": "0x20a",
+          "size_bytes": 896
+        },
+        {
+          "data_id": 36,
+          "name": "Parameter of hands free",
+          "file_offset": "0x5a1",
+          "syscnf_offset": "0x58a",
+          "size_bytes": 550
+        },
+        {
+          "data_id": 37,
+          "name": "Parts number",
+          "file_offset": "0x7c7",
+          "syscnf_offset": "0x7b0",
+          "size_bytes": 5
+        }
+      ]
+    },
+    "block_id_names": {
+      "0": "Vehicle Information",
+      "1": "Camera",
+      "2": "Audio",
+      "3": "Hands Free",
+      "4": "Parts Number"
+    }
+  },
+  "decoded_conf08_files": {
+    "CONF08_M3H.BIN": {
+      "size_bytes": 2000,
+      "sha256": "11766cae3f3711cb0e9114b438740435aca63e821df7af24ba67e1250374e5a4",
+      "header_ascii": "CONF08_M3H_6",
+      "header_hex": "434f4e4630385f4d33485f3600000000",
+      "checksum": {
+        "computed_checksum": "0x365ceead",
+        "stored_checksum": "0x365ceead",
+        "valid": true
+      },
+      "reserved_gap_all_zero": true,
+      "transformed_syscnf_sha256": "10181517db9a767e1c20147f0803a371cb2d25264d466cdc7437b78ca97a537b",
+      "items": {
+        "0": {
+          "data_id": 0,
+          "name": "Vehicle-body shape",
+          "syscnf_offset": "0x000",
+          "size_bytes": 1,
+          "value_hex": "0xff",
+          "value_int": 255
+        },
+        "1": {
+          "data_id": 1,
+          "name": "Vehicle type",
+          "syscnf_offset": "0x002",
+          "size_bytes": 2,
+          "value_hex": "0xffff",
+          "value_int": 65535
+        },
+        "2": {
+          "data_id": 2,
+          "name": "CAN generation",
+          "syscnf_offset": "0x004",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "3": {
+          "data_id": 3,
+          "name": "destination",
+          "syscnf_offset": "0x005",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "4": {
+          "data_id": 4,
+          "name": "Steering SW",
+          "syscnf_offset": "0x006",
+          "size_bytes": 1,
+          "value_hex": "0x02",
+          "value_int": 2
+        },
+        "5": {
+          "data_id": 5,
+          "name": "Steering",
+          "syscnf_offset": "0x007",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "6": {
+          "data_id": 6,
+          "name": "Air conditioner",
+          "syscnf_offset": "0x008",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "7": {
+          "data_id": 7,
+          "name": "Air conditioner diagnosis",
+          "syscnf_offset": "0x009",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "8": {
+          "data_id": 8,
+          "name": "Background color",
+          "syscnf_offset": "0x00a",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "9": {
+          "data_id": 9,
+          "name": "Opening animation",
+          "syscnf_offset": "0x00b",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "10": {
+          "data_id": 10,
+          "name": "Drive information",
+          "syscnf_offset": "0x00c",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "11": {
+          "data_id": 11,
+          "name": "Fuel information",
+          "syscnf_offset": "0x00d",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "12": {
+          "data_id": 12,
+          "name": "Average fuel consumption",
+          "syscnf_offset": "0x00e",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "13": {
+          "data_id": 13,
+          "name": "TPMS information",
+          "syscnf_offset": "0x00f",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "14": {
+          "data_id": 14,
+          "name": "Maintenance information",
+          "syscnf_offset": "0x010",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "15": {
+          "data_id": 15,
+          "name": "Off-road information",
+          "syscnf_offset": "0x011",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "16": {
+          "data_id": 16,
+          "name": "half-shut warning information",
+          "syscnf_offset": "0x012",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "17": {
+          "data_id": 17,
+          "name": "Vehicle configuration",
+          "syscnf_offset": "0x013",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "18": {
+          "data_id": 18,
+          "name": "Display for clock",
+          "syscnf_offset": "0x014",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "19": {
+          "data_id": 19,
+          "name": "Anti-theft",
+          "syscnf_offset": "0x015",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "20": {
+          "data_id": 20,
+          "name": "HEV",
+          "syscnf_offset": "0x016",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "21": {
+          "data_id": 21,
+          "name": "Driving type(HEV)",
+          "syscnf_offset": "0x017",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "22": {
+          "data_id": 22,
+          "name": "Judgment for D-OP",
+          "syscnf_offset": "0x018",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "23": {
+          "data_id": 23,
+          "name": "VoiceRecognition",
+          "syscnf_offset": "0x019",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "24": {
+          "data_id": 24,
+          "name": "Roof interlock",
+          "syscnf_offset": "0x01a",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "25": {
+          "data_id": 25,
+          "name": "CAN With or Without",
+          "syscnf_offset": "0x01c",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "26": {
+          "data_id": 26,
+          "name": "AUX kind",
+          "syscnf_offset": "0x01e",
+          "size_bytes": 2,
+          "value_hex": "0x0002",
+          "value_int": 2
+        },
+        "27": {
+          "data_id": 27,
+          "name": "Camera system",
+          "syscnf_offset": "0x020",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "28": {
+          "data_id": 28,
+          "name": "With or without anticipatory line",
+          "syscnf_offset": "0x021",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "29": {
+          "data_id": 29,
+          "name": "anticipatory line,Steering gear ratio",
+          "syscnf_offset": "0x022",
+          "size_bytes": 84,
+          "sha256": "4fea5e6a3ec5f5474a26d858bc77b6d7bd3ab864ea02d988683fdc648602b248",
+          "non_zero_bytes": 0
+        },
+        "30": {
+          "data_id": 30,
+          "name": "Parameter of lens",
+          "syscnf_offset": "0x076",
+          "size_bytes": 400,
+          "sha256": "fb544d59e7cba0102c4726f333e8edff9fa5f92c45e00437c3cfc52f02193c53",
+          "non_zero_bytes": 89
+        },
+        "31": {
+          "data_id": 31,
+          "name": "Output information",
+          "syscnf_offset": "0x206",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "32": {
+          "data_id": 32,
+          "name": "Antenna information",
+          "syscnf_offset": "0x207",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "33": {
+          "data_id": 33,
+          "name": "Antenna information2",
+          "syscnf_offset": "0x208",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "34": {
+          "data_id": 34,
+          "name": "2EQ",
+          "syscnf_offset": "0x209",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "35": {
+          "data_id": 35,
+          "name": "Parameter of EQ",
+          "syscnf_offset": "0x20a",
+          "size_bytes": 896,
+          "sha256": "d54f02b97ed5bc2a642756268b41d4b8f7a077e73224e1580d22436834a14db5",
+          "non_zero_bytes": 0
+        },
+        "36": {
+          "data_id": 36,
+          "name": "Parameter of hands free",
+          "syscnf_offset": "0x58a",
+          "size_bytes": 550,
+          "sha256": "ac500bdb7f05c438918c86b74327bebd440b3ae548c70a2bbee1b4cba4e0cb70",
+          "non_zero_bytes": 377,
+          "zlib_embedded": {
+            "declared_compressed_bytes": 377,
+            "decompressed_bytes": 556,
+            "decompressed_sha256": "c573282634c0672163fe112066a93488e83f5569d3259060765ed3bcd796a553",
+            "trailing_padding_all_zero": true
+          }
+        },
+        "37": {
+          "data_id": 37,
+          "name": "Parts number",
+          "syscnf_offset": "0x7b0",
+          "size_bytes": 5,
+          "value_hex": "0000000000"
+        }
+      }
+    },
+    "CONF08_N2DIN.BIN": {
+      "size_bytes": 2000,
+      "sha256": "e37aa2f4dee28316870873fb36da2fb9c9b42c05ac99c02815ddfb059f64fa2c",
+      "header_ascii": "CONF08_N2DIN11  ",
+      "header_hex": "434f4e4630385f4e3244494e31312020",
+      "checksum": {
+        "computed_checksum": "0x7638a651",
+        "stored_checksum": "0x7638a651",
+        "valid": true
+      },
+      "reserved_gap_all_zero": true,
+      "transformed_syscnf_sha256": "b8f7f9123a8404f57353c79af8e31b93069f72b8f2b3166b0522758409c969b3",
+      "items": {
+        "0": {
+          "data_id": 0,
+          "name": "Vehicle-body shape",
+          "syscnf_offset": "0x000",
+          "size_bytes": 1,
+          "value_hex": "0xff",
+          "value_int": 255
+        },
+        "1": {
+          "data_id": 1,
+          "name": "Vehicle type",
+          "syscnf_offset": "0x002",
+          "size_bytes": 2,
+          "value_hex": "0xffff",
+          "value_int": 65535
+        },
+        "2": {
+          "data_id": 2,
+          "name": "CAN generation",
+          "syscnf_offset": "0x004",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "3": {
+          "data_id": 3,
+          "name": "destination",
+          "syscnf_offset": "0x005",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "4": {
+          "data_id": 4,
+          "name": "Steering SW",
+          "syscnf_offset": "0x006",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "5": {
+          "data_id": 5,
+          "name": "Steering",
+          "syscnf_offset": "0x007",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "6": {
+          "data_id": 6,
+          "name": "Air conditioner",
+          "syscnf_offset": "0x008",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "7": {
+          "data_id": 7,
+          "name": "Air conditioner diagnosis",
+          "syscnf_offset": "0x009",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "8": {
+          "data_id": 8,
+          "name": "Background color",
+          "syscnf_offset": "0x00a",
+          "size_bytes": 1,
+          "value_hex": "0x03",
+          "value_int": 3
+        },
+        "9": {
+          "data_id": 9,
+          "name": "Opening animation",
+          "syscnf_offset": "0x00b",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "10": {
+          "data_id": 10,
+          "name": "Drive information",
+          "syscnf_offset": "0x00c",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "11": {
+          "data_id": 11,
+          "name": "Fuel information",
+          "syscnf_offset": "0x00d",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "12": {
+          "data_id": 12,
+          "name": "Average fuel consumption",
+          "syscnf_offset": "0x00e",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "13": {
+          "data_id": 13,
+          "name": "TPMS information",
+          "syscnf_offset": "0x00f",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "14": {
+          "data_id": 14,
+          "name": "Maintenance information",
+          "syscnf_offset": "0x010",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "15": {
+          "data_id": 15,
+          "name": "Off-road information",
+          "syscnf_offset": "0x011",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "16": {
+          "data_id": 16,
+          "name": "half-shut warning information",
+          "syscnf_offset": "0x012",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "17": {
+          "data_id": 17,
+          "name": "Vehicle configuration",
+          "syscnf_offset": "0x013",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "18": {
+          "data_id": 18,
+          "name": "Display for clock",
+          "syscnf_offset": "0x014",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "19": {
+          "data_id": 19,
+          "name": "Anti-theft",
+          "syscnf_offset": "0x015",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "20": {
+          "data_id": 20,
+          "name": "HEV",
+          "syscnf_offset": "0x016",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "21": {
+          "data_id": 21,
+          "name": "Driving type(HEV)",
+          "syscnf_offset": "0x017",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "22": {
+          "data_id": 22,
+          "name": "Judgment for D-OP",
+          "syscnf_offset": "0x018",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "23": {
+          "data_id": 23,
+          "name": "VoiceRecognition",
+          "syscnf_offset": "0x019",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "24": {
+          "data_id": 24,
+          "name": "Roof interlock",
+          "syscnf_offset": "0x01a",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "25": {
+          "data_id": 25,
+          "name": "CAN With or Without",
+          "syscnf_offset": "0x01c",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "26": {
+          "data_id": 26,
+          "name": "AUX kind",
+          "syscnf_offset": "0x01e",
+          "size_bytes": 2,
+          "value_hex": "0x0000",
+          "value_int": 0
+        },
+        "27": {
+          "data_id": 27,
+          "name": "Camera system",
+          "syscnf_offset": "0x020",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "28": {
+          "data_id": 28,
+          "name": "With or without anticipatory line",
+          "syscnf_offset": "0x021",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "29": {
+          "data_id": 29,
+          "name": "anticipatory line,Steering gear ratio",
+          "syscnf_offset": "0x022",
+          "size_bytes": 84,
+          "sha256": "4fea5e6a3ec5f5474a26d858bc77b6d7bd3ab864ea02d988683fdc648602b248",
+          "non_zero_bytes": 0
+        },
+        "30": {
+          "data_id": 30,
+          "name": "Parameter of lens",
+          "syscnf_offset": "0x076",
+          "size_bytes": 400,
+          "sha256": "fb544d59e7cba0102c4726f333e8edff9fa5f92c45e00437c3cfc52f02193c53",
+          "non_zero_bytes": 89
+        },
+        "31": {
+          "data_id": 31,
+          "name": "Output information",
+          "syscnf_offset": "0x206",
+          "size_bytes": 1,
+          "value_hex": "0x02",
+          "value_int": 2
+        },
+        "32": {
+          "data_id": 32,
+          "name": "Antenna information",
+          "syscnf_offset": "0x207",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "33": {
+          "data_id": 33,
+          "name": "Antenna information2",
+          "syscnf_offset": "0x208",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "34": {
+          "data_id": 34,
+          "name": "2EQ",
+          "syscnf_offset": "0x209",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "35": {
+          "data_id": 35,
+          "name": "Parameter of EQ",
+          "syscnf_offset": "0x20a",
+          "size_bytes": 896,
+          "sha256": "1034502cd553d98dbac0da1d5fb4147996e41d1a54b8cc6119aea4225a50d9d8",
+          "non_zero_bytes": 288
+        },
+        "36": {
+          "data_id": 36,
+          "name": "Parameter of hands free",
+          "syscnf_offset": "0x58a",
+          "size_bytes": 550,
+          "sha256": "f1b3997ce445cb4bf3caa723f817a1dbe556f1939af6e372b4688765a1bd09d0",
+          "non_zero_bytes": 376,
+          "zlib_embedded": {
+            "declared_compressed_bytes": 376,
+            "decompressed_bytes": 556,
+            "decompressed_sha256": "c4ce2ad37824e3435c29bdc51a17eeb4356801be46f8071b82b38bbbe227b9a1",
+            "trailing_padding_all_zero": true
+          }
+        },
+        "37": {
+          "data_id": 37,
+          "name": "Parts number",
+          "syscnf_offset": "0x7b0",
+          "size_bytes": 5,
+          "value_hex": "0000000000"
+        }
+      }
+    },
+    "CONF08_PREMIUM.BIN": {
+      "size_bytes": 2000,
+      "sha256": "075c6b2cc50980cfe5118b18848618380a7616b797dfede1ab125650f892f74a",
+      "header_ascii": "CONF08_PREIMUM_6",
+      "header_hex": "434f4e4630385f505245494d554d5f36",
+      "checksum": {
+        "computed_checksum": "0x385ceead",
+        "stored_checksum": "0x385ceead",
+        "valid": true
+      },
+      "reserved_gap_all_zero": true,
+      "transformed_syscnf_sha256": "84e9d26ca10da3ee9295cd533c1a79745ea8f970c6b092cc932584ddb615892a",
+      "items": {
+        "0": {
+          "data_id": 0,
+          "name": "Vehicle-body shape",
+          "syscnf_offset": "0x000",
+          "size_bytes": 1,
+          "value_hex": "0xff",
+          "value_int": 255
+        },
+        "1": {
+          "data_id": 1,
+          "name": "Vehicle type",
+          "syscnf_offset": "0x002",
+          "size_bytes": 2,
+          "value_hex": "0xffff",
+          "value_int": 65535
+        },
+        "2": {
+          "data_id": 2,
+          "name": "CAN generation",
+          "syscnf_offset": "0x004",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "3": {
+          "data_id": 3,
+          "name": "destination",
+          "syscnf_offset": "0x005",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "4": {
+          "data_id": 4,
+          "name": "Steering SW",
+          "syscnf_offset": "0x006",
+          "size_bytes": 1,
+          "value_hex": "0x02",
+          "value_int": 2
+        },
+        "5": {
+          "data_id": 5,
+          "name": "Steering",
+          "syscnf_offset": "0x007",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "6": {
+          "data_id": 6,
+          "name": "Air conditioner",
+          "syscnf_offset": "0x008",
+          "size_bytes": 1,
+          "value_hex": "0x02",
+          "value_int": 2
+        },
+        "7": {
+          "data_id": 7,
+          "name": "Air conditioner diagnosis",
+          "syscnf_offset": "0x009",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "8": {
+          "data_id": 8,
+          "name": "Background color",
+          "syscnf_offset": "0x00a",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "9": {
+          "data_id": 9,
+          "name": "Opening animation",
+          "syscnf_offset": "0x00b",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "10": {
+          "data_id": 10,
+          "name": "Drive information",
+          "syscnf_offset": "0x00c",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "11": {
+          "data_id": 11,
+          "name": "Fuel information",
+          "syscnf_offset": "0x00d",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "12": {
+          "data_id": 12,
+          "name": "Average fuel consumption",
+          "syscnf_offset": "0x00e",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "13": {
+          "data_id": 13,
+          "name": "TPMS information",
+          "syscnf_offset": "0x00f",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "14": {
+          "data_id": 14,
+          "name": "Maintenance information",
+          "syscnf_offset": "0x010",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "15": {
+          "data_id": 15,
+          "name": "Off-road information",
+          "syscnf_offset": "0x011",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "16": {
+          "data_id": 16,
+          "name": "half-shut warning information",
+          "syscnf_offset": "0x012",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "17": {
+          "data_id": 17,
+          "name": "Vehicle configuration",
+          "syscnf_offset": "0x013",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "18": {
+          "data_id": 18,
+          "name": "Display for clock",
+          "syscnf_offset": "0x014",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "19": {
+          "data_id": 19,
+          "name": "Anti-theft",
+          "syscnf_offset": "0x015",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "20": {
+          "data_id": 20,
+          "name": "HEV",
+          "syscnf_offset": "0x016",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "21": {
+          "data_id": 21,
+          "name": "Driving type(HEV)",
+          "syscnf_offset": "0x017",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "22": {
+          "data_id": 22,
+          "name": "Judgment for D-OP",
+          "syscnf_offset": "0x018",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "23": {
+          "data_id": 23,
+          "name": "VoiceRecognition",
+          "syscnf_offset": "0x019",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "24": {
+          "data_id": 24,
+          "name": "Roof interlock",
+          "syscnf_offset": "0x01a",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "25": {
+          "data_id": 25,
+          "name": "CAN With or Without",
+          "syscnf_offset": "0x01c",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "26": {
+          "data_id": 26,
+          "name": "AUX kind",
+          "syscnf_offset": "0x01e",
+          "size_bytes": 2,
+          "value_hex": "0x0002",
+          "value_int": 2
+        },
+        "27": {
+          "data_id": 27,
+          "name": "Camera system",
+          "syscnf_offset": "0x020",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "28": {
+          "data_id": 28,
+          "name": "With or without anticipatory line",
+          "syscnf_offset": "0x021",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "29": {
+          "data_id": 29,
+          "name": "anticipatory line,Steering gear ratio",
+          "syscnf_offset": "0x022",
+          "size_bytes": 84,
+          "sha256": "4fea5e6a3ec5f5474a26d858bc77b6d7bd3ab864ea02d988683fdc648602b248",
+          "non_zero_bytes": 0
+        },
+        "30": {
+          "data_id": 30,
+          "name": "Parameter of lens",
+          "syscnf_offset": "0x076",
+          "size_bytes": 400,
+          "sha256": "fb544d59e7cba0102c4726f333e8edff9fa5f92c45e00437c3cfc52f02193c53",
+          "non_zero_bytes": 89
+        },
+        "31": {
+          "data_id": 31,
+          "name": "Output information",
+          "syscnf_offset": "0x206",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "32": {
+          "data_id": 32,
+          "name": "Antenna information",
+          "syscnf_offset": "0x207",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "33": {
+          "data_id": 33,
+          "name": "Antenna information2",
+          "syscnf_offset": "0x208",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "34": {
+          "data_id": 34,
+          "name": "2EQ",
+          "syscnf_offset": "0x209",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "35": {
+          "data_id": 35,
+          "name": "Parameter of EQ",
+          "syscnf_offset": "0x20a",
+          "size_bytes": 896,
+          "sha256": "d54f02b97ed5bc2a642756268b41d4b8f7a077e73224e1580d22436834a14db5",
+          "non_zero_bytes": 0
+        },
+        "36": {
+          "data_id": 36,
+          "name": "Parameter of hands free",
+          "syscnf_offset": "0x58a",
+          "size_bytes": 550,
+          "sha256": "ac500bdb7f05c438918c86b74327bebd440b3ae548c70a2bbee1b4cba4e0cb70",
+          "non_zero_bytes": 377,
+          "zlib_embedded": {
+            "declared_compressed_bytes": 377,
+            "decompressed_bytes": 556,
+            "decompressed_sha256": "c573282634c0672163fe112066a93488e83f5569d3259060765ed3bcd796a553",
+            "trailing_padding_all_zero": true
+          }
+        },
+        "37": {
+          "data_id": 37,
+          "name": "Parts number",
+          "syscnf_offset": "0x7b0",
+          "size_bytes": 5,
+          "value_hex": "0000000000"
+        }
+      }
+    },
+    "CONF08_W2DIND.BIN": {
+      "size_bytes": 2000,
+      "sha256": "ae186223e4024af5674ff9b573b61e3a4a24c99ea20f99eb7d5d398c2611318f",
+      "header_ascii": "CONF08_W2DIND14",
+      "header_hex": "434f4e4630385f573244494e44313400",
+      "checksum": {
+        "computed_checksum": "0x7638a651",
+        "stored_checksum": "0x7638a651",
+        "valid": true
+      },
+      "reserved_gap_all_zero": true,
+      "transformed_syscnf_sha256": "b8f7f9123a8404f57353c79af8e31b93069f72b8f2b3166b0522758409c969b3",
+      "items": {
+        "0": {
+          "data_id": 0,
+          "name": "Vehicle-body shape",
+          "syscnf_offset": "0x000",
+          "size_bytes": 1,
+          "value_hex": "0xff",
+          "value_int": 255
+        },
+        "1": {
+          "data_id": 1,
+          "name": "Vehicle type",
+          "syscnf_offset": "0x002",
+          "size_bytes": 2,
+          "value_hex": "0xffff",
+          "value_int": 65535
+        },
+        "2": {
+          "data_id": 2,
+          "name": "CAN generation",
+          "syscnf_offset": "0x004",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "3": {
+          "data_id": 3,
+          "name": "destination",
+          "syscnf_offset": "0x005",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "4": {
+          "data_id": 4,
+          "name": "Steering SW",
+          "syscnf_offset": "0x006",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "5": {
+          "data_id": 5,
+          "name": "Steering",
+          "syscnf_offset": "0x007",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "6": {
+          "data_id": 6,
+          "name": "Air conditioner",
+          "syscnf_offset": "0x008",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "7": {
+          "data_id": 7,
+          "name": "Air conditioner diagnosis",
+          "syscnf_offset": "0x009",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "8": {
+          "data_id": 8,
+          "name": "Background color",
+          "syscnf_offset": "0x00a",
+          "size_bytes": 1,
+          "value_hex": "0x03",
+          "value_int": 3
+        },
+        "9": {
+          "data_id": 9,
+          "name": "Opening animation",
+          "syscnf_offset": "0x00b",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "10": {
+          "data_id": 10,
+          "name": "Drive information",
+          "syscnf_offset": "0x00c",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "11": {
+          "data_id": 11,
+          "name": "Fuel information",
+          "syscnf_offset": "0x00d",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "12": {
+          "data_id": 12,
+          "name": "Average fuel consumption",
+          "syscnf_offset": "0x00e",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "13": {
+          "data_id": 13,
+          "name": "TPMS information",
+          "syscnf_offset": "0x00f",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "14": {
+          "data_id": 14,
+          "name": "Maintenance information",
+          "syscnf_offset": "0x010",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "15": {
+          "data_id": 15,
+          "name": "Off-road information",
+          "syscnf_offset": "0x011",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "16": {
+          "data_id": 16,
+          "name": "half-shut warning information",
+          "syscnf_offset": "0x012",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "17": {
+          "data_id": 17,
+          "name": "Vehicle configuration",
+          "syscnf_offset": "0x013",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "18": {
+          "data_id": 18,
+          "name": "Display for clock",
+          "syscnf_offset": "0x014",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "19": {
+          "data_id": 19,
+          "name": "Anti-theft",
+          "syscnf_offset": "0x015",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "20": {
+          "data_id": 20,
+          "name": "HEV",
+          "syscnf_offset": "0x016",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "21": {
+          "data_id": 21,
+          "name": "Driving type(HEV)",
+          "syscnf_offset": "0x017",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "22": {
+          "data_id": 22,
+          "name": "Judgment for D-OP",
+          "syscnf_offset": "0x018",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "23": {
+          "data_id": 23,
+          "name": "VoiceRecognition",
+          "syscnf_offset": "0x019",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "24": {
+          "data_id": 24,
+          "name": "Roof interlock",
+          "syscnf_offset": "0x01a",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "25": {
+          "data_id": 25,
+          "name": "CAN With or Without",
+          "syscnf_offset": "0x01c",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "26": {
+          "data_id": 26,
+          "name": "AUX kind",
+          "syscnf_offset": "0x01e",
+          "size_bytes": 2,
+          "value_hex": "0x0000",
+          "value_int": 0
+        },
+        "27": {
+          "data_id": 27,
+          "name": "Camera system",
+          "syscnf_offset": "0x020",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "28": {
+          "data_id": 28,
+          "name": "With or without anticipatory line",
+          "syscnf_offset": "0x021",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "29": {
+          "data_id": 29,
+          "name": "anticipatory line,Steering gear ratio",
+          "syscnf_offset": "0x022",
+          "size_bytes": 84,
+          "sha256": "4fea5e6a3ec5f5474a26d858bc77b6d7bd3ab864ea02d988683fdc648602b248",
+          "non_zero_bytes": 0
+        },
+        "30": {
+          "data_id": 30,
+          "name": "Parameter of lens",
+          "syscnf_offset": "0x076",
+          "size_bytes": 400,
+          "sha256": "fb544d59e7cba0102c4726f333e8edff9fa5f92c45e00437c3cfc52f02193c53",
+          "non_zero_bytes": 89
+        },
+        "31": {
+          "data_id": 31,
+          "name": "Output information",
+          "syscnf_offset": "0x206",
+          "size_bytes": 1,
+          "value_hex": "0x02",
+          "value_int": 2
+        },
+        "32": {
+          "data_id": 32,
+          "name": "Antenna information",
+          "syscnf_offset": "0x207",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "33": {
+          "data_id": 33,
+          "name": "Antenna information2",
+          "syscnf_offset": "0x208",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "34": {
+          "data_id": 34,
+          "name": "2EQ",
+          "syscnf_offset": "0x209",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "35": {
+          "data_id": 35,
+          "name": "Parameter of EQ",
+          "syscnf_offset": "0x20a",
+          "size_bytes": 896,
+          "sha256": "1034502cd553d98dbac0da1d5fb4147996e41d1a54b8cc6119aea4225a50d9d8",
+          "non_zero_bytes": 288
+        },
+        "36": {
+          "data_id": 36,
+          "name": "Parameter of hands free",
+          "syscnf_offset": "0x58a",
+          "size_bytes": 550,
+          "sha256": "f1b3997ce445cb4bf3caa723f817a1dbe556f1939af6e372b4688765a1bd09d0",
+          "non_zero_bytes": 376,
+          "zlib_embedded": {
+            "declared_compressed_bytes": 376,
+            "decompressed_bytes": 556,
+            "decompressed_sha256": "c4ce2ad37824e3435c29bdc51a17eeb4356801be46f8071b82b38bbbe227b9a1",
+            "trailing_padding_all_zero": true
+          }
+        },
+        "37": {
+          "data_id": 37,
+          "name": "Parts number",
+          "syscnf_offset": "0x7b0",
+          "size_bytes": 5,
+          "value_hex": "0000000000"
+        }
+      }
+    },
+    "CONF08_W2DINM.BIN": {
+      "size_bytes": 2000,
+      "sha256": "ca291494f055b9f14f0b09d955c5517cee9b4d9120d3727a982c23721a4de4c8",
+      "header_ascii": "CONF08_W2DINM_6",
+      "header_hex": "434f4e4630385f573244494e4d5f3600",
+      "checksum": {
+        "computed_checksum": "0x0a6af554",
+        "stored_checksum": "0x0a6af554",
+        "valid": true
+      },
+      "reserved_gap_all_zero": true,
+      "transformed_syscnf_sha256": "f42c34dd4d8817d85c4ac03bc4a8d99ab7445703dcbc3d48de2ed81b2fa329e0",
+      "items": {
+        "0": {
+          "data_id": 0,
+          "name": "Vehicle-body shape",
+          "syscnf_offset": "0x000",
+          "size_bytes": 1,
+          "value_hex": "0xff",
+          "value_int": 255
+        },
+        "1": {
+          "data_id": 1,
+          "name": "Vehicle type",
+          "syscnf_offset": "0x002",
+          "size_bytes": 2,
+          "value_hex": "0xffff",
+          "value_int": 65535
+        },
+        "2": {
+          "data_id": 2,
+          "name": "CAN generation",
+          "syscnf_offset": "0x004",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "3": {
+          "data_id": 3,
+          "name": "destination",
+          "syscnf_offset": "0x005",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "4": {
+          "data_id": 4,
+          "name": "Steering SW",
+          "syscnf_offset": "0x006",
+          "size_bytes": 1,
+          "value_hex": "0x02",
+          "value_int": 2
+        },
+        "5": {
+          "data_id": 5,
+          "name": "Steering",
+          "syscnf_offset": "0x007",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "6": {
+          "data_id": 6,
+          "name": "Air conditioner",
+          "syscnf_offset": "0x008",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "7": {
+          "data_id": 7,
+          "name": "Air conditioner diagnosis",
+          "syscnf_offset": "0x009",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "8": {
+          "data_id": 8,
+          "name": "Background color",
+          "syscnf_offset": "0x00a",
+          "size_bytes": 1,
+          "value_hex": "0x02",
+          "value_int": 2
+        },
+        "9": {
+          "data_id": 9,
+          "name": "Opening animation",
+          "syscnf_offset": "0x00b",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "10": {
+          "data_id": 10,
+          "name": "Drive information",
+          "syscnf_offset": "0x00c",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "11": {
+          "data_id": 11,
+          "name": "Fuel information",
+          "syscnf_offset": "0x00d",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "12": {
+          "data_id": 12,
+          "name": "Average fuel consumption",
+          "syscnf_offset": "0x00e",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "13": {
+          "data_id": 13,
+          "name": "TPMS information",
+          "syscnf_offset": "0x00f",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "14": {
+          "data_id": 14,
+          "name": "Maintenance information",
+          "syscnf_offset": "0x010",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "15": {
+          "data_id": 15,
+          "name": "Off-road information",
+          "syscnf_offset": "0x011",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "16": {
+          "data_id": 16,
+          "name": "half-shut warning information",
+          "syscnf_offset": "0x012",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "17": {
+          "data_id": 17,
+          "name": "Vehicle configuration",
+          "syscnf_offset": "0x013",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "18": {
+          "data_id": 18,
+          "name": "Display for clock",
+          "syscnf_offset": "0x014",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "19": {
+          "data_id": 19,
+          "name": "Anti-theft",
+          "syscnf_offset": "0x015",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "20": {
+          "data_id": 20,
+          "name": "HEV",
+          "syscnf_offset": "0x016",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "21": {
+          "data_id": 21,
+          "name": "Driving type(HEV)",
+          "syscnf_offset": "0x017",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "22": {
+          "data_id": 22,
+          "name": "Judgment for D-OP",
+          "syscnf_offset": "0x018",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "23": {
+          "data_id": 23,
+          "name": "VoiceRecognition",
+          "syscnf_offset": "0x019",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "24": {
+          "data_id": 24,
+          "name": "Roof interlock",
+          "syscnf_offset": "0x01a",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "25": {
+          "data_id": 25,
+          "name": "CAN With or Without",
+          "syscnf_offset": "0x01c",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "26": {
+          "data_id": 26,
+          "name": "AUX kind",
+          "syscnf_offset": "0x01e",
+          "size_bytes": 2,
+          "value_hex": "0x0002",
+          "value_int": 2
+        },
+        "27": {
+          "data_id": 27,
+          "name": "Camera system",
+          "syscnf_offset": "0x020",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "28": {
+          "data_id": 28,
+          "name": "With or without anticipatory line",
+          "syscnf_offset": "0x021",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "29": {
+          "data_id": 29,
+          "name": "anticipatory line,Steering gear ratio",
+          "syscnf_offset": "0x022",
+          "size_bytes": 84,
+          "sha256": "4fea5e6a3ec5f5474a26d858bc77b6d7bd3ab864ea02d988683fdc648602b248",
+          "non_zero_bytes": 0
+        },
+        "30": {
+          "data_id": 30,
+          "name": "Parameter of lens",
+          "syscnf_offset": "0x076",
+          "size_bytes": 400,
+          "sha256": "fb544d59e7cba0102c4726f333e8edff9fa5f92c45e00437c3cfc52f02193c53",
+          "non_zero_bytes": 89
+        },
+        "31": {
+          "data_id": 31,
+          "name": "Output information",
+          "syscnf_offset": "0x206",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "32": {
+          "data_id": 32,
+          "name": "Antenna information",
+          "syscnf_offset": "0x207",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "33": {
+          "data_id": 33,
+          "name": "Antenna information2",
+          "syscnf_offset": "0x208",
+          "size_bytes": 1,
+          "value_hex": "0x01",
+          "value_int": 1
+        },
+        "34": {
+          "data_id": 34,
+          "name": "2EQ",
+          "syscnf_offset": "0x209",
+          "size_bytes": 1,
+          "value_hex": "0x00",
+          "value_int": 0
+        },
+        "35": {
+          "data_id": 35,
+          "name": "Parameter of EQ",
+          "syscnf_offset": "0x20a",
+          "size_bytes": 896,
+          "sha256": "d54f02b97ed5bc2a642756268b41d4b8f7a077e73224e1580d22436834a14db5",
+          "non_zero_bytes": 0
+        },
+        "36": {
+          "data_id": 36,
+          "name": "Parameter of hands free",
+          "syscnf_offset": "0x58a",
+          "size_bytes": 550,
+          "sha256": "f1b3997ce445cb4bf3caa723f817a1dbe556f1939af6e372b4688765a1bd09d0",
+          "non_zero_bytes": 376,
+          "zlib_embedded": {
+            "declared_compressed_bytes": 376,
+            "decompressed_bytes": 556,
+            "decompressed_sha256": "c4ce2ad37824e3435c29bdc51a17eeb4356801be46f8071b82b38bbbe227b9a1",
+            "trailing_padding_all_zero": true
+          }
+        },
+        "37": {
+          "data_id": 37,
+          "name": "Parts number",
+          "syscnf_offset": "0x7b0",
+          "size_bytes": 5,
+          "value_hex": "0000000000"
+        }
+      }
+    }
+  },
+  "cross_file_findings": {
+    "all_five_checksums_valid": true,
+    "all_five_reserved_gaps_zero": true,
+    "all_five_vehicle_type_unset_0xffff": true,
+    "all_five_destination_jp_0x00": true,
+    "all_five_hev_type_0x00": true,
+    "n2din_and_w2dind_payload_byte_identical": true,
+    "m3h_vs_premium_payload_diffs": [
+      {
+        "file_offset": "0x017",
+        "m3h": "0x00",
+        "premium": "0x02"
+      }
+    ],
+    "all_five_lens_param_identical": true,
+    "all_five_handsfree_zlib_decompressed_556_bytes": true,
+    "differing_data_ids": [
+      4,
+      5,
+      6,
+      8,
+      9,
+      22,
+      25,
+      26,
+      31,
+      32,
+      35,
+      36
+    ]
+  },
+  "safety": {
+    "source_images_modified": false,
+    "configuration_written": false
+  }
+}

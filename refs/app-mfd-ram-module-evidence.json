@@ -1,0 +1,1026 @@
+{
+  "schema_version": 3,
+  "status": "assembled fixed-RAM stage-0 fixture with complete Ghidra p-code coverage; stage 1 is verified separately; no target execution proof; not approved for deployment",
+  "input": {
+    "path": "X2J/APP/APP.BIN",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+    "mapping_base_address": "0x08002000",
+    "trailing_checksum": {
+      "file_offset": "0x021cd3d0",
+      "stored_word": "0x74607109",
+      "validation_value": "0x00000000"
+    }
+  },
+  "reviewed_regions": [
+    {
+      "id": "graphics_cache_call_precedent",
+      "address": "0x0803b14c",
+      "file_offset": "0x0003914c",
+      "size_bytes": 194,
+      "sha256": "be297f9483d06e26008179126a44a85138d3ab4ddfe5ea1ffa10cf39cb426037"
+    },
+    {
+      "id": "cache_flush_dispatch_wrapper",
+      "address": "0x0933a300",
+      "file_offset": "0x01338300",
+      "size_bytes": 32,
+      "sha256": "e66600124c459488284213bfe841373b640a3dd1352d438f2508d6e3d862e859"
+    },
+    {
+      "id": "cache_invalidate_dispatch_wrapper",
+      "address": "0x0933a340",
+      "file_offset": "0x01338340",
+      "size_bytes": 32,
+      "sha256": "c5114104062b519431ff3b428bdf8fa162e66a91572d05f0a446eba5ce9202c2"
+    },
+    {
+      "id": "cache_dispatch_initialization",
+      "address": "0x092e1fc0",
+      "file_offset": "0x012dffc0",
+      "size_bytes": 534,
+      "sha256": "3d6d19c315790f6c974fd933e13b17ec32d539b349e906d64d80dd11458adec5"
+    },
+    {
+      "id": "combined_cache_sync",
+      "address": "0x092e2e40",
+      "file_offset": "0x012e0e40",
+      "size_bytes": 64,
+      "sha256": "f2e18ce36b4bbfa2745a8ddc8cad801c7146730e17fac7967aff3ea5ca9d4efb"
+    },
+    {
+      "id": "dynamic_word_write_and_sync",
+      "address": "0x092e58c0",
+      "file_offset": "0x012e38c0",
+      "size_bytes": 236,
+      "sha256": "45cc236be6c67439e18289f88557e95031955a6a4c6de47374a5f1e5e2c1209b"
+    },
+    {
+      "id": "millisecond_task_delay",
+      "address": "0x08209d50",
+      "file_offset": "0x00207d50",
+      "size_bytes": 26,
+      "sha256": "3a1a9a506c7a437ed5b4bcabfac7272105321ca06092d5864dd205fb9e75707b"
+    },
+    {
+      "id": "osm_malloc",
+      "address": "0x08209608",
+      "file_offset": "0x00207608",
+      "size_bytes": 88,
+      "sha256": "3be4df6b2c2bec48517b4b67a01bed46023bdcbe54146db45765756615f71a49"
+    },
+    {
+      "id": "osm_free",
+      "address": "0x082096bc",
+      "file_offset": "0x002076bc",
+      "size_bytes": 58,
+      "sha256": "3e602d504188c0f943684c46039eeccfd6a97a295280cc1faa1071dc62bdfe22"
+    },
+    {
+      "id": "usb_media_eligibility",
+      "address": "0x08f42cbc",
+      "file_offset": "0x00f40cbc",
+      "size_bytes": 112,
+      "sha256": "68dbed824822ba4b0dc062b2b1d9ecb5d7fcdfec4ac02da2821b9aa2e6266189"
+    },
+    {
+      "id": "app_file_open_wrapper",
+      "address": "0x0933f560",
+      "file_offset": "0x0133d560",
+      "size_bytes": 20,
+      "sha256": "fcadde8dbb631d341ccc9b06f6a6e9454c7709df812dcf93ec93c9d0465d3ea5"
+    },
+    {
+      "id": "app_file_close_wrapper",
+      "address": "0x0933f940",
+      "file_offset": "0x0133d940",
+      "size_bytes": 64,
+      "sha256": "15ead1dad9dd8dfba25df4d9d059652d3fe2e8ebfbf85c22b85811d1975dd807"
+    },
+    {
+      "id": "app_file_read_wrapper",
+      "address": "0x0933fa40",
+      "file_offset": "0x0133da40",
+      "size_bytes": 80,
+      "sha256": "2ab65cf6ae4255e7d31a752113171981cf9294d8036fb26041938290f31a7096"
+    },
+    {
+      "id": "stock_incremental_crc32",
+      "address": "0x0905d4e0",
+      "file_offset": "0x0105b4e0",
+      "size_bytes": 86,
+      "sha256": "73b6c8355e154604637bea7b6846ae6b1952ff7cf2fec4217b96ba15b0b10232"
+    }
+  ],
+  "reviewed_literals": [
+    {
+      "id": "cache_dispatch_table_from_initializer",
+      "address": "0x092e21cc",
+      "file_offset": "0x012e01cc",
+      "value": "0x0a1cd2dc",
+      "bytes": "dcd21c0a"
+    },
+    {
+      "id": "cache_flush_implementation",
+      "address": "0x092e21d8",
+      "file_offset": "0x012e01d8",
+      "value": "0x092e2560",
+      "bytes": "60252e09"
+    },
+    {
+      "id": "cache_invalidate_implementation",
+      "address": "0x092e21dc",
+      "file_offset": "0x012e01dc",
+      "value": "0x092e2ac0",
+      "bytes": "c02a2e09"
+    },
+    {
+      "id": "combined_cache_sync_implementation",
+      "address": "0x092e21e4",
+      "file_offset": "0x012e01e4",
+      "value": "0x092e2e40",
+      "bytes": "402e2e09"
+    },
+    {
+      "id": "cache_dispatch_table_from_sync",
+      "address": "0x092e2e80",
+      "file_offset": "0x012e0e80",
+      "value": "0x0a1cd2dc",
+      "bytes": "dcd21c0a"
+    },
+    {
+      "id": "cache_dispatch_table_from_writer",
+      "address": "0x092e59c8",
+      "file_offset": "0x012e39c8",
+      "value": "0x0a1cd2dc",
+      "bytes": "dcd21c0a"
+    },
+    {
+      "id": "graphics_cache_flush_wrapper",
+      "address": "0x0803b220",
+      "file_offset": "0x00039220",
+      "value": "0x0933a300",
+      "bytes": "00a33309"
+    },
+    {
+      "id": "graphics_cache_flush_error",
+      "address": "0x0803b224",
+      "file_offset": "0x00039224",
+      "value": "0x0937dce8",
+      "bytes": "e8dc3709"
+    },
+    {
+      "id": "graphics_cache_invalidate_wrapper",
+      "address": "0x0803b228",
+      "file_offset": "0x00039228",
+      "value": "0x0933a340",
+      "bytes": "40a33309"
+    },
+    {
+      "id": "graphics_cache_invalidate_error",
+      "address": "0x0803b22c",
+      "file_offset": "0x0003922c",
+      "value": "0x0937dd08",
+      "bytes": "08dd3709"
+    },
+    {
+      "id": "cache_flush_wrapper_dispatch",
+      "address": "0x0933a32c",
+      "file_offset": "0x0133832c",
+      "value": "0x0a1cd2dc",
+      "bytes": "dcd21c0a"
+    },
+    {
+      "id": "cache_invalidate_wrapper_dispatch",
+      "address": "0x0933a36c",
+      "file_offset": "0x0133836c",
+      "value": "0x0a1cd2dc",
+      "bytes": "dcd21c0a"
+    },
+    {
+      "id": "delay_milliseconds_to_ticks",
+      "address": "0x08209d6c",
+      "file_offset": "0x00207d6c",
+      "value": "0x092f3880",
+      "bytes": "80382f09"
+    },
+    {
+      "id": "delay_task_primitive",
+      "address": "0x08209d70",
+      "file_offset": "0x00207d70",
+      "value": "0x0936f580",
+      "bytes": "80f53609"
+    },
+    {
+      "id": "osm_malloc_partition_target",
+      "address": "0x08209664",
+      "file_offset": "0x00207664",
+      "value": "0x09342c80",
+      "bytes": "802c3409"
+    },
+    {
+      "id": "osm_free_partition_target",
+      "address": "0x08209704",
+      "file_offset": "0x00207704",
+      "value": "0x09342ca0",
+      "bytes": "a02c3409"
+    }
+  ],
+  "reviewed_instructions": [
+    {
+      "id": "cache_sync_load_flush_slot",
+      "address": "0x092e2e4e",
+      "file_offset": "0x012e0e4e",
+      "opcode": "0x5214",
+      "bytes": "1452",
+      "meaning": "load dispatch-table slot +0x10"
+    },
+    {
+      "id": "cache_sync_flush_selector",
+      "address": "0x092e2e5a",
+      "file_offset": "0x012e0e5a",
+      "opcode": "0xe401",
+      "bytes": "01e4",
+      "meaning": "set first argument to 1"
+    },
+    {
+      "id": "cache_sync_flush_address",
+      "address": "0x092e2e5c",
+      "file_offset": "0x012e0e5c",
+      "opcode": "0x6583",
+      "bytes": "8365",
+      "meaning": "forward address as second argument"
+    },
+    {
+      "id": "cache_sync_flush_call",
+      "address": "0x092e2e5e",
+      "file_offset": "0x012e0e5e",
+      "opcode": "0x420b",
+      "bytes": "0b42",
+      "meaning": "call dispatch-table slot +0x10"
+    },
+    {
+      "id": "cache_sync_load_invalidate_slot",
+      "address": "0x092e2e68",
+      "file_offset": "0x012e0e68",
+      "opcode": "0x51a5",
+      "bytes": "a551",
+      "meaning": "load dispatch-table slot +0x14"
+    },
+    {
+      "id": "cache_sync_invalidate_selector",
+      "address": "0x092e2e6a",
+      "file_offset": "0x012e0e6a",
+      "opcode": "0xe400",
+      "bytes": "00e4",
+      "meaning": "set first argument to 0"
+    },
+    {
+      "id": "cache_sync_invalidate_address",
+      "address": "0x092e2e6c",
+      "file_offset": "0x012e0e6c",
+      "opcode": "0x6583",
+      "bytes": "8365",
+      "meaning": "forward address as second argument"
+    },
+    {
+      "id": "cache_sync_invalidate_call",
+      "address": "0x092e2e6e",
+      "file_offset": "0x012e0e6e",
+      "opcode": "0x410b",
+      "bytes": "0b41",
+      "meaning": "call dispatch-table slot +0x14"
+    },
+    {
+      "id": "dynamic_writer_store",
+      "address": "0x092e595c",
+      "file_offset": "0x012e395c",
+      "opcode": "0x28c2",
+      "bytes": "c228",
+      "meaning": "store the caller's word at the computed RAM address"
+    },
+    {
+      "id": "dynamic_writer_load_flush_slot",
+      "address": "0x092e595e",
+      "file_offset": "0x012e395e",
+      "opcode": "0x5214",
+      "bytes": "1452",
+      "meaning": "load dispatch-table slot +0x10 after the store"
+    },
+    {
+      "id": "dynamic_writer_flush_selector",
+      "address": "0x092e5966",
+      "file_offset": "0x012e3966",
+      "opcode": "0xe401",
+      "bytes": "01e4",
+      "meaning": "set first argument to 1"
+    },
+    {
+      "id": "dynamic_writer_flush_address",
+      "address": "0x092e5968",
+      "file_offset": "0x012e3968",
+      "opcode": "0x6583",
+      "bytes": "8365",
+      "meaning": "pass the computed RAM address"
+    },
+    {
+      "id": "dynamic_writer_flush_call",
+      "address": "0x092e596a",
+      "file_offset": "0x012e396a",
+      "opcode": "0x420b",
+      "bytes": "0b42",
+      "meaning": "call dispatch-table slot +0x10 for four bytes"
+    },
+    {
+      "id": "dynamic_writer_load_combined_slot",
+      "address": "0x092e598a",
+      "file_offset": "0x012e398a",
+      "opcode": "0x51c7",
+      "bytes": "c751",
+      "meaning": "load dispatch-table slot +0x1c"
+    },
+    {
+      "id": "dynamic_writer_combined_address",
+      "address": "0x092e5990",
+      "file_offset": "0x012e3990",
+      "opcode": "0x6483",
+      "bytes": "8364",
+      "meaning": "pass the computed RAM address"
+    },
+    {
+      "id": "dynamic_writer_combined_call",
+      "address": "0x092e5992",
+      "file_offset": "0x012e3992",
+      "opcode": "0x410b",
+      "bytes": "0b41",
+      "meaning": "call combined cache synchronization for four bytes"
+    },
+    {
+      "id": "delay_conversion_base",
+      "address": "0x08209d5a",
+      "file_offset": "0x00207d5a",
+      "opcode": "0xe50a",
+      "bytes": "0ae5",
+      "meaning": "pass decimal 10 to the millisecond-to-tick conversion"
+    },
+    {
+      "id": "delay_task_call",
+      "address": "0x08209d5e",
+      "file_offset": "0x00207d5e",
+      "opcode": "0x410b",
+      "bytes": "0b41",
+      "meaning": "call the task-delay primitive with the converted value"
+    },
+    {
+      "id": "malloc_partition_call",
+      "address": "0x0820961a",
+      "file_offset": "0x0020761a",
+      "opcode": "0x410b",
+      "bytes": "0b41",
+      "meaning": "call system-partition allocation with the requested size"
+    },
+    {
+      "id": "free_partition_call",
+      "address": "0x082096e2",
+      "file_offset": "0x002076e2",
+      "opcode": "0x410b",
+      "bytes": "0b41",
+      "meaning": "call system-partition free with the supplied pointer"
+    }
+  ],
+  "reviewed_strings": [
+    {
+      "id": "cache_flush_error_text",
+      "address": "0x0937dce8",
+      "file_offset": "0x0137bce8",
+      "value": "xglFlush : cache flush error"
+    },
+    {
+      "id": "cache_invalidate_error_text",
+      "address": "0x0937dd08",
+      "file_offset": "0x0137bd08",
+      "value": "xglFlush : cache invalidate error"
+    }
+  ],
+  "executable_placement": {
+    "pattern": "0900",
+    "alignment_bytes": 2,
+    "minimum_run_size_bytes": 128,
+    "runs": [
+      {
+        "address": "0x082d9680",
+        "end_address_exclusive": "0x082d9800",
+        "file_offset": "0x002d7680",
+        "size_bytes": 384,
+        "sha256": "774f7e75bc8756b2e95d4ccaed7e6c7d5f54696fe113cad3ed8a4a6248342905"
+      }
+    ],
+    "conclusion": "The audited 384-byte wrapper cave is the only aligned run of at least 128 bytes containing repeated SH-4 NOP instructions in the exact APP.",
+    "limit": "This inventory does not promote zero-filled or 0xff-filled intervals to code caves. Raw bytes and the current Ghidra ownership model are insufficient where valid nearby code is not modeled."
+  },
+  "stage0_fixture": {
+    "source_path": "patches/app-mfd-ram-module-stage0.s",
+    "source_sha256": "0324c98f38df6bcb1e3d5ec06019d2f90cf9dfbd83fd03ba202c5716681c9de3",
+    "blob_size_bytes": 384,
+    "blob_sha256": "49b5e08f983bb7a191b53411f8d533da00b9b0ea5566ade3e971d5bb88d8818c",
+    "used_bytes": 382,
+    "remaining_nop_bytes": 2,
+    "assembler": {
+      "tool": "Ghidra 12.1.2 AssemblyBuffer",
+      "language": "SuperH4:LE:32:default",
+      "round_trip_decode": true,
+      "instruction_count": 158,
+      "data_bytes": 66,
+      "fill_pattern": "0900"
+    },
+    "symbols": [
+      {
+        "name": "usb_warning_wrapper",
+        "address": "0x082d9680"
+      },
+      {
+        "name": "usb_warning_return",
+        "address": "0x082d969a"
+      },
+      {
+        "name": "usb_warning_stock",
+        "address": "0x082d96a4"
+      },
+      {
+        "name": "descriptor_worker_wrapper",
+        "address": "0x082d96a8"
+      },
+      {
+        "name": "worker_return",
+        "address": "0x082d96cc"
+      },
+      {
+        "name": "descriptor_worker_stock",
+        "address": "0x082d96d4"
+      },
+      {
+        "name": "stage1_usb_ready",
+        "address": "0x082d96d8"
+      },
+      {
+        "name": "read_loop",
+        "address": "0x082d9712"
+      },
+      {
+        "name": "read_complete",
+        "address": "0x082d9734"
+      },
+      {
+        "name": "call_stage1_usb",
+        "address": "0x082d9788"
+      },
+      {
+        "name": "close_and_fail",
+        "address": "0x082d9796"
+      },
+      {
+        "name": "loader_return",
+        "address": "0x082d979e"
+      },
+      {
+        "name": "descriptor_init_wrapper",
+        "address": "0x082d97ac"
+      },
+      {
+        "name": "control_block",
+        "address": "0x082d97c4"
+      },
+      {
+        "name": "stage1_buffer",
+        "address": "0x082d97c8"
+      },
+      {
+        "name": "stage1_entry_address",
+        "address": "0x082d97cc"
+      },
+      {
+        "name": "module_magic",
+        "address": "0x082d97d0"
+      },
+      {
+        "name": "module_path",
+        "address": "0x082d97d4"
+      },
+      {
+        "name": "file_open",
+        "address": "0x082d97d8"
+      },
+      {
+        "name": "file_read",
+        "address": "0x082d97dc"
+      },
+      {
+        "name": "file_close",
+        "address": "0x082d97e0"
+      },
+      {
+        "name": "usb_eligibility",
+        "address": "0x082d97e4"
+      },
+      {
+        "name": "crc32",
+        "address": "0x082d97e8"
+      },
+      {
+        "name": "cache_sync",
+        "address": "0x082d97ec"
+      },
+      {
+        "name": "descriptor_init_stock",
+        "address": "0x082d97f0"
+      },
+      {
+        "name": "stage1_capacity",
+        "address": "0x082d97f4"
+      },
+      {
+        "name": "module_path_text",
+        "address": "0x082d97f6"
+      }
+    ],
+    "literals": [
+      {
+        "id": "usb_warning_stock",
+        "address": "0x082d96a4",
+        "offset": "0x00000024",
+        "width_bytes": 4,
+        "value": "0x089d9e34",
+        "bytes": "349e9d08"
+      },
+      {
+        "id": "descriptor_worker_stock",
+        "address": "0x082d96d4",
+        "offset": "0x00000054",
+        "width_bytes": 4,
+        "value": "0x09201da0",
+        "bytes": "a01d2009"
+      },
+      {
+        "id": "control_block",
+        "address": "0x082d97c4",
+        "offset": "0x00000144",
+        "width_bytes": 4,
+        "value": "0x0eccd510",
+        "bytes": "10d5cc0e"
+      },
+      {
+        "id": "stage1_buffer",
+        "address": "0x082d97c8",
+        "offset": "0x00000148",
+        "width_bytes": 4,
+        "value": "0x0eccdf90",
+        "bytes": "90dfcc0e"
+      },
+      {
+        "id": "stage1_entry",
+        "address": "0x082d97cc",
+        "offset": "0x0000014c",
+        "width_bytes": 4,
+        "value": "0x0eccdf9c",
+        "bytes": "9cdfcc0e"
+      },
+      {
+        "id": "stage1_magic",
+        "address": "0x082d97d0",
+        "offset": "0x00000150",
+        "width_bytes": 4,
+        "value": "0x3144464d",
+        "bytes": "4d464431"
+      },
+      {
+        "id": "stage1_path",
+        "address": "0x082d97d4",
+        "offset": "0x00000154",
+        "width_bytes": 4,
+        "value": "0x082d97f6",
+        "bytes": "f6972d08"
+      },
+      {
+        "id": "file_open",
+        "address": "0x082d97d8",
+        "offset": "0x00000158",
+        "width_bytes": 4,
+        "value": "0x0933f560",
+        "bytes": "60f53309"
+      },
+      {
+        "id": "file_read",
+        "address": "0x082d97dc",
+        "offset": "0x0000015c",
+        "width_bytes": 4,
+        "value": "0x0933fa40",
+        "bytes": "40fa3309"
+      },
+      {
+        "id": "file_close",
+        "address": "0x082d97e0",
+        "offset": "0x00000160",
+        "width_bytes": 4,
+        "value": "0x0933f940",
+        "bytes": "40f93309"
+      },
+      {
+        "id": "usb_eligibility",
+        "address": "0x082d97e4",
+        "offset": "0x00000164",
+        "width_bytes": 4,
+        "value": "0x08f42cbc",
+        "bytes": "bc2cf408"
+      },
+      {
+        "id": "crc32",
+        "address": "0x082d97e8",
+        "offset": "0x00000168",
+        "width_bytes": 4,
+        "value": "0x0905d4e0",
+        "bytes": "e0d40509"
+      },
+      {
+        "id": "cache_sync",
+        "address": "0x082d97ec",
+        "offset": "0x0000016c",
+        "width_bytes": 4,
+        "value": "0x092e2e40",
+        "bytes": "402e2e09"
+      },
+      {
+        "id": "descriptor_init_stock",
+        "address": "0x082d97f0",
+        "offset": "0x00000170",
+        "width_bytes": 4,
+        "value": "0x09208148",
+        "bytes": "48812009"
+      },
+      {
+        "id": "stage1_capacity",
+        "address": "0x082d97f4",
+        "offset": "0x00000174",
+        "width_bytes": 2,
+        "value": "0x00000580",
+        "bytes": "8005"
+      }
+    ],
+    "startup_order_guard": {
+      "ready_offset": "0x00000008",
+      "ready_value": 1,
+      "usb_before_init": "reject without opening the stage-1 file",
+      "publication_order": "clear ready, ABI, and entry; write the MFD1 marker; publish ready last; tail-call stock HDLMFD_VcanInit; call a validated stage 1 before publishing its worker entry",
+      "instructions": [
+        {
+          "id": "usb_ready_flag_load",
+          "address": "0x082d96f6",
+          "offset": "0x00000076",
+          "opcode": "0x50b2",
+          "meaning": "load control +0x08 only when no exact stage-1 entry is published"
+        },
+        {
+          "id": "usb_ready_flag_test",
+          "address": "0x082d96f8",
+          "offset": "0x00000078",
+          "opcode": "0x8801",
+          "meaning": "require the MFD initialization-ready value 1"
+        },
+        {
+          "id": "usb_ready_flag_reject",
+          "address": "0x082d96fa",
+          "offset": "0x0000007a",
+          "opcode": "0x8b50",
+          "meaning": "return without file input when MFD initialization is incomplete"
+        },
+        {
+          "id": "stage1_usb_call",
+          "address": "0x082d978c",
+          "offset": "0x0000010c",
+          "opcode": "0x410b",
+          "meaning": "call the validated stage-1 entry before publishing it to the worker"
+        },
+        {
+          "id": "stage1_entry_publish",
+          "address": "0x082d9790",
+          "offset": "0x00000110",
+          "opcode": "0x1b83",
+          "meaning": "publish control +0x0c only after the first stage-1 call returns"
+        },
+        {
+          "id": "init_ready_clear",
+          "address": "0x082d97b0",
+          "offset": "0x00000130",
+          "opcode": "0x1102",
+          "meaning": "clear control +0x08 before changing the control block"
+        },
+        {
+          "id": "init_abi_clear",
+          "address": "0x082d97b2",
+          "offset": "0x00000132",
+          "opcode": "0x1101",
+          "meaning": "clear control +0x04 for a fresh stage-1 ABI"
+        },
+        {
+          "id": "init_entry_clear",
+          "address": "0x082d97b4",
+          "offset": "0x00000134",
+          "opcode": "0x1103",
+          "meaning": "clear the published stage-1 entry"
+        },
+        {
+          "id": "init_ready_value",
+          "address": "0x082d97ba",
+          "offset": "0x0000013a",
+          "opcode": "0xe001",
+          "meaning": "prepare the MFD initialization-ready value 1"
+        },
+        {
+          "id": "init_ready_publish",
+          "address": "0x082d97bc",
+          "offset": "0x0000013c",
+          "opcode": "0x1102",
+          "meaning": "publish control +0x08 after marker and entry initialization"
+        }
+      ]
+    },
+    "path": "/x/MFD1",
+    "hook_literals": [
+      {
+        "id": "descriptor_initialization",
+        "call_sites": [
+          {
+            "instruction_address": "0x09200f88",
+            "opcode": "0xd119"
+          }
+        ],
+        "literal_address": "0x09200ff0",
+        "literal_file_offset": "0x011feff0",
+        "original_target": "0x09208148",
+        "wrapper_address": "0x082d97ac",
+        "expected_original_bytes": "48812009",
+        "modified_bytes": "ac972d08"
+      },
+      {
+        "id": "usb_warning_publication",
+        "call_sites": [
+          {
+            "instruction_address": "0x089d9a00",
+            "opcode": "0xd132"
+          },
+          {
+            "instruction_address": "0x089d9a4e",
+            "opcode": "0xd11f"
+          }
+        ],
+        "literal_address": "0x089d9acc",
+        "literal_file_offset": "0x009d7acc",
+        "original_target": "0x089d9e34",
+        "wrapper_address": "0x082d9680",
+        "expected_original_bytes": "349e9d08",
+        "modified_bytes": "80962d08"
+      },
+      {
+        "id": "descriptor_worker",
+        "call_sites": [
+          {
+            "instruction_address": "0x0920117c",
+            "opcode": "0xd106"
+          }
+        ],
+        "literal_address": "0x09201198",
+        "literal_file_offset": "0x011ff198",
+        "original_target": "0x09201da0",
+        "wrapper_address": "0x082d96a8",
+        "expected_original_bytes": "a01d2009",
+        "modified_bytes": "a8962d08"
+      }
+    ],
+    "pool_boundary": {
+      "original": "0x0eccd510",
+      "modified": "0x0ecce510",
+      "reservation_size_bytes": 4096,
+      "occurrences": [
+        {
+          "file_offset": "0x00000024",
+          "address": "0x08002024",
+          "expected_original_bytes": "10d5cc0e",
+          "modified_bytes": "10e5cc0e"
+        },
+        {
+          "file_offset": "0x000002d8",
+          "address": "0x080022d8",
+          "expected_original_bytes": "10d5cc0e",
+          "modified_bytes": "10e5cc0e"
+        },
+        {
+          "file_offset": "0x01f63148",
+          "address": "0x09f65148",
+          "expected_original_bytes": "10d5cc0e",
+          "modified_bytes": "10e5cc0e"
+        }
+      ]
+    },
+    "contracts": {
+      "descriptor_initialization": "clear the MFD-ready flag, ABI, and stage-1 entry, write the MFD1 marker, publish MFD-ready last, and tail-call the original HDLMFD_VcanInit",
+      "usb_warning_publication": "call the stock warning writer for every selector, run stage-0 only after selector 3 and completed MFD initialization, and preserve the stock result; call validated stage 1 before publishing its worker entry",
+      "descriptor_worker": "call the stock native MFD update first, require the MFD1 marker and exact fixed entry, call stage 1 with event 0, and preserve the stock result"
+    },
+    "failure_policy": "USB ready before MFD initialization and open, negative read, oversize, close, header, CRC-32, USB recheck, and cache-sync failures leave the published entry clear. Every successful open is followed by close."
+  },
+  "stage1_container": {
+    "path": "/x/MFD1",
+    "fixed_buffer": "0x0eccdf90",
+    "fixed_entry": "0x0eccdf9c",
+    "buffer_capacity_bytes": 1408,
+    "maximum_file_size_bytes": 1407,
+    "minimum_file_size_bytes": 14,
+    "oversize_rule": "The loader owns 1408 bytes but rejects a read that occupies byte 1408, leaving one in-buffer oversize sentinel.",
+    "header": [
+      {
+        "offset": "0x00000000",
+        "size_bytes": 4,
+        "field": "magic",
+        "value": "MFD1"
+      },
+      {
+        "offset": "0x00000004",
+        "size_bytes": 4,
+        "field": "total_size",
+        "encoding": "little-endian uint32"
+      },
+      {
+        "offset": "0x00000008",
+        "size_bytes": 4,
+        "field": "payload_crc32",
+        "encoding": "stock CRC-32 over [0x0c,total_size)"
+      }
+    ],
+    "payload_offset": "0x0000000c",
+    "payload_entry": "The first payload instruction is the only exported stage-1 entry.",
+    "entry_abi": {
+      "r4": "event: 0 for the 20 ms worker, 1 for USB ready",
+      "r5": "fixed control block at 0x0eccd510",
+      "return": "ignored by stage 0"
+    },
+    "position_independent": true,
+    "reload_policy": "Stage 1 is persistent for one boot. A later USB-ready event calls the existing entry instead of overwriting its fixed buffer."
+  },
+  "stock_primitives": {
+    "allocation": {
+      "malloc": "0x08209608",
+      "malloc_abi": "void *OSM_Malloc(uint32_t size_bytes)",
+      "free": "0x082096bc",
+      "free_abi": "void OSM_Free(void *allocation)",
+      "partition_malloc": "0x09342c80",
+      "partition_free": "0x09342ca0",
+      "ownership": "Stage 0 does not allocate. Persistent stage 1 may use these calls for double-buffered dynamic modules and must free every rejected or quiesced allocation."
+    },
+    "file_input": {
+      "eligibility": "0x08f42cbc",
+      "open": "0x0933f560",
+      "read": "0x0933fa40",
+      "close": "0x0933f940",
+      "crc32": "0x0905d4e0",
+      "path": "/x/MFD1"
+    },
+    "cache_maintenance": {
+      "dispatch_table": "0x0a1cd2dc",
+      "flush_slot_offset": "0x00000010",
+      "invalidate_slot_offset": "0x00000014",
+      "combined_sync_slot_offset": "0x0000001c",
+      "combined_sync": "0x092e2e40",
+      "abi": "int32_t cache_sync(void *address, uint32_t length)",
+      "call_order": [
+        "dispatch +0x10 with selector 1, address, and length",
+        "on success, dispatch +0x14 with selector 0, address, and length"
+      ],
+      "stock_names": "A graphics caller labels the two public dispatch wrappers as cache flush and cache invalidate operations.",
+      "write_precedent": "The stock dynamic writer stores a word at a computed RAM address, flushes four bytes, and invokes the combined +0x1c operation.",
+      "runtime_boundary": "The sequence establishes the cache-maintenance primitive needed after loading code. It does not prove that the selected allocation is executable on target hardware."
+    },
+    "bounded_wait": {
+      "function": "0x08209d50",
+      "abi": "void OSM_TaskDelayMilliseconds(uint32_t milliseconds)",
+      "derivation": "The wrapper forwards its input into a conversion with decimal 10 and passes the converted value to the task-delay primitive."
+    }
+  },
+  "selected_architecture": {
+    "persistent_stage_0": "The 384-byte APP cave contains three stock-preserving wrappers, a MFD-initialization ordering guard, bounded fixed-buffer reader, MFD1 size and CRC validation, USB recheck, cache synchronization, and stage-1 dispatch.",
+    "persistent_stage_1": "Load at most 1407 bytes from /x/MFD1 into the fixed tail of the 4 KiB reservation. Keep it resident for the boot so registrations and callback addresses never point into replaceable memory.",
+    "dynamic_module": "Stage 1 owns OSM_Malloc buffers, validates a larger development module in USB Manager context, and publishes a pending generation.",
+    "reload_owner": "The 20 ms worker performs active-module transitions between calls. Persistent stage-1 callback code blocks new dispatch and accounts for in-flight callbacks before freeing an old allocation.",
+    "registration_limit": "The first implementation keeps one fixed registered CAN identifier set; changed identifiers remain a restart or separately verified lifecycle."
+  },
+  "implementation_boundary": {
+    "established": [
+      "the only long aligned SH-4 NOP run in the exact APP",
+      "a 382-byte Ghidra-assembled and round-trip-decoded stage-0 fixture",
+      "three exact stock-preserving hook replacements",
+      "USB file input gated by a ready flag published last by MFD init",
+      "first stage-1 call completed before worker-entry publication",
+      "a bounded 14..1407-byte MFD1 container with payload CRC-32",
+      "a complete candidate APP hash, boundary reservation, and checksum",
+      "exact OSM_Malloc and OSM_Free entry points and partition targets",
+      "exact cache dispatch initialization and combined synchronization ABI",
+      "stock write-then-flush-and-invalidate precedent for a computed RAM address",
+      "exact millisecond task-delay wrapper",
+      "native USB eligibility, open, read, close, and CRC-32 primitives",
+      "complete Ghidra p-code instruction and conditional-outcome coverage"
+    ],
+    "unresolved": [
+      "target proof that the fixed reserved RAM executes SH-4 instructions",
+      "target proof of dynamic-module publication and callback quiescence",
+      "independent target execution of the separately checked MFDP module",
+      "target stack, timing, heap-headroom, and repeated-reload measurements",
+      "duplicate-media boot and rollback validation"
+    ],
+    "deployable": false,
+    "source_app_modified": false,
+    "physical_media_modified": false
+  },
+  "candidate_output": {
+    "size_bytes": 35443668,
+    "sha256": "3f087087e173c9beaeada267e126a15c2b2553a20191a262af9b617d70691d9d",
+    "changed_byte_count": 369,
+    "trailing_checksum": {
+      "file_offset": "0x021cd3d0",
+      "stored_word": "0x2a0a11ba",
+      "validation_value": "0x00000000"
+    },
+    "patches": [
+      {
+        "id": "stage0_code_cave",
+        "address": "0x082d9680",
+        "file_offset": "0x002d7680",
+        "size_bytes": 384,
+        "expected_original_bytes": "090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900090009000900",
+        "modified_bytes": "862f962f224f436806d10b410900036983600388018b1fb009009360264ff6690b00f668349e9d08862f224f09d10b410900036843d5526045d22030068b535142d22031028b00e40b4109008360264f0b00f668a01d2009862f962fa62fb62fc62f224f37db3adcb260c030578bb35136d880314889b2500188508b35d400e500e635d10b4100ea1140488b03682ed9709cc366a8369365ac3583642fd10b4109001140378b082004890c3ac03a3289efaf090083642ad10b41090008202e8b0de1163a2b8b926021d11030278b9150a030248b925800e493650c75a366f47621d10b4109008030198b1ed10b4109000820148b93640c74a365f4751bd10b41090008200b8b11d801e483610b41b365831b04a00900836411d10b410900264ff66cf66bf66af6690b00f66805d100e002110111031106d2222101e002110cd12b41090010d5cc0e90dfcc0e9cdfcc0e4d464431f6972d0860f5330940fa330940f93309bc2cf408e0d40509402e2e094881200980052f782f4d464431000900"
+      },
+      {
+        "id": "descriptor_initialization_literal",
+        "address": "0x09200ff0",
+        "file_offset": "0x011feff0",
+        "size_bytes": 4,
+        "expected_original_bytes": "48812009",
+        "modified_bytes": "ac972d08"
+      },
+      {
+        "id": "usb_warning_publication_literal",
+        "address": "0x089d9acc",
+        "file_offset": "0x009d7acc",
+        "size_bytes": 4,
+        "expected_original_bytes": "349e9d08",
+        "modified_bytes": "80962d08"
+      },
+      {
+        "id": "descriptor_worker_literal",
+        "address": "0x09201198",
+        "file_offset": "0x011ff198",
+        "size_bytes": 4,
+        "expected_original_bytes": "a01d2009",
+        "modified_bytes": "a8962d08"
+      },
+      {
+        "id": "pool_boundary",
+        "address": "0x08002024",
+        "file_offset": "0x00000024",
+        "size_bytes": 4,
+        "expected_original_bytes": "10d5cc0e",
+        "modified_bytes": "10e5cc0e"
+      },
+      {
+        "id": "pool_boundary",
+        "address": "0x080022d8",
+        "file_offset": "0x000002d8",
+        "size_bytes": 4,
+        "expected_original_bytes": "10d5cc0e",
+        "modified_bytes": "10e5cc0e"
+      },
+      {
+        "id": "pool_boundary",
+        "address": "0x09f65148",
+        "file_offset": "0x01f63148",
+        "size_bytes": 4,
+        "expected_original_bytes": "10d5cc0e",
+        "modified_bytes": "10e5cc0e"
+      },
+      {
+        "id": "trailing_checksum",
+        "address": "0x0a1cf3d0",
+        "file_offset": "0x021cd3d0",
+        "size_bytes": 4,
+        "expected_original_bytes": "09716074",
+        "modified_bytes": "ba110a2a"
+      }
+    ],
+    "artifact_policy": "generated local work product; do not commit or write to physical media",
+    "behavior": "installs stage 0 and reserves RAM; the separately generated stage-1 payload is not embedded and target execution proof is absent"
+  },
+  "interpretation_limits": [
+    "The cache operation names are supported by stock diagnostic strings and call relationships; the exact recovered symbols are unavailable.",
+    "Assembly and a write-and-cache-maintenance precedent are necessary but not sufficient evidence for executing the selected fixed RAM interval.",
+    "The descriptor-init wrapper clears the ready flag before changing the control block and publishes it only after marker, ABI, and entry initialization. USB-before-MFD-init is rejected without file input, and the first validated stage-1 call precedes worker-entry publication.",
+    "The Ghidra database is used for navigation only. Every durable primitive and instruction claim in this report is checked against APP bytes.",
+    "No source image, physical medium, target hardware, or CAN bus was modified."
+  ]
+}

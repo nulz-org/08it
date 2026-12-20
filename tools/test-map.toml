@@ -1,0 +1,40 @@
+# Test selection of `make test-changed` (tools/changed_tests.py).
+#
+# A changed path selects the fast tests of every subsystem whose `paths` match
+# it. Mapped Python edits are further narrowed by static import analysis to the
+# affected `tests/test_*.py` files. A path that no subsystem matches selects the
+# complete fast tier, `make test`.
+#
+# Patterns are relative to the repository root; `*` stays within one path
+# segment and `**` spans any number of them.
+
+[[subsystem]]
+name = "runtime data and owners"
+paths = [
+    "configs/**",
+    "defs/**",
+    "patches/**",
+    "refs/**",
+]
+pytest = ["tests"]
+
+[[subsystem]]
+name = "tools"
+paths = [
+    "tools/*.py",
+    "tools/ghidra/*.py",
+    "tools/memgraph/*.py",
+]
+pytest = ["tests"]
+
+[[subsystem]]
+name = "repository checks"
+paths = [
+    "tools/test-map.toml",
+]
+pytest = ["tests"]
+
+[[subsystem]]
+name = "tests"
+paths = ["tests/**"]
+pytest = ["tests"]

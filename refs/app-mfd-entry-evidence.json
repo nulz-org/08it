@@ -1,0 +1,1755 @@
+{
+  "schema_version": 2,
+  "input": {
+    "path": "X2J/APP/APP.BIN",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "verified_regions": [
+    {
+      "id": "console_event_switch",
+      "address": "0x091e127e",
+      "file_offset": "0x011df27e",
+      "size_bytes": 114,
+      "sha256": "d2bd5781fde5f441ed2d5a66318c0aefa15976c7a5ef4601a8cd609c447e19d5"
+    },
+    {
+      "id": "console_event_message_builder",
+      "address": "0x091e0fa8",
+      "file_offset": "0x011defa8",
+      "size_bytes": 108,
+      "sha256": "788fdd41f1b8435c814221f458b53b7c7b8c924e6f7861692d9796113e47a222"
+    },
+    {
+      "id": "main_dispatcher_kind_switch",
+      "address": "0x08a8d5a8",
+      "file_offset": "0x00a8b5a8",
+      "size_bytes": 76,
+      "sha256": "73f81450877fb85058c2627f28e6b6dd7fb3b73473f96dd09deaf79470fba6eb"
+    },
+    {
+      "id": "main_dispatcher_function_event_branch",
+      "address": "0x08a8d760",
+      "file_offset": "0x00a8b760",
+      "size_bytes": 50,
+      "sha256": "75daab1fe63a87843bfa53cbabb08aecb40f6c22ec03bf9a83544d88a44aa037"
+    },
+    {
+      "id": "main_mfd_sheet_selector",
+      "address": "0x08a8dcec",
+      "file_offset": "0x00a8bcec",
+      "size_bytes": 208,
+      "sha256": "8e4c2e71c5bbed55c514e5213941e8ed00dac10b4d80056e9dc7e6d894822d97"
+    },
+    {
+      "id": "navigation_override_selector",
+      "address": "0x090c740c",
+      "file_offset": "0x010c540c",
+      "size_bytes": 84,
+      "sha256": "02a2fafbd37a6df112949eecd9080803609151f1b94ffd7399a07bfb550abc9a"
+    },
+    {
+      "id": "hmi_function_event_sender",
+      "address": "0x091ec3dc",
+      "file_offset": "0x011ea3dc",
+      "size_bytes": 436,
+      "sha256": "62f479474d6091cc80b8489cfb7b511cc3d89886a71bc0be62b6947cee5811ce"
+    },
+    {
+      "id": "main_dispatcher_kind5_table",
+      "address": "0x08a8e68e",
+      "file_offset": "0x00a8c68e",
+      "size_bytes": 662,
+      "sha256": "58912ce20ea0e3ddfcd6dbbd6fb74396e3557517bc6eacb9468def97fe6b7195"
+    },
+    {
+      "id": "info_filter_call_sites",
+      "address": "0x08ee45a0",
+      "file_offset": "0x00ee25a0",
+      "size_bytes": 216,
+      "sha256": "1be08f32f187c87fe7f0195469ffb2c05084a04f6c67086a457b153749208ac8"
+    },
+    {
+      "id": "info_kind_dispatcher",
+      "address": "0x08ee3e10",
+      "file_offset": "0x00ee1e10",
+      "size_bytes": 452,
+      "sha256": "f766027f40fecf905b765621da43100ebfac6f76d60d76befdbb1adf19eca190"
+    },
+    {
+      "id": "info_kind7_filter",
+      "address": "0x08ee4946",
+      "file_offset": "0x00ee2946",
+      "size_bytes": 26,
+      "sha256": "e25f4caedba396490b408ea16cbec7dda882988c518a32b3082d8349db400067"
+    },
+    {
+      "id": "info_resource_callbacks",
+      "address": "0x09f44fe0",
+      "file_offset": "0x01f42fe0",
+      "size_bytes": 96,
+      "sha256": "c887ef0fe00ca01dfefa61c9a07462e3d9b435bcbaafffed45dd92f733fdab90"
+    },
+    {
+      "id": "gt_text_input_selector",
+      "address": "0x08b01fbc",
+      "file_offset": "0x00afffbc",
+      "size_bytes": 362,
+      "sha256": "e0df869d1beab8c9f5a65b5ecded261f74552638670b9273f9d9bfd496674d42"
+    },
+    {
+      "id": "gt_route_selector",
+      "address": "0x08b02184",
+      "file_offset": "0x00b00184",
+      "size_bytes": 388,
+      "sha256": "32735defe18dc44d9e6bba9d6a47540276098d3778d9ed6f4f6315028be4a214"
+    },
+    {
+      "id": "gt_text_mapping_selector",
+      "address": "0x08b02308",
+      "file_offset": "0x00b00308",
+      "size_bytes": 820,
+      "sha256": "9f806ef9b5757906c4c17189f00973c3b8386d3ca49b404e0e91c1cdb62b4a64"
+    },
+    {
+      "id": "gt_mapping_tables",
+      "address": "0x098f0848",
+      "file_offset": "0x018ee848",
+      "size_bytes": 396,
+      "sha256": "35efd4974270fb28ef4e275ce237373b8bc5db208e7f3e0eb98d1333ab76931f"
+    }
+  ],
+  "console_function_event": {
+    "command_candidate": "mfd 2 0",
+    "help_strings": [
+      {
+        "ascii": "Multi Function Display debug help!\n",
+        "address": "0x09efac18",
+        "file_offset": "0x01ef8c18"
+      },
+      {
+        "ascii": " p1= 2  : send SW Event( prm2 )\n",
+        "address": "0x09efac88",
+        "file_offset": "0x01ef8c88"
+      },
+      {
+        "ascii": "          p2 = 0     ( FUNCTION )\n",
+        "address": "0x09efacac",
+        "file_offset": "0x01ef8cac"
+      }
+    ],
+    "event_jump_table": [
+      {
+        "index": 0,
+        "entry_address": "0x091e128c",
+        "unsigned_displacement": 10,
+        "target": "0x091e1294"
+      },
+      {
+        "index": 1,
+        "entry_address": "0x091e128d",
+        "unsigned_displacement": 22,
+        "target": "0x091e12a0"
+      },
+      {
+        "index": 2,
+        "entry_address": "0x091e128e",
+        "unsigned_displacement": 34,
+        "target": "0x091e12ac"
+      },
+      {
+        "index": 3,
+        "entry_address": "0x091e128f",
+        "unsigned_displacement": 46,
+        "target": "0x091e12b8"
+      },
+      {
+        "index": 4,
+        "entry_address": "0x091e1290",
+        "unsigned_displacement": 58,
+        "target": "0x091e12c4"
+      },
+      {
+        "index": 5,
+        "entry_address": "0x091e1291",
+        "unsigned_displacement": 70,
+        "target": "0x091e12d0"
+      },
+      {
+        "index": 6,
+        "entry_address": "0x091e1292",
+        "unsigned_displacement": 82,
+        "target": "0x091e12dc"
+      }
+    ],
+    "events": [
+      {
+        "parameter": 0,
+        "name": "FUNCTION",
+        "event": "0x105c",
+        "case_address": "0x091e1294",
+        "helper": {
+          "instruction_address": "0x091e1294",
+          "instruction_file_offset": "0x011df294",
+          "opcode": "0xd19a",
+          "destination_register": "r1",
+          "literal_address": "0x091e1500",
+          "literal_file_offset": "0x011df500",
+          "value": "0x091e0fa8"
+        },
+        "event_load": {
+          "instruction_address": "0x091e1296",
+          "instruction_file_offset": "0x011df296",
+          "opcode": "0x94b6",
+          "destination_register": "r4",
+          "literal_address": "0x091e1406",
+          "literal_file_offset": "0x011df406",
+          "value": "0x105c"
+        },
+        "call": {
+          "address": "0x091e1298",
+          "opcode": "0x410b",
+          "target_register": "r1"
+        }
+      },
+      {
+        "parameter": 1,
+        "name": "STARTSTOP",
+        "event": "0x10a8",
+        "case_address": "0x091e12a0",
+        "helper": {
+          "instruction_address": "0x091e12a0",
+          "instruction_file_offset": "0x011df2a0",
+          "opcode": "0xd197",
+          "destination_register": "r1",
+          "literal_address": "0x091e1500",
+          "literal_file_offset": "0x011df500",
+          "value": "0x091e0fa8"
+        },
+        "event_load": {
+          "instruction_address": "0x091e12a2",
+          "instruction_file_offset": "0x011df2a2",
+          "opcode": "0x94b1",
+          "destination_register": "r4",
+          "literal_address": "0x091e1408",
+          "literal_file_offset": "0x011df408",
+          "value": "0x10a8"
+        },
+        "call": {
+          "address": "0x091e12a4",
+          "opcode": "0x410b",
+          "target_register": "r1"
+        }
+      },
+      {
+        "parameter": 2,
+        "name": "MARKER",
+        "event": "0x10a6",
+        "case_address": "0x091e12ac",
+        "helper": {
+          "instruction_address": "0x091e12ac",
+          "instruction_file_offset": "0x011df2ac",
+          "opcode": "0xd194",
+          "destination_register": "r1",
+          "literal_address": "0x091e1500",
+          "literal_file_offset": "0x011df500",
+          "value": "0x091e0fa8"
+        },
+        "event_load": {
+          "instruction_address": "0x091e12ae",
+          "instruction_file_offset": "0x011df2ae",
+          "opcode": "0x94ac",
+          "destination_register": "r4",
+          "literal_address": "0x091e140a",
+          "literal_file_offset": "0x011df40a",
+          "value": "0x10a6"
+        },
+        "call": {
+          "address": "0x091e12b0",
+          "opcode": "0x410b",
+          "target_register": "r1"
+        }
+      },
+      {
+        "parameter": 3,
+        "name": "SELFCHK",
+        "event": "0x1122",
+        "case_address": "0x091e12b8",
+        "helper": {
+          "instruction_address": "0x091e12b8",
+          "instruction_file_offset": "0x011df2b8",
+          "opcode": "0xd191",
+          "destination_register": "r1",
+          "literal_address": "0x091e1500",
+          "literal_file_offset": "0x011df500",
+          "value": "0x091e0fa8"
+        },
+        "event_load": {
+          "instruction_address": "0x091e12ba",
+          "instruction_file_offset": "0x011df2ba",
+          "opcode": "0x94a7",
+          "destination_register": "r4",
+          "literal_address": "0x091e140c",
+          "literal_file_offset": "0x011df40c",
+          "value": "0x1122"
+        },
+        "call": {
+          "address": "0x091e12bc",
+          "opcode": "0x410b",
+          "target_register": "r1"
+        }
+      },
+      {
+        "parameter": 4,
+        "name": "FUNCTIONCHK",
+        "event": "0x1134",
+        "case_address": "0x091e12c4",
+        "helper": {
+          "instruction_address": "0x091e12c4",
+          "instruction_file_offset": "0x011df2c4",
+          "opcode": "0xd18e",
+          "destination_register": "r1",
+          "literal_address": "0x091e1500",
+          "literal_file_offset": "0x011df500",
+          "value": "0x091e0fa8"
+        },
+        "event_load": {
+          "instruction_address": "0x091e12c6",
+          "instruction_file_offset": "0x011df2c6",
+          "opcode": "0x94a2",
+          "destination_register": "r4",
+          "literal_address": "0x091e140e",
+          "literal_file_offset": "0x011df40e",
+          "value": "0x1134"
+        },
+        "call": {
+          "address": "0x091e12c8",
+          "opcode": "0x410b",
+          "target_register": "r1"
+        }
+      },
+      {
+        "parameter": 5,
+        "name": "PRE1",
+        "event": "0x1007",
+        "case_address": "0x091e12d0",
+        "helper": {
+          "instruction_address": "0x091e12d0",
+          "instruction_file_offset": "0x011df2d0",
+          "opcode": "0xd18b",
+          "destination_register": "r1",
+          "literal_address": "0x091e1500",
+          "literal_file_offset": "0x011df500",
+          "value": "0x091e0fa8"
+        },
+        "event_load": {
+          "instruction_address": "0x091e12d2",
+          "instruction_file_offset": "0x011df2d2",
+          "opcode": "0x949d",
+          "destination_register": "r4",
+          "literal_address": "0x091e1410",
+          "literal_file_offset": "0x011df410",
+          "value": "0x1007"
+        },
+        "call": {
+          "address": "0x091e12d4",
+          "opcode": "0x410b",
+          "target_register": "r1"
+        }
+      },
+      {
+        "parameter": 6,
+        "name": "SFUNCTIONNSM",
+        "event": "0x1137",
+        "case_address": "0x091e12dc",
+        "helper": {
+          "instruction_address": "0x091e12dc",
+          "instruction_file_offset": "0x011df2dc",
+          "opcode": "0xd188",
+          "destination_register": "r1",
+          "literal_address": "0x091e1500",
+          "literal_file_offset": "0x011df500",
+          "value": "0x091e0fa8"
+        },
+        "event_load": {
+          "instruction_address": "0x091e12de",
+          "instruction_file_offset": "0x011df2de",
+          "opcode": "0x9498",
+          "destination_register": "r4",
+          "literal_address": "0x091e1412",
+          "literal_file_offset": "0x011df412",
+          "value": "0x1137"
+        },
+        "call": {
+          "address": "0x091e12e0",
+          "opcode": "0x410b",
+          "target_register": "r1"
+        }
+      }
+    ],
+    "message_helper": {
+      "entry": "0x091e0fa8",
+      "loads": {
+        "zero_fill": {
+          "instruction_address": "0x091e0fb6",
+          "instruction_file_offset": "0x011defb6",
+          "opcode": "0xd111",
+          "destination_register": "r1",
+          "literal_address": "0x091e0ffc",
+          "literal_file_offset": "0x011deffc",
+          "value": "0x09357ce0"
+        },
+        "hard_event_trace_function": {
+          "instruction_address": "0x091e0fc8",
+          "instruction_file_offset": "0x011defc8",
+          "opcode": "0xd10d",
+          "destination_register": "r1",
+          "literal_address": "0x091e1000",
+          "literal_file_offset": "0x011df000",
+          "value": "0x0820ac14"
+        },
+        "hard_event_trace_format_pointer": {
+          "instruction_address": "0x091e0fca",
+          "instruction_file_offset": "0x011defca",
+          "opcode": "0xd40e",
+          "destination_register": "r4",
+          "literal_address": "0x091e1004",
+          "literal_file_offset": "0x011df004",
+          "value": "0x09efabec"
+        },
+        "sequence_provider": {
+          "instruction_address": "0x091e0fd0",
+          "instruction_file_offset": "0x011defd0",
+          "opcode": "0xd10d",
+          "destination_register": "r1",
+          "literal_address": "0x091e1008",
+          "literal_file_offset": "0x011df008",
+          "value": "0x09370340"
+        },
+        "kind1_sender": {
+          "instruction_address": "0x091e0fdc",
+          "instruction_file_offset": "0x011defdc",
+          "opcode": "0xd10b",
+          "destination_register": "r1",
+          "literal_address": "0x091e100c",
+          "literal_file_offset": "0x011df00c",
+          "value": "0x08aeb9f8"
+        },
+        "kind2_sender": {
+          "instruction_address": "0x091e0fe4",
+          "instruction_file_offset": "0x011defe4",
+          "opcode": "0xd10a",
+          "destination_register": "r1",
+          "literal_address": "0x091e1010",
+          "literal_file_offset": "0x011df010",
+          "value": "0x08aeb8d4"
+        }
+      },
+      "hard_event_trace_format": {
+        "ascii": "[HARD] PostEvent HARD (hardbtnid = 0x%x)\n",
+        "address": "0x09efabec",
+        "file_offset": "0x01ef8bec"
+      },
+      "message_size_bytes": 44,
+      "kind1_layout": {
+        "+0x00_kind": 1,
+        "+0x04_source": 2,
+        "+0x08_value": 0,
+        "+0x0c_event": "helper argument",
+        "+0x18_sequence": "value returned by 0x09370340"
+      },
+      "followup_kind": 2,
+      "followup_delay": 100
+    },
+    "function_event": {
+      "parameter": 0,
+      "name": "FUNCTION",
+      "event": "0x105c",
+      "case_address": "0x091e1294",
+      "helper": {
+        "instruction_address": "0x091e1294",
+        "instruction_file_offset": "0x011df294",
+        "opcode": "0xd19a",
+        "destination_register": "r1",
+        "literal_address": "0x091e1500",
+        "literal_file_offset": "0x011df500",
+        "value": "0x091e0fa8"
+      },
+      "event_load": {
+        "instruction_address": "0x091e1296",
+        "instruction_file_offset": "0x011df296",
+        "opcode": "0x94b6",
+        "destination_register": "r4",
+        "literal_address": "0x091e1406",
+        "literal_file_offset": "0x011df406",
+        "value": "0x105c"
+      },
+      "call": {
+        "address": "0x091e1298",
+        "opcode": "0x410b",
+        "target_register": "r1"
+      }
+    },
+    "conclusion": "The compiled mfd p1=2, p2=0 branch names the operation FUNCTION, logs hard-button ID 0x105c, and passes that ID to a helper that constructs the kind-1 message shape consumed by the main UI dispatcher.",
+    "safety_boundary": "The command is reported as a static candidate and was not executed."
+  },
+  "main_dispatcher": {
+    "entry": "0x08a8d5a8",
+    "message_layout": {
+      "+0x00_kind": "loaded into r13",
+      "+0x08_value": "loaded into r12",
+      "+0x0c_event": "loaded into r9"
+    },
+    "kind_jump_table": [
+      {
+        "index": 0,
+        "entry_address": "0x08a8d5e8",
+        "raw": "0x000e",
+        "signed_displacement": 14,
+        "target": "0x08a8d5f4"
+      },
+      {
+        "index": 1,
+        "entry_address": "0x08a8d5ea",
+        "raw": "0x078e",
+        "signed_displacement": 1934,
+        "target": "0x08a8dd74"
+      },
+      {
+        "index": 2,
+        "entry_address": "0x08a8d5ec",
+        "raw": "0x0a1a",
+        "signed_displacement": 2586,
+        "target": "0x08a8e000"
+      },
+      {
+        "index": 3,
+        "entry_address": "0x08a8d5ee",
+        "raw": "0x0772",
+        "signed_displacement": 1906,
+        "target": "0x08a8dd58"
+      },
+      {
+        "index": 4,
+        "entry_address": "0x08a8d5f0",
+        "raw": "0x10a8",
+        "signed_displacement": 4264,
+        "target": "0x08a8e68e"
+      },
+      {
+        "index": 5,
+        "entry_address": "0x08a8d5f2",
+        "raw": "0x0c74",
+        "signed_displacement": 3188,
+        "target": "0x08a8e25a"
+      }
+    ],
+    "kind1_target": "0x08a8d5f4",
+    "function_event_path": {
+      "event": "0x105c",
+      "lower_pivot": {
+        "instruction_address": "0x08a8d5f4",
+        "instruction_file_offset": "0x00a8b5f4",
+        "opcode": "0x918a",
+        "destination_register": "r1",
+        "literal_address": "0x08a8d70c",
+        "literal_file_offset": "0x00a8b70c",
+        "value": "0x1059"
+      },
+      "comparison_pivot": {
+        "instruction_address": "0x08a8d760",
+        "instruction_file_offset": "0x00a8b760",
+        "opcode": "0x9157",
+        "destination_register": "r1",
+        "literal_address": "0x08a8d812",
+        "literal_file_offset": "0x00a8b812",
+        "value": "0x109a"
+      },
+      "derived_comparison": "0x109a - 0x2c - 0x10 - 2 = 0x105c",
+      "selector_branch": {
+        "address": "0x08a8d78a",
+        "opcode": "0xa2af",
+        "target": "0x08a8dcec"
+      }
+    },
+    "selector": {
+      "entry": "0x08a8dcec",
+      "navigation_override_query": {
+        "instruction_address": "0x08a8dcec",
+        "instruction_file_offset": "0x00a8bcec",
+        "opcode": "0xd12e",
+        "destination_register": "r1",
+        "literal_address": "0x08a8dda8",
+        "literal_file_offset": "0x00a8bda8",
+        "value": "0x090c740c"
+      },
+      "navigation_override_resolver": {
+        "instruction_address": "0x08a8dcf8",
+        "instruction_file_offset": "0x00a8bcf8",
+        "opcode": "0xd12a",
+        "destination_register": "r1",
+        "literal_address": "0x08a8dda4",
+        "literal_file_offset": "0x00a8bda4",
+        "value": "0x08c1648c"
+      },
+      "navigation_override_module": 91,
+      "main_sheet_global_load": {
+        "instruction_address": "0x08a8dd0c",
+        "instruction_file_offset": "0x00a8bd0c",
+        "opcode": "0xd127",
+        "destination_register": "r1",
+        "literal_address": "0x08a8ddac",
+        "literal_file_offset": "0x00a8bdac",
+        "value": "0x09990ef4"
+      },
+      "main_sheet": {
+        "identifier": "MFD_ID_SHEET_MULTI_METER",
+        "identifier_address": "0x09990afe",
+        "catalog_index": 0,
+        "global_address": "0x09990ef4",
+        "resource_id": "0x01a02711"
+      },
+      "main_sheet_resolver": {
+        "instruction_address": "0x08a8dd10",
+        "instruction_file_offset": "0x00a8bd10",
+        "opcode": "0xd124",
+        "destination_register": "r1",
+        "literal_address": "0x08a8dda4",
+        "literal_file_offset": "0x00a8bda4",
+        "value": "0x08c1648c"
+      },
+      "main_sheet_module": 53,
+      "success_followup": {
+        "instruction_address": "0x08a8dd28",
+        "instruction_file_offset": "0x00a8bd28",
+        "opcode": "0xd121",
+        "destination_register": "r1",
+        "literal_address": "0x08a8ddb0",
+        "literal_file_offset": "0x00a8bdb0",
+        "value": "0x08a8bee4"
+      },
+      "success_followup_argument": 18
+    },
+    "navigation_override": {
+      "entry": "0x090c740c",
+      "state_query": {
+        "instruction_address": "0x090c7420",
+        "instruction_file_offset": "0x010c5420",
+        "opcode": "0xd10b",
+        "destination_register": "r1",
+        "literal_address": "0x090c7450",
+        "literal_file_offset": "0x010c5450",
+        "value": "0x08d55fe0"
+      },
+      "default_override": {
+        "name": "NAVI_ID_SHEET_ISA_DIRECTION",
+        "name_address": "0x099d232f",
+        "global_address": "0x099d5ac0",
+        "resource_id": "0x01a011ad",
+        "load": {
+          "instruction_address": "0x090c742c",
+          "instruction_file_offset": "0x010c542c",
+          "opcode": "0xd109",
+          "destination_register": "r1",
+          "literal_address": "0x090c7454",
+          "literal_file_offset": "0x010c5454",
+          "value": "0x099d5ac0"
+        }
+      },
+      "alternate_override": {
+        "name": "SMNU_ID_SHEET_AREA_SELECT_LIST",
+        "name_address": "0x099ce813",
+        "global_address": "0x099d53ac",
+        "resource_id": "0x01a00fe8",
+        "predicate": {
+          "instruction_address": "0x090c7430",
+          "instruction_file_offset": "0x010c5430",
+          "opcode": "0xd109",
+          "destination_register": "r1",
+          "literal_address": "0x090c7458",
+          "literal_file_offset": "0x010c5458",
+          "value": "0x08a84b50"
+        },
+        "load": {
+          "instruction_address": "0x090c743a",
+          "instruction_file_offset": "0x010c543a",
+          "opcode": "0xd108",
+          "destination_register": "r1",
+          "literal_address": "0x090c745c",
+          "literal_file_offset": "0x010c545c",
+          "value": "0x099d53ac"
+        }
+      },
+      "behavior": "The selector returns zero when the state query writes a nonzero value. Otherwise it selects the ISA direction sheet, or the area-select sheet when predicate 0x08a84b50 returns 1.",
+      "interpretation_limit": "The runtime meanings of the state query and predicate are not recovered, so their activation conditions remain unresolved."
+    },
+    "conclusion": "A kind-1 message carrying event 0x105c enters the main MFD selector. The selector first attempts an unresolved navigation override. If that path is absent or rejected, it resolves module 0x35 with MFD_ID_SHEET_MULTI_METER."
+  },
+  "internal_hmi_function_event": {
+    "entry": "0x091ec3dc",
+    "lifecycle_event": {
+      "instruction_address": "0x091ec400",
+      "instruction_file_offset": "0x011ea400",
+      "opcode": "0xd148",
+      "destination_register": "r1",
+      "literal_address": "0x091ec524",
+      "literal_file_offset": "0x011ea524",
+      "value": "0x00800000"
+    },
+    "action_decoder": {
+      "instruction_address": "0x091ec414",
+      "instruction_file_offset": "0x011ea414",
+      "opcode": "0xd145",
+      "destination_register": "r1",
+      "literal_address": "0x091ec52c",
+      "literal_file_offset": "0x011ea52c",
+      "value": "0x08ad3860"
+    },
+    "action_jump_table": [
+      {
+        "index": 0,
+        "entry_address": "0x091ec430",
+        "unsigned_displacement": 10,
+        "target": "0x091ec43a"
+      },
+      {
+        "index": 1,
+        "entry_address": "0x091ec431",
+        "unsigned_displacement": 44,
+        "target": "0x091ec45c"
+      },
+      {
+        "index": 2,
+        "entry_address": "0x091ec432",
+        "unsigned_displacement": 66,
+        "target": "0x091ec472"
+      },
+      {
+        "index": 3,
+        "entry_address": "0x091ec433",
+        "unsigned_displacement": 102,
+        "target": "0x091ec496"
+      },
+      {
+        "index": 4,
+        "entry_address": "0x091ec434",
+        "unsigned_displacement": 222,
+        "target": "0x091ec50e"
+      },
+      {
+        "index": 5,
+        "entry_address": "0x091ec435",
+        "unsigned_displacement": 222,
+        "target": "0x091ec50e"
+      },
+      {
+        "index": 6,
+        "entry_address": "0x091ec436",
+        "unsigned_displacement": 222,
+        "target": "0x091ec50e"
+      },
+      {
+        "index": 7,
+        "entry_address": "0x091ec437",
+        "unsigned_displacement": 222,
+        "target": "0x091ec50e"
+      },
+      {
+        "index": 8,
+        "entry_address": "0x091ec438",
+        "unsigned_displacement": 186,
+        "target": "0x091ec4ea"
+      }
+    ],
+    "function_action": 9,
+    "function_case": {
+      "address": "0x091ec4ea",
+      "event_load": {
+        "instruction_address": "0x091ec4fe",
+        "instruction_file_offset": "0x011ea4fe",
+        "opcode": "0x950e",
+        "destination_register": "r5",
+        "literal_address": "0x091ec51e",
+        "literal_file_offset": "0x011ea51e",
+        "value": "0x105c"
+      },
+      "hard_event_trace_function": {
+        "instruction_address": "0x091ec500",
+        "instruction_file_offset": "0x011ea500",
+        "opcode": "0xd120",
+        "destination_register": "r1",
+        "literal_address": "0x091ec584",
+        "literal_file_offset": "0x011ea584",
+        "value": "0x0820ac14"
+      },
+      "hard_event_trace_format_pointer": {
+        "instruction_address": "0x091ec502",
+        "instruction_file_offset": "0x011ea502",
+        "opcode": "0xd421",
+        "destination_register": "r4",
+        "literal_address": "0x091ec588",
+        "literal_file_offset": "0x011ea588",
+        "value": "0x09efefac"
+      },
+      "hard_event_trace_format": {
+        "ascii": "[HARD] PostEvent aLONGTOUCH (hardbtnid = 0x%x)\n",
+        "address": "0x09efefac",
+        "file_offset": "0x01efcfac"
+      },
+      "notification_sender": {
+        "instruction_address": "0x091ec508",
+        "instruction_file_offset": "0x011ea508",
+        "opcode": "0xd120",
+        "destination_register": "r1",
+        "literal_address": "0x091ec58c",
+        "literal_file_offset": "0x011ea58c",
+        "value": "0x08aeb9f8"
+      },
+      "notification_layout": {
+        "+0x00_kind": 5,
+        "+0x04_source": 2,
+        "+0x08_value": 0,
+        "+0x0c_event": "0x105c"
+      }
+    },
+    "kind5_dispatch": {
+      "lower_bound": {
+        "instruction_address": "0x08a8e68e",
+        "instruction_file_offset": "0x00a8c68e",
+        "opcode": "0x910b",
+        "destination_register": "r1",
+        "literal_address": "0x08a8e6a8",
+        "literal_file_offset": "0x00a8c6a8",
+        "value": "0x1005"
+      },
+      "maximum_index": {
+        "instruction_address": "0x08a8e690",
+        "instruction_file_offset": "0x00a8c690",
+        "opcode": "0x920b",
+        "destination_register": "r2",
+        "literal_address": "0x08a8e6aa",
+        "literal_file_offset": "0x00a8c6aa",
+        "value": "0x0113"
+      },
+      "function_event_index": 87,
+      "function_event_entry": {
+        "index": 87,
+        "entry_address": "0x08a8e7aa",
+        "raw": "0x03ba",
+        "signed_displacement": 954,
+        "target": "0x08a8ea60"
+      },
+      "function_event_target_role": "common terminal path"
+    },
+    "conclusion": "Internal HMI action 9 logs aLONGTOUCH hard-button ID 0x105c and sends a kind-5 notification. That notification maps to the dispatcher's common terminal path, not to the kind-1 main MFD selector.",
+    "interpretation_limit": "The physical control that produces action 9 remains unidentified. Address 0x09efefac is a diagnostic format string, not an event object."
+  },
+  "gt_flag_consumers": {
+    "stored_flag": "0x0a01cadc",
+    "direct_consumers": [
+      {
+        "instruction_address": "0x08b01fc8",
+        "instruction_file_offset": "0x00afffc8",
+        "opcode": "0xd16c",
+        "destination_register": "r1",
+        "literal_address": "0x08b0217c",
+        "literal_file_offset": "0x00b0017c",
+        "value": "0x0a01cadc"
+      },
+      {
+        "instruction_address": "0x08b021be",
+        "instruction_file_offset": "0x00b001be",
+        "opcode": "0xd14d",
+        "destination_register": "r1",
+        "literal_address": "0x08b022f4",
+        "literal_file_offset": "0x00b002f4",
+        "value": "0x0a01cadc"
+      },
+      {
+        "instruction_address": "0x08b0250c",
+        "instruction_file_offset": "0x00b0050c",
+        "opcode": "0xd143",
+        "destination_register": "r1",
+        "literal_address": "0x08b0261c",
+        "literal_file_offset": "0x00b0061c",
+        "value": "0x0a01cadc"
+      },
+      {
+        "instruction_address": "0x08b0257c",
+        "instruction_file_offset": "0x00b0057c",
+        "opcode": "0xd127",
+        "destination_register": "r1",
+        "literal_address": "0x08b0261c",
+        "literal_file_offset": "0x00b0061c",
+        "value": "0x0a01cadc"
+      }
+    ],
+    "text_input_variant": {
+      "resource_loads": [
+        {
+          "instruction_address": "0x08b01ede",
+          "instruction_file_offset": "0x00affede",
+          "opcode": "0xd196",
+          "destination_register": "r1",
+          "literal_address": "0x08b02138",
+          "literal_file_offset": "0x00b00138",
+          "value": "0x099d4d30"
+        },
+        {
+          "instruction_address": "0x08b01ee4",
+          "instruction_file_offset": "0x00affee4",
+          "opcode": "0xd195",
+          "destination_register": "r1",
+          "literal_address": "0x08b0213c",
+          "literal_file_offset": "0x00b0013c",
+          "value": "0x099d4d34"
+        },
+        {
+          "instruction_address": "0x08b01eea",
+          "instruction_file_offset": "0x00affeea",
+          "opcode": "0xd195",
+          "destination_register": "r1",
+          "literal_address": "0x08b02140",
+          "literal_file_offset": "0x00b00140",
+          "value": "0x099d4d38"
+        },
+        {
+          "instruction_address": "0x08b01ef0",
+          "instruction_file_offset": "0x00affef0",
+          "opcode": "0xd194",
+          "destination_register": "r1",
+          "literal_address": "0x08b02144",
+          "literal_file_offset": "0x00b00144",
+          "value": "0x099d4d3c"
+        },
+        {
+          "instruction_address": "0x08b01ef8",
+          "instruction_file_offset": "0x00affef8",
+          "opcode": "0xd193",
+          "destination_register": "r1",
+          "literal_address": "0x08b02148",
+          "literal_file_offset": "0x00b00148",
+          "value": "0x099d4d1c"
+        },
+        {
+          "instruction_address": "0x08b01efe",
+          "instruction_file_offset": "0x00affefe",
+          "opcode": "0xd193",
+          "destination_register": "r1",
+          "literal_address": "0x08b0214c",
+          "literal_file_offset": "0x00b0014c",
+          "value": "0x099d4d20"
+        },
+        {
+          "instruction_address": "0x08b01f04",
+          "instruction_file_offset": "0x00afff04",
+          "opcode": "0xd192",
+          "destination_register": "r1",
+          "literal_address": "0x08b02150",
+          "literal_file_offset": "0x00b00150",
+          "value": "0x099d4d24"
+        },
+        {
+          "instruction_address": "0x08b01f0a",
+          "instruction_file_offset": "0x00afff0a",
+          "opcode": "0xd192",
+          "destination_register": "r1",
+          "literal_address": "0x08b02154",
+          "literal_file_offset": "0x00b00154",
+          "value": "0x099d4d28"
+        },
+        {
+          "instruction_address": "0x08b01f10",
+          "instruction_file_offset": "0x00afff10",
+          "opcode": "0xd191",
+          "destination_register": "r1",
+          "literal_address": "0x08b02158",
+          "literal_file_offset": "0x00b00158",
+          "value": "0x099d4d2c"
+        }
+      ],
+      "flag_false_resources": [
+        {
+          "identifier": "SMNU_ID_BUTTON_SEARCH",
+          "identifier_address": "0x099beac6",
+          "global_address": "0x099d4d30",
+          "resource_id": "0x01700fc8"
+        },
+        {
+          "identifier": "SMNU_BUTTON_INPUT_GENRE_NAME",
+          "identifier_address": "0x099beadc",
+          "global_address": "0x099d4d34",
+          "resource_id": "0x01700fc9"
+        },
+        {
+          "identifier": "SMNU_ID_BUTTON_NUM_INPUT",
+          "identifier_address": "0x099beaf9",
+          "global_address": "0x099d4d38",
+          "resource_id": "0x01700fca"
+        },
+        {
+          "identifier": "SMNU_ID_BUTTON_NUM_INPUT_COMMON_BTN",
+          "identifier_address": "0x099beb12",
+          "global_address": "0x099d4d3c",
+          "resource_id": "0x01700fcb"
+        }
+      ],
+      "flag_true_resources": [
+        {
+          "identifier": "SMNU_ID_BUTTON_INPUT",
+          "identifier_address": "0x099bea4d",
+          "global_address": "0x099d4d1c",
+          "resource_id": "0x01700fc3"
+        },
+        {
+          "identifier": "SMNU_ID_BUTTON_DELETE",
+          "identifier_address": "0x099bea62",
+          "global_address": "0x099d4d20",
+          "resource_id": "0x01700fc4"
+        },
+        {
+          "identifier": "SMNU_ID_BUTTON_CONVERT",
+          "identifier_address": "0x099bea78",
+          "global_address": "0x099d4d24",
+          "resource_id": "0x01700fc5"
+        },
+        {
+          "identifier": "SMNU_ID_BUTTON_KEYBOARD_TYPE",
+          "identifier_address": "0x099bea8f",
+          "global_address": "0x099d4d28",
+          "resource_id": "0x01700fc6"
+        },
+        {
+          "identifier": "SMNU_ID_BUTTON_AND_SEARCH",
+          "identifier_address": "0x099beaac",
+          "global_address": "0x099d4d2c",
+          "resource_id": "0x01700fc7"
+        }
+      ]
+    },
+    "route_selection_variant": {
+      "resource_loads": [
+        {
+          "instruction_address": "0x08b0219a",
+          "instruction_file_offset": "0x00b0019a",
+          "opcode": "0xd151",
+          "destination_register": "r1",
+          "literal_address": "0x08b022e0",
+          "literal_file_offset": "0x00b002e0",
+          "value": "0x099d4f5c"
+        },
+        {
+          "instruction_address": "0x08b021c8",
+          "instruction_file_offset": "0x00b001c8",
+          "opcode": "0xd14b",
+          "destination_register": "r1",
+          "literal_address": "0x08b022f8",
+          "literal_file_offset": "0x00b002f8",
+          "value": "0x099d4f60"
+        },
+        {
+          "instruction_address": "0x08b02208",
+          "instruction_file_offset": "0x00b00208",
+          "opcode": "0xd13e",
+          "destination_register": "r1",
+          "literal_address": "0x08b02304",
+          "literal_file_offset": "0x00b00304",
+          "value": "0x099d4f64"
+        }
+      ],
+      "resources": [
+        {
+          "identifier": "RES_ID_BUTTON_FOOTER_ROUTE_REFERENCE_RESULT_IN",
+          "identifier_address": "0x099bfe6d",
+          "global_address": "0x099d4f5c",
+          "resource_id": "0x01800fa7"
+        },
+        {
+          "identifier": "RES_ID_BUTTON_FOOTER_ROUTE_REFERENCE_RESULT_OUT",
+          "identifier_address": "0x099bfe9c",
+          "global_address": "0x099d4f60",
+          "resource_id": "0x01800fa8"
+        },
+        {
+          "identifier": "RES_ID_BUTTON_TWO_OR_MORE_ROUTE_SELECTION_SCROLL_UP",
+          "identifier_address": "0x099bfecc",
+          "global_address": "0x099d4f64",
+          "resource_id": "0x01800fa9"
+        }
+      ]
+    },
+    "mapping_variant": {
+      "table_loads": [
+        {
+          "instruction_address": "0x08b0231e",
+          "instruction_file_offset": "0x00b0031e",
+          "opcode": "0xd558",
+          "destination_register": "r5",
+          "literal_address": "0x08b02480",
+          "literal_file_offset": "0x00b00480",
+          "value": "0x098f0848"
+        },
+        {
+          "instruction_address": "0x08b0232a",
+          "instruction_file_offset": "0x00b0032a",
+          "opcode": "0xd557",
+          "destination_register": "r5",
+          "literal_address": "0x08b02488",
+          "literal_file_offset": "0x00b00488",
+          "value": "0x098f08f8"
+        }
+      ],
+      "flag_false_matrix": [
+        [
+          -1,
+          -1,
+          2,
+          3,
+          1,
+          -1,
+          -1,
+          -1,
+          1,
+          -1,
+          -1
+        ],
+        [
+          0,
+          2,
+          3,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          2,
+          0,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          3,
+          1,
+          0,
+          -1,
+          3,
+          1,
+          -1
+        ],
+        [
+          2,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          1,
+          0,
+          -1,
+          2,
+          -1
+        ]
+      ],
+      "flag_true_matrix": [
+        [
+          -1,
+          -1,
+          2,
+          3,
+          1,
+          -1,
+          -1,
+          -1,
+          1,
+          -1,
+          -1
+        ],
+        [
+          0,
+          2,
+          3,
+          4,
+          -1,
+          -1,
+          -1,
+          -1,
+          2,
+          0,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1,
+          -1,
+          3,
+          1,
+          0,
+          -1,
+          3,
+          1,
+          -1
+        ],
+        [
+          2,
+          -1,
+          -1,
+          -1,
+          4,
+          -1,
+          1,
+          0,
+          4,
+          2,
+          -1
+        ],
+        [
+          3,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          1,
+          -1,
+          3,
+          -1
+        ]
+      ],
+      "flag_false_rows": 4,
+      "flag_true_rows": 5,
+      "columns": 11,
+      "output_list_offsets": {
+        "flag_false": "0x019c",
+        "flag_true": "0x01ac"
+      }
+    },
+    "direct_main_mfd_sheet_reference": false,
+    "searched_ranges": [
+      {
+        "start": "0x08b01eac",
+        "end_exclusive": "0x08b02128"
+      },
+      {
+        "start": "0x08b02184",
+        "end_exclusive": "0x08b02308"
+      },
+      {
+        "start": "0x08b02308",
+        "end_exclusive": "0x08b0263c"
+      }
+    ],
+    "conclusion": "All four stored GT-flag consumers select navigation text-input, keyboard, route-reference, scroll, or mapping variants. None of the reviewed consumer ranges directly references the main MFD sheet global."
+  },
+  "info_kind7": {
+    "filter_entry": "0x08ee489c",
+    "filter_calls": [
+      {
+        "list_address": "0x09c863f4",
+        "record_count": 13,
+        "filter_load": {
+          "instruction_address": "0x08ee45c4",
+          "instruction_file_offset": "0x00ee25c4",
+          "opcode": "0xd123",
+          "destination_register": "r1",
+          "literal_address": "0x08ee4654",
+          "literal_file_offset": "0x00ee2654",
+          "value": "0x08ee489c"
+        },
+        "list_load": {
+          "instruction_address": "0x08ee45c6",
+          "instruction_file_offset": "0x00ee25c6",
+          "opcode": "0xd424",
+          "destination_register": "r4",
+          "literal_address": "0x08ee4658",
+          "literal_file_offset": "0x00ee2658",
+          "value": "0x09c863f4"
+        }
+      },
+      {
+        "list_address": "0x09c863b0",
+        "record_count": 17,
+        "filter_load": {
+          "instruction_address": "0x08ee45fa",
+          "instruction_file_offset": "0x00ee25fa",
+          "opcode": "0xd116",
+          "destination_register": "r1",
+          "literal_address": "0x08ee4654",
+          "literal_file_offset": "0x00ee2654",
+          "value": "0x08ee489c"
+        },
+        "list_load": {
+          "instruction_address": "0x08ee45fc",
+          "instruction_file_offset": "0x00ee25fc",
+          "opcode": "0xd41b",
+          "destination_register": "r4",
+          "literal_address": "0x08ee466c",
+          "literal_file_offset": "0x00ee266c",
+          "value": "0x09c863b0"
+        }
+      }
+    ],
+    "record_lists": {
+      "17_records": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        14,
+        14,
+        15
+      ],
+      "13_records": [
+        1,
+        2,
+        4,
+        5,
+        7,
+        9,
+        3,
+        6,
+        8,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    "kind7_filter": {
+      "record_kind": 7,
+      "predicate": {
+        "instruction_address": "0x08ee4950",
+        "instruction_file_offset": "0x00ee2950",
+        "opcode": "0xd1a4",
+        "destination_register": "r1",
+        "literal_address": "0x08ee4be4",
+        "literal_file_offset": "0x00ee2be4",
+        "value": "0x08a841f0"
+      },
+      "required_predicate_result": true
+    },
+    "kind_dispatch": {
+      "entry": "0x08ee3e10",
+      "jump_table": [
+        {
+          "index": 0,
+          "entry_address": "0x08ee3e3c",
+          "raw": "0x001e",
+          "signed_displacement": 30,
+          "target": "0x08ee3e5a"
+        },
+        {
+          "index": 1,
+          "entry_address": "0x08ee3e3e",
+          "raw": "0x0024",
+          "signed_displacement": 36,
+          "target": "0x08ee3e60"
+        },
+        {
+          "index": 2,
+          "entry_address": "0x08ee3e40",
+          "raw": "0x003c",
+          "signed_displacement": 60,
+          "target": "0x08ee3e78"
+        },
+        {
+          "index": 3,
+          "entry_address": "0x08ee3e42",
+          "raw": "0x0042",
+          "signed_displacement": 66,
+          "target": "0x08ee3e7e"
+        },
+        {
+          "index": 4,
+          "entry_address": "0x08ee3e44",
+          "raw": "0x0048",
+          "signed_displacement": 72,
+          "target": "0x08ee3e84"
+        },
+        {
+          "index": 5,
+          "entry_address": "0x08ee3e46",
+          "raw": "0x0056",
+          "signed_displacement": 86,
+          "target": "0x08ee3e92"
+        },
+        {
+          "index": 6,
+          "entry_address": "0x08ee3e48",
+          "raw": "0x005c",
+          "signed_displacement": 92,
+          "target": "0x08ee3e98"
+        },
+        {
+          "index": 7,
+          "entry_address": "0x08ee3e4a",
+          "raw": "0x0062",
+          "signed_displacement": 98,
+          "target": "0x08ee3e9e"
+        },
+        {
+          "index": 8,
+          "entry_address": "0x08ee3e4c",
+          "raw": "0x006e",
+          "signed_displacement": 110,
+          "target": "0x08ee3eaa"
+        },
+        {
+          "index": 9,
+          "entry_address": "0x08ee3e4e",
+          "raw": "0x00e8",
+          "signed_displacement": 232,
+          "target": "0x08ee3f24"
+        },
+        {
+          "index": 10,
+          "entry_address": "0x08ee3e50",
+          "raw": "0x00ee",
+          "signed_displacement": 238,
+          "target": "0x08ee3f2a"
+        },
+        {
+          "index": 11,
+          "entry_address": "0x08ee3e52",
+          "raw": "0x0102",
+          "signed_displacement": 258,
+          "target": "0x08ee3f3e"
+        },
+        {
+          "index": 12,
+          "entry_address": "0x08ee3e54",
+          "raw": "0x0068",
+          "signed_displacement": 104,
+          "target": "0x08ee3ea4"
+        },
+        {
+          "index": 13,
+          "entry_address": "0x08ee3e56",
+          "raw": "0x0112",
+          "signed_displacement": 274,
+          "target": "0x08ee3f4e"
+        },
+        {
+          "index": 14,
+          "entry_address": "0x08ee3e58",
+          "raw": "0x0074",
+          "signed_displacement": 116,
+          "target": "0x08ee3eb0"
+        }
+      ],
+      "kind7_case": "0x08ee3e98",
+      "sheet_global_load": {
+        "instruction_address": "0x08ee3e98",
+        "instruction_file_offset": "0x00ee1e98",
+        "opcode": "0xd23c",
+        "destination_register": "r2",
+        "literal_address": "0x08ee3f8c",
+        "literal_file_offset": "0x00ee1f8c",
+        "value": "0x099d5b58"
+      },
+      "resource_open": {
+        "instruction_address": "0x08ee3f30",
+        "instruction_file_offset": "0x00ee1f30",
+        "opcode": "0xd114",
+        "destination_register": "r1",
+        "literal_address": "0x08ee3f84",
+        "literal_file_offset": "0x00ee1f84",
+        "value": "0x08aaaf8c"
+      }
+    },
+    "kind7_sheet": {
+      "catalog_index": 562,
+      "global_address": "0x099d5b58",
+      "resource_id": "0x01a011d3"
+    },
+    "eco_score_menu": {
+      "identifier": "NAVI_ID_MENU_ECOSCORE_INFO_FULL",
+      "identifier_address": "0x099c53d8",
+      "global_address": "0x099d528c",
+      "resource_id": "0x01901053"
+    },
+    "named_navigation_tail": [
+      {
+        "identifier": "COM_ID_SHEET_ALWAYS_DISP",
+        "identifier_address": "0x099d250e",
+        "global_address": "0x099d5af8",
+        "resource_id": "0x01a011bb"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_SETTING_ECO_MENU",
+        "identifier_address": "0x099d2527",
+        "global_address": "0x099d5afc",
+        "resource_id": "0x01a011bc"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_SETTING_ECOPEDAL_MENU",
+        "identifier_address": "0x099d2546",
+        "global_address": "0x099d5b00",
+        "resource_id": "0x01a011bd"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_EMS_UTILITY",
+        "identifier_address": "0x099d256a",
+        "global_address": "0x099d5b04",
+        "resource_id": "0x01a011be"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_EMS_BASE_TEMPLATE",
+        "identifier_address": "0x099d2584",
+        "global_address": "0x099d5b08",
+        "resource_id": "0x01a011bf"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_ECOSCORE_INFO",
+        "identifier_address": "0x099d25a4",
+        "global_address": "0x099d5b0c",
+        "resource_id": "0x01a011c0"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_ECOSCORE_HISTORY_PLATE",
+        "identifier_address": "0x099d25c0",
+        "global_address": "0x099d5b10",
+        "resource_id": "0x01a011c1"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_ECOSCORE",
+        "identifier_address": "0x099d25e5",
+        "global_address": "0x099d5b14",
+        "resource_id": "0x01a011c2"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_ECOSCORE_HISTORY",
+        "identifier_address": "0x099d25fc",
+        "global_address": "0x099d5b18",
+        "resource_id": "0x01a011c3"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_HEADER_ECOSCORE_HISTORY",
+        "identifier_address": "0x099d261b",
+        "global_address": "0x099d5b1c",
+        "resource_id": "0x01a011c4"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_ECOSCORE_INFO_FULL",
+        "identifier_address": "0x099d2641",
+        "global_address": "0x099d5b20",
+        "resource_id": "0x01a011c5"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_HEADER_ECOSCORE_INFO_FULL",
+        "identifier_address": "0x099d2662",
+        "global_address": "0x099d5b24",
+        "resource_id": "0x01a011c6"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_ECOSCORE_INFO_FULL_PLATE",
+        "identifier_address": "0x099d268a",
+        "global_address": "0x099d5b28",
+        "resource_id": "0x01a011c7"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_ECOSCORE_FULL",
+        "identifier_address": "0x099d26b1",
+        "global_address": "0x099d5b2c",
+        "resource_id": "0x01a011c8"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_ARS_BASE_TEMPLATE",
+        "identifier_address": "0x099d26cd",
+        "global_address": "0x099d5b30",
+        "resource_id": "0x01a011c9"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_ARS_HEADER",
+        "identifier_address": "0x099d26ed",
+        "global_address": "0x099d5b34",
+        "resource_id": "0x01a011ca"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_ARS_DIRECTION",
+        "identifier_address": "0x099d2706",
+        "global_address": "0x099d5b38",
+        "resource_id": "0x01a011cb"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_ARS_SCALEBAR",
+        "identifier_address": "0x099d2722",
+        "global_address": "0x099d5b3c",
+        "resource_id": "0x01a011cc"
+      },
+      {
+        "identifier": "NAVI_ID_SHEET_ARS_INFO",
+        "identifier_address": "0x099d273d",
+        "global_address": "0x099d5b40",
+        "resource_id": "0x01a011cd"
+      }
+    ],
+    "unnamed_navigation_tail": [
+      {
+        "catalog_index": 557,
+        "global_address": "0x099d5b44",
+        "resource_id": "0x01a011ce"
+      },
+      {
+        "catalog_index": 558,
+        "global_address": "0x099d5b48",
+        "resource_id": "0x01a011cf"
+      },
+      {
+        "catalog_index": 559,
+        "global_address": "0x099d5b4c",
+        "resource_id": "0x01a011d0"
+      },
+      {
+        "catalog_index": 560,
+        "global_address": "0x099d5b50",
+        "resource_id": "0x01a011d1"
+      },
+      {
+        "catalog_index": 561,
+        "global_address": "0x099d5b54",
+        "resource_id": "0x01a011d2"
+      },
+      {
+        "catalog_index": 562,
+        "global_address": "0x099d5b58",
+        "resource_id": "0x01a011d3"
+      },
+      {
+        "catalog_index": 563,
+        "global_address": "0x099d5b5c",
+        "resource_id": "0x01a011d4"
+      }
+    ],
+    "callbacks": [
+      {
+        "address": "0x09f44fe0",
+        "object_global": "0x099d5b58",
+        "event": "0x00000001",
+        "handler": "0x0928ed74"
+      },
+      {
+        "address": "0x09f44fec",
+        "object_global": "0x099d5b58",
+        "event": "0x00000004",
+        "handler": "0x0928ed74"
+      },
+      {
+        "address": "0x09f44ff8",
+        "object_global": "0x099d5b58",
+        "event": "0x00010000",
+        "handler": "0x0928ee78"
+      },
+      {
+        "address": "0x09f45004",
+        "object_global": "0x099d5b58",
+        "event": "0x00000008",
+        "handler": "0x0928ed74"
+      },
+      {
+        "address": "0x09f45010",
+        "object_global": "0x099d528c",
+        "event": "0x00000004",
+        "handler": "0x0928efd0"
+      },
+      {
+        "address": "0x09f4501c",
+        "object_global": "0x099d528c",
+        "event": "0x00000008",
+        "handler": "0x0928efd0"
+      },
+      {
+        "address": "0x09f45028",
+        "object_global": "0x099d528c",
+        "event": "0x00000080",
+        "handler": "0x0928f078"
+      },
+      {
+        "address": "0x09f45034",
+        "object_global": "0x00000000",
+        "event": "0x00000000",
+        "handler": "0x00000000"
+      }
+    ],
+    "menu_action": {
+      "handler": "0x0928f078",
+      "action_0x64_sheet": {
+        "instruction_address": "0x0928f096",
+        "instruction_file_offset": "0x0128d096",
+        "opcode": "0xd213",
+        "destination_register": "r2",
+        "literal_address": "0x0928f0e4",
+        "literal_file_offset": "0x0128d0e4",
+        "value": "0x099d5b50"
+      },
+      "resource_open": {
+        "instruction_address": "0x0928f09c",
+        "instruction_file_offset": "0x0128d09c",
+        "opcode": "0xd113",
+        "destination_register": "r1",
+        "literal_address": "0x0928f0ec",
+        "literal_file_offset": "0x0128d0ec",
+        "value": "0x08aaaf8c"
+      }
+    },
+    "markers": [
+      {
+        "ascii": "/SI/08/X2J9/SOFT/APP0044/HMI/NAVI/INFO/SRC/mnu_navi_info_menu_callback.c",
+        "address": "0x09c86b90",
+        "file_offset": "0x01c84b90"
+      },
+      {
+        "ascii": "EMS_mgr",
+        "address": "0x093a6bb8",
+        "file_offset": "0x013a4bb8"
+      },
+      {
+        "ascii": "[EMS]  EcoScorePresentData : %3d \n",
+        "address": "0x09f44660",
+        "file_offset": "0x01f42660"
+      },
+      {
+        "ascii": "[EMS]  EcoScore : %3d \n",
+        "address": "0x09f44974",
+        "file_offset": "0x01f42974"
+      }
+    ],
+    "main_mfd_sheet_global": "0x09990ef4",
+    "is_main_mfd_sheet": false,
+    "conclusion": "The GT-gated INFO record kind 7 opens hidden navigation sheet 0x01a011d3. Its callback table is paired with the explicitly named NAVI_ID_MENU_ECOSCORE_INFO_FULL resource and handlers in the EMS code range. It is an EMS/EcoScore navigation path, not the main MFD sheet."
+  },
+  "findings": [
+    "The compiled console candidate mfd 2 0 logs hard-button ID 0x105c and constructs a kind-1 message for the main UI dispatcher.",
+    "Kind-1 event 0x105c enters a selector that first attempts an unresolved navigation override and otherwise resolves module 0x35 with MFD_ID_SHEET_MULTI_METER.",
+    "The four direct consumers of the stored non-HEV GT predicate select navigation text-input and route-selection variants; they are not the main MFD entry path.",
+    "The GT-gated INFO kind-7 record is paired with EcoScore/EMS resources and callbacks, not MFD_ID_SHEET_MULTI_METER.",
+    "Internal HMI action 9 logs the same 0x105c hard-button ID and sends a kind-5 notification that does not enter the kind-1 selector."
+  ],
+  "engineering_consequences": {
+    "software_entry_candidate": "mfd 2 0",
+    "required_startup_context": "The separately verified VehicleType 0x5245 startup gates must create and initialize the MFD tasks before this UI path can be expected to resolve the MFD sheet.",
+    "runtime_validation_scope": "The 0x105c route concerns entry into an already initialized MFD. It only needs runtime tracing if the confirmed VehicleType 0x5245 availability procedure succeeds but the MFD sheet does not open.",
+    "physical_control_status": "The compiled internal action number is known, but no physical button identity is assigned by this evidence."
+  },
+  "interpretation_limits": [
+    "This report proves static relationships only for the exact APP.BIN hash.",
+    "MFD_ID_SHEET_MULTI_METER is passed to a resolver with module 0x35. A visible screen transition still requires runtime observation.",
+    "The navigation override query and predicate are unresolved and may divert event 0x105c before the main MFD fallback.",
+    "The INFO kind-7 EMS/EcoScore identity is established by resource and callback convergence; its final visible page remains unobserved.",
+    "No console command was executed, no CAN frame was read or sent, and no configuration, firmware, storage, or hardware was changed."
+  ]
+}

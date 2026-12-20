@@ -1,0 +1,32 @@
+.DS_Store
+.idea/
+.vscode/
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Local agent configs and machine-local rules
+/AGENTS.local.md
+/.agents/
+/.claude/
+/.codex/
+/.mcp.json
+
+# Local proprietary inputs, reference URLs, and work artifacts
+/refs/firmware-update-sources.json
+artifacts/
+work/
+tmp/
+tools/memgraph/data/
+
+*.img
+*.raw
+*.dd
+*.dmg
+*.iso
+*.oma
+*.prb
+*.log

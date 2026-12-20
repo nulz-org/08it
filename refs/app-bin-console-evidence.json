@@ -1,0 +1,3970 @@
+{
+  "schema_version": 5,
+  "input": {
+    "path": "X2J/APP/APP.BIN",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "mapping_base_address": "0x08002000",
+  "observed_strings": [
+    {
+      "id": "console_prompt_plain",
+      "ascii": "xanavi>",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x01620068",
+          "address": "0x09622068"
+        }
+      ]
+    },
+    {
+      "id": "console_prompt_after_newline",
+      "ascii": "\nxanavi>",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c87f0",
+          "address": "0x096ca7f0"
+        }
+      ]
+    },
+    {
+      "id": "sys_command_group",
+      "ascii": "SYS Config table dbg.",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x0161e90c",
+          "address": "0x0962090c"
+        }
+      ]
+    },
+    {
+      "id": "sys_read_help",
+      "ascii": "  1 = SYS_CNF_read\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016233b8",
+          "address": "0x096253b8"
+        }
+      ]
+    },
+    {
+      "id": "sys_table_read_help",
+      "ascii": "  2 = SYS_CNF_tblRead\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x01623478",
+          "address": "0x09625478"
+        }
+      ]
+    },
+    {
+      "id": "sys_all_read_help",
+      "ascii": "  3 = SYS_CNF_allRead\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x01623530",
+          "address": "0x09625530"
+        }
+      ]
+    },
+    {
+      "id": "sys_auto_select_read_help",
+      "ascii": "  4 = SYS_CNF_autoSelRead\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016235d4",
+          "address": "0x096255d4"
+        }
+      ]
+    },
+    {
+      "id": "sys_auto_select_table_read_help",
+      "ascii": "  5 = SYS_CNF_autoSelTblRead\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x01623690",
+          "address": "0x09625690"
+        }
+      ]
+    },
+    {
+      "id": "sys_auto_select_all_read_help",
+      "ascii": "  6 = SYS_CNF_autoSelAllRead\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x0162375c",
+          "address": "0x0962575c"
+        }
+      ]
+    },
+    {
+      "id": "sys_write_with_copy_help",
+      "ascii": "  7 = SYS_CNF_write\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x01623808",
+          "address": "0x09625808"
+        }
+      ]
+    },
+    {
+      "id": "sys_all_write_help",
+      "ascii": "  8 = SYS_CNF_allWrite\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x0162390c",
+          "address": "0x0962590c"
+        }
+      ]
+    },
+    {
+      "id": "sys_normal_write_help",
+      "ascii": "  9 = SYS_CNF_write\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016239c8",
+          "address": "0x096259c8"
+        }
+      ]
+    },
+    {
+      "id": "factory_configuration_heading",
+      "ascii": "\nFACTORY CONFIGURATION TABLE DATA\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c67e8",
+          "address": "0x096c87e8"
+        }
+      ]
+    },
+    {
+      "id": "vehicle_type_format",
+      "ascii": "Vehicle type = 0x%04X (",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c6980",
+          "address": "0x096c8980"
+        }
+      ]
+    },
+    {
+      "id": "murano_vehicle_label",
+      "ascii": "P42D,E42D",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c69e4",
+          "address": "0x096c89e4"
+        }
+      ]
+    },
+    {
+      "id": "d52e_vehicle_label",
+      "ascii": "D52E",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c6a04",
+          "address": "0x096c8a04"
+        }
+      ]
+    },
+    {
+      "id": "vehicle_type_reader_error",
+      "ascii": "##### root_getVehicleType SYS_CNF_autoSelRead ReadError #####\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x013a4594",
+          "address": "0x093a6594"
+        }
+      ]
+    },
+    {
+      "id": "mfd_task_name",
+      "ascii": "HDLMFD_Task",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x013a4b74",
+          "address": "0x093a6b74"
+        }
+      ]
+    },
+    {
+      "id": "mfd_file_name",
+      "ascii": "HDLMFD_File",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x013a4b80",
+          "address": "0x093a6b80"
+        }
+      ]
+    },
+    {
+      "id": "mfd_source_file",
+      "ascii": "/SI/08/X2J9/SOFT/APP0044/HMI/MFD/SRC/mnu_mfd_com.c",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x01efbbac",
+          "address": "0x09efdbac"
+        }
+      ]
+    },
+    {
+      "id": "mfd_multi_meter_sheet",
+      "ascii": "MFD_ID_SHEET_MULTI_METER",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x0198eafe",
+          "address": "0x09990afe"
+        }
+      ]
+    },
+    {
+      "id": "mfd_self_check_sheet",
+      "ascii": "MFD_ID_SHEET_MFD_SELFCHK1",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x0198ec84",
+          "address": "0x09990c84"
+        }
+      ]
+    },
+    {
+      "id": "mfd_nismo_sheet",
+      "ascii": "MFD_ID_SHEET_MFD_NISMO_MODE",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x0198ed0c",
+          "address": "0x09990d0c"
+        }
+      ]
+    },
+    {
+      "id": "usb_debug_marker_name",
+      "ascii": "UsbDebugStart.ivanaX",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x01856a80",
+          "address": "0x09858a80"
+        }
+      ]
+    },
+    {
+      "id": "usb_debug_start_banner",
+      "ascii": "***** USB Debug Console START *****\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x018566b4",
+          "address": "0x098586b4"
+        }
+      ]
+    },
+    {
+      "id": "usb_function_driver_name",
+      "ascii": "Custom Chip USB function driver",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x01f81d8c",
+          "address": "0x09f83d8c"
+        }
+      ]
+    },
+    {
+      "id": "usb_cdc_event_task",
+      "ascii": "tCdcEvtChk",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c45ec",
+          "address": "0x096c65ec"
+        }
+      ]
+    },
+    {
+      "id": "usb_cdc_signal_task",
+      "ascii": "tCdcSigWatch",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c45f8",
+          "address": "0x096c65f8"
+        }
+      ]
+    },
+    {
+      "id": "usb_tty_path",
+      "ascii": "/tyCo/usb",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c4608",
+          "address": "0x096c6608"
+        }
+      ]
+    },
+    {
+      "id": "usb_console_ready_banner",
+      "ascii": "\n\n###Start USB Debug Console !!###\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c4614",
+          "address": "0x096c6614"
+        }
+      ]
+    },
+    {
+      "id": "usb_reboot_command_help",
+      "ascii": " --- [CMD] usbrb ---\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c450c",
+          "address": "0x096c650c"
+        }
+      ]
+    },
+    {
+      "id": "usb_reboot_map_help",
+      "ascii": "  0: Reboot(MapRenew)\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c4524",
+          "address": "0x096c6524"
+        }
+      ]
+    },
+    {
+      "id": "usb_reboot_beatjam_help",
+      "ascii": "  1: Reboot(BeatJam)\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c453c",
+          "address": "0x096c653c"
+        }
+      ]
+    },
+    {
+      "id": "usb_debug_command_help",
+      "ascii": "  2: Start of USB Debug\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x016c4554",
+          "address": "0x096c6554"
+        }
+      ]
+    },
+    {
+      "id": "call_result_format",
+      "ascii": "\nvalue = %d, = 0x%x\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x0161f3e0",
+          "address": "0x096213e0"
+        }
+      ]
+    },
+    {
+      "id": "fcopy_boot_stub_message",
+      "ascii": "no support.[for boot]\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x01627de8",
+          "address": "0x09629de8"
+        }
+      ]
+    },
+    {
+      "id": "memory_write_input_format",
+      "ascii": "%x%1s",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x013a32f0",
+          "address": "0x093a52f0"
+        }
+      ]
+    },
+    {
+      "id": "memory_write_byte_prompt",
+      "ascii": "%08x:  %02x-",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x013a32c0",
+          "address": "0x093a52c0"
+        },
+        {
+          "file_offset": "0x01f5bb6c",
+          "address": "0x09f5db6c"
+        }
+      ]
+    },
+    {
+      "id": "memory_write_halfword_prompt",
+      "ascii": "%08x:  %04x-",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x013a32d0",
+          "address": "0x093a52d0"
+        },
+        {
+          "file_offset": "0x01f5bb7c",
+          "address": "0x09f5db7c"
+        }
+      ]
+    },
+    {
+      "id": "memory_write_word_prompt",
+      "ascii": "%08x:  %08x-",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x013a32e0",
+          "address": "0x093a52e0"
+        },
+        {
+          "file_offset": "0x01f5bbb0",
+          "address": "0x09f5dbb0"
+        }
+      ]
+    },
+    {
+      "id": "memory_display_row_prefix",
+      "ascii": "%08x:  ",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x013a32fc",
+          "address": "0x093a52fc"
+        },
+        {
+          "file_offset": "0x01f5bbc0",
+          "address": "0x09f5dbc0"
+        }
+      ]
+    },
+    {
+      "id": "memory_display_row_transition",
+      "ascii": "  *%16s*\n%08x:  ",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x013a3310",
+          "address": "0x093a5310"
+        },
+        {
+          "file_offset": "0x01f5bbd4",
+          "address": "0x09f5dbd4"
+        }
+      ]
+    },
+    {
+      "id": "memory_display_row_suffix",
+      "ascii": "  *%16s*\n",
+      "nul_terminated": true,
+      "occurrences": [
+        {
+          "file_offset": "0x013a333c",
+          "address": "0x093a533c"
+        },
+        {
+          "file_offset": "0x01f5bc0c",
+          "address": "0x09f5dc0c"
+        }
+      ]
+    }
+  ],
+  "absent_ascii": [
+    "xncnf"
+  ],
+  "command_registry": {
+    "start_address": "0x09f4fe48",
+    "start_file_offset": "0x01f4de48",
+    "record_size_bytes": 8,
+    "command_count": 254,
+    "terminator": {
+      "index": 254,
+      "name": "btm",
+      "registry_entry_file_offset": "0x01f4e638",
+      "handler_address": "0x00000000"
+    },
+    "table_size_bytes_including_terminator": 2040,
+    "table_sha256": "d9ecc788014256e1adb45ff53babd7c66586282b768e93c9b4c0a69a4816fb30",
+    "commands": [
+      {
+        "index": 0,
+        "name": "i",
+        "registry_entry_file_offset": "0x01f4de48",
+        "name_address": "0x09f50c74",
+        "name_file_offset": "0x01f4ec74",
+        "handler_address": "0x0820c598",
+        "handler_file_offset": "0x0020a598"
+      },
+      {
+        "index": 1,
+        "name": "ts",
+        "registry_entry_file_offset": "0x01f4de50",
+        "name_address": "0x09f50c70",
+        "name_file_offset": "0x01f4ec70",
+        "handler_address": "0x0936e900",
+        "handler_file_offset": "0x0136c900"
+      },
+      {
+        "index": 2,
+        "name": "tr",
+        "registry_entry_file_offset": "0x01f4de58",
+        "name_address": "0x09f50c6c",
+        "name_file_offset": "0x01f4ec6c",
+        "handler_address": "0x0936eaa0",
+        "handler_file_offset": "0x0136caa0"
+      },
+      {
+        "index": 3,
+        "name": "tshow",
+        "registry_entry_file_offset": "0x01f4de60",
+        "name_address": "0x09f50c64",
+        "name_file_offset": "0x01f4ec64",
+        "handler_address": "0x0936fa60",
+        "handler_file_offset": "0x0136da60"
+      },
+      {
+        "index": 4,
+        "name": "oses",
+        "registry_entry_file_offset": "0x01f4de68",
+        "name_address": "0x09f50c5c",
+        "name_file_offset": "0x01f4ec5c",
+        "handler_address": "0x0820c2d0",
+        "handler_file_offset": "0x0020a2d0"
+      },
+      {
+        "index": 5,
+        "name": "osee",
+        "registry_entry_file_offset": "0x01f4de70",
+        "name_address": "0x09f50c54",
+        "name_file_offset": "0x01f4ec54",
+        "handler_address": "0x0820c2f0",
+        "handler_file_offset": "0x0020a2f0"
+      },
+      {
+        "index": 6,
+        "name": "co",
+        "registry_entry_file_offset": "0x01f4de78",
+        "name_address": "0x09f50c50",
+        "name_file_offset": "0x01f4ec50",
+        "handler_address": "0x0820b010",
+        "handler_file_offset": "0x00209010"
+      },
+      {
+        "index": 7,
+        "name": "cf",
+        "registry_entry_file_offset": "0x01f4de80",
+        "name_address": "0x09f50c4c",
+        "name_file_offset": "0x01f4ec4c",
+        "handler_address": "0x0820b09c",
+        "handler_file_offset": "0x0020909c"
+      },
+      {
+        "index": 8,
+        "name": "proms",
+        "registry_entry_file_offset": "0x01f4de88",
+        "name_address": "0x09f50c44",
+        "name_file_offset": "0x01f4ec44",
+        "handler_address": "0x0820df64",
+        "handler_file_offset": "0x0020bf64"
+      },
+      {
+        "index": 9,
+        "name": "promd",
+        "registry_entry_file_offset": "0x01f4de90",
+        "name_address": "0x09f50c3c",
+        "name_file_offset": "0x01f4ec3c",
+        "handler_address": "0x0820ddac",
+        "handler_file_offset": "0x0020bdac"
+      },
+      {
+        "index": 10,
+        "name": "sd",
+        "registry_entry_file_offset": "0x01f4de98",
+        "name_address": "0x09f50c38",
+        "name_file_offset": "0x01f4ec38",
+        "handler_address": "0x0820ef48",
+        "handler_file_offset": "0x0020cf48"
+      },
+      {
+        "index": 11,
+        "name": "sas",
+        "registry_entry_file_offset": "0x01f4dea0",
+        "name_address": "0x09f50c34",
+        "name_file_offset": "0x01f4ec34",
+        "handler_address": "0x0820f004",
+        "handler_file_offset": "0x0020d004"
+      },
+      {
+        "index": 12,
+        "name": "oss",
+        "registry_entry_file_offset": "0x01f4dea8",
+        "name_address": "0x09f50c30",
+        "name_file_offset": "0x01f4ec30",
+        "handler_address": "0x0820ee44",
+        "handler_file_offset": "0x0020ce44"
+      },
+      {
+        "index": 13,
+        "name": "ver",
+        "registry_entry_file_offset": "0x01f4deb0",
+        "name_address": "0x09f50c2c",
+        "name_file_offset": "0x01f4ec2c",
+        "handler_address": "0x082bfec8",
+        "handler_file_offset": "0x002bdec8"
+      },
+      {
+        "index": 14,
+        "name": "es",
+        "registry_entry_file_offset": "0x01f4deb8",
+        "name_address": "0x09f50c28",
+        "name_file_offset": "0x01f4ec28",
+        "handler_address": "0x082bd80c",
+        "handler_file_offset": "0x002bb80c"
+      },
+      {
+        "index": 15,
+        "name": "ee",
+        "registry_entry_file_offset": "0x01f4dec0",
+        "name_address": "0x09f50c24",
+        "name_file_offset": "0x01f4ec24",
+        "handler_address": "0x082bd824",
+        "handler_file_offset": "0x002bb824"
+      },
+      {
+        "index": 16,
+        "name": "pw",
+        "registry_entry_file_offset": "0x01f4dec8",
+        "name_address": "0x09f50c20",
+        "name_file_offset": "0x01f4ec20",
+        "handler_address": "0x082c79d8",
+        "handler_file_offset": "0x002c59d8"
+      },
+      {
+        "index": 17,
+        "name": "prc",
+        "registry_entry_file_offset": "0x01f4ded0",
+        "name_address": "0x09f50c1c",
+        "name_file_offset": "0x01f4ec1c",
+        "handler_address": "0x082bfe3c",
+        "handler_file_offset": "0x002bde3c"
+      },
+      {
+        "index": 18,
+        "name": "sc",
+        "registry_entry_file_offset": "0x01f4ded8",
+        "name_address": "0x09f50c18",
+        "name_file_offset": "0x01f4ec18",
+        "handler_address": "0x082bf91c",
+        "handler_file_offset": "0x002bd91c"
+      },
+      {
+        "index": 19,
+        "name": "sca",
+        "registry_entry_file_offset": "0x01f4dee0",
+        "name_address": "0x09f50c14",
+        "name_file_offset": "0x01f4ec14",
+        "handler_address": "0x082bf888",
+        "handler_file_offset": "0x002bd888"
+      },
+      {
+        "index": 20,
+        "name": "xcv",
+        "registry_entry_file_offset": "0x01f4dee8",
+        "name_address": "0x09f50c10",
+        "name_file_offset": "0x01f4ec10",
+        "handler_address": "0x0820bd44",
+        "handler_file_offset": "0x00209d44"
+      },
+      {
+        "index": 21,
+        "name": "b",
+        "registry_entry_file_offset": "0x01f4def0",
+        "name_address": "0x09f50c0c",
+        "name_file_offset": "0x01f4ec0c",
+        "handler_address": "0x0934ac00",
+        "handler_file_offset": "0x01348c00"
+      },
+      {
+        "index": 22,
+        "name": "bd",
+        "registry_entry_file_offset": "0x01f4def8",
+        "name_address": "0x09f50c08",
+        "name_file_offset": "0x01f4ec08",
+        "handler_address": "0x0934b1a0",
+        "handler_file_offset": "0x013491a0"
+      },
+      {
+        "index": 23,
+        "name": "bdall",
+        "registry_entry_file_offset": "0x01f4df00",
+        "name_address": "0x09f50c00",
+        "name_file_offset": "0x01f4ec00",
+        "handler_address": "0x0934b2c0",
+        "handler_file_offset": "0x013492c0"
+      },
+      {
+        "index": 24,
+        "name": "c",
+        "registry_entry_file_offset": "0x01f4df08",
+        "name_address": "0x09f50bfc",
+        "name_file_offset": "0x01f4ebfc",
+        "handler_address": "0x0934b3a0",
+        "handler_file_offset": "0x013493a0"
+      },
+      {
+        "index": 25,
+        "name": "cret",
+        "registry_entry_file_offset": "0x01f4df10",
+        "name_address": "0x09f50bf4",
+        "name_file_offset": "0x01f4ebf4",
+        "handler_address": "0x0934b480",
+        "handler_file_offset": "0x01349480"
+      },
+      {
+        "index": 26,
+        "name": "s",
+        "registry_entry_file_offset": "0x01f4df18",
+        "name_address": "0x09f50bf0",
+        "name_file_offset": "0x01f4ebf0",
+        "handler_address": "0x0934b5a0",
+        "handler_file_offset": "0x013495a0"
+      },
+      {
+        "index": 27,
+        "name": "so",
+        "registry_entry_file_offset": "0x01f4df20",
+        "name_address": "0x09f50bec",
+        "name_file_offset": "0x01f4ebec",
+        "handler_address": "0x0934b680",
+        "handler_file_offset": "0x01349680"
+      },
+      {
+        "index": 28,
+        "name": "ti",
+        "registry_entry_file_offset": "0x01f4df28",
+        "name_address": "0x09f50be8",
+        "name_file_offset": "0x01f4ebe8",
+        "handler_address": "0x093535a0",
+        "handler_file_offset": "0x013515a0"
+      },
+      {
+        "index": 29,
+        "name": "l",
+        "registry_entry_file_offset": "0x01f4df30",
+        "name_address": "0x09f50be4",
+        "name_file_offset": "0x01f4ebe4",
+        "handler_address": "0x0934be80",
+        "handler_file_offset": "0x01349e80"
+      },
+      {
+        "index": 30,
+        "name": "mRegs",
+        "registry_entry_file_offset": "0x01f4df38",
+        "name_address": "0x09f50bdc",
+        "name_file_offset": "0x01f4ebdc",
+        "handler_address": "0x09354380",
+        "handler_file_offset": "0x01352380"
+      },
+      {
+        "index": 31,
+        "name": "e",
+        "registry_entry_file_offset": "0x01f4df40",
+        "name_address": "0x09f50bd8",
+        "name_file_offset": "0x01f4ebd8",
+        "handler_address": "0x0934ada0",
+        "handler_file_offset": "0x01348da0"
+      },
+      {
+        "index": 32,
+        "name": "tt",
+        "registry_entry_file_offset": "0x01f4df48",
+        "name_address": "0x09f50bd4",
+        "name_file_offset": "0x01f4ebd4",
+        "handler_address": "0x0934c0a0",
+        "handler_file_offset": "0x0134a0a0"
+      },
+      {
+        "index": 33,
+        "name": "dbgHelp",
+        "registry_entry_file_offset": "0x01f4df50",
+        "name_address": "0x09f50bcc",
+        "name_file_offset": "0x01f4ebcc",
+        "handler_address": "0x0934ab00",
+        "handler_file_offset": "0x01348b00"
+      },
+      {
+        "index": 34,
+        "name": "spy",
+        "registry_entry_file_offset": "0x01f4df58",
+        "name_address": "0x09f50bc8",
+        "name_file_offset": "0x01f4ebc8",
+        "handler_address": "0x09354c40",
+        "handler_file_offset": "0x01352c40"
+      },
+      {
+        "index": 35,
+        "name": "spyStop",
+        "registry_entry_file_offset": "0x01f4df60",
+        "name_address": "0x09f50bc0",
+        "name_file_offset": "0x01f4ebc0",
+        "handler_address": "0x09354d00",
+        "handler_file_offset": "0x01352d00"
+      },
+      {
+        "index": 36,
+        "name": "m",
+        "registry_entry_file_offset": "0x01f4df68",
+        "name_address": "0x09f50bbc",
+        "name_file_offset": "0x01f4ebbc",
+        "handler_address": "0x0820c5cc",
+        "handler_file_offset": "0x0020a5cc"
+      },
+      {
+        "index": 37,
+        "name": "d",
+        "registry_entry_file_offset": "0x01f4df70",
+        "name_address": "0x09f50bb8",
+        "name_file_offset": "0x01f4ebb8",
+        "handler_address": "0x0820c75c",
+        "handler_file_offset": "0x0020a75c"
+      },
+      {
+        "index": 38,
+        "name": "ms",
+        "registry_entry_file_offset": "0x01f4df78",
+        "name_address": "0x09f50bb4",
+        "name_file_offset": "0x01f4ebb4",
+        "handler_address": "0x09342d20",
+        "handler_file_offset": "0x01340d20"
+      },
+      {
+        "index": 39,
+        "name": "ex",
+        "registry_entry_file_offset": "0x01f4df80",
+        "name_address": "0x09f50bb0",
+        "name_file_offset": "0x01f4ebb0",
+        "handler_address": "0x0820bd94",
+        "handler_file_offset": "0x00209d94"
+      },
+      {
+        "index": 40,
+        "name": "exd",
+        "registry_entry_file_offset": "0x01f4df88",
+        "name_address": "0x09f50bac",
+        "name_file_offset": "0x01f4ebac",
+        "handler_address": "0x0820c140",
+        "handler_file_offset": "0x0020a140"
+      },
+      {
+        "index": 41,
+        "name": "exc",
+        "registry_entry_file_offset": "0x01f4df90",
+        "name_address": "0x09f50ba8",
+        "name_file_offset": "0x01f4eba8",
+        "handler_address": "0x0820c1e8",
+        "handler_file_offset": "0x0020a1e8"
+      },
+      {
+        "index": 42,
+        "name": "cs",
+        "registry_entry_file_offset": "0x01f4df98",
+        "name_address": "0x09f50ba4",
+        "name_file_offset": "0x01f4eba4",
+        "handler_address": "0x0820c458",
+        "handler_file_offset": "0x0020a458"
+      },
+      {
+        "index": 43,
+        "name": "mqs",
+        "registry_entry_file_offset": "0x01f4dfa0",
+        "name_address": "0x09f50ba0",
+        "name_file_offset": "0x01f4eba0",
+        "handler_address": "0x0820a454",
+        "handler_file_offset": "0x00208454"
+      },
+      {
+        "index": 44,
+        "name": "mqsa",
+        "registry_entry_file_offset": "0x01f4dfa8",
+        "name_address": "0x09f50b98",
+        "name_file_offset": "0x01f4eb98",
+        "handler_address": "0x0820a724",
+        "handler_file_offset": "0x00208724"
+      },
+      {
+        "index": 45,
+        "name": "iodev",
+        "registry_entry_file_offset": "0x01f4dfb0",
+        "name_address": "0x09f50b90",
+        "name_file_offset": "0x01f4eb90",
+        "handler_address": "0x082f7f7c",
+        "handler_file_offset": "0x002f5f7c"
+      },
+      {
+        "index": 46,
+        "name": "iollist",
+        "registry_entry_file_offset": "0x01f4dfb8",
+        "name_address": "0x09f50b88",
+        "name_file_offset": "0x01f4eb88",
+        "handler_address": "0x082f9f9c",
+        "handler_file_offset": "0x002f7f9c"
+      },
+      {
+        "index": 47,
+        "name": "iolring",
+        "registry_entry_file_offset": "0x01f4dfc0",
+        "name_address": "0x09f50b80",
+        "name_file_offset": "0x01f4eb80",
+        "handler_address": "0x082faf1c",
+        "handler_file_offset": "0x002f8f1c"
+      },
+      {
+        "index": 48,
+        "name": "ioltime",
+        "registry_entry_file_offset": "0x01f4dfc8",
+        "name_address": "0x09f50b78",
+        "name_file_offset": "0x01f4eb78",
+        "handler_address": "0x082fc494",
+        "handler_file_offset": "0x002fa494"
+      },
+      {
+        "index": 49,
+        "name": "ioltimer",
+        "registry_entry_file_offset": "0x01f4dfd0",
+        "name_address": "0x09f50b6c",
+        "name_file_offset": "0x01f4eb6c",
+        "handler_address": "0x082fdd10",
+        "handler_file_offset": "0x002fbd10"
+      },
+      {
+        "index": 50,
+        "name": "docan",
+        "registry_entry_file_offset": "0x01f4dfd8",
+        "name_address": "0x09f50b64",
+        "name_file_offset": "0x01f4eb64",
+        "handler_address": "0x083125a4",
+        "handler_file_offset": "0x003105a4"
+      },
+      {
+        "index": 51,
+        "name": "mcan",
+        "registry_entry_file_offset": "0x01f4dfe0",
+        "name_address": "0x09f50b5c",
+        "name_file_offset": "0x01f4eb5c",
+        "handler_address": "0x08313424",
+        "handler_file_offset": "0x00311424"
+      },
+      {
+        "index": 52,
+        "name": "iomsgi",
+        "registry_entry_file_offset": "0x01f4dfe8",
+        "name_address": "0x09f50b54",
+        "name_file_offset": "0x01f4eb54",
+        "handler_address": "0x08319df8",
+        "handler_file_offset": "0x00317df8"
+      },
+      {
+        "index": 53,
+        "name": "i2c",
+        "registry_entry_file_offset": "0x01f4dff0",
+        "name_address": "0x09f50b50",
+        "name_file_offset": "0x01f4eb50",
+        "handler_address": "0x08362eac",
+        "handler_file_offset": "0x00360eac"
+      },
+      {
+        "index": 54,
+        "name": "pdicadc",
+        "registry_entry_file_offset": "0x01f4dff8",
+        "name_address": "0x09f50b48",
+        "name_file_offset": "0x01f4eb48",
+        "handler_address": "0x08303044",
+        "handler_file_offset": "0x00301044"
+      },
+      {
+        "index": 55,
+        "name": "pdichcan",
+        "registry_entry_file_offset": "0x01f4e000",
+        "name_address": "0x09f50b3c",
+        "name_file_offset": "0x01f4eb3c",
+        "handler_address": "0x08341860",
+        "handler_file_offset": "0x0033f860"
+      },
+      {
+        "index": 56,
+        "name": "pdicscif",
+        "registry_entry_file_offset": "0x01f4e008",
+        "name_address": "0x09f50b30",
+        "name_file_offset": "0x01f4eb30",
+        "handler_address": "0x083007e4",
+        "handler_file_offset": "0x002fe7e4"
+      },
+      {
+        "index": 57,
+        "name": "pdicspd",
+        "registry_entry_file_offset": "0x01f4e010",
+        "name_address": "0x09f50b28",
+        "name_file_offset": "0x01f4eb28",
+        "handler_address": "0x0830277c",
+        "handler_file_offset": "0x0030077c"
+      },
+      {
+        "index": 58,
+        "name": "pdictmu",
+        "registry_entry_file_offset": "0x01f4e018",
+        "name_address": "0x09f50b20",
+        "name_file_offset": "0x01f4eb20",
+        "handler_address": "0x083041f4",
+        "handler_file_offset": "0x003021f4"
+      },
+      {
+        "index": 59,
+        "name": "pmgradc",
+        "registry_entry_file_offset": "0x01f4e020",
+        "name_address": "0x09f50b18",
+        "name_file_offset": "0x01f4eb18",
+        "handler_address": "0x08316504",
+        "handler_file_offset": "0x00314504"
+      },
+      {
+        "index": 60,
+        "name": "dspsd",
+        "registry_entry_file_offset": "0x01f4e028",
+        "name_address": "0x09f50b10",
+        "name_file_offset": "0x01f4eb10",
+        "handler_address": "0x08330050",
+        "handler_file_offset": "0x0032e050"
+      },
+      {
+        "index": 61,
+        "name": "dspst",
+        "registry_entry_file_offset": "0x01f4e030",
+        "name_address": "0x09f50b08",
+        "name_file_offset": "0x01f4eb08",
+        "handler_address": "0x08330138",
+        "handler_file_offset": "0x0032e138"
+      },
+      {
+        "index": 62,
+        "name": "pmgrgps",
+        "registry_entry_file_offset": "0x01f4e038",
+        "name_address": "0x09f50b00",
+        "name_file_offset": "0x01f4eb00",
+        "handler_address": "0x083175f6",
+        "handler_file_offset": "0x003155f6"
+      },
+      {
+        "index": 63,
+        "name": "pmgrspd",
+        "registry_entry_file_offset": "0x01f4e040",
+        "name_address": "0x09f50af8",
+        "name_file_offset": "0x01f4eaf8",
+        "handler_address": "0x08315fc0",
+        "handler_file_offset": "0x00313fc0"
+      },
+      {
+        "index": 64,
+        "name": "iomsgio",
+        "registry_entry_file_offset": "0x01f4e048",
+        "name_address": "0x09f50af0",
+        "name_file_offset": "0x01f4eaf0",
+        "handler_address": "0x0831a9fc",
+        "handler_file_offset": "0x003189fc"
+      },
+      {
+        "index": 65,
+        "name": "iodpt",
+        "registry_entry_file_offset": "0x01f4e050",
+        "name_address": "0x09f50ae8",
+        "name_file_offset": "0x01f4eae8",
+        "handler_address": "0x0831595c",
+        "handler_file_offset": "0x0031395c"
+      },
+      {
+        "index": 66,
+        "name": "acm",
+        "registry_entry_file_offset": "0x01f4e058",
+        "name_address": "0x09f50ae4",
+        "name_file_offset": "0x01f4eae4",
+        "handler_address": "0x08344a38",
+        "handler_file_offset": "0x00342a38"
+      },
+      {
+        "index": 67,
+        "name": "mgrmcan",
+        "registry_entry_file_offset": "0x01f4e060",
+        "name_address": "0x09f50adc",
+        "name_file_offset": "0x01f4eadc",
+        "handler_address": "0x0832013c",
+        "handler_file_offset": "0x0031e13c"
+      },
+      {
+        "index": 68,
+        "name": "swm",
+        "registry_entry_file_offset": "0x01f4e068",
+        "name_address": "0x09f50ad8",
+        "name_file_offset": "0x01f4ead8",
+        "handler_address": "0x0833da04",
+        "handler_file_offset": "0x0033ba04"
+      },
+      {
+        "index": 69,
+        "name": "call",
+        "registry_entry_file_offset": "0x01f4e070",
+        "name_address": "0x09f50ad0",
+        "name_file_offset": "0x01f4ead0",
+        "handler_address": "0x082bfde8",
+        "handler_file_offset": "0x002bdde8"
+      },
+      {
+        "index": 70,
+        "name": "fcopy",
+        "registry_entry_file_offset": "0x01f4e078",
+        "name_address": "0x09f50ac8",
+        "name_file_offset": "0x01f4eac8",
+        "handler_address": "0x082d492c",
+        "handler_file_offset": "0x002d292c"
+      },
+      {
+        "index": 71,
+        "name": "wdd",
+        "registry_entry_file_offset": "0x01f4e080",
+        "name_address": "0x09f50ac4",
+        "name_file_offset": "0x01f4eac4",
+        "handler_address": "0x082d4798",
+        "handler_file_offset": "0x002d2798"
+      },
+      {
+        "index": 72,
+        "name": "pld",
+        "registry_entry_file_offset": "0x01f4e088",
+        "name_address": "0x09f50ac0",
+        "name_file_offset": "0x01f4eac0",
+        "handler_address": "0x082c7fbc",
+        "handler_file_offset": "0x002c5fbc"
+      },
+      {
+        "index": 73,
+        "name": "bp",
+        "registry_entry_file_offset": "0x01f4e090",
+        "name_address": "0x09f50abc",
+        "name_file_offset": "0x01f4eabc",
+        "handler_address": "0x082c16d4",
+        "handler_file_offset": "0x002bf6d4"
+      },
+      {
+        "index": 74,
+        "name": "bpp",
+        "registry_entry_file_offset": "0x01f4e098",
+        "name_address": "0x09f50ab8",
+        "name_file_offset": "0x01f4eab8",
+        "handler_address": "0x082c198c",
+        "handler_file_offset": "0x002bf98c"
+      },
+      {
+        "index": 75,
+        "name": "bpa",
+        "registry_entry_file_offset": "0x01f4e0a0",
+        "name_address": "0x09f50ab4",
+        "name_file_offset": "0x01f4eab4",
+        "handler_address": "0x082c19c4",
+        "handler_file_offset": "0x002bf9c4"
+      },
+      {
+        "index": 76,
+        "name": "bpc",
+        "registry_entry_file_offset": "0x01f4e0a8",
+        "name_address": "0x09f50ab0",
+        "name_file_offset": "0x01f4eab0",
+        "handler_address": "0x082c1a68",
+        "handler_file_offset": "0x002bfa68"
+      },
+      {
+        "index": 77,
+        "name": "bps",
+        "registry_entry_file_offset": "0x01f4e0b0",
+        "name_address": "0x09f50aac",
+        "name_file_offset": "0x01f4eaac",
+        "handler_address": "0x082c1a88",
+        "handler_file_offset": "0x002bfa88"
+      },
+      {
+        "index": 78,
+        "name": "bpb",
+        "registry_entry_file_offset": "0x01f4e0b8",
+        "name_address": "0x09f50aa8",
+        "name_file_offset": "0x01f4eaa8",
+        "handler_address": "0x082c1780",
+        "handler_file_offset": "0x002bf780"
+      },
+      {
+        "index": 79,
+        "name": "lt",
+        "registry_entry_file_offset": "0x01f4e0c0",
+        "name_address": "0x09f50aa4",
+        "name_file_offset": "0x01f4eaa4",
+        "handler_address": "0x082c0eb8",
+        "handler_file_offset": "0x002beeb8"
+      },
+      {
+        "index": 80,
+        "name": "lte",
+        "registry_entry_file_offset": "0x01f4e0c8",
+        "name_address": "0x09f50aa0",
+        "name_file_offset": "0x01f4eaa0",
+        "handler_address": "0x082c0f8c",
+        "handler_file_offset": "0x002bef8c"
+      },
+      {
+        "index": 81,
+        "name": "pldck",
+        "registry_entry_file_offset": "0x01f4e0d0",
+        "name_address": "0x09f50a98",
+        "name_file_offset": "0x01f4ea98",
+        "handler_address": "0x082daf74",
+        "handler_file_offset": "0x002d8f74"
+      },
+      {
+        "index": 82,
+        "name": "iodspi",
+        "registry_entry_file_offset": "0x01f4e0d8",
+        "name_address": "0x09f50a90",
+        "name_file_offset": "0x01f4ea90",
+        "handler_address": "0x083162a0",
+        "handler_file_offset": "0x003142a0"
+      },
+      {
+        "index": 83,
+        "name": "xgrad",
+        "registry_entry_file_offset": "0x01f4e0e0",
+        "name_address": "0x09f50a88",
+        "name_file_offset": "0x01f4ea88",
+        "handler_address": "0x085068d0",
+        "handler_file_offset": "0x005048d0"
+      },
+      {
+        "index": 84,
+        "name": "xplsd",
+        "registry_entry_file_offset": "0x01f4e0e8",
+        "name_address": "0x09f50a80",
+        "name_file_offset": "0x01f4ea80",
+        "handler_address": "0x08506db8",
+        "handler_file_offset": "0x00504db8"
+      },
+      {
+        "index": 85,
+        "name": "dlp",
+        "registry_entry_file_offset": "0x01f4e0f0",
+        "name_address": "0x09f50a7c",
+        "name_file_offset": "0x01f4ea7c",
+        "handler_address": "0x082c3670",
+        "handler_file_offset": "0x002c1670"
+      },
+      {
+        "index": 86,
+        "name": "beinfo",
+        "registry_entry_file_offset": "0x01f4e0f8",
+        "name_address": "0x09f50a74",
+        "name_file_offset": "0x01f4ea74",
+        "handler_address": "0x0831966c",
+        "handler_file_offset": "0x0031766c"
+      },
+      {
+        "index": 87,
+        "name": "belog",
+        "registry_entry_file_offset": "0x01f4e100",
+        "name_address": "0x09f50a6c",
+        "name_file_offset": "0x01f4ea6c",
+        "handler_address": "0x083194c8",
+        "handler_file_offset": "0x003174c8"
+      },
+      {
+        "index": 88,
+        "name": "bc",
+        "registry_entry_file_offset": "0x01f4e108",
+        "name_address": "0x09f50a68",
+        "name_file_offset": "0x01f4ea68",
+        "handler_address": "0x08334acc",
+        "handler_file_offset": "0x00332acc"
+      },
+      {
+        "index": 89,
+        "name": "echo",
+        "registry_entry_file_offset": "0x01f4e110",
+        "name_address": "0x09f50a60",
+        "name_file_offset": "0x01f4ea60",
+        "handler_address": "0x0831cfb4",
+        "handler_file_offset": "0x0031afb4"
+      },
+      {
+        "index": 90,
+        "name": "pmgrestab",
+        "registry_entry_file_offset": "0x01f4e118",
+        "name_address": "0x09f50a54",
+        "name_file_offset": "0x01f4ea54",
+        "handler_address": "0x08329950",
+        "handler_file_offset": "0x00327950"
+      },
+      {
+        "index": 91,
+        "name": "mgrbt",
+        "registry_entry_file_offset": "0x01f4e120",
+        "name_address": "0x09f50a4c",
+        "name_file_offset": "0x01f4ea4c",
+        "handler_address": "0x091cf3a4",
+        "handler_file_offset": "0x011cd3a4"
+      },
+      {
+        "index": 92,
+        "name": "xgl",
+        "registry_entry_file_offset": "0x01f4e128",
+        "name_address": "0x09f50a48",
+        "name_file_offset": "0x01f4ea48",
+        "handler_address": "0x0806da50",
+        "handler_file_offset": "0x0006ba50"
+      },
+      {
+        "index": 93,
+        "name": "font",
+        "registry_entry_file_offset": "0x01f4e130",
+        "name_address": "0x09f50a40",
+        "name_file_offset": "0x01f4ea40",
+        "handler_address": "0x080cc878",
+        "handler_file_offset": "0x000ca878"
+      },
+      {
+        "index": 94,
+        "name": "mgl",
+        "registry_entry_file_offset": "0x01f4e138",
+        "name_address": "0x09f50a3c",
+        "name_file_offset": "0x01f4ea3c",
+        "handler_address": "0x081f6620",
+        "handler_file_offset": "0x001f4620"
+      },
+      {
+        "index": 95,
+        "name": "cap",
+        "registry_entry_file_offset": "0x01f4e140",
+        "name_address": "0x09f50a38",
+        "name_file_offset": "0x01f4ea38",
+        "handler_address": "0x080cb3b0",
+        "handler_file_offset": "0x000c93b0"
+      },
+      {
+        "index": 96,
+        "name": "xrpc",
+        "registry_entry_file_offset": "0x01f4e148",
+        "name_address": "0x09f50a30",
+        "name_file_offset": "0x01f4ea30",
+        "handler_address": "0x084f4d34",
+        "handler_file_offset": "0x004f2d34"
+      },
+      {
+        "index": 97,
+        "name": "xrmc",
+        "registry_entry_file_offset": "0x01f4e150",
+        "name_address": "0x09f50a28",
+        "name_file_offset": "0x01f4ea28",
+        "handler_address": "0x084f4e8c",
+        "handler_file_offset": "0x004f2e8c"
+      },
+      {
+        "index": 98,
+        "name": "xrsfl",
+        "registry_entry_file_offset": "0x01f4e158",
+        "name_address": "0x09f50a20",
+        "name_file_offset": "0x01f4ea20",
+        "handler_address": "0x084f5030",
+        "handler_file_offset": "0x004f3030"
+      },
+      {
+        "index": 99,
+        "name": "xrd",
+        "registry_entry_file_offset": "0x01f4e160",
+        "name_address": "0x09f50a1c",
+        "name_file_offset": "0x01f4ea1c",
+        "handler_address": "0x084f515c",
+        "handler_file_offset": "0x004f315c"
+      },
+      {
+        "index": 100,
+        "name": "xrmfc",
+        "registry_entry_file_offset": "0x01f4e168",
+        "name_address": "0x09f50a14",
+        "name_file_offset": "0x01f4ea14",
+        "handler_address": "0x084f5354",
+        "handler_file_offset": "0x004f3354"
+      },
+      {
+        "index": 101,
+        "name": "xrspn",
+        "registry_entry_file_offset": "0x01f4e170",
+        "name_address": "0x09f50a0c",
+        "name_file_offset": "0x01f4ea0c",
+        "handler_address": "0x084f5730",
+        "handler_file_offset": "0x004f3730"
+      },
+      {
+        "index": 102,
+        "name": "xrde",
+        "registry_entry_file_offset": "0x01f4e178",
+        "name_address": "0x09f50a04",
+        "name_file_offset": "0x01f4ea04",
+        "handler_address": "0x084f5894",
+        "handler_file_offset": "0x004f3894"
+      },
+      {
+        "index": 103,
+        "name": "xfver",
+        "registry_entry_file_offset": "0x01f4e180",
+        "name_address": "0x09f509fc",
+        "name_file_offset": "0x01f4e9fc",
+        "handler_address": "0x082d4dcc",
+        "handler_file_offset": "0x002d2dcc"
+      },
+      {
+        "index": 104,
+        "name": "xrf",
+        "registry_entry_file_offset": "0x01f4e188",
+        "name_address": "0x09f509f8",
+        "name_file_offset": "0x01f4e9f8",
+        "handler_address": "0x084f5904",
+        "handler_file_offset": "0x004f3904"
+      },
+      {
+        "index": 105,
+        "name": "xrsn",
+        "registry_entry_file_offset": "0x01f4e190",
+        "name_address": "0x09f509f0",
+        "name_file_offset": "0x01f4e9f0",
+        "handler_address": "0x084f552c",
+        "handler_file_offset": "0x004f352c"
+      },
+      {
+        "index": 106,
+        "name": "xsrad",
+        "registry_entry_file_offset": "0x01f4e198",
+        "name_address": "0x09f509e8",
+        "name_file_offset": "0x01f4e9e8",
+        "handler_address": "0x08506448",
+        "handler_file_offset": "0x00504448"
+      },
+      {
+        "index": 107,
+        "name": "xsts",
+        "registry_entry_file_offset": "0x01f4e1a0",
+        "name_address": "0x09f509e0",
+        "name_file_offset": "0x01f4e9e0",
+        "handler_address": "0x08506478",
+        "handler_file_offset": "0x00504478"
+      },
+      {
+        "index": 108,
+        "name": "xste",
+        "registry_entry_file_offset": "0x01f4e1a8",
+        "name_address": "0x09f509d8",
+        "name_file_offset": "0x01f4e9d8",
+        "handler_address": "0x085064f8",
+        "handler_file_offset": "0x005044f8"
+      },
+      {
+        "index": 109,
+        "name": "xcpl",
+        "registry_entry_file_offset": "0x01f4e1b0",
+        "name_address": "0x09f509d0",
+        "name_file_offset": "0x01f4e9d0",
+        "handler_address": "0x084f6590",
+        "handler_file_offset": "0x004f4590"
+      },
+      {
+        "index": 110,
+        "name": "xgts",
+        "registry_entry_file_offset": "0x01f4e1b8",
+        "name_address": "0x09f509c8",
+        "name_file_offset": "0x01f4e9c8",
+        "handler_address": "0x08506900",
+        "handler_file_offset": "0x00504900"
+      },
+      {
+        "index": 111,
+        "name": "xgte",
+        "registry_entry_file_offset": "0x01f4e1c0",
+        "name_address": "0x09f509c0",
+        "name_file_offset": "0x01f4e9c0",
+        "handler_address": "0x08506990",
+        "handler_file_offset": "0x00504990"
+      },
+      {
+        "index": 112,
+        "name": "xclw",
+        "registry_entry_file_offset": "0x01f4e1c8",
+        "name_address": "0x09f509b8",
+        "name_file_offset": "0x01f4e9b8",
+        "handler_address": "0x08505620",
+        "handler_file_offset": "0x00503620"
+      },
+      {
+        "index": 113,
+        "name": "xgpsd",
+        "registry_entry_file_offset": "0x01f4e1d0",
+        "name_address": "0x09f509b0",
+        "name_file_offset": "0x01f4e9b0",
+        "handler_address": "0x08505474",
+        "handler_file_offset": "0x00503474"
+      },
+      {
+        "index": 114,
+        "name": "fmd",
+        "registry_entry_file_offset": "0x01f4e1d8",
+        "name_address": "0x09f509ac",
+        "name_file_offset": "0x01f4e9ac",
+        "handler_address": "0x0834c178",
+        "handler_file_offset": "0x0034a178"
+      },
+      {
+        "index": 115,
+        "name": "fmt",
+        "registry_entry_file_offset": "0x01f4e1e0",
+        "name_address": "0x09f509a8",
+        "name_file_offset": "0x01f4e9a8",
+        "handler_address": "0x0834f664",
+        "handler_file_offset": "0x0034d664"
+      },
+      {
+        "index": 116,
+        "name": "ifm0",
+        "registry_entry_file_offset": "0x01f4e1e8",
+        "name_address": "0x09f509a0",
+        "name_file_offset": "0x01f4e9a0",
+        "handler_address": "0x08350c90",
+        "handler_file_offset": "0x0034ec90"
+      },
+      {
+        "index": 117,
+        "name": "xtp",
+        "registry_entry_file_offset": "0x01f4e1f0",
+        "name_address": "0x09f5099c",
+        "name_file_offset": "0x01f4e99c",
+        "handler_address": "0x084f0db0",
+        "handler_file_offset": "0x004eedb0"
+      },
+      {
+        "index": 118,
+        "name": "rm",
+        "registry_entry_file_offset": "0x01f4e1f8",
+        "name_address": "0x09f50998",
+        "name_file_offset": "0x01f4e998",
+        "handler_address": "0x082bf178",
+        "handler_file_offset": "0x002bd178"
+      },
+      {
+        "index": 119,
+        "name": "ls",
+        "registry_entry_file_offset": "0x01f4e200",
+        "name_address": "0x09f50994",
+        "name_file_offset": "0x01f4e994",
+        "handler_address": "0x082beef8",
+        "handler_file_offset": "0x002bcef8"
+      },
+      {
+        "index": 120,
+        "name": "dus",
+        "registry_entry_file_offset": "0x01f4e208",
+        "name_address": "0x09f50990",
+        "name_file_offset": "0x01f4e990",
+        "handler_address": "0x082bf3d8",
+        "handler_file_offset": "0x002bd3d8"
+      },
+      {
+        "index": 121,
+        "name": "dusa",
+        "registry_entry_file_offset": "0x01f4e210",
+        "name_address": "0x09f50988",
+        "name_file_offset": "0x01f4e988",
+        "handler_address": "0x082bf414",
+        "handler_file_offset": "0x002bd414"
+      },
+      {
+        "index": 122,
+        "name": "bpss",
+        "registry_entry_file_offset": "0x01f4e218",
+        "name_address": "0x09f50980",
+        "name_file_offset": "0x01f4e980",
+        "handler_address": "0x082c18a8",
+        "handler_file_offset": "0x002bf8a8"
+      },
+      {
+        "index": 123,
+        "name": "mec",
+        "registry_entry_file_offset": "0x01f4e220",
+        "name_address": "0x09f5097c",
+        "name_file_offset": "0x01f4e97c",
+        "handler_address": "0x0847b3e0",
+        "handler_file_offset": "0x004793e0"
+      },
+      {
+        "index": 124,
+        "name": "audio",
+        "registry_entry_file_offset": "0x01f4e228",
+        "name_address": "0x09f50974",
+        "name_file_offset": "0x01f4e974",
+        "handler_address": "0x083661f4",
+        "handler_file_offset": "0x003641f4"
+      },
+      {
+        "index": 125,
+        "name": "dvd",
+        "registry_entry_file_offset": "0x01f4e230",
+        "name_address": "0x09f50970",
+        "name_file_offset": "0x01f4e970",
+        "handler_address": "0x0862e9d4",
+        "handler_file_offset": "0x0062c9d4"
+      },
+      {
+        "index": 126,
+        "name": "aux",
+        "registry_entry_file_offset": "0x01f4e238",
+        "name_address": "0x09f5096c",
+        "name_file_offset": "0x01f4e96c",
+        "handler_address": "0x08645d0c",
+        "handler_file_offset": "0x00643d0c"
+      },
+      {
+        "index": 127,
+        "name": "disc",
+        "registry_entry_file_offset": "0x01f4e240",
+        "name_address": "0x09f50964",
+        "name_file_offset": "0x01f4e964",
+        "handler_address": "0x08650fa4",
+        "handler_file_offset": "0x0064efa4"
+      },
+      {
+        "index": 128,
+        "name": "sys",
+        "registry_entry_file_offset": "0x01f4e248",
+        "name_address": "0x09f50960",
+        "name_file_offset": "0x01f4e960",
+        "handler_address": "0x082c0100",
+        "handler_file_offset": "0x002be100"
+      },
+      {
+        "index": 129,
+        "name": "dtv",
+        "registry_entry_file_offset": "0x01f4e250",
+        "name_address": "0x09f5095c",
+        "name_file_offset": "0x01f4e95c",
+        "handler_address": "0x085e26d0",
+        "handler_file_offset": "0x005e06d0"
+      },
+      {
+        "index": 130,
+        "name": "pdicusart",
+        "registry_entry_file_offset": "0x01f4e258",
+        "name_address": "0x09f50950",
+        "name_file_offset": "0x01f4e950",
+        "handler_address": "0x08306250",
+        "handler_file_offset": "0x00304250"
+      },
+      {
+        "index": 131,
+        "name": "gdicscpu",
+        "registry_entry_file_offset": "0x01f4e260",
+        "name_address": "0x09f50944",
+        "name_file_offset": "0x01f4e944",
+        "handler_address": "0x08859008",
+        "handler_file_offset": "0x00857008"
+      },
+      {
+        "index": 132,
+        "name": "adp",
+        "registry_entry_file_offset": "0x01f4e268",
+        "name_address": "0x09f50940",
+        "name_file_offset": "0x01f4e940",
+        "handler_address": "0x089270be",
+        "handler_file_offset": "0x009250be"
+      },
+      {
+        "index": 133,
+        "name": "adpbtd",
+        "registry_entry_file_offset": "0x01f4e270",
+        "name_address": "0x09f50938",
+        "name_file_offset": "0x01f4e938",
+        "handler_address": "0x08923cb4",
+        "handler_file_offset": "0x00921cb4"
+      },
+      {
+        "index": 134,
+        "name": "mgrnet",
+        "registry_entry_file_offset": "0x01f4e278",
+        "name_address": "0x09f50930",
+        "name_file_offset": "0x01f4e930",
+        "handler_address": "0x0894a9cc",
+        "handler_file_offset": "0x009489cc"
+      },
+      {
+        "index": 135,
+        "name": "mgrweb",
+        "registry_entry_file_offset": "0x01f4e280",
+        "name_address": "0x09f50928",
+        "name_file_offset": "0x01f4e928",
+        "handler_address": "0x0894ff10",
+        "handler_file_offset": "0x0094df10"
+      },
+      {
+        "index": 136,
+        "name": "acl",
+        "registry_entry_file_offset": "0x01f4e288",
+        "name_address": "0x09f50924",
+        "name_file_offset": "0x01f4e924",
+        "handler_address": "0x08821574",
+        "handler_file_offset": "0x0081f574"
+      },
+      {
+        "index": 137,
+        "name": "ucm",
+        "registry_entry_file_offset": "0x01f4e290",
+        "name_address": "0x09f50920",
+        "name_file_offset": "0x01f4e920",
+        "handler_address": "0x0882d9bc",
+        "handler_file_offset": "0x0082b9bc"
+      },
+      {
+        "index": 138,
+        "name": "hdd",
+        "registry_entry_file_offset": "0x01f4e298",
+        "name_address": "0x09f5091c",
+        "name_file_offset": "0x01f4e91c",
+        "handler_address": "0x0844cb40",
+        "handler_file_offset": "0x0044ab40"
+      },
+      {
+        "index": 139,
+        "name": "usbmgr",
+        "registry_entry_file_offset": "0x01f4e2a0",
+        "name_address": "0x09f50914",
+        "name_file_offset": "0x01f4e914",
+        "handler_address": "0x089da090",
+        "handler_file_offset": "0x009d8090"
+      },
+      {
+        "index": 140,
+        "name": "svr",
+        "registry_entry_file_offset": "0x01f4e2a8",
+        "name_address": "0x09f50910",
+        "name_file_offset": "0x01f4e910",
+        "handler_address": "0x08a7f1d4",
+        "handler_file_offset": "0x00a7d1d4"
+      },
+      {
+        "index": 141,
+        "name": "obj",
+        "registry_entry_file_offset": "0x01f4e2b0",
+        "name_address": "0x09f5090c",
+        "name_file_offset": "0x01f4e90c",
+        "handler_address": "0x08372e50",
+        "handler_file_offset": "0x00370e50"
+      },
+      {
+        "index": 142,
+        "name": "dsp",
+        "registry_entry_file_offset": "0x01f4e2b8",
+        "name_address": "0x09f50908",
+        "name_file_offset": "0x01f4e908",
+        "handler_address": "0x084701f8",
+        "handler_file_offset": "0x0046e1f8"
+      },
+      {
+        "index": 143,
+        "name": "teld",
+        "registry_entry_file_offset": "0x01f4e2c0",
+        "name_address": "0x09f50900",
+        "name_file_offset": "0x01f4e900",
+        "handler_address": "0x08519650",
+        "handler_file_offset": "0x00517650"
+      },
+      {
+        "index": 144,
+        "name": "cws",
+        "registry_entry_file_offset": "0x01f4e2c8",
+        "name_address": "0x09f508fc",
+        "name_file_offset": "0x01f4e8fc",
+        "handler_address": "0x08529de4",
+        "handler_file_offset": "0x00527de4"
+      },
+      {
+        "index": 145,
+        "name": "hnw",
+        "registry_entry_file_offset": "0x01f4e2d0",
+        "name_address": "0x09f508f8",
+        "name_file_offset": "0x01f4e8f8",
+        "handler_address": "0x089f8858",
+        "handler_file_offset": "0x009f6858"
+      },
+      {
+        "index": 146,
+        "name": "tla",
+        "registry_entry_file_offset": "0x01f4e2d8",
+        "name_address": "0x09f508f4",
+        "name_file_offset": "0x01f4e8f4",
+        "handler_address": "0x08b1cdd0",
+        "handler_file_offset": "0x00b1add0"
+      },
+      {
+        "index": 147,
+        "name": "xrpo",
+        "registry_entry_file_offset": "0x01f4e2e0",
+        "name_address": "0x09f508ec",
+        "name_file_offset": "0x01f4e8ec",
+        "handler_address": "0x08504e50",
+        "handler_file_offset": "0x00502e50"
+      },
+      {
+        "index": 148,
+        "name": "sns",
+        "registry_entry_file_offset": "0x01f4e2e8",
+        "name_address": "0x09f508e8",
+        "name_file_offset": "0x01f4e8e8",
+        "handler_address": "0x08360210",
+        "handler_file_offset": "0x0035e210"
+      },
+      {
+        "index": 149,
+        "name": "clw",
+        "registry_entry_file_offset": "0x01f4e2f0",
+        "name_address": "0x09f508e4",
+        "name_file_offset": "0x01f4e8e4",
+        "handler_address": "0x0835bf68",
+        "handler_file_offset": "0x00359f68"
+      },
+      {
+        "index": 150,
+        "name": "tc",
+        "registry_entry_file_offset": "0x01f4e2f8",
+        "name_address": "0x09f508e0",
+        "name_file_offset": "0x01f4e8e0",
+        "handler_address": "0x0820f574",
+        "handler_file_offset": "0x0020d574"
+      },
+      {
+        "index": 151,
+        "name": "tce",
+        "registry_entry_file_offset": "0x01f4e300",
+        "name_address": "0x09f508dc",
+        "name_file_offset": "0x01f4e8dc",
+        "handler_address": "0x0820f888",
+        "handler_file_offset": "0x0020d888"
+      },
+      {
+        "index": 152,
+        "name": "tcp",
+        "registry_entry_file_offset": "0x01f4e308",
+        "name_address": "0x09f508d8",
+        "name_file_offset": "0x01f4e8d8",
+        "handler_address": "0x0820fc38",
+        "handler_file_offset": "0x0020dc38"
+      },
+      {
+        "index": 153,
+        "name": "mtrsd",
+        "registry_entry_file_offset": "0x01f4e310",
+        "name_address": "0x09f508d0",
+        "name_file_offset": "0x01f4e8d0",
+        "handler_address": "0x083271dc",
+        "handler_file_offset": "0x003251dc"
+      },
+      {
+        "index": 154,
+        "name": "mtrif",
+        "registry_entry_file_offset": "0x01f4e318",
+        "name_address": "0x09f508c8",
+        "name_file_offset": "0x01f4e8c8",
+        "handler_address": "0x08327010",
+        "handler_file_offset": "0x00325010"
+      },
+      {
+        "index": 155,
+        "name": "menu",
+        "registry_entry_file_offset": "0x01f4e320",
+        "name_address": "0x09f508c0",
+        "name_file_offset": "0x01f4e8c0",
+        "handler_address": "0x08a705c0",
+        "handler_file_offset": "0x00a6e5c0"
+      },
+      {
+        "index": 156,
+        "name": "hms",
+        "registry_entry_file_offset": "0x01f4e328",
+        "name_address": "0x09f508bc",
+        "name_file_offset": "0x01f4e8bc",
+        "handler_address": "0x08aa1864",
+        "handler_file_offset": "0x00a9f864"
+      },
+      {
+        "index": 157,
+        "name": "lvc",
+        "registry_entry_file_offset": "0x01f4e330",
+        "name_address": "0x09f508b8",
+        "name_file_offset": "0x01f4e8b8",
+        "handler_address": "0x08e91958",
+        "handler_file_offset": "0x00e8f958"
+      },
+      {
+        "index": 158,
+        "name": "vfi",
+        "registry_entry_file_offset": "0x01f4e338",
+        "name_address": "0x09f508b4",
+        "name_file_offset": "0x01f4e8b4",
+        "handler_address": "0x08213ebc",
+        "handler_file_offset": "0x00211ebc"
+      },
+      {
+        "index": 159,
+        "name": "mum",
+        "registry_entry_file_offset": "0x01f4e340",
+        "name_address": "0x09f508b0",
+        "name_file_offset": "0x01f4e8b0",
+        "handler_address": "0x08d4fa64",
+        "handler_file_offset": "0x00d4da64"
+      },
+      {
+        "index": 160,
+        "name": "tel",
+        "registry_entry_file_offset": "0x01f4e348",
+        "name_address": "0x09f508ac",
+        "name_file_offset": "0x01f4e8ac",
+        "handler_address": "0x08e67d80",
+        "handler_file_offset": "0x00e65d80"
+      },
+      {
+        "index": 161,
+        "name": "usbrb",
+        "registry_entry_file_offset": "0x01f4e350",
+        "name_address": "0x09f508a4",
+        "name_file_offset": "0x01f4e8a4",
+        "handler_address": "0x084ef8c0",
+        "handler_file_offset": "0x004ed8c0"
+      },
+      {
+        "index": 162,
+        "name": "imtest",
+        "registry_entry_file_offset": "0x01f4e358",
+        "name_address": "0x09f5089c",
+        "name_file_offset": "0x01f4e89c",
+        "handler_address": "0x08c6c7a0",
+        "handler_file_offset": "0x00c6a7a0"
+      },
+      {
+        "index": 163,
+        "name": "dspset",
+        "registry_entry_file_offset": "0x01f4e360",
+        "name_address": "0x09f50894",
+        "name_file_offset": "0x01f4e894",
+        "handler_address": "0x08c59f44",
+        "handler_file_offset": "0x00c57f44"
+      },
+      {
+        "index": 164,
+        "name": "hdm",
+        "registry_entry_file_offset": "0x01f4e368",
+        "name_address": "0x09f50890",
+        "name_file_offset": "0x01f4e890",
+        "handler_address": "0x08c14a78",
+        "handler_file_offset": "0x00c12a78"
+      },
+      {
+        "index": 165,
+        "name": "prb",
+        "registry_entry_file_offset": "0x01f4e370",
+        "name_address": "0x09f5088c",
+        "name_file_offset": "0x01f4e88c",
+        "handler_address": "0x08c212a4",
+        "handler_file_offset": "0x00c1f2a4"
+      },
+      {
+        "index": 166,
+        "name": "crm",
+        "registry_entry_file_offset": "0x01f4e378",
+        "name_address": "0x09f50888",
+        "name_file_offset": "0x01f4e888",
+        "handler_address": "0x08618e18",
+        "handler_file_offset": "0x00616e18"
+      },
+      {
+        "index": 167,
+        "name": "rgdc",
+        "registry_entry_file_offset": "0x01f4e380",
+        "name_address": "0x09f50880",
+        "name_file_offset": "0x01f4e880",
+        "handler_address": "0x0828eba8",
+        "handler_file_offset": "0x0028cba8"
+      },
+      {
+        "index": 168,
+        "name": "rgd",
+        "registry_entry_file_offset": "0x01f4e388",
+        "name_address": "0x09f5087c",
+        "name_file_offset": "0x01f4e87c",
+        "handler_address": "0x082797a0",
+        "handler_file_offset": "0x002777a0"
+      },
+      {
+        "index": 169,
+        "name": "hwn",
+        "registry_entry_file_offset": "0x01f4e390",
+        "name_address": "0x09f50878",
+        "name_file_offset": "0x01f4e878",
+        "handler_address": "0x0824f93c",
+        "handler_file_offset": "0x0024d93c"
+      },
+      {
+        "index": 170,
+        "name": "rif",
+        "registry_entry_file_offset": "0x01f4e398",
+        "name_address": "0x09f50874",
+        "name_file_offset": "0x01f4e874",
+        "handler_address": "0x0824691c",
+        "handler_file_offset": "0x0024491c"
+      },
+      {
+        "index": 171,
+        "name": "tol",
+        "registry_entry_file_offset": "0x01f4e3a0",
+        "name_address": "0x09f50870",
+        "name_file_offset": "0x01f4e870",
+        "handler_address": "0x08f68b4c",
+        "handler_file_offset": "0x00f66b4c"
+      },
+      {
+        "index": 172,
+        "name": "dspctl",
+        "registry_entry_file_offset": "0x01f4e3a8",
+        "name_address": "0x09f50868",
+        "name_file_offset": "0x01f4e868",
+        "handler_address": "0x08b41e7c",
+        "handler_file_offset": "0x00b3fe7c"
+      },
+      {
+        "index": 173,
+        "name": "rpf",
+        "registry_entry_file_offset": "0x01f4e3b0",
+        "name_address": "0x09f50864",
+        "name_file_offset": "0x01f4e864",
+        "handler_address": "0x088ad9c8",
+        "handler_file_offset": "0x008ab9c8"
+      },
+      {
+        "index": 174,
+        "name": "rgdv",
+        "registry_entry_file_offset": "0x01f4e3b8",
+        "name_address": "0x09f5085c",
+        "name_file_offset": "0x01f4e85c",
+        "handler_address": "0x082eaffc",
+        "handler_file_offset": "0x002e8ffc"
+      },
+      {
+        "index": 175,
+        "name": "switch",
+        "registry_entry_file_offset": "0x01f4e3c0",
+        "name_address": "0x09f50854",
+        "name_file_offset": "0x01f4e854",
+        "handler_address": "0x0914e900",
+        "handler_file_offset": "0x0114c900"
+      },
+      {
+        "index": 176,
+        "name": "cwsh",
+        "registry_entry_file_offset": "0x01f4e3c8",
+        "name_address": "0x09f5084c",
+        "name_file_offset": "0x01f4e84c",
+        "handler_address": "0x08b9239c",
+        "handler_file_offset": "0x00b9039c"
+      },
+      {
+        "index": 177,
+        "name": "camera",
+        "registry_entry_file_offset": "0x01f4e3d0",
+        "name_address": "0x09f50844",
+        "name_file_offset": "0x01f4e844",
+        "handler_address": "0x08c520b8",
+        "handler_file_offset": "0x00c500b8"
+      },
+      {
+        "index": 178,
+        "name": "hdvcs",
+        "registry_entry_file_offset": "0x01f4e3d8",
+        "name_address": "0x09f5083c",
+        "name_file_offset": "0x01f4e83c",
+        "handler_address": "0x085e6b80",
+        "handler_file_offset": "0x005e4b80"
+      },
+      {
+        "index": 179,
+        "name": "hdvmu",
+        "registry_entry_file_offset": "0x01f4e3e0",
+        "name_address": "0x09f50834",
+        "name_file_offset": "0x01f4e834",
+        "handler_address": "0x085e6fd2",
+        "handler_file_offset": "0x005e4fd2"
+      },
+      {
+        "index": 180,
+        "name": "hdvsp",
+        "registry_entry_file_offset": "0x01f4e3e8",
+        "name_address": "0x09f5082c",
+        "name_file_offset": "0x01f4e82c",
+        "handler_address": "0x085e7094",
+        "handler_file_offset": "0x005e5094"
+      },
+      {
+        "index": 181,
+        "name": "etcs",
+        "registry_entry_file_offset": "0x01f4e3f0",
+        "name_address": "0x09f50824",
+        "name_file_offset": "0x01f4e824",
+        "handler_address": "0x08c5e254",
+        "handler_file_offset": "0x00c5c254"
+      },
+      {
+        "index": 182,
+        "name": "ss",
+        "registry_entry_file_offset": "0x01f4e3f8",
+        "name_address": "0x09f50820",
+        "name_file_offset": "0x01f4e820",
+        "handler_address": "0x083c6808",
+        "handler_file_offset": "0x003c4808"
+      },
+      {
+        "index": 183,
+        "name": "se",
+        "registry_entry_file_offset": "0x01f4e400",
+        "name_address": "0x09f5081c",
+        "name_file_offset": "0x01f4e81c",
+        "handler_address": "0x083c68c0",
+        "handler_file_offset": "0x003c48c0"
+      },
+      {
+        "index": 184,
+        "name": "asss",
+        "registry_entry_file_offset": "0x01f4e408",
+        "name_address": "0x09f50814",
+        "name_file_offset": "0x01f4e814",
+        "handler_address": "0x083c6964",
+        "handler_file_offset": "0x003c4964"
+      },
+      {
+        "index": 185,
+        "name": "as",
+        "registry_entry_file_offset": "0x01f4e410",
+        "name_address": "0x09f50810",
+        "name_file_offset": "0x01f4e810",
+        "handler_address": "0x083c02f0",
+        "handler_file_offset": "0x003be2f0"
+      },
+      {
+        "index": 186,
+        "name": "aps",
+        "registry_entry_file_offset": "0x01f4e418",
+        "name_address": "0x09f5080c",
+        "name_file_offset": "0x01f4e80c",
+        "handler_address": "0x083c69cc",
+        "handler_file_offset": "0x003c49cc"
+      },
+      {
+        "index": 187,
+        "name": "vdb",
+        "registry_entry_file_offset": "0x01f4e420",
+        "name_address": "0x09f50808",
+        "name_file_offset": "0x01f4e808",
+        "handler_address": "0x08b43ec8",
+        "handler_file_offset": "0x00b41ec8"
+      },
+      {
+        "index": 188,
+        "name": "rcv",
+        "registry_entry_file_offset": "0x01f4e428",
+        "name_address": "0x09f50804",
+        "name_file_offset": "0x01f4e804",
+        "handler_address": "0x082b1930",
+        "handler_file_offset": "0x002af930"
+      },
+      {
+        "index": 189,
+        "name": "map",
+        "registry_entry_file_offset": "0x01f4e430",
+        "name_address": "0x09f50800",
+        "name_file_offset": "0x01f4e800",
+        "handler_address": "0x08223b58",
+        "handler_file_offset": "0x00221b58"
+      },
+      {
+        "index": 190,
+        "name": "trf",
+        "registry_entry_file_offset": "0x01f4e438",
+        "name_address": "0x09f507fc",
+        "name_file_offset": "0x01f4e7fc",
+        "handler_address": "0x088872b4",
+        "handler_file_offset": "0x008852b4"
+      },
+      {
+        "index": 191,
+        "name": "onmap",
+        "registry_entry_file_offset": "0x01f4e440",
+        "name_address": "0x09f507f4",
+        "name_file_offset": "0x01f4e7f4",
+        "handler_address": "0x08ffb670",
+        "handler_file_offset": "0x00ff9670"
+      },
+      {
+        "index": 192,
+        "name": "vm",
+        "registry_entry_file_offset": "0x01f4e448",
+        "name_address": "0x09f507f0",
+        "name_file_offset": "0x01f4e7f0",
+        "handler_address": "0x08f51edc",
+        "handler_file_offset": "0x00f4fedc"
+      },
+      {
+        "index": 193,
+        "name": "dor",
+        "registry_entry_file_offset": "0x01f4e450",
+        "name_address": "0x09f507ec",
+        "name_file_offset": "0x01f4e7ec",
+        "handler_address": "0x08ee3558",
+        "handler_file_offset": "0x00ee1558"
+      },
+      {
+        "index": 194,
+        "name": "ldset",
+        "registry_entry_file_offset": "0x01f4e458",
+        "name_address": "0x09f507e4",
+        "name_file_offset": "0x01f4e7e4",
+        "handler_address": "0x0820a7d8",
+        "handler_file_offset": "0x002087d8"
+      },
+      {
+        "index": 195,
+        "name": "oms",
+        "registry_entry_file_offset": "0x01f4e460",
+        "name_address": "0x09f507e0",
+        "name_file_offset": "0x01f4e7e0",
+        "handler_address": "0x0820ed70",
+        "handler_file_offset": "0x0020cd70"
+      },
+      {
+        "index": 196,
+        "name": "fds",
+        "registry_entry_file_offset": "0x01f4e468",
+        "name_address": "0x09f507dc",
+        "name_file_offset": "0x01f4e7dc",
+        "handler_address": "0x093410e0",
+        "handler_file_offset": "0x0133f0e0"
+      },
+      {
+        "index": 197,
+        "name": "drvs",
+        "registry_entry_file_offset": "0x01f4e470",
+        "name_address": "0x09f507d4",
+        "name_file_offset": "0x01f4e7d4",
+        "handler_address": "0x09340f60",
+        "handler_file_offset": "0x0133ef60"
+      },
+      {
+        "index": 198,
+        "name": "devs",
+        "registry_entry_file_offset": "0x01f4e478",
+        "name_address": "0x09f507cc",
+        "name_file_offset": "0x01f4e7cc",
+        "handler_address": "0x09341080",
+        "handler_file_offset": "0x0133f080"
+      },
+      {
+        "index": 199,
+        "name": "atv",
+        "registry_entry_file_offset": "0x01f4e480",
+        "name_address": "0x09f507c8",
+        "name_file_offset": "0x01f4e7c8",
+        "handler_address": "0x08436920",
+        "handler_file_offset": "0x00434920"
+      },
+      {
+        "index": 200,
+        "name": "hdlm",
+        "registry_entry_file_offset": "0x01f4e488",
+        "name_address": "0x09f507c0",
+        "name_file_offset": "0x01f4e7c0",
+        "handler_address": "0x08c90d18",
+        "handler_file_offset": "0x00c8ed18"
+      },
+      {
+        "index": 201,
+        "name": "dat",
+        "registry_entry_file_offset": "0x01f4e490",
+        "name_address": "0x09f507bc",
+        "name_file_offset": "0x01f4e7bc",
+        "handler_address": "0x089d477c",
+        "handler_file_offset": "0x009d277c"
+      },
+      {
+        "index": 202,
+        "name": "lang",
+        "registry_entry_file_offset": "0x01f4e498",
+        "name_address": "0x09f507b4",
+        "name_file_offset": "0x01f4e7b4",
+        "handler_address": "0x08aeab0c",
+        "handler_file_offset": "0x00ae8b0c"
+      },
+      {
+        "index": 203,
+        "name": "xrnt",
+        "registry_entry_file_offset": "0x01f4e4a0",
+        "name_address": "0x09f507ac",
+        "name_file_offset": "0x01f4e7ac",
+        "handler_address": "0x084f7574",
+        "handler_file_offset": "0x004f5574"
+      },
+      {
+        "index": 204,
+        "name": "mal",
+        "registry_entry_file_offset": "0x01f4e4a8",
+        "name_address": "0x09f507a8",
+        "name_file_offset": "0x01f4e7a8",
+        "handler_address": "0x08cc18c8",
+        "handler_file_offset": "0x00cbf8c8"
+      },
+      {
+        "index": 205,
+        "name": "mdc",
+        "registry_entry_file_offset": "0x01f4e4b0",
+        "name_address": "0x09f507a4",
+        "name_file_offset": "0x01f4e7a4",
+        "handler_address": "0x08d16948",
+        "handler_file_offset": "0x00d14948"
+      },
+      {
+        "index": 206,
+        "name": "sql",
+        "registry_entry_file_offset": "0x01f4e4b8",
+        "name_address": "0x09f507a0",
+        "name_file_offset": "0x01f4e7a0",
+        "handler_address": "0x08d4e08c",
+        "handler_file_offset": "0x00d4c08c"
+      },
+      {
+        "index": 207,
+        "name": "wel",
+        "registry_entry_file_offset": "0x01f4e4c0",
+        "name_address": "0x09f5079c",
+        "name_file_offset": "0x01f4e79c",
+        "handler_address": "0x08af5424",
+        "handler_file_offset": "0x00af3424"
+      },
+      {
+        "index": 208,
+        "name": "vxs",
+        "registry_entry_file_offset": "0x01f4e4c8",
+        "name_address": "0x09f50798",
+        "name_file_offset": "0x01f4e798",
+        "handler_address": "0x082b9654",
+        "handler_file_offset": "0x002b7654"
+      },
+      {
+        "index": 209,
+        "name": "imng",
+        "registry_entry_file_offset": "0x01f4e4d0",
+        "name_address": "0x09f50790",
+        "name_file_offset": "0x01f4e790",
+        "handler_address": "0x0911df1c",
+        "handler_file_offset": "0x0111bf1c"
+      },
+      {
+        "index": 210,
+        "name": "r3d",
+        "registry_entry_file_offset": "0x01f4e4d8",
+        "name_address": "0x09f5078c",
+        "name_file_offset": "0x01f4e78c",
+        "handler_address": "0x09012cec",
+        "handler_file_offset": "0x01010cec"
+      },
+      {
+        "index": 211,
+        "name": "verall",
+        "registry_entry_file_offset": "0x01f4e4e0",
+        "name_address": "0x09f50784",
+        "name_file_offset": "0x01f4e784",
+        "handler_address": "0x082cd3cc",
+        "handler_file_offset": "0x002cb3cc"
+      },
+      {
+        "index": 212,
+        "name": "xgc1",
+        "registry_entry_file_offset": "0x01f4e4e8",
+        "name_address": "0x09f5077c",
+        "name_file_offset": "0x01f4e77c",
+        "handler_address": "0x085055bc",
+        "handler_file_offset": "0x005035bc"
+      },
+      {
+        "index": 213,
+        "name": "ir",
+        "registry_entry_file_offset": "0x01f4e4f0",
+        "name_address": "0x09f50778",
+        "name_file_offset": "0x01f4e778",
+        "handler_address": "0x09115ec0",
+        "handler_file_offset": "0x01113ec0"
+      },
+      {
+        "index": 214,
+        "name": "xmcu",
+        "registry_entry_file_offset": "0x01f4e4f8",
+        "name_address": "0x09f50770",
+        "name_file_offset": "0x01f4e770",
+        "handler_address": "0x084fdbde",
+        "handler_file_offset": "0x004fbbde"
+      },
+      {
+        "index": 215,
+        "name": "xrcnf",
+        "registry_entry_file_offset": "0x01f4e500",
+        "name_address": "0x09f50768",
+        "name_file_offset": "0x01f4e768",
+        "handler_address": "0x084f7ea8",
+        "handler_file_offset": "0x004f5ea8"
+      },
+      {
+        "index": 216,
+        "name": "sdl",
+        "registry_entry_file_offset": "0x01f4e508",
+        "name_address": "0x09f50764",
+        "name_file_offset": "0x01f4e764",
+        "handler_address": "0x086642dc",
+        "handler_file_offset": "0x006622dc"
+      },
+      {
+        "index": 217,
+        "name": "avm",
+        "registry_entry_file_offset": "0x01f4e510",
+        "name_address": "0x09f50760",
+        "name_file_offset": "0x01f4e760",
+        "handler_address": "0x0916b780",
+        "handler_file_offset": "0x01169780"
+      },
+      {
+        "index": 218,
+        "name": "hmi",
+        "registry_entry_file_offset": "0x01f4e518",
+        "name_address": "0x09f5075c",
+        "name_file_offset": "0x01f4e75c",
+        "handler_address": "0x08a84c4c",
+        "handler_file_offset": "0x00a82c4c"
+      },
+      {
+        "index": 219,
+        "name": "aview",
+        "registry_entry_file_offset": "0x01f4e520",
+        "name_address": "0x09f50754",
+        "name_file_offset": "0x01f4e754",
+        "handler_address": "0x08ebdaec",
+        "handler_file_offset": "0x00ebbaec"
+      },
+      {
+        "index": 220,
+        "name": "xrdnk",
+        "registry_entry_file_offset": "0x01f4e528",
+        "name_address": "0x09f5074c",
+        "name_file_offset": "0x01f4e74c",
+        "handler_address": "0x084fa33c",
+        "handler_file_offset": "0x004f833c"
+      },
+      {
+        "index": 221,
+        "name": "ipvset",
+        "registry_entry_file_offset": "0x01f4e530",
+        "name_address": "0x09f50744",
+        "name_file_offset": "0x01f4e744",
+        "handler_address": "0x0921efd8",
+        "handler_file_offset": "0x0121cfd8"
+      },
+      {
+        "index": 222,
+        "name": "ipvreset",
+        "registry_entry_file_offset": "0x01f4e538",
+        "name_address": "0x09f50738",
+        "name_file_offset": "0x01f4e738",
+        "handler_address": "0x0921f3b4",
+        "handler_file_offset": "0x0121d3b4"
+      },
+      {
+        "index": 223,
+        "name": "navistsset",
+        "registry_entry_file_offset": "0x01f4e540",
+        "name_address": "0x09f5072c",
+        "name_file_offset": "0x01f4e72c",
+        "handler_address": "0x0922e120",
+        "handler_file_offset": "0x0122c120"
+      },
+      {
+        "index": 224,
+        "name": "navistsreset",
+        "registry_entry_file_offset": "0x01f4e548",
+        "name_address": "0x09f5071c",
+        "name_file_offset": "0x01f4e71c",
+        "handler_address": "0x0922e1d8",
+        "handler_file_offset": "0x0122c1d8"
+      },
+      {
+        "index": 225,
+        "name": "ipverr",
+        "registry_entry_file_offset": "0x01f4e550",
+        "name_address": "0x09f50714",
+        "name_file_offset": "0x01f4e714",
+        "handler_address": "0x0922a5c8",
+        "handler_file_offset": "0x012285c8"
+      },
+      {
+        "index": 226,
+        "name": "rdbg",
+        "registry_entry_file_offset": "0x01f4e558",
+        "name_address": "0x09f5070c",
+        "name_file_offset": "0x01f4e70c",
+        "handler_address": "0x0922d4a0",
+        "handler_file_offset": "0x0122b4a0"
+      },
+      {
+        "index": 227,
+        "name": "rprt",
+        "registry_entry_file_offset": "0x01f4e560",
+        "name_address": "0x09f50704",
+        "name_file_offset": "0x01f4e704",
+        "handler_address": "0x0922b288",
+        "handler_file_offset": "0x01229288"
+      },
+      {
+        "index": 228,
+        "name": "rdset",
+        "registry_entry_file_offset": "0x01f4e568",
+        "name_address": "0x09f506fc",
+        "name_file_offset": "0x01f4e6fc",
+        "handler_address": "0x0922a6f0",
+        "handler_file_offset": "0x012286f0"
+      },
+      {
+        "index": 229,
+        "name": "refdbg",
+        "registry_entry_file_offset": "0x01f4e570",
+        "name_address": "0x09f506f4",
+        "name_file_offset": "0x01f4e6f4",
+        "handler_address": "0x0922e538",
+        "handler_file_offset": "0x0122c538"
+      },
+      {
+        "index": 230,
+        "name": "flink",
+        "registry_entry_file_offset": "0x01f4e578",
+        "name_address": "0x09f506ec",
+        "name_file_offset": "0x01f4e6ec",
+        "handler_address": "0x0922ea3c",
+        "handler_file_offset": "0x0122ca3c"
+      },
+      {
+        "index": 231,
+        "name": "mfd",
+        "registry_entry_file_offset": "0x01f4e580",
+        "name_address": "0x09f506e8",
+        "name_file_offset": "0x01f4e6e8",
+        "handler_address": "0x091e1028",
+        "handler_file_offset": "0x011df028"
+      },
+      {
+        "index": 232,
+        "name": "hdlmfd",
+        "registry_entry_file_offset": "0x01f4e588",
+        "name_address": "0x09f506e0",
+        "name_file_offset": "0x01f4e6e0",
+        "handler_address": "0x0921ba80",
+        "handler_file_offset": "0x01219a80"
+      },
+      {
+        "index": 233,
+        "name": "its",
+        "registry_entry_file_offset": "0x01f4e590",
+        "name_address": "0x09f506dc",
+        "name_file_offset": "0x01f4e6dc",
+        "handler_address": "0x09258254",
+        "handler_file_offset": "0x01256254"
+      },
+      {
+        "index": 234,
+        "name": "ars",
+        "registry_entry_file_offset": "0x01f4e598",
+        "name_address": "0x09f506d8",
+        "name_file_offset": "0x01f4e6d8",
+        "handler_address": "0x0929328e",
+        "handler_file_offset": "0x0129128e"
+      },
+      {
+        "index": 235,
+        "name": "self",
+        "registry_entry_file_offset": "0x01f4e5a0",
+        "name_address": "0x09f506d0",
+        "name_file_offset": "0x01f4e6d0",
+        "handler_address": "0x08d7f0d8",
+        "handler_file_offset": "0x00d7d0d8"
+      },
+      {
+        "index": 236,
+        "name": "hvac",
+        "registry_entry_file_offset": "0x01f4e5a8",
+        "name_address": "0x09f506c8",
+        "name_file_offset": "0x01f4e6c8",
+        "handler_address": "0x08c7f3e8",
+        "handler_file_offset": "0x00c7d3e8"
+      },
+      {
+        "index": 237,
+        "name": "snr",
+        "registry_entry_file_offset": "0x01f4e5b0",
+        "name_address": "0x09f506c4",
+        "name_file_offset": "0x01f4e6c4",
+        "handler_address": "0x092640c0",
+        "handler_file_offset": "0x012620c0"
+      },
+      {
+        "index": 238,
+        "name": "trfs",
+        "registry_entry_file_offset": "0x01f4e5b8",
+        "name_address": "0x09f506bc",
+        "name_file_offset": "0x01f4e6bc",
+        "handler_address": "0x083c79dc",
+        "handler_file_offset": "0x003c59dc"
+      },
+      {
+        "index": 239,
+        "name": "trfe",
+        "registry_entry_file_offset": "0x01f4e5c0",
+        "name_address": "0x09f506b4",
+        "name_file_offset": "0x01f4e6b4",
+        "handler_address": "0x083c7a04",
+        "handler_file_offset": "0x003c5a04"
+      },
+      {
+        "index": 240,
+        "name": "hdlmtr",
+        "registry_entry_file_offset": "0x01f4e5c8",
+        "name_address": "0x09f506ac",
+        "name_file_offset": "0x01f4e6ac",
+        "handler_address": "0x090afd3c",
+        "handler_file_offset": "0x010add3c"
+      },
+      {
+        "index": 241,
+        "name": "mgrcan",
+        "registry_entry_file_offset": "0x01f4e5d0",
+        "name_address": "0x09f506a4",
+        "name_file_offset": "0x01f4e6a4",
+        "handler_address": "0x08b3ef14",
+        "handler_file_offset": "0x00b3cf14"
+      },
+      {
+        "index": 242,
+        "name": "candiag",
+        "registry_entry_file_offset": "0x01f4e5d8",
+        "name_address": "0x09f5069c",
+        "name_file_offset": "0x01f4e69c",
+        "handler_address": "0x08326410",
+        "handler_file_offset": "0x00324410"
+      },
+      {
+        "index": 243,
+        "name": "mgrvcan",
+        "registry_entry_file_offset": "0x01f4e5e0",
+        "name_address": "0x09f50694",
+        "name_file_offset": "0x01f4e694",
+        "handler_address": "0x0831fc18",
+        "handler_file_offset": "0x0031dc18"
+      },
+      {
+        "index": 244,
+        "name": "pmgrcamera",
+        "registry_entry_file_offset": "0x01f4e5e8",
+        "name_address": "0x09f50688",
+        "name_file_offset": "0x01f4e688",
+        "handler_address": "0x09264ffc",
+        "handler_file_offset": "0x01262ffc"
+      },
+      {
+        "index": 245,
+        "name": "pmgrdiagn",
+        "registry_entry_file_offset": "0x01f4e5f0",
+        "name_address": "0x09f5067c",
+        "name_file_offset": "0x01f4e67c",
+        "handler_address": "0x0832ddd0",
+        "handler_file_offset": "0x0032bdd0"
+      },
+      {
+        "index": 246,
+        "name": "xrinit",
+        "registry_entry_file_offset": "0x01f4e5f8",
+        "name_address": "0x09f50674",
+        "name_file_offset": "0x01f4e674",
+        "handler_address": "0x084f7194",
+        "handler_file_offset": "0x004f5194"
+      },
+      {
+        "index": 247,
+        "name": "cmp",
+        "registry_entry_file_offset": "0x01f4e600",
+        "name_address": "0x09f50670",
+        "name_file_offset": "0x01f4e670",
+        "handler_address": "0x09276a18",
+        "handler_file_offset": "0x01274a18"
+      },
+      {
+        "index": 248,
+        "name": "lrecdbg",
+        "registry_entry_file_offset": "0x01f4e608",
+        "name_address": "0x09f50668",
+        "name_file_offset": "0x01f4e668",
+        "handler_address": "0x092383b8",
+        "handler_file_offset": "0x012363b8"
+      },
+      {
+        "index": 249,
+        "name": "lrec",
+        "registry_entry_file_offset": "0x01f4e610",
+        "name_address": "0x09f50660",
+        "name_file_offset": "0x01f4e660",
+        "handler_address": "0x09237780",
+        "handler_file_offset": "0x01235780"
+      },
+      {
+        "index": 250,
+        "name": "gpshist",
+        "registry_entry_file_offset": "0x01f4e618",
+        "name_address": "0x09f50658",
+        "name_file_offset": "0x01f4e658",
+        "handler_address": "0x083e42a4",
+        "handler_file_offset": "0x003e22a4"
+      },
+      {
+        "index": 251,
+        "name": "ems",
+        "registry_entry_file_offset": "0x01f4e620",
+        "name_address": "0x09f50654",
+        "name_file_offset": "0x01f4e654",
+        "handler_address": "0x09288128",
+        "handler_file_offset": "0x01286128"
+      },
+      {
+        "index": 252,
+        "name": "xroem",
+        "registry_entry_file_offset": "0x01f4e628",
+        "name_address": "0x09f5064c",
+        "name_file_offset": "0x01f4e64c",
+        "handler_address": "0x084f9958",
+        "handler_file_offset": "0x004f7958"
+      },
+      {
+        "index": 253,
+        "name": "xrbt",
+        "registry_entry_file_offset": "0x01f4e630",
+        "name_address": "0x09f50644",
+        "name_file_offset": "0x01f4e644",
+        "handler_address": "0x084f9ad4",
+        "handler_file_offset": "0x004f7ad4"
+      }
+    ]
+  },
+  "selected_command_registry": [
+    {
+      "name": "sys",
+      "registry_entry_file_offset": "0x01f4e248",
+      "name_file_offset": "0x01f4e960",
+      "name_address": "0x09f50960",
+      "handler_address": "0x082c0100",
+      "handler_file_offset": "0x002be100",
+      "handler_prefix_hex": "e62f224f536304e55234238df36e15d1",
+      "handler_prefix_sha256": "cb4ef4d29c8cde591d32c5aba1c689baa94b6371e88dd47aa73ffa357a0ea127"
+    },
+    {
+      "name": "usbrb",
+      "registry_entry_file_offset": "0x01f4e350",
+      "name_file_offset": "0x01f4e8a4",
+      "name_address": "0x09f508a4",
+      "handler_address": "0x084ef8c0",
+      "handler_file_offset": "0x004ed8c0",
+      "handler_prefix_hex": "862f962fe62f224f4c699829078ff36e",
+      "handler_prefix_sha256": "6d6d298ebddaef1ce3902870fe410e3909002f3eee01124298f67a36f8ab987f"
+    },
+    {
+      "name": "xrcnf",
+      "registry_entry_file_offset": "0x01f4e500",
+      "name_file_offset": "0x01f4e768",
+      "name_address": "0x09f50768",
+      "handler_address": "0x084f7ea8",
+      "handler_file_offset": "0x004f5ea8",
+      "handler_prefix_hex": "862fe62f224ff36e4362536323600288",
+      "handler_prefix_sha256": "31162c9cd5df45dfca36000bf07c408149112eb2f8a83ec17eaa9b98990b575e"
+    },
+    {
+      "name": "mfd",
+      "registry_entry_file_offset": "0x01f4e580",
+      "name_file_offset": "0x01f4e6e8",
+      "name_address": "0x09f506e8",
+      "handler_address": "0x091e1028",
+      "handler_file_offset": "0x011df028",
+      "handler_prefix_hex": "862f962fa62fb62fc62fd62fe62f224f",
+      "handler_prefix_sha256": "87f66271989ec5402b534c34aa8f91c4b69b14716253c0475aa5be4ef3750fc3"
+    },
+    {
+      "name": "mgrvcan",
+      "registry_entry_file_offset": "0x01f4e5e0",
+      "name_file_offset": "0x01f4e694",
+      "name_address": "0x09f50694",
+      "handler_address": "0x0831fc18",
+      "handler_file_offset": "0x0031dc18",
+      "handler_prefix_hex": "862f962fa62fb62fc62fd62fe62f224f",
+      "handler_prefix_sha256": "87f66271989ec5402b534c34aa8f91c4b69b14716253c0475aa5be4ef3750fc3"
+    },
+    {
+      "name": "candiag",
+      "registry_entry_file_offset": "0x01f4e5d8",
+      "name_file_offset": "0x01f4e69c",
+      "name_address": "0x09f5069c",
+      "handler_address": "0x08326410",
+      "handler_file_offset": "0x00324410",
+      "handler_prefix_hex": "862f962fa62fb62fe62f224ff36e4368",
+      "handler_prefix_sha256": "b14e77077571e4e116b85f1a73471fc0775c47678a9e1f91f78496f793a5bc31"
+    },
+    {
+      "name": "mgrcan",
+      "registry_entry_file_offset": "0x01f4e5d0",
+      "name_file_offset": "0x01f4e6a4",
+      "name_address": "0x09f506a4",
+      "handler_address": "0x08b3ef14",
+      "handler_file_offset": "0x00b3cf14",
+      "handler_prefix_hex": "862f962fa62fb62fc62fd62fe62f224f",
+      "handler_prefix_sha256": "87f66271989ec5402b534c34aa8f91c4b69b14716253c0475aa5be4ef3750fc3"
+    }
+  ],
+  "console_command_abi": {
+    "code_regions": [
+      {
+        "id": "numeric_argument_parser",
+        "address": "0x082c1d68",
+        "file_offset": "0x002bfd68",
+        "size_bytes": 258,
+        "sha256": "1fd8f177e792ee42200e6e64bf30094585a8161e890417b2ca2e31d5d4d76877"
+      },
+      {
+        "id": "command_lookup",
+        "address": "0x082c1e7c",
+        "file_offset": "0x002bfe7c",
+        "size_bytes": 134,
+        "sha256": "8afc5b2e5b08bbc6a9090e27b6cdc62f7e5054dca6248447ed8ec25bc3c5cc13"
+      },
+      {
+        "id": "twelve_argument_dispatch",
+        "address": "0x082c1f14",
+        "file_offset": "0x002bff14",
+        "size_bytes": 62,
+        "sha256": "a922bc74d4669e847e7b712c1b503925050b41098b4a150d7a5f537cbf350f20"
+      },
+      {
+        "id": "command_line_parser",
+        "address": "0x082c1f52",
+        "file_offset": "0x002bff52",
+        "size_bytes": 346,
+        "sha256": "8a5b5d819caeb97d5261dd5605c6d3872844dab2d6fdc3b933471c6f5421327d"
+      },
+      {
+        "id": "interactive_console_loop",
+        "address": "0x082c2100",
+        "file_offset": "0x002c0100",
+        "size_bytes": 200,
+        "sha256": "4dd3cee9a2a13b4ee01019f2900ebc5104bfc445c451972e018d7e930a8380b5"
+      },
+      {
+        "id": "arbitrary_call_handler",
+        "address": "0x082bfde8",
+        "file_offset": "0x002bdde8",
+        "size_bytes": 76,
+        "sha256": "1b3b0680df6fbe70a41fec984ecfbf4187aabd5aeb2ee14767f62a6af8303858"
+      },
+      {
+        "id": "interactive_memory_write_handler",
+        "address": "0x0820c5cc",
+        "file_offset": "0x0020a5cc",
+        "size_bytes": 346,
+        "sha256": "fab2797d4a9a2bc86cfc2aa648ee68878ba7edc536a71628d2d9d33f9a9b06d8"
+      },
+      {
+        "id": "memory_display_handler",
+        "address": "0x0820c75c",
+        "file_offset": "0x0020a75c",
+        "size_bytes": 470,
+        "sha256": "c6140894d1bd9a0f22a6b3a5266fd9c412b0843a2109a11637cb46ebae13c585"
+      },
+      {
+        "id": "fcopy_boot_stub",
+        "address": "0x082d492c",
+        "file_offset": "0x002d292c",
+        "size_bytes": 24,
+        "sha256": "2b8d739a6bd6da722604a013a666d859f7b59e1e566a3809b306ade6b828130d"
+      }
+    ],
+    "selected_registry_entries": {
+      "m": {
+        "index": 36,
+        "name": "m",
+        "registry_entry_file_offset": "0x01f4df68",
+        "name_address": "0x09f50bbc",
+        "name_file_offset": "0x01f4ebbc",
+        "handler_address": "0x0820c5cc",
+        "handler_file_offset": "0x0020a5cc"
+      },
+      "d": {
+        "index": 37,
+        "name": "d",
+        "registry_entry_file_offset": "0x01f4df70",
+        "name_address": "0x09f50bb8",
+        "name_file_offset": "0x01f4ebb8",
+        "handler_address": "0x0820c75c",
+        "handler_file_offset": "0x0020a75c"
+      },
+      "call": {
+        "index": 69,
+        "name": "call",
+        "registry_entry_file_offset": "0x01f4e070",
+        "name_address": "0x09f50ad0",
+        "name_file_offset": "0x01f4ead0",
+        "handler_address": "0x082bfde8",
+        "handler_file_offset": "0x002bdde8"
+      },
+      "fcopy": {
+        "index": 70,
+        "name": "fcopy",
+        "registry_entry_file_offset": "0x01f4e078",
+        "name_address": "0x09f50ac8",
+        "name_file_offset": "0x01f4eac8",
+        "handler_address": "0x082d492c",
+        "handler_file_offset": "0x002d292c"
+      }
+    },
+    "line_and_argument_parser": {
+      "input_read_limit_bytes": 80,
+      "command_name_comparison": "case-sensitive strcmp",
+      "maximum_numeric_arguments": 12,
+      "missing_numeric_arguments": "zero-filled",
+      "separators": [
+        "ASCII whitespace",
+        "comma"
+      ],
+      "decimal_default": true,
+      "hexadecimal_prefix": "0x",
+      "signed_input_supported": false,
+      "hexadecimal_digits": "0-9, a-f, A-F",
+      "dispatch_argument_count": 12
+    },
+    "call": {
+      "handler_address": "0x082bfde8",
+      "first_argument": "unchecked target function address",
+      "target_argument_count": 10,
+      "parsed_argument_mapping": {
+        "0": "unchecked target function address",
+        "1_to_4": "target r4 through r7",
+        "5_to_10": "target stack+0x00 through stack+0x14",
+        "11": "ignored"
+      },
+      "target_argument_locations": [
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "stack+0x00",
+        "stack+0x04",
+        "stack+0x08",
+        "stack+0x0c",
+        "stack+0x10",
+        "stack+0x14"
+      ],
+      "parser_argument_11_ignored": true,
+      "missing_target_arguments": "zero",
+      "return_format": "\\nvalue = %d, = 0x%x\\n",
+      "post_handler_console_separator": "\\n",
+      "following_prompt": "xanavi>",
+      "target_address_validation": false
+    },
+    "memory_write": {
+      "command": "m",
+      "handler_address": "0x0820c5cc",
+      "command_arguments": [
+        "start address",
+        "access width"
+      ],
+      "valid_widths_bytes": [
+        1,
+        2,
+        4
+      ],
+      "invalid_nonzero_width_fallback_bytes": 1,
+      "zero_arguments_reuse_persistent_state": true,
+      "address_alignment": "round down to access width",
+      "mode": "interactive sequential memory access",
+      "input_format": "%x%1s",
+      "prompt_formats": {
+        "1": "%08x:  %02x-",
+        "2": "%08x:  %04x-",
+        "4": "%08x:  %08x-"
+      },
+      "response_pacing_observation": "The handler prints the current address/value prompt before each input and advances the address only after a blank or successfully parsed value.",
+      "blank_line": "advance without writing",
+      "invalid_line": "leave interactive mode",
+      "successful_line": "store one value and advance by width",
+      "address_bounds_check": false,
+      "cache_synchronization": false
+    },
+    "memory_display": {
+      "command": "d",
+      "handler_address": "0x0820c75c",
+      "command_arguments": [
+        "start address",
+        "item count",
+        "access width"
+      ],
+      "valid_widths_bytes": [
+        1,
+        2,
+        4
+      ],
+      "zero_arguments_reuse_persistent_state": true,
+      "address_alignment": "round down to access width",
+      "row_width_bytes": 16,
+      "row_address_format": "%08x:  ",
+      "value_formats": {
+        "1": "%02x",
+        "2": "%04x",
+        "4": "%08x"
+      },
+      "row_transition_format": "  *%16s*\\n%08x:  ",
+      "row_suffix_format": "  *%16s*\\n",
+      "address_bounds_check": false
+    },
+    "fcopy": {
+      "handler_address": "0x082d492c",
+      "behavior": "prints no support.[for boot] and returns zero",
+      "file_copy_implemented": false
+    },
+    "development_implication": {
+      "stock_ram_write_primitive": true,
+      "stock_ram_readback_primitive": true,
+      "stock_arbitrary_call_primitive": true,
+      "stock_file_copy_primitive": false,
+      "direct_code_upload_requires_explicit_cache_sync": true,
+      "hardware_session_verified": false,
+      "safety_boundary": "The commands perform unchecked reads, writes, and calls. A host-side transcript, exact target range, checksum verification, cache synchronization, and rollback procedure are required before any hardware experiment."
+    }
+  },
+  "usb_debug_console": {
+    "code_regions": [
+      {
+        "id": "usb_function_driver_init",
+        "address": "0x084ece70",
+        "file_offset": "0x004eae70",
+        "size_bytes": 350,
+        "sha256": "2d61f98006fa33307b8b06235630acb7355623bf1b014c0d626f96d4553fceab"
+      },
+      {
+        "id": "usb_debug_start",
+        "address": "0x084ef81c",
+        "file_offset": "0x004ed81c",
+        "size_bytes": 124,
+        "sha256": "f6e585b5e30931f747245febc8fd98a33067ea9953dd9978bba682e9e9f142c9"
+      },
+      {
+        "id": "usbrb_handler",
+        "address": "0x084ef8c0",
+        "file_offset": "0x004ed8c0",
+        "size_bytes": 174,
+        "sha256": "1519aa64a43ffac938707403583471ecfb03447b1306f7b90d34154f79f65bc6"
+      },
+      {
+        "id": "cdc_signal_watch",
+        "address": "0x084f04f4",
+        "file_offset": "0x004ee4f4",
+        "size_bytes": 114,
+        "sha256": "1c994e2e144f5b4b896408d0c623fd0716e18ab3e009e7d6eb3f8d33c1144459"
+      },
+      {
+        "id": "cdc_event_check",
+        "address": "0x084f0584",
+        "file_offset": "0x004ee584",
+        "size_bytes": 172,
+        "sha256": "3273e51aac0a2983dd57b72a01b134c820c5d02974cd21c3af20d1b1e8e8292a"
+      },
+      {
+        "id": "cdc_task_start",
+        "address": "0x084f065c",
+        "file_offset": "0x004ee65c",
+        "size_bytes": 164,
+        "sha256": "cda28bba38e4872dc30b302c1d11213b5ed527435b8144b15fe2fa906d852409"
+      },
+      {
+        "id": "console_descriptor_redirect",
+        "address": "0x084f0778",
+        "file_offset": "0x004ee778",
+        "size_bytes": 168,
+        "sha256": "965cffc4a2cd481a4f0ab0b03819d397fc5cc8c1cd4644f78707f9bfd3d98469"
+      },
+      {
+        "id": "usb_tty_attach",
+        "address": "0x084f0864",
+        "file_offset": "0x004ee864",
+        "size_bytes": 152,
+        "sha256": "9d090f7e9fa87d054bcb798b4da4432ad9af9ca070512cd8e44137386ea2e75d"
+      },
+      {
+        "id": "system_reboot_adapter",
+        "address": "0x082caeb0",
+        "file_offset": "0x002c8eb0",
+        "size_bytes": 56,
+        "sha256": "c1c642a1be0e267e0976c2a30711882b4093011d575fec9a4dab8994e7cef5bc"
+      },
+      {
+        "id": "global_standard_descriptor_setter",
+        "address": "0x093400a0",
+        "file_offset": "0x0133e0a0",
+        "size_bytes": 24,
+        "sha256": "b50a3973259436e260e6587c70d47918954dd7e0c2960a3a6ddd800974801b76"
+      },
+      {
+        "id": "usb_manager_insert_handler",
+        "address": "0x089d9920",
+        "file_offset": "0x009d7920",
+        "size_bytes": 360,
+        "sha256": "fe944bb1d5f35b6554bb1f1354a5a91d1141ad84ba92a92d6f1a7e55214d4309"
+      },
+      {
+        "id": "console_mode_shift_handler",
+        "address": "0x0914d390",
+        "file_offset": "0x0114b390",
+        "size_bytes": 404,
+        "sha256": "b51fdee9f68ff1394bac7a338c19c6d7dc3ed68a3ab1db792c9e61998e9a4434"
+      }
+    ],
+    "verified_literals": [
+      {
+        "id": "debug_state",
+        "literal_address": "0x084ef898",
+        "literal_file_offset": "0x004ed898",
+        "value": "0x09f83e40"
+      },
+      {
+        "id": "usb_function_driver_init",
+        "literal_address": "0x084ef8a4",
+        "literal_file_offset": "0x004ed8a4",
+        "value": "0x084ece70"
+      },
+      {
+        "id": "cdc_task_start",
+        "literal_address": "0x084ef8b0",
+        "literal_file_offset": "0x004ed8b0",
+        "value": "0x084f065c"
+      },
+      {
+        "id": "cdc_event_task_entry",
+        "literal_address": "0x084f0714",
+        "literal_file_offset": "0x004ee714",
+        "value": "0x084f0584"
+      },
+      {
+        "id": "cdc_event_task_name",
+        "literal_address": "0x084f071c",
+        "literal_file_offset": "0x004ee71c",
+        "value": "0x096c65ec"
+      },
+      {
+        "id": "cdc_signal_task_entry",
+        "literal_address": "0x084f0724",
+        "literal_file_offset": "0x004ee724",
+        "value": "0x084f04f4"
+      },
+      {
+        "id": "cdc_signal_task_name",
+        "literal_address": "0x084f0728",
+        "literal_file_offset": "0x004ee728",
+        "value": "0x096c65f8"
+      },
+      {
+        "id": "usb_tty_attach",
+        "literal_address": "0x084f0730",
+        "literal_file_offset": "0x004ee730",
+        "value": "0x084f0864"
+      },
+      {
+        "id": "usb_tty_path",
+        "literal_address": "0x084f0908",
+        "literal_file_offset": "0x004ee908",
+        "value": "0x096c6608"
+      },
+      {
+        "id": "tty_driver_install",
+        "literal_address": "0x084f090c",
+        "literal_file_offset": "0x004ee90c",
+        "value": "0x09349700"
+      },
+      {
+        "id": "file_open",
+        "literal_address": "0x084f0910",
+        "literal_file_offset": "0x004ee910",
+        "value": "0x0933f560"
+      },
+      {
+        "id": "console_ready_banner",
+        "literal_address": "0x084f0924",
+        "literal_file_offset": "0x004ee924",
+        "value": "0x096c6614"
+      },
+      {
+        "id": "console_descriptor_redirect",
+        "literal_address": "0x084f092c",
+        "literal_file_offset": "0x004ee92c",
+        "value": "0x084f0778"
+      },
+      {
+        "id": "global_standard_descriptor_setter",
+        "literal_address": "0x084f0824",
+        "literal_file_offset": "0x004ee824",
+        "value": "0x093400a0"
+      },
+      {
+        "id": "log_descriptor_setter",
+        "literal_address": "0x084f0830",
+        "literal_file_offset": "0x004ee830",
+        "value": "0x09341360"
+      },
+      {
+        "id": "usbrb_restart_adapter",
+        "literal_address": "0x084ef978",
+        "literal_file_offset": "0x004ed978",
+        "value": "0x082caeb0"
+      },
+      {
+        "id": "usbrb_debug_start",
+        "literal_address": "0x084ef988",
+        "literal_file_offset": "0x004ed988",
+        "value": "0x084ef81c"
+      },
+      {
+        "id": "system_reboot_request",
+        "literal_address": "0x082caeec",
+        "literal_file_offset": "0x002c8eec",
+        "value": "0x082be0e4"
+      },
+      {
+        "id": "marker_probe",
+        "literal_address": "0x089d9a98",
+        "literal_file_offset": "0x009d7a98",
+        "value": "0x089da0a8"
+      },
+      {
+        "id": "marker_debug_start",
+        "literal_address": "0x089d9aa0",
+        "literal_file_offset": "0x009d7aa0",
+        "value": "0x084ef81c"
+      },
+      {
+        "id": "marker_semaphore_create",
+        "literal_address": "0x089d9aa4",
+        "literal_file_offset": "0x009d7aa4",
+        "value": "0x082097d8"
+      },
+      {
+        "id": "marker_semaphore_wait",
+        "literal_address": "0x089d9aa8",
+        "literal_file_offset": "0x009d7aa8",
+        "value": "0x082098b8"
+      },
+      {
+        "id": "console_mode_debug_start",
+        "literal_address": "0x0914d564",
+        "literal_file_offset": "0x0114b564",
+        "value": "0x084ef81c"
+      }
+    ],
+    "marker_entry": {
+      "path": "/x/UsbDebugStart.ivanaX",
+      "probe_address": "0x089da0a8",
+      "insert_handler_address": "0x089d9920",
+      "debug_start_address": "0x084ef81c",
+      "evaluated_before_normal_recognition_publication": true,
+      "debug_start_argument": 2,
+      "wait": {
+        "semaphore_create_address": "0x082097d8",
+        "semaphore_wait_address": "0x082098b8",
+        "timeout": -1,
+        "handle_published_outside_handler": false
+      },
+      "normal_recognition_publication_reached": false
+    },
+    "cdc_transport": {
+      "driver_description": "Custom Chip USB function driver",
+      "driver_init_address": "0x084ece70",
+      "tasks": [
+        {
+          "name": "tCdcEvtChk",
+          "entry": "0x084f0584"
+        },
+        {
+          "name": "tCdcSigWatch",
+          "entry": "0x084f04f4"
+        }
+      ],
+      "tty_path": "/tyCo/usb",
+      "tty_open_call": "open(\"/tyCo/usb\", 2, 0)",
+      "global_standard_descriptors": [
+        0,
+        1,
+        2
+      ],
+      "log_descriptor_redirected": true,
+      "redirect_mask": "0x0f",
+      "transport_class": "interactive USB CDC TTY",
+      "stock_file_loader_in_reviewed_chain": false
+    },
+    "console_binding": {
+      "prompt": "xanavi>",
+      "registry_record_size_bytes": 8,
+      "shared_registry_commands_verified_here": [
+        "sys",
+        "usbrb",
+        "xrcnf",
+        "mfd",
+        "mgrvcan",
+        "candiag",
+        "mgrcan"
+      ],
+      "static_transport_binding": "The USB TTY descriptor is assigned to process-global stdin, stdout, stderr, and the log sink used by the existing application console.",
+      "runtime_host_session_verified": false
+    },
+    "usbrb": {
+      "registry_entry_file_offset": "0x01f4e350",
+      "handler_address": "0x084ef8c0",
+      "options": {
+        "0": {
+          "label": "Reboot(MapRenew)",
+          "restart_adapter_argument": 2
+        },
+        "1": {
+          "label": "Reboot(BeatJam)",
+          "restart_adapter_argument": 1
+        },
+        "2": {
+          "label": "Start of USB Debug"
+        },
+        "9": {
+          "label": "USB LSI Reg Show"
+        },
+        "10": {
+          "label": "USB Log Start"
+        }
+      },
+      "restart_adapter_address": "0x082caeb0",
+      "system_reboot_request_address": "0x082be0e4",
+      "reboot_condition": "The mode-preparation call must return 0; adapter arguments 1 through 3 then invoke the full system reboot requester."
+    },
+    "lifecycle": {
+      "debug_state_address": "0x09f83e40",
+      "direct_state_pointer_occurrences": [
+        "0x004ed898"
+      ],
+      "direct_state_reset_found": false,
+      "cdc_task_termination_event": "0x00ff",
+      "termination_literals": [
+        {
+          "address": "0x084f0566",
+          "file_offset": "0x004ee566",
+          "value": "0x00ff"
+        },
+        {
+          "address": "0x084f0630",
+          "file_offset": "0x004ee630",
+          "value": "0x00ff"
+        }
+      ],
+      "usb_manager_waits_indefinitely": true,
+      "stock_return_to_mass_storage_found": false,
+      "boundary": "CDC link events can be serviced, but the reviewed APP path does not clear its debug state, release the USB Manager marker wait, or resume normal /x recognition. A system reboot is the verified exit path."
+    },
+    "development_role": {
+      "suitable_for": [
+        "interactive diagnostics",
+        "existing console commands",
+        "unchecked direct RAM staging and function calls",
+        "controlled full-system reboot"
+      ],
+      "not_suitable_for": [
+        "simultaneous /x mass-storage reads",
+        "stock filesystem-level APP or module file transfer"
+      ],
+      "incremental_reload_boundary": "Normal USB mass storage remains the stock filesystem source. The separate CDC session can stage bytes in RAM with m and invoke an explicit checked loader entry with call, but no such safe stock loader protocol is present. The session ends with reboot."
+    }
+  },
+  "mfd_metric_identifiers": [
+    {
+      "token": "HMI_MFD_ID_INVISIBLE",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef9c2d",
+          "address": "0x09efbc2d"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_NONE",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef9c69",
+          "address": "0x09efbc69"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_EG_COOLANT_TEMP",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef94d4",
+          "address": "0x09efb4d4"
+        },
+        {
+          "file_offset": "0x01ef9ca5",
+          "address": "0x09efbca5"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_EG_OIL_TEMP",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef950c",
+          "address": "0x09efb50c"
+        },
+        {
+          "file_offset": "0x01ef9ce1",
+          "address": "0x09efbce1"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_EG_OIL_PRESSURE",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef9544",
+          "address": "0x09efb544"
+        },
+        {
+          "file_offset": "0x01ef9d1d",
+          "address": "0x09efbd1d"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_TM_OIL_PRESSURE",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef957c",
+          "address": "0x09efb57c"
+        },
+        {
+          "file_offset": "0x01ef9d59",
+          "address": "0x09efbd59"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_TM_OIL_TEMP",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef95b4",
+          "address": "0x09efb5b4"
+        },
+        {
+          "file_offset": "0x01ef9d95",
+          "address": "0x09efbd95"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_BOOST_PRESSURE",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef95ec",
+          "address": "0x09efb5ec"
+        },
+        {
+          "file_offset": "0x01ef9dd1",
+          "address": "0x09efbdd1"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_VEHICLE_SPEED",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef9624",
+          "address": "0x09efb624"
+        },
+        {
+          "file_offset": "0x01ef9e0d",
+          "address": "0x09efbe0d"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_AP_OSF_GAUGE",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef965c",
+          "address": "0x09efb65c"
+        },
+        {
+          "file_offset": "0x01ef9e49",
+          "address": "0x09efbe49"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_TORQUE_DISTRIBUTION_RATIO",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef9694",
+          "address": "0x09efb694"
+        },
+        {
+          "file_offset": "0x01ef9e85",
+          "address": "0x09efbe85"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_FUEL_REMAINDER",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef96cc",
+          "address": "0x09efb6cc"
+        },
+        {
+          "file_offset": "0x01ef9f39",
+          "address": "0x09efbf39"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_FUEL_DISTANCE_TO_EMPTY",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef9704",
+          "address": "0x09efb704"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_FUEL_CONSUMPTION",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef973c",
+          "address": "0x09efb73c"
+        },
+        {
+          "file_offset": "0x01ef9f75",
+          "address": "0x09efbf75"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_FUEL_EFFICIENCY",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef9774",
+          "address": "0x09efb774"
+        },
+        {
+          "file_offset": "0x01ef9fb1",
+          "address": "0x09efbfb1"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_VEHICLE_GRAVITY_ABSOLUTE",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef97ac",
+          "address": "0x09efb7ac"
+        },
+        {
+          "file_offset": "0x01ef9ec1",
+          "address": "0x09efbec1"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_VEHICLE_GRAVITY_ACCEL",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef97e4",
+          "address": "0x09efb7e4"
+        },
+        {
+          "file_offset": "0x01ef9efd",
+          "address": "0x09efbefd"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_VEHICLE_GRAVITY_BRAKE",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef981c",
+          "address": "0x09efb81c"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_VEHICLE_GRAVITY_LATERAL",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef9854",
+          "address": "0x09efb854"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_GEAR_POSITION",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef988c",
+          "address": "0x09efb88c"
+        },
+        {
+          "file_offset": "0x01ef9fed",
+          "address": "0x09efbfed"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_STEERING_ANGLE",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef98c4",
+          "address": "0x09efb8c4"
+        },
+        {
+          "file_offset": "0x01efa029",
+          "address": "0x09efc029"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_BRAKE_FLUID_PRESSURE",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef98fc",
+          "address": "0x09efb8fc"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_SMART_GRAPH",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef9934",
+          "address": "0x09efb934"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_GPS_CLOCK",
+      "occurrences": [
+        {
+          "file_offset": "0x01ef996c",
+          "address": "0x09efb96c"
+        }
+      ]
+    },
+    {
+      "token": "HMI_MFD_ID_CIRCUIT_MODE",
+      "occurrences": [
+        {
+          "file_offset": "0x01efa065",
+          "address": "0x09efc065"
+        }
+      ]
+    }
+  ],
+  "mfd_can_getter_names": [
+    {
+      "token": "VcanInfoGet_TrqCtrl_RN1",
+      "occurrences": [
+        {
+          "file_offset": "0x01f0435c",
+          "address": "0x09f0635c"
+        },
+        {
+          "file_offset": "0x01f04394",
+          "address": "0x09f06394"
+        }
+      ],
+      "contexts": [
+        "HDLMFD_VCANINFO_ELSE",
+        "HDLMFD_VCANINFO_LOSS"
+      ]
+    },
+    {
+      "token": "VcanInfoGet_METMSG1",
+      "occurrences": [
+        {
+          "file_offset": "0x01f04484",
+          "address": "0x09f06484"
+        },
+        {
+          "file_offset": "0x01f044b8",
+          "address": "0x09f064b8"
+        }
+      ],
+      "contexts": [
+        "HDLMFD_VCANINFO_ELSE",
+        "HDLMFD_VCANINFO_LOSS"
+      ]
+    },
+    {
+      "token": "VcanInfoGet_BscInfo1",
+      "occurrences": [
+        {
+          "file_offset": "0x01f04554",
+          "address": "0x09f06554"
+        },
+        {
+          "file_offset": "0x01f04588",
+          "address": "0x09f06588"
+        }
+      ],
+      "contexts": [
+        "HDLMFD_VCANINFO_ELSE",
+        "HDLMFD_VCANINFO_LOSS"
+      ]
+    },
+    {
+      "token": "VcanInfoGet_VclDynam02",
+      "occurrences": [
+        {
+          "file_offset": "0x01f0465c",
+          "address": "0x09f0665c"
+        },
+        {
+          "file_offset": "0x01f04690",
+          "address": "0x09f06690"
+        }
+      ],
+      "contexts": [
+        "HDLMFD_VCANINFO_ELSE",
+        "HDLMFD_VCANINFO_LOSS"
+      ]
+    },
+    {
+      "token": "VcanInfoGet_BscInfo2",
+      "occurrences": [
+        {
+          "file_offset": "0x01f04784",
+          "address": "0x09f06784"
+        },
+        {
+          "file_offset": "0x01f047b8",
+          "address": "0x09f067b8"
+        }
+      ],
+      "contexts": [
+        "HDLMFD_VCANINFO_ELSE",
+        "HDLMFD_VCANINFO_LOSS"
+      ]
+    },
+    {
+      "token": "VcanInfoGet_ECM_GenStat",
+      "occurrences": [
+        {
+          "file_offset": "0x01f0485c",
+          "address": "0x09f0685c"
+        },
+        {
+          "file_offset": "0x01f04894",
+          "address": "0x09f06894"
+        }
+      ],
+      "contexts": [
+        "HDLMFD_VCANINFO_ELSE",
+        "HDLMFD_VCANINFO_LOSS"
+      ]
+    },
+    {
+      "token": "VcanInfoGet_ECM_to_ITM",
+      "occurrences": [
+        {
+          "file_offset": "0x01f049ac",
+          "address": "0x09f069ac"
+        },
+        {
+          "file_offset": "0x01f049e0",
+          "address": "0x09f069e0"
+        }
+      ],
+      "contexts": [
+        "HDLMFD_VCANINFO_ELSE",
+        "HDLMFD_VCANINFO_LOSS"
+      ]
+    },
+    {
+      "token": "VcanInfoGet_METER_MFData1",
+      "occurrences": [
+        {
+          "file_offset": "0x01f04aa4",
+          "address": "0x09f06aa4"
+        },
+        {
+          "file_offset": "0x01f04adc",
+          "address": "0x09f06adc"
+        }
+      ],
+      "contexts": [
+        "HDLMFD_VCANINFO_ELSE",
+        "HDLMFD_VCANINFO_LOSS"
+      ]
+    },
+    {
+      "token": "VcanInfoGet_LWSOUT",
+      "occurrences": [
+        {
+          "file_offset": "0x01f04c34",
+          "address": "0x09f06c34"
+        },
+        {
+          "file_offset": "0x01f04c64",
+          "address": "0x09f06c64"
+        }
+      ],
+      "contexts": [
+        "HDLMFD_VCANINFO_ELSE",
+        "HDLMFD_VCANINFO_LOSS"
+      ]
+    },
+    {
+      "token": "VcanInfoGet_CLST_MFFastData1",
+      "occurrences": [
+        {
+          "file_offset": "0x01f04d80",
+          "address": "0x09f06d80"
+        },
+        {
+          "file_offset": "0x01f04dbc",
+          "address": "0x09f06dbc"
+        }
+      ],
+      "contexts": [
+        "HDLMFD_VCANINFO_ELSE",
+        "HDLMFD_VCANINFO_LOSS"
+      ]
+    },
+    {
+      "token": "VcanInfoGet_Brake_GenData",
+      "occurrences": [
+        {
+          "file_offset": "0x01f04f44",
+          "address": "0x09f06f44"
+        },
+        {
+          "file_offset": "0x01f04f7c",
+          "address": "0x09f06f7c"
+        }
+      ],
+      "contexts": [
+        "HDLMFD_VCANINFO_ELSE",
+        "HDLMFD_VCANINFO_LOSS"
+      ]
+    },
+    {
+      "token": "VcanInfoGet_CLST_GenStat",
+      "occurrences": [
+        {
+          "file_offset": "0x01f05044",
+          "address": "0x09f07044"
+        },
+        {
+          "file_offset": "0x01f0507c",
+          "address": "0x09f0707c"
+        }
+      ],
+      "contexts": [
+        "HDLMFD_VCANINFO_ELSE",
+        "HDLMFD_VCANINFO_LOSS"
+      ]
+    }
+  ],
+  "vehicle_type_label_trace": {
+    "compared_value": "0x4244",
+    "comparison_load_address": "0x084f846e",
+    "comparison_load_file_offset": "0x004f646e",
+    "constant_address": "0x084f863a",
+    "constant_file_offset": "0x004f663a",
+    "equal_path_target_address": "0x084f862e",
+    "equal_path_target_file_offset": "0x004f662e",
+    "label_pointer_address": "0x084f8690",
+    "label_pointer_file_offset": "0x004f6690",
+    "label_address": "0x096c89e4",
+    "label_file_offset": "0x016c69e4",
+    "label": "P42D,E42D"
+  },
+  "interpretation_limits": [
+    "The USB CDC descriptor binding statically reaches the common console transport, but host enumeration and an interactive hardware session remain unverified.",
+    "The complete common registry contains direct RAM write, display, and arbitrary-call commands, but no checked file or binary-transfer protocol for project artifacts.",
+    "The direct memory commands have no address validation, checksum framing, flow control, or automatic cache synchronization.",
+    "No reviewed stock path returns from USB function mode to /x mass-storage recognition without a system reboot.",
+    "Metric identifiers are not statically paired with individual CAN getters here.",
+    "CAN getter names do not establish frame layouts, scaling, or vehicle availability.",
+    "The static 0x4244 label path does not assign a display label to 0x5245; its independent task gate is covered by app-mfd-activation-evidence.json.",
+    "No BOT.BIN file is present in the verified HDD1 active-file manifest.",
+    "Electrical pin levels and hardware behavior are outside this software report."
+  ]
+}

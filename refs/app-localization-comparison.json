@@ -1,0 +1,2026 @@
+{
+  "schema_version": 3,
+  "inputs": {
+    "x2j-app-x2j92044": {
+      "id": "x2j-app-x2j92044",
+      "family": "X2J",
+      "release": "X2J92044",
+      "size_bytes": 35443668,
+      "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+    },
+    "x1e-app-x1eh2001": {
+      "id": "x1e-app-x1eh2001",
+      "family": "X1E",
+      "release": "X1EH2001",
+      "size_bytes": 33309140,
+      "sha256": "abb78f6bf7bb682c69bc56a05e8a6b78aea352881f1ccd9c9050b8a94e1ae42d"
+    },
+    "x2e-app-x2ed2001": {
+      "id": "x2e-app-x2ed2001",
+      "family": "X2E",
+      "release": "X2ED2001",
+      "size_bytes": 33309140,
+      "sha256": "ec63f4eabb68559b68b0427edcd23f6100df901c5c0e74adeb37d48af63d7757"
+    },
+    "x3e-app-x3e82004": {
+      "id": "x3e-app-x3e82004",
+      "family": "X3E",
+      "release": "X3E82004",
+      "size_bytes": 33309140,
+      "sha256": "2828ed787b4c4d0cf6e6039fa6227a8b766e264a031645ebea0a095a26a6d3a1"
+    },
+    "x1e-app-x1eg2001": {
+      "id": "x1e-app-x1eg2001",
+      "family": "X1E",
+      "release": "X1EG2001",
+      "size_bytes": 33385700,
+      "sha256": "cad37644193ffdf53f682820a7335b4fdca212b8bd65d405265f55f6f71a687b"
+    },
+    "x2e-app-x2ec2001": {
+      "id": "x2e-app-x2ec2001",
+      "family": "X2E",
+      "release": "X2EC2001",
+      "size_bytes": 33385700,
+      "sha256": "2caa3c1aedd3edafada004691e8563aaa5988dda7bdb0e56cfefd3bf75c289e5"
+    },
+    "x3e-app-x3e52005": {
+      "id": "x3e-app-x3e52005",
+      "family": "X3E",
+      "release": "X3E52005",
+      "size_bytes": 33385700,
+      "sha256": "2e7331bd7ee678f434c5fedf3da6af3061a89a4f34cacdb0083f0662c6786548"
+    }
+  },
+  "extra_european_family_paths": {
+    "x2j92044_unique_count": 46,
+    "x2ed2001_unique_count": 81,
+    "x2ec2001_unique_count": 88,
+    "x2ed2001_extra_over_x2j92044": {
+      "total_count": 35,
+      "all_under_lang_tree": true,
+      "lang_and_voice_directory_count": 35,
+      "vr_tgm_grammar_count": 0,
+      "non_lang_path_count": 0,
+      "lang_and_voice_directories": [
+        "/<FAMILY>/LANG",
+        "/<FAMILY>/LANG/VOICE",
+        "/<FAMILY>/LANG/VOICE/CC/GUIDE",
+        "/<FAMILY>/LANG/VOICE/CC/TTS",
+        "/<FAMILY>/LANG/VOICE/CC/VR",
+        "/<FAMILY>/LANG/VOICE/DT/GUIDE",
+        "/<FAMILY>/LANG/VOICE/DT/TTS",
+        "/<FAMILY>/LANG/VOICE/DT/VR",
+        "/<FAMILY>/LANG/VOICE/FR/GUIDE",
+        "/<FAMILY>/LANG/VOICE/FR/TTS",
+        "/<FAMILY>/LANG/VOICE/FR/VR",
+        "/<FAMILY>/LANG/VOICE/GE/GUIDE",
+        "/<FAMILY>/LANG/VOICE/GE/TTS",
+        "/<FAMILY>/LANG/VOICE/GE/VR",
+        "/<FAMILY>/LANG/VOICE/IT/GUIDE",
+        "/<FAMILY>/LANG/VOICE/IT/TTS",
+        "/<FAMILY>/LANG/VOICE/IT/VR",
+        "/<FAMILY>/LANG/VOICE/KR/GUIDE",
+        "/<FAMILY>/LANG/VOICE/KR/TTS",
+        "/<FAMILY>/LANG/VOICE/KR/VR",
+        "/<FAMILY>/LANG/VOICE/MC/GUIDE",
+        "/<FAMILY>/LANG/VOICE/MC/TTS",
+        "/<FAMILY>/LANG/VOICE/MC/VR",
+        "/<FAMILY>/LANG/VOICE/PR/GUIDE",
+        "/<FAMILY>/LANG/VOICE/PR/TTS",
+        "/<FAMILY>/LANG/VOICE/PR/VR",
+        "/<FAMILY>/LANG/VOICE/RU/GUIDE",
+        "/<FAMILY>/LANG/VOICE/SA/GUIDE",
+        "/<FAMILY>/LANG/VOICE/SP/GUIDE",
+        "/<FAMILY>/LANG/VOICE/SP/TTS",
+        "/<FAMILY>/LANG/VOICE/SP/VR",
+        "/<FAMILY>/LANG/VOICE/UK/GUIDE",
+        "/<FAMILY>/LANG/VOICE/UK/TTS",
+        "/<FAMILY>/LANG/VOICE/UK/VR",
+        "/<FAMILY>/LANG/VOICE/USR"
+      ],
+      "vr_tgm_grammars": [],
+      "non_lang_paths": []
+    },
+    "x2ec2001_extra_over_x2j92044": {
+      "total_count": 42,
+      "all_under_lang_tree": true,
+      "lang_and_voice_directory_count": 35,
+      "vr_tgm_grammar_count": 7,
+      "non_lang_path_count": 0,
+      "lang_and_voice_directories": [
+        "/<FAMILY>/LANG",
+        "/<FAMILY>/LANG/VOICE",
+        "/<FAMILY>/LANG/VOICE/CC/GUIDE",
+        "/<FAMILY>/LANG/VOICE/CC/TTS",
+        "/<FAMILY>/LANG/VOICE/CC/VR",
+        "/<FAMILY>/LANG/VOICE/DT/GUIDE",
+        "/<FAMILY>/LANG/VOICE/DT/TTS",
+        "/<FAMILY>/LANG/VOICE/DT/VR",
+        "/<FAMILY>/LANG/VOICE/FR/GUIDE",
+        "/<FAMILY>/LANG/VOICE/FR/TTS",
+        "/<FAMILY>/LANG/VOICE/FR/VR",
+        "/<FAMILY>/LANG/VOICE/GE/GUIDE",
+        "/<FAMILY>/LANG/VOICE/GE/TTS",
+        "/<FAMILY>/LANG/VOICE/GE/VR",
+        "/<FAMILY>/LANG/VOICE/IT/GUIDE",
+        "/<FAMILY>/LANG/VOICE/IT/TTS",
+        "/<FAMILY>/LANG/VOICE/IT/VR",
+        "/<FAMILY>/LANG/VOICE/KR/GUIDE",
+        "/<FAMILY>/LANG/VOICE/KR/TTS",
+        "/<FAMILY>/LANG/VOICE/KR/VR",
+        "/<FAMILY>/LANG/VOICE/MC/GUIDE",
+        "/<FAMILY>/LANG/VOICE/MC/TTS",
+        "/<FAMILY>/LANG/VOICE/MC/VR",
+        "/<FAMILY>/LANG/VOICE/PR/GUIDE",
+        "/<FAMILY>/LANG/VOICE/PR/TTS",
+        "/<FAMILY>/LANG/VOICE/PR/VR",
+        "/<FAMILY>/LANG/VOICE/RU/GUIDE",
+        "/<FAMILY>/LANG/VOICE/SA/GUIDE",
+        "/<FAMILY>/LANG/VOICE/SP/GUIDE",
+        "/<FAMILY>/LANG/VOICE/SP/TTS",
+        "/<FAMILY>/LANG/VOICE/SP/VR",
+        "/<FAMILY>/LANG/VOICE/UK/GUIDE",
+        "/<FAMILY>/LANG/VOICE/UK/TTS",
+        "/<FAMILY>/LANG/VOICE/UK/VR",
+        "/<FAMILY>/LANG/VOICE/USR"
+      ],
+      "vr_tgm_grammars": [
+        "/<FAMILY>/LANG/VOICE/USR/RFR00261.TGM",
+        "/<FAMILY>/LANG/VOICE/USR/RGE00261.TGM",
+        "/<FAMILY>/LANG/VOICE/USR/RIT00261.TGM",
+        "/<FAMILY>/LANG/VOICE/USR/RNL00261.TGM",
+        "/<FAMILY>/LANG/VOICE/USR/RPO00261.TGM",
+        "/<FAMILY>/LANG/VOICE/USR/RSP00261.TGM",
+        "/<FAMILY>/LANG/VOICE/USR/RUK00261.TGM"
+      ],
+      "non_lang_paths": []
+    },
+    "x2ec2001_extra_over_x2ed2001": [
+      "/<FAMILY>/LANG/VOICE/USR/RFR00261.TGM",
+      "/<FAMILY>/LANG/VOICE/USR/RGE00261.TGM",
+      "/<FAMILY>/LANG/VOICE/USR/RIT00261.TGM",
+      "/<FAMILY>/LANG/VOICE/USR/RNL00261.TGM",
+      "/<FAMILY>/LANG/VOICE/USR/RPO00261.TGM",
+      "/<FAMILY>/LANG/VOICE/USR/RSP00261.TGM",
+      "/<FAMILY>/LANG/VOICE/USR/RUK00261.TGM"
+    ],
+    "x2ed2001_only_over_x2ec2001": []
+  },
+  "all_apps_compatibility_matrix": [
+    {
+      "id": "x2j-app-x2j92044",
+      "family": "X2J",
+      "release": "X2J92044",
+      "size_bytes": 35443668,
+      "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+      "cnftbl_selector_byte_identical": true,
+      "cnftbl_validator_40b_body_identical": true,
+      "cnftbl_transformer_byte_identical": true,
+      "sys_cnf_load_table_byte_identical": true,
+      "sys_cnf_auto_sel_read_byte_identical": true,
+      "conf08_filenames_identical": true,
+      "sys_cnf_table_entry_count": 43,
+      "sys_cnf_table_stride_hex": "0x7dc",
+      "sys_cnf_43_entry_layout_identical_to_x2j": true,
+      "root_get_vehicle_type_byte_identical": true,
+      "root_getter_data_ids": [
+        62,
+        1,
+        20,
+        22,
+        10
+      ],
+      "has_root_get_hev_type": true,
+      "hdlmfd_root_init_byte_identical": true,
+      "hdlmfd_vcan_init_byte_identical": true,
+      "has_0x5245_near_hdlmfd_task": true,
+      "vcan_getter_count": 12,
+      "has_hev_genstat_itm_0x36d": false,
+      "sram_consumer_byte_identical": true,
+      "sram_schema_tag": "X2J02-00SRAM",
+      "sram_debug_tag": "X2J02-00",
+      "bt_sram_tag": "X2J1",
+      "bt_gap_tag": "X2J1",
+      "bt_gap_adjacent_default": "0100",
+      "english_km_table_count": 0,
+      "has_select_language_ascii": false
+    },
+    {
+      "id": "x1e-app-x1eh2001",
+      "family": "X1E",
+      "release": "X1EH2001",
+      "size_bytes": 33309140,
+      "sha256": "abb78f6bf7bb682c69bc56a05e8a6b78aea352881f1ccd9c9050b8a94e1ae42d",
+      "cnftbl_selector_byte_identical": true,
+      "cnftbl_validator_40b_body_identical": true,
+      "cnftbl_transformer_byte_identical": true,
+      "sys_cnf_load_table_byte_identical": true,
+      "sys_cnf_auto_sel_read_byte_identical": true,
+      "conf08_filenames_identical": true,
+      "sys_cnf_table_entry_count": 43,
+      "sys_cnf_table_stride_hex": "0x7dc",
+      "sys_cnf_43_entry_layout_identical_to_x2j": true,
+      "root_get_vehicle_type_byte_identical": true,
+      "root_getter_data_ids": [
+        62,
+        1,
+        22,
+        10
+      ],
+      "has_root_get_hev_type": false,
+      "hdlmfd_root_init_byte_identical": true,
+      "hdlmfd_vcan_init_byte_identical": true,
+      "has_0x5245_near_hdlmfd_task": true,
+      "vcan_getter_count": 12,
+      "has_hev_genstat_itm_0x36d": false,
+      "sram_consumer_byte_identical": true,
+      "sram_schema_tag": "X2J03-00SRAM",
+      "sram_debug_tag": "X2J03-00",
+      "bt_sram_tag": "X2J1",
+      "bt_gap_tag": "X2J1",
+      "bt_gap_adjacent_default": "0100",
+      "english_km_table_count": 8,
+      "has_select_language_ascii": true
+    },
+    {
+      "id": "x2e-app-x2ed2001",
+      "family": "X2E",
+      "release": "X2ED2001",
+      "size_bytes": 33309140,
+      "sha256": "ec63f4eabb68559b68b0427edcd23f6100df901c5c0e74adeb37d48af63d7757",
+      "cnftbl_selector_byte_identical": true,
+      "cnftbl_validator_40b_body_identical": true,
+      "cnftbl_transformer_byte_identical": true,
+      "sys_cnf_load_table_byte_identical": true,
+      "sys_cnf_auto_sel_read_byte_identical": true,
+      "conf08_filenames_identical": true,
+      "sys_cnf_table_entry_count": 43,
+      "sys_cnf_table_stride_hex": "0x7dc",
+      "sys_cnf_43_entry_layout_identical_to_x2j": true,
+      "root_get_vehicle_type_byte_identical": true,
+      "root_getter_data_ids": [
+        62,
+        1,
+        22,
+        10
+      ],
+      "has_root_get_hev_type": false,
+      "hdlmfd_root_init_byte_identical": true,
+      "hdlmfd_vcan_init_byte_identical": true,
+      "has_0x5245_near_hdlmfd_task": true,
+      "vcan_getter_count": 12,
+      "has_hev_genstat_itm_0x36d": false,
+      "sram_consumer_byte_identical": true,
+      "sram_schema_tag": "X2J03-00SRAM",
+      "sram_debug_tag": "X2J03-00",
+      "bt_sram_tag": "X2J1",
+      "bt_gap_tag": "X2J1",
+      "bt_gap_adjacent_default": "0100",
+      "english_km_table_count": 8,
+      "has_select_language_ascii": true
+    },
+    {
+      "id": "x3e-app-x3e82004",
+      "family": "X3E",
+      "release": "X3E82004",
+      "size_bytes": 33309140,
+      "sha256": "2828ed787b4c4d0cf6e6039fa6227a8b766e264a031645ebea0a095a26a6d3a1",
+      "cnftbl_selector_byte_identical": true,
+      "cnftbl_validator_40b_body_identical": true,
+      "cnftbl_transformer_byte_identical": true,
+      "sys_cnf_load_table_byte_identical": true,
+      "sys_cnf_auto_sel_read_byte_identical": true,
+      "conf08_filenames_identical": true,
+      "sys_cnf_table_entry_count": 43,
+      "sys_cnf_table_stride_hex": "0x7dc",
+      "sys_cnf_43_entry_layout_identical_to_x2j": true,
+      "root_get_vehicle_type_byte_identical": true,
+      "root_getter_data_ids": [
+        62,
+        1,
+        22,
+        10
+      ],
+      "has_root_get_hev_type": false,
+      "hdlmfd_root_init_byte_identical": true,
+      "hdlmfd_vcan_init_byte_identical": true,
+      "has_0x5245_near_hdlmfd_task": true,
+      "vcan_getter_count": 12,
+      "has_hev_genstat_itm_0x36d": false,
+      "sram_consumer_byte_identical": true,
+      "sram_schema_tag": "X2J03-00SRAM",
+      "sram_debug_tag": "X2J03-00",
+      "bt_sram_tag": "X2J1",
+      "bt_gap_tag": "X2J1",
+      "bt_gap_adjacent_default": "0100",
+      "english_km_table_count": 8,
+      "has_select_language_ascii": true
+    },
+    {
+      "id": "x1e-app-x1eg2001",
+      "family": "X1E",
+      "release": "X1EG2001",
+      "size_bytes": 33385700,
+      "sha256": "cad37644193ffdf53f682820a7335b4fdca212b8bd65d405265f55f6f71a687b",
+      "cnftbl_selector_byte_identical": true,
+      "cnftbl_validator_40b_body_identical": true,
+      "cnftbl_transformer_byte_identical": true,
+      "sys_cnf_load_table_byte_identical": true,
+      "sys_cnf_auto_sel_read_byte_identical": true,
+      "conf08_filenames_identical": true,
+      "sys_cnf_table_entry_count": 43,
+      "sys_cnf_table_stride_hex": "0x7dc",
+      "sys_cnf_43_entry_layout_identical_to_x2j": true,
+      "root_get_vehicle_type_byte_identical": true,
+      "root_getter_data_ids": [
+        62,
+        1,
+        22,
+        10
+      ],
+      "has_root_get_hev_type": false,
+      "hdlmfd_root_init_byte_identical": true,
+      "hdlmfd_vcan_init_byte_identical": false,
+      "has_0x5245_near_hdlmfd_task": true,
+      "vcan_getter_count": 13,
+      "has_hev_genstat_itm_0x36d": true,
+      "sram_consumer_byte_identical": true,
+      "sram_schema_tag": "X2J03-00SRAM",
+      "sram_debug_tag": "X2J03-00",
+      "bt_sram_tag": "X2J1",
+      "bt_gap_tag": "X2J1",
+      "bt_gap_adjacent_default": "0100",
+      "english_km_table_count": 8,
+      "has_select_language_ascii": true
+    },
+    {
+      "id": "x2e-app-x2ec2001",
+      "family": "X2E",
+      "release": "X2EC2001",
+      "size_bytes": 33385700,
+      "sha256": "2caa3c1aedd3edafada004691e8563aaa5988dda7bdb0e56cfefd3bf75c289e5",
+      "cnftbl_selector_byte_identical": true,
+      "cnftbl_validator_40b_body_identical": true,
+      "cnftbl_transformer_byte_identical": true,
+      "sys_cnf_load_table_byte_identical": true,
+      "sys_cnf_auto_sel_read_byte_identical": true,
+      "conf08_filenames_identical": true,
+      "sys_cnf_table_entry_count": 43,
+      "sys_cnf_table_stride_hex": "0x7dc",
+      "sys_cnf_43_entry_layout_identical_to_x2j": true,
+      "root_get_vehicle_type_byte_identical": true,
+      "root_getter_data_ids": [
+        62,
+        1,
+        22,
+        10
+      ],
+      "has_root_get_hev_type": false,
+      "hdlmfd_root_init_byte_identical": true,
+      "hdlmfd_vcan_init_byte_identical": false,
+      "has_0x5245_near_hdlmfd_task": true,
+      "vcan_getter_count": 13,
+      "has_hev_genstat_itm_0x36d": true,
+      "sram_consumer_byte_identical": true,
+      "sram_schema_tag": "X2J03-00SRAM",
+      "sram_debug_tag": "X2J03-00",
+      "bt_sram_tag": "X2J1",
+      "bt_gap_tag": "X2J1",
+      "bt_gap_adjacent_default": "0100",
+      "english_km_table_count": 8,
+      "has_select_language_ascii": true
+    },
+    {
+      "id": "x3e-app-x3e52005",
+      "family": "X3E",
+      "release": "X3E52005",
+      "size_bytes": 33385700,
+      "sha256": "2e7331bd7ee678f434c5fedf3da6af3061a89a4f34cacdb0083f0662c6786548",
+      "cnftbl_selector_byte_identical": true,
+      "cnftbl_validator_40b_body_identical": true,
+      "cnftbl_transformer_byte_identical": true,
+      "sys_cnf_load_table_byte_identical": true,
+      "sys_cnf_auto_sel_read_byte_identical": true,
+      "conf08_filenames_identical": true,
+      "sys_cnf_table_entry_count": 43,
+      "sys_cnf_table_stride_hex": "0x7dc",
+      "sys_cnf_43_entry_layout_identical_to_x2j": true,
+      "root_get_vehicle_type_byte_identical": true,
+      "root_getter_data_ids": [
+        62,
+        1,
+        22,
+        10
+      ],
+      "has_root_get_hev_type": false,
+      "hdlmfd_root_init_byte_identical": true,
+      "hdlmfd_vcan_init_byte_identical": false,
+      "has_0x5245_near_hdlmfd_task": true,
+      "vcan_getter_count": 13,
+      "has_hev_genstat_itm_0x36d": true,
+      "sram_consumer_byte_identical": true,
+      "sram_schema_tag": "X2J03-00SRAM",
+      "sram_debug_tag": "X2J03-00",
+      "bt_sram_tag": "X2J1",
+      "bt_gap_tag": "X2J1",
+      "bt_gap_adjacent_default": "0100",
+      "english_km_table_count": 8,
+      "has_select_language_ascii": true
+    }
+  ],
+  "persistent_state_schema_comparison": {
+    "sram_layout_schema": {
+      "x2j92044": "X2J02-00SRAM",
+      "european_apps": "X2J03-00SRAM",
+      "consumer_size_bytes": 310,
+      "consumer_byte_identical_across_all_7_apps": true,
+      "major_prefix_x2j": "X2J02-",
+      "major_prefix_eu": "X2J03-",
+      "effect": "Bytes 0..5 differ between X2J02- and X2J03-, so switching between X2J92044 and any acquired European APP selects the SRAM major-reset route in both directions."
+    },
+    "sram_directory_debug_label": {
+      "x2j92044": "X2J02-00",
+      "european_apps": "X2J03-00",
+      "consumer_size_bytes": 26
+    },
+    "bluetooth_sram_record_schema": {
+      "x2j92044": "X2J1",
+      "x2ed2001": "X2J1",
+      "x2ec2001": "X2J1",
+      "effect": "Exact four-byte schema tag X2J1 matches across X2J92044, X2ED2001, and X2EC2001; BT SRAM record conversion is not triggered by tag mismatch."
+    },
+    "bluetooth_gap_config_schema": {
+      "x2j92044_tag": "X2J1",
+      "x2j92044_adjacent_default": "0100",
+      "x2ed2001_tag": "X2J1",
+      "x2ed2001_adjacent_default": "0100",
+      "x2ec2001_tag": "X2J1",
+      "x2ec2001_adjacent_default": "0100",
+      "effect": "Exact four-byte GAP tag X2J1 and adjacent string 0100 match across X2J92044 and all six acquired European APPs; GAP schema reset is not triggered by tag mismatch."
+    },
+    "mum_system_area_release": {
+      "x2j92044": "X2J92044",
+      "x2ed2001": null,
+      "x2ec2001": null,
+      "effect": "Only X2J92044 carries an adjacent release literal before SYSTEM_AREA; X2ED2001 and X2EC2001 do not embed a separate family release tag there."
+    }
+  },
+  "language_descriptors": {
+    "x2j92044": [
+      {
+        "index": 0,
+        "lang_id": "0x01",
+        "meta_lang_id": "0x01",
+        "meta_flag": "0x0bb9",
+        "console_name": "DEFAULT(JAPANESE)",
+        "encoding_id": 2,
+        "slot_count": 25234,
+        "aux_count": 4,
+        "string_table_va": "0x09fe6a60",
+        "aux_table_va": "0x098d9230"
+      },
+      {
+        "index": 1,
+        "lang_id": "0x02",
+        "meta_lang_id": "0x02",
+        "meta_flag": "0x0bb9",
+        "console_name": "JAPANESE",
+        "encoding_id": 2,
+        "slot_count": 25234,
+        "aux_count": 4,
+        "string_table_va": "0x09fe6a60",
+        "aux_table_va": "0x098d9230"
+      },
+      {
+        "index": 2,
+        "lang_id": "0x58",
+        "meta_lang_id": "0x58",
+        "meta_flag": "0x0bba",
+        "console_name": "INDEX (for NAVI UNIT)",
+        "encoding_id": 2,
+        "slot_count": 25234,
+        "aux_count": 0,
+        "string_table_va": "0x09fff4b0",
+        "aux_table_va": "0x098ea21c"
+      }
+    ],
+    "x2ed2001": [
+      {
+        "index": 0,
+        "lang_id": "0x01",
+        "meta_lang_id": "0x01",
+        "meta_flag": "0x0bba",
+        "console_name": "DEFAULT(ENGLISH)",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09c8cc28",
+        "aux_table_va": "0x0955cc40"
+      },
+      {
+        "index": 1,
+        "lang_id": "0x03",
+        "meta_lang_id": "0x03",
+        "meta_flag": "0x0bba",
+        "console_name": "ENGLISH",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09c8cc28",
+        "aux_table_va": "0x0955cc40"
+      },
+      {
+        "index": 2,
+        "lang_id": "0x04",
+        "meta_lang_id": "0x04",
+        "meta_flag": "0x0bbb",
+        "console_name": "FRENCH",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09ca5678",
+        "aux_table_va": "0x0959b7a0"
+      },
+      {
+        "index": 3,
+        "lang_id": "0x07",
+        "meta_lang_id": "0x07",
+        "meta_flag": "0x0bbe",
+        "console_name": "GERMAN",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09cbe0c8",
+        "aux_table_va": "0x095d6ef0"
+      },
+      {
+        "index": 4,
+        "lang_id": "0x08",
+        "meta_lang_id": "0x08",
+        "meta_flag": "0x0bbf",
+        "console_name": "SPANISH",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09d20a08",
+        "aux_table_va": "0x096c5db4"
+      },
+      {
+        "index": 5,
+        "lang_id": "0x09",
+        "meta_lang_id": "0x09",
+        "meta_flag": "0x0bc0",
+        "console_name": "ITALIAN",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09cef568",
+        "aux_table_va": "0x0964fb48"
+      },
+      {
+        "index": 6,
+        "lang_id": "0x0b",
+        "meta_lang_id": "0x0b",
+        "meta_flag": "0x0bc2",
+        "console_name": "DUTCH",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09cd6b18",
+        "aux_table_va": "0x09613a74"
+      },
+      {
+        "index": 7,
+        "lang_id": "0x0c",
+        "meta_lang_id": "0x0c",
+        "meta_flag": "0x0bc3",
+        "console_name": "PORTUGUESE",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09d07fb8",
+        "aux_table_va": "0x0968a8e0"
+      },
+      {
+        "index": 8,
+        "lang_id": "0x0d",
+        "meta_lang_id": "0x0d",
+        "meta_flag": "0x0bc4",
+        "console_name": "RUSSIAN",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09d39458",
+        "aux_table_va": "0x09713d2c"
+      },
+      {
+        "index": 9,
+        "lang_id": "0x58",
+        "meta_lang_id": "0x58",
+        "meta_flag": "0x0bba",
+        "console_name": "INDEX (for NAVI UNIT)",
+        "encoding_id": 2,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09d51ea8",
+        "aux_table_va": "0x09724c64"
+      }
+    ],
+    "x2ec2001": [
+      {
+        "index": 0,
+        "lang_id": "0x01",
+        "meta_lang_id": "0x01",
+        "meta_flag": "0x0bba",
+        "console_name": "DEFAULT(ENGLISH)",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09c9ed08",
+        "aux_table_va": "0x095677bc"
+      },
+      {
+        "index": 1,
+        "lang_id": "0x03",
+        "meta_lang_id": "0x03",
+        "meta_flag": "0x0bba",
+        "console_name": "ENGLISH",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09c9ed08",
+        "aux_table_va": "0x095677bc"
+      },
+      {
+        "index": 2,
+        "lang_id": "0x04",
+        "meta_lang_id": "0x04",
+        "meta_flag": "0x0bbb",
+        "console_name": "FRENCH",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09cb7758",
+        "aux_table_va": "0x095a6450"
+      },
+      {
+        "index": 3,
+        "lang_id": "0x07",
+        "meta_lang_id": "0x07",
+        "meta_flag": "0x0bbe",
+        "console_name": "GERMAN",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09cd01a8",
+        "aux_table_va": "0x095e1c9c"
+      },
+      {
+        "index": 4,
+        "lang_id": "0x08",
+        "meta_lang_id": "0x08",
+        "meta_flag": "0x0bbf",
+        "console_name": "SPANISH",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09d32ae8",
+        "aux_table_va": "0x096d0fe8"
+      },
+      {
+        "index": 5,
+        "lang_id": "0x09",
+        "meta_lang_id": "0x09",
+        "meta_flag": "0x0bc0",
+        "console_name": "ITALIAN",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09d01648",
+        "aux_table_va": "0x0965ab1c"
+      },
+      {
+        "index": 6,
+        "lang_id": "0x0b",
+        "meta_lang_id": "0x0b",
+        "meta_flag": "0x0bc2",
+        "console_name": "DUTCH",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09ce8bf8",
+        "aux_table_va": "0x0961e92c"
+      },
+      {
+        "index": 7,
+        "lang_id": "0x0c",
+        "meta_lang_id": "0x0c",
+        "meta_flag": "0x0bc3",
+        "console_name": "PORTUGUESE",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09d1a098",
+        "aux_table_va": "0x096959fc"
+      },
+      {
+        "index": 8,
+        "lang_id": "0x0d",
+        "meta_lang_id": "0x0d",
+        "meta_flag": "0x0bc4",
+        "console_name": "RUSSIAN",
+        "encoding_id": 26,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09d4b538",
+        "aux_table_va": "0x0971f100"
+      },
+      {
+        "index": 9,
+        "lang_id": "0x58",
+        "meta_lang_id": "0x58",
+        "meta_flag": "0x0bba",
+        "console_name": "INDEX (for NAVI UNIT)",
+        "encoding_id": 2,
+        "slot_count": 25235,
+        "aux_count": 0,
+        "string_table_va": "0x09d63f88",
+        "aux_table_va": "0x0973019c"
+      }
+    ]
+  },
+  "language_runtime_stack": {
+    "functions": [
+      {
+        "name": "HMI_LANG_selectLanguage",
+        "x2j_va": "0x08aea774",
+        "size_bytes": 156,
+        "sha256": "39e0738deb318b1458f71d9a704a4027f0ffe7c10dc41889a5eb32ce7ddeb856",
+        "x2ed_exact_va": "0x0886bcfc",
+        "x2ed_prefix24_va": "0x0886bcfc"
+      },
+      {
+        "name": "HMI_LANG_getStringEncoding",
+        "x2j_va": "0x08aead84",
+        "size_bytes": 174,
+        "sha256": "3f21a586197c0c4a08baf3071c25d7f1ad4fa6efc4f30ed64a35b073fac9e147",
+        "x2ed_exact_va": "0x0886c30c",
+        "x2ed_prefix24_va": "0x0886c30c"
+      },
+      {
+        "name": "HMI_LANG_getStringById",
+        "x2j_va": "0x08aeaf0c",
+        "size_bytes": 114,
+        "sha256": "1a4d8b852f4b6b6736802ae04bb7eec78c5d42b7d8283a87dc3a7192848164b9",
+        "x2ed_exact_va": "0x0886c494",
+        "x2ed_prefix24_va": "0x0886c494"
+      },
+      {
+        "name": "HMI_encodingToCodecId",
+        "x2j_va": "0x08ae8b5c",
+        "size_bytes": 186,
+        "sha256": "1042f64c55f8f90a6119c625b44b1b82aadf7def966215eee7044884fa1d716b",
+        "x2ed_exact_va": "0x0886a004",
+        "x2ed_prefix24_va": "0x0886a004"
+      },
+      {
+        "name": "EUC_JP_decoder",
+        "x2j_va": "0x083ba74c",
+        "size_bytes": 264,
+        "sha256": "f6e4880ca9fb71745e424d80967c406541dcf4587ee4df8fcade683b6fa907fc",
+        "x2ed_exact_va": null,
+        "x2ed_prefix24_va": "0x082c33f4"
+      },
+      {
+        "name": "Latin1_decoder",
+        "x2j_va": "0x083ba854",
+        "size_bytes": 24,
+        "sha256": "743e76d9ad0b0bbe6e3d7516bd0d04d3ad628ebdc702d68c7226b9d9a77f833a",
+        "x2ed_exact_va": "0x082c34fc",
+        "x2ed_prefix24_va": "0x082c34fc"
+      },
+      {
+        "name": "UTF8_decoder",
+        "x2j_va": "0x083bad40",
+        "size_bytes": 200,
+        "sha256": "116aed5b5b810fa39bae2f141bcc2567dca75ae7dca67ab9ac865f055741f7bf",
+        "x2ed_exact_va": "0x082c37dc",
+        "x2ed_prefix24_va": "0x082c37dc"
+      }
+    ],
+    "encoding_codec_constants": {
+      "enc_2_euc_jp": "0x80ff0002",
+      "enc_4_latin1": "0x80ff0003",
+      "enc_0x1a_utf8": "0x00040010"
+    },
+    "codec_table_va": "0x0966ed3c",
+    "codec_table_entry_count": 24,
+    "compiled_decoders_in_x2j": {
+      "euc_jp_0x80ff0002": "0x083ba74c",
+      "latin1_0x80ff0003": "0x083ba854",
+      "utf8_0x00040010": "0x083bad40"
+    },
+    "x2j_latin1_override_table_va": "0x098d9230",
+    "x2j_latin1_overrides": [
+      {
+        "str_id": 2005,
+        "str_va": "0x098d9278",
+        "encoding_id": 4,
+        "raw_hex": "544d",
+        "latin1_text": "TM"
+      },
+      {
+        "str_id": 2006,
+        "str_va": "0x098d9274",
+        "encoding_id": 4,
+        "raw_hex": "ae",
+        "latin1_text": "®"
+      },
+      {
+        "str_id": 11360,
+        "str_va": "0x098d926c",
+        "encoding_id": 4,
+        "raw_hex": "6b67662f636db2",
+        "latin1_text": "kgf/cm²"
+      },
+      {
+        "str_id": 13053,
+        "str_va": "0x098d926c",
+        "encoding_id": 4,
+        "raw_hex": "6b67662f636db2",
+        "latin1_text": "kgf/cm²"
+      }
+    ]
+  },
+  "ui_string_table_alignment": {
+    "slot_count_per_language": 25236,
+    "breakpoint_last_shift_0_slot": 7847,
+    "breakpoint_first_shift_plus1_slot": 7849,
+    "inserted_x2ed_slot": 7848,
+    "inserted_x2ed_text": "Rearwide Camera",
+    "x2j_non_null_slots": 8815,
+    "x2ed_english_non_null_slots": 10834,
+    "x2j_slots_matched_by_non_null_index_code": 8037,
+    "x2j_slots_matched_with_null_index_at_aligned_slot": 732,
+    "x2j_slots_mismatched_index_code": 46,
+    "x2j_slots_with_x2ed_english_by_index_code": 5304,
+    "x2j_slots_with_x2ed_english_null_index_aligned": 326,
+    "x2j_slots_with_x2ed_english": 5630,
+    "x2j_english_coverage_percent": 63.87,
+    "in_place_length_fit_count": 3803,
+    "in_place_length_overflow_count": 1827,
+    "matched_jp_raw_bytes": 118012,
+    "matched_en_raw_bytes": 111702,
+    "non_ascii_english_count": 13,
+    "non_ascii_english_entries": [
+      {
+        "x2j_slot": 198,
+        "index_code": "P8d",
+        "english": "°"
+      },
+      {
+        "x2j_slot": 204,
+        "index_code": "Q5a",
+        "english": "°C"
+      },
+      {
+        "x2j_slot": 205,
+        "index_code": "Gk5",
+        "english": "°F"
+      },
+      {
+        "x2j_slot": 6802,
+        "index_code": "Cwz",
+        "english": "°"
+      },
+      {
+        "x2j_slot": 8426,
+        "index_code": "Dc9",
+        "english": "°"
+      },
+      {
+        "x2j_slot": 9975,
+        "index_code": "Ozl",
+        "english": "°"
+      },
+      {
+        "x2j_slot": 12694,
+        "index_code": "Exw",
+        "english": "Français"
+      },
+      {
+        "x2j_slot": 13072,
+        "index_code": "Nft",
+        "english": "Push ☼/ to change\rmodes."
+      },
+      {
+        "x2j_slot": 15889,
+        "index_code": "Fz0",
+        "english": "·"
+      },
+      {
+        "x2j_slot": 16002,
+        "index_code": "G25",
+        "english": "°"
+      },
+      {
+        "x2j_slot": 16093,
+        "index_code": "G4o",
+        "english": "Ãã-"
+      },
+      {
+        "x2j_slot": 16528,
+        "index_code": "Gaa",
+        "english": "Push ☼/ button to resume display."
+      },
+      {
+        "x2j_slot": 16811,
+        "index_code": "Gfz",
+        "english": "Push ☼/ button to resume display."
+      }
+    ],
+    "x2j_jp_pool": {
+      "start_va": "0x098ad1c8",
+      "end_va": "0x098d922e",
+      "span_bytes": 180326,
+      "unique_string_count": 7010,
+      "repacked_unique_en_count": 4186,
+      "repacked_en_aligned4_bytes": 101904,
+      "repacked_kept_jp_count": 2794,
+      "repacked_kept_jp_aligned4_bytes": 71656,
+      "combined_repacked_aligned4_bytes": 173560,
+      "headroom_bytes": 6766,
+      "fits_without_relocation": true,
+      "index_pool_spare_bytes": 69436,
+      "sh4_mov_l_pool_loads_outside_table": 0,
+      "aligned_u32_exact_pointer_hits_outside_table": [
+        {
+          "location_va": "0x081b7ec4",
+          "value_va": "0x098d404c",
+          "sh4_mov_l_loaders": [],
+          "sh4_mov_w_loaders": []
+        },
+        {
+          "location_va": "0x0862efd0",
+          "value_va": "0x098c094c",
+          "sh4_mov_l_loaders": [],
+          "sh4_mov_w_loaders": []
+        },
+        {
+          "location_va": "0x08b89fb4",
+          "value_va": "0x098c1ca4",
+          "sh4_mov_l_loaders": [],
+          "sh4_mov_w_loaders": [
+            "0x08b89e28",
+            "0x08b89e32",
+            "0x08b89e50",
+            "0x08b89f48"
+          ]
+        }
+      ]
+    },
+    "mfd_window_8080_8164": {
+      "x2j_non_null_slots": 43,
+      "matched_x2ed_english_slots": 36,
+      "samples": [
+        {
+          "x2j_slot": 8092,
+          "x2ed_slot": 8093,
+          "index_code": "Aw3",
+          "x2j_euc_jp": "NISMO",
+          "x2ed_english": "NISMO"
+        },
+        {
+          "x2j_slot": 8098,
+          "x2ed_slot": 8099,
+          "index_code": "D5d",
+          "x2j_euc_jp": "WATER TEMP：エンジン水温",
+          "x2ed_english": "Engine Coolant Temperature"
+        },
+        {
+          "x2j_slot": 8099,
+          "x2ed_slot": 8100,
+          "index_code": "D5e",
+          "x2j_euc_jp": "OIL TEMP：エンジン油温",
+          "x2ed_english": "Engine Oil Temperature"
+        },
+        {
+          "x2j_slot": 8100,
+          "x2ed_slot": 8101,
+          "index_code": "D5f",
+          "x2j_euc_jp": "OIL PRESS：エンジン油圧",
+          "x2ed_english": "Engine Oil Pressure"
+        },
+        {
+          "x2j_slot": 8101,
+          "x2ed_slot": 8102,
+          "index_code": "D5g",
+          "x2j_euc_jp": "OIL TEMP：ミッション油温",
+          "x2ed_english": "Transmission Oil Temperature"
+        },
+        {
+          "x2j_slot": 8102,
+          "x2ed_slot": 8103,
+          "index_code": "D5h",
+          "x2j_euc_jp": "OIL PRESS：ミッション油圧",
+          "x2ed_english": "Transmission Oil Pressure"
+        },
+        {
+          "x2j_slot": 8103,
+          "x2ed_slot": 8104,
+          "index_code": "D5i",
+          "x2j_euc_jp": "BOOST：ブースト圧",
+          "x2ed_english": "Boost"
+        },
+        {
+          "x2j_slot": 8104,
+          "x2ed_slot": 8105,
+          "index_code": "D5j",
+          "x2j_euc_jp": "SPEED：速度",
+          "x2ed_english": "Speed"
+        },
+        {
+          "x2j_slot": 8105,
+          "x2ed_slot": 8106,
+          "index_code": "D5k",
+          "x2j_euc_jp": "FUEL/RANGE：燃料/航続可能距離",
+          "x2ed_english": "Fuel/Range"
+        },
+        {
+          "x2j_slot": 8108,
+          "x2ed_slot": 8109,
+          "index_code": "D5n",
+          "x2j_euc_jp": "FR.TORQUE：トルク配分",
+          "x2ed_english": "Torque Split"
+        },
+        {
+          "x2j_slot": 8111,
+          "x2ed_slot": 8112,
+          "index_code": "D5q",
+          "x2j_euc_jp": "ABSOLUTE G：合成G",
+          "x2ed_english": "Total G-Force"
+        },
+        {
+          "x2j_slot": 8123,
+          "x2ed_slot": 8124,
+          "index_code": "D62",
+          "x2j_euc_jp": "ACCEL：アクセル",
+          "x2ed_english": "Accel Pedal"
+        },
+        {
+          "x2j_slot": 8125,
+          "x2ed_slot": 8126,
+          "index_code": "D64",
+          "x2j_euc_jp": "STEERING：ステアリング角",
+          "x2ed_english": "Steering"
+        },
+        {
+          "x2j_slot": 8148,
+          "x2ed_slot": 8149,
+          "index_code": "H88",
+          "x2j_euc_jp": "詳細ログ出力",
+          "x2ed_english": "Detailed Log Output"
+        }
+      ]
+    }
+  },
+  "option_a_in_memory_projection": {
+    "emitted_to_disk": false,
+    "encoding_id_preserved": 2,
+    "latin1_override_table_preserved": true,
+    "input_sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+    "projected_sha256": "d93bdd084735c873ff03aa48273d9e8a7387f196fb39810229e143ec7553d556",
+    "projected_checksum_word": "0x8ca412d7",
+    "checksum_valid": true,
+    "translated_english_slots": 5630,
+    "non_ascii_mapped_slots": 13,
+    "kept_jp_only_slots": 3185,
+    "total_active_slots_verified": 8815,
+    "unique_repacked_strings": 6948,
+    "pool_capacity_bytes": 180326,
+    "pool_used_bytes": 173444,
+    "pool_headroom_bytes": 6882,
+    "pointer_table_entries_updated": 8812,
+    "zero_bytes_changed_outside_pool_table_checksum": true
+  },
+  "lang_tree_comparison": {
+    "x2j_file_count": 9,
+    "x2ed_file_count": 96,
+    "x2ec_file_count": 96,
+    "x2ed_and_x2ec_byte_identical": true,
+    "x2j_langver_sha256": "fb7d3cdc2eb1dcb34f99b67b18cde0a5faaa2c7820ab70d7288d1cc9b42211e0",
+    "x2ed_langver_sha256": "6eaa902446436990c422d2a042dd87f3ed76ae3d54243e74b973b3f737b0202b",
+    "x2j_voice_directories": [
+      "JP"
+    ],
+    "x2ed_voice_directories": [
+      "DT",
+      "FR",
+      "GE",
+      "IT",
+      "PR",
+      "RU",
+      "SP",
+      "UK",
+      "USR"
+    ],
+    "contains_ui_text_tables": false
+  },
+  "skin_tree_comparison": {
+    "x2j_total_files_including_entr_metadata": 36,
+    "x2j_payload_files": 18,
+    "x2ed_payload_files": 18,
+    "x2ec_payload_files": 18,
+    "identical_payload_files_x2j_vs_x2ed": [
+      "SPLASH/TYPE1/SPLASH_N.RCL",
+      "SPLASH/TYPE10/SPLASH_G.RCL",
+      "SPLASH/TYPE11/SPLASH_N.RCL",
+      "SPLASH/TYPE2/SPLASH_G.RCL",
+      "SPLASH/TYPE3/SPLASH_N.RCL",
+      "SPLASH/TYPE5/SPLASH_N.RCL",
+      "SPLASH/TYPE6/SPLASH_G.RCL",
+      "SPLASH/TYPE7/SPLASH_N.RCL",
+      "SPLASH/TYPE9/SPLASH_N.RCL"
+    ],
+    "differing_payload_files_x2j_vs_x2ed": [
+      "IMAGE/COLOR0/CLUSTER1.RCL",
+      "IMAGE/COLOR1/CLUSTER2.RCL",
+      "IMAGE/COLOR2/CLUSTER3.RCL",
+      "IMAGE/COLOR3/CLUSTER1.RCL",
+      "IMAGE/COLOR4/CLUSTER2.RCL",
+      "IMAGE/COLOR5/CLUSTER3.RCL",
+      "SPLASH/TYPE0/SPLASH_I.RCL",
+      "SPLASH/TYPE4/SPLASH_I.RCL",
+      "SPLASH/TYPE8/SPLASH_I.RCL"
+    ],
+    "differing_payload_files_x2ed_vs_x2ec": [
+      "IMAGE/COLOR0/CLUSTER1.RCL",
+      "IMAGE/COLOR1/CLUSTER2.RCL",
+      "IMAGE/COLOR2/CLUSTER3.RCL",
+      "IMAGE/COLOR3/CLUSTER1.RCL",
+      "IMAGE/COLOR4/CLUSTER2.RCL",
+      "IMAGE/COLOR5/CLUSTER3.RCL"
+    ],
+    "rcl_cluster_comparisons": [
+      {
+        "relative_path": "IMAGE/COLOR0/CLUSTER1.RCL",
+        "x2j": {
+          "size_bytes": 15794304,
+          "sha256": "65f908df24171de02a1cdc9065ec0d1feb6346996f2dfc5fd9b7e22eb8c067a7",
+          "header_timestamp": "20121207-204243 08IT",
+          "brand": "INFINITI",
+          "first_png_offset": "0x49888",
+          "index_table_start": "0x57c",
+          "non_zero_section_header_words": 287,
+          "group0_record_count": 21,
+          "png_occurrence_count": 5026,
+          "unique_png_count": 5026
+        },
+        "x2ed": {
+          "size_bytes": 15690552,
+          "sha256": "cf18c65cd5ab3cff4988ff4d86b2d18a171a63fb0f2f45994c77774c2c33a938",
+          "header_timestamp": "20130109-155806 08IT",
+          "brand": "INFINITI",
+          "first_png_offset": "0x49348",
+          "index_table_start": "0x5bc",
+          "non_zero_section_header_words": 303,
+          "group0_record_count": 5,
+          "png_occurrence_count": 5071,
+          "unique_png_count": 5071
+        },
+        "x2ec": {
+          "size_bytes": 16174456,
+          "sha256": "05aa0da4a634e39f76b3017e49ed5439d3087a6b7ac0eca433238d6eea6c9c8b",
+          "header_timestamp": "20121204-154852 08IT",
+          "brand": "INFINITI",
+          "first_png_offset": "0x4a1c8",
+          "index_table_start": "0x5bc",
+          "non_zero_section_header_words": 303,
+          "group0_record_count": 5,
+          "png_occurrence_count": 5129,
+          "unique_png_count": 5129
+        },
+        "shared_unique_png_x2j_x2ed": 4579,
+        "only_x2j_unique_png": 447,
+        "only_x2ed_unique_png": 492,
+        "shared_unique_png_x2ed_x2ec": 5071,
+        "only_x2ec_over_x2ed_unique_png": 58
+      },
+      {
+        "relative_path": "IMAGE/COLOR1/CLUSTER2.RCL",
+        "x2j": {
+          "size_bytes": 16045108,
+          "sha256": "0623c5976f0b967ca527a0df1b4f5af6e5c89c533ab21ad452db6dc270e0cde0",
+          "header_timestamp": "20121207-204243 08IT",
+          "brand": "INFINITI",
+          "first_png_offset": "0x49888",
+          "index_table_start": "0x57c",
+          "non_zero_section_header_words": 287,
+          "group0_record_count": 21,
+          "png_occurrence_count": 5018,
+          "unique_png_count": 5018
+        },
+        "x2ed": {
+          "size_bytes": 15865664,
+          "sha256": "9467ce4125cb28c4cb8c32acecad2db35579c4837967783176b4a3c86906c69d",
+          "header_timestamp": "20130109-155806 08IT",
+          "brand": "INFINITI",
+          "first_png_offset": "0x49348",
+          "index_table_start": "0x5bc",
+          "non_zero_section_header_words": 303,
+          "group0_record_count": 5,
+          "png_occurrence_count": 5063,
+          "unique_png_count": 5063
+        },
+        "x2ec": {
+          "size_bytes": 16349568,
+          "sha256": "2e09d4c3fb6851e84ecbeab63ad6b729d23a71ea361c88085abb9a2df2b77736",
+          "header_timestamp": "20121204-154852 08IT",
+          "brand": "INFINITI",
+          "first_png_offset": "0x4a1c8",
+          "index_table_start": "0x5bc",
+          "non_zero_section_header_words": 303,
+          "group0_record_count": 5,
+          "png_occurrence_count": 5121,
+          "unique_png_count": 5121
+        },
+        "shared_unique_png_x2j_x2ed": 4571,
+        "only_x2j_unique_png": 447,
+        "only_x2ed_unique_png": 492,
+        "shared_unique_png_x2ed_x2ec": 5063,
+        "only_x2ec_over_x2ed_unique_png": 58
+      },
+      {
+        "relative_path": "IMAGE/COLOR2/CLUSTER3.RCL",
+        "x2j": {
+          "size_bytes": 15104384,
+          "sha256": "44c8ea85c4a3fa8b334e8f9c73da4bc4721b4290b6225a8b750ee10047b82288",
+          "header_timestamp": "20121207-204243 08IT",
+          "brand": "INFINITI",
+          "first_png_offset": "0x49888",
+          "index_table_start": "0x57c",
+          "non_zero_section_header_words": 287,
+          "group0_record_count": 21,
+          "png_occurrence_count": 5001,
+          "unique_png_count": 5001
+        },
+        "x2ed": {
+          "size_bytes": 15025100,
+          "sha256": "ead5eb99a241586c4b1139660ab6aa4bf4e8daf7543e5537a5f68bd12f37e570",
+          "header_timestamp": "20130109-155806 08IT",
+          "brand": "INFINITI",
+          "first_png_offset": "0x49348",
+          "index_table_start": "0x5bc",
+          "non_zero_section_header_words": 303,
+          "group0_record_count": 5,
+          "png_occurrence_count": 5046,
+          "unique_png_count": 5046
+        },
+        "x2ec": {
+          "size_bytes": 15509004,
+          "sha256": "a16c8d563cd4d751838420b3e826b162941a2229b2609f80dedd2d8752fd480d",
+          "header_timestamp": "20121204-154852 08IT",
+          "brand": "INFINITI",
+          "first_png_offset": "0x4a1c8",
+          "index_table_start": "0x5bc",
+          "non_zero_section_header_words": 303,
+          "group0_record_count": 5,
+          "png_occurrence_count": 5104,
+          "unique_png_count": 5104
+        },
+        "shared_unique_png_x2j_x2ed": 4554,
+        "only_x2j_unique_png": 447,
+        "only_x2ed_unique_png": 492,
+        "shared_unique_png_x2ed_x2ec": 5046,
+        "only_x2ec_over_x2ed_unique_png": 58
+      },
+      {
+        "relative_path": "IMAGE/COLOR3/CLUSTER1.RCL",
+        "x2j": {
+          "size_bytes": 14806924,
+          "sha256": "a07e24c566d01e2a19c2ae407e9cd437ef6055c4d622bc64dc04ca8b0b6d8273",
+          "header_timestamp": "20121207-204014 08IT",
+          "brand": "NISSAN_M3H",
+          "first_png_offset": "0x49888",
+          "index_table_start": "0x57c",
+          "non_zero_section_header_words": 287,
+          "group0_record_count": 21,
+          "png_occurrence_count": 4834,
+          "unique_png_count": 4834
+        },
+        "x2ed": {
+          "size_bytes": 14874192,
+          "sha256": "f673fd01feeef2804cb7d1eeae00975611a2f29d0d064cf0b4172208e95dd5e6",
+          "header_timestamp": "20130109-150901 08IT",
+          "brand": "NISSAN_M3H",
+          "first_png_offset": "0x49348",
+          "index_table_start": "0x5bc",
+          "non_zero_section_header_words": 303,
+          "group0_record_count": 5,
+          "png_occurrence_count": 4880,
+          "unique_png_count": 4880
+        },
+        "x2ec": {
+          "size_bytes": 15467280,
+          "sha256": "d9ac283db54c3ba639ad41dc7e966bb0599ceec536e78d31e6a137ddac438f33",
+          "header_timestamp": "20121204-163724 08IT",
+          "brand": "NISSAN_M3H",
+          "first_png_offset": "0x4a1c8",
+          "index_table_start": "0x5bc",
+          "non_zero_section_header_words": 303,
+          "group0_record_count": 5,
+          "png_occurrence_count": 4938,
+          "unique_png_count": 4938
+        },
+        "shared_unique_png_x2j_x2ed": 4388,
+        "only_x2j_unique_png": 446,
+        "only_x2ed_unique_png": 492,
+        "shared_unique_png_x2ed_x2ec": 4880,
+        "only_x2ec_over_x2ed_unique_png": 58
+      },
+      {
+        "relative_path": "IMAGE/COLOR4/CLUSTER2.RCL",
+        "x2j": {
+          "size_bytes": 15295772,
+          "sha256": "ae054470ff878577c4cfec965d4360a85b8c326a73f719e2a3367fb9d026bf1d",
+          "header_timestamp": "20121207-204014 08IT",
+          "brand": "NISSAN_M3H",
+          "first_png_offset": "0x49888",
+          "index_table_start": "0x57c",
+          "non_zero_section_header_words": 287,
+          "group0_record_count": 21,
+          "png_occurrence_count": 4997,
+          "unique_png_count": 4997
+        },
+        "x2ed": {
+          "size_bytes": 15386544,
+          "sha256": "5d03813131fd2abe0dbcdf9cc226cdd21c6517d45c7a5cfa3d7cdf6796088c54",
+          "header_timestamp": "20130109-150901 08IT",
+          "brand": "NISSAN_M3H",
+          "first_png_offset": "0x49348",
+          "index_table_start": "0x5bc",
+          "non_zero_section_header_words": 303,
+          "group0_record_count": 5,
+          "png_occurrence_count": 5049,
+          "unique_png_count": 5049
+        },
+        "x2ec": {
+          "size_bytes": 15957564,
+          "sha256": "ec1caa4a6776e23e62b978fd84c93c77a74cccd2a6510aee40f355ba2e811f18",
+          "header_timestamp": "20121204-163724 08IT",
+          "brand": "NISSAN_M3H",
+          "first_png_offset": "0x4a1c8",
+          "index_table_start": "0x5bc",
+          "non_zero_section_header_words": 303,
+          "group0_record_count": 5,
+          "png_occurrence_count": 5107,
+          "unique_png_count": 5107
+        },
+        "shared_unique_png_x2j_x2ed": 4551,
+        "only_x2j_unique_png": 446,
+        "only_x2ed_unique_png": 498,
+        "shared_unique_png_x2ed_x2ec": 5049,
+        "only_x2ec_over_x2ed_unique_png": 58
+      },
+      {
+        "relative_path": "IMAGE/COLOR5/CLUSTER3.RCL",
+        "x2j": {
+          "size_bytes": 14907652,
+          "sha256": "2497dcbb24a272a7c436ef41b20a1e0c248bf8ef7c36c9d3a7c54825880abf0b",
+          "header_timestamp": "20121207-204014 08IT",
+          "brand": "NISSAN_M3H",
+          "first_png_offset": "0x49888",
+          "index_table_start": "0x57c",
+          "non_zero_section_header_words": 287,
+          "group0_record_count": 21,
+          "png_occurrence_count": 4964,
+          "unique_png_count": 4964
+        },
+        "x2ed": {
+          "size_bytes": 14950792,
+          "sha256": "740ebc1cbb7563e0991f7f58c363e826a0505ea62c44634f18c5e053a3b5ecc6",
+          "header_timestamp": "20130109-150901 08IT",
+          "brand": "NISSAN_M3H",
+          "first_png_offset": "0x49348",
+          "index_table_start": "0x5bc",
+          "non_zero_section_header_words": 303,
+          "group0_record_count": 5,
+          "png_occurrence_count": 5010,
+          "unique_png_count": 5010
+        },
+        "x2ec": {
+          "size_bytes": 15500984,
+          "sha256": "d2866ed97e8bc85cab73e59bcb469ae7b093410be17aed4ff056a68fd14336aa",
+          "header_timestamp": "20121204-163724 08IT",
+          "brand": "NISSAN_M3H",
+          "first_png_offset": "0x4a1c8",
+          "index_table_start": "0x5bc",
+          "non_zero_section_header_words": 303,
+          "group0_record_count": 5,
+          "png_occurrence_count": 5068,
+          "unique_png_count": 5068
+        },
+        "shared_unique_png_x2j_x2ed": 4518,
+        "only_x2j_unique_png": 446,
+        "only_x2ed_unique_png": 492,
+        "shared_unique_png_x2ed_x2ec": 5010,
+        "only_x2ec_over_x2ed_unique_png": 58
+      }
+    ],
+    "rcl_section_alignment": {
+      "cluster_analyzed": "IMAGE/COLOR0/CLUSTER1.RCL",
+      "x2j_section_count": 69,
+      "x2ed_section_count": 73,
+      "x2ec_section_count": 73,
+      "subtable_unique_png_counts": {
+        "x2j": [
+          3477,
+          1552,
+          0,
+          0
+        ],
+        "x2ed": [
+          3603,
+          1471,
+          0,
+          0
+        ],
+        "x2ec": [
+          3661,
+          1471,
+          0,
+          0
+        ]
+      },
+      "x2j_100_percent_identical_section_count": 40,
+      "x2j_partial_diff_section_count": 24,
+      "x2j_only_section_count": 5,
+      "x2j_only_sections_total_png": 145,
+      "x2ed_only_section_count": 8,
+      "x2ed_only_sections_total_png": 314,
+      "x2j_only_sections": [
+        {
+          "x2j_section": 0,
+          "unique_png": 17
+        },
+        {
+          "x2j_section": 1,
+          "unique_png": 31
+        },
+        {
+          "x2j_section": 3,
+          "unique_png": 68
+        },
+        {
+          "x2j_section": 10,
+          "unique_png": 6
+        },
+        {
+          "x2j_section": 11,
+          "unique_png": 23
+        }
+      ],
+      "x2ed_only_sections": [
+        {
+          "x2ed_section": 1,
+          "unique_png": 41
+        },
+        {
+          "x2ed_section": 24,
+          "unique_png": 22
+        },
+        {
+          "x2ed_section": 27,
+          "unique_png": 8
+        },
+        {
+          "x2ed_section": 28,
+          "unique_png": 31
+        },
+        {
+          "x2ed_section": 32,
+          "unique_png": 54
+        },
+        {
+          "x2ed_section": 51,
+          "unique_png": 54
+        },
+        {
+          "x2ed_section": 59,
+          "unique_png": 10
+        },
+        {
+          "x2ed_section": 60,
+          "unique_png": 94
+        }
+      ],
+      "x2ec_extra_sections_over_x2ed": [
+        {
+          "x2ec_section": 55,
+          "x2ed_unique_png": 0,
+          "x2ec_unique_png": 58,
+          "added_png": 58
+        }
+      ],
+      "all_x2j_800x480_backgrounds_shared_with_x2ed": true,
+      "x2j_800x480_sections": [
+        4,
+        5,
+        46
+      ]
+    },
+    "x2j_only_graphics_audit": {
+      "cluster_analyzed": "IMAGE/COLOR0/CLUSTER1.RCL",
+      "x2j_total_unique_png": 5026,
+      "x2j_only_unique_png": 447,
+      "x2j_only_bearing_sections": [
+        0,
+        1,
+        3,
+        5,
+        6,
+        10,
+        11,
+        25,
+        34,
+        38,
+        39,
+        46,
+        50,
+        52,
+        55,
+        56,
+        58,
+        59,
+        61,
+        62,
+        67
+      ],
+      "x2j_only_bearing_section_count": 21,
+      "x2j_sections_with_zero_x2j_only_png": 48,
+      "all_six_color_clusters_share_exact_21_sections": true,
+      "mfd_x2j_only_jp_text_png_count": 0,
+      "jp_text_slot_count": 19,
+      "jp_text_unique_png_count": 27,
+      "jp_text_percent_of_all_x2j_png": 0.54,
+      "non_navigation_ui_jp_text_png_count": 4,
+      "japan_navigation_etc_poi_jp_text_png_count": 23,
+      "text_free_x2j_only_png_count": 420,
+      "color1_to_color5_differing_jp_text_slots": {
+        "IMAGE/COLOR1/CLUSTER2.RCL": [
+          "header_joho_carwings"
+        ],
+        "IMAGE/COLOR2/CLUSTER3.RCL": [
+          "header_joho_carwings"
+        ],
+        "IMAGE/COLOR3/CLUSTER1.RCL": [
+          "header_joho_carwings"
+        ],
+        "IMAGE/COLOR4/CLUSTER2.RCL": [
+          "header_joho_carwings"
+        ],
+        "IMAGE/COLOR5/CLUSTER3.RCL": [
+          "header_joho_carwings"
+        ]
+      },
+      "jp_text_slots": [
+        {
+          "x2j_section": 10,
+          "record_index": 3,
+          "label": "stop_sign_tomare",
+          "category": "japan_navigation_etc_poi",
+          "description": "Japanese inverted-triangle stop sign (tomare)",
+          "unique_png_count": 1,
+          "pngs": [
+            {
+              "sha256": "55d104796bac94145835369d8b149618f9acdfde281c5f78f15ce27777194efe",
+              "width": 298,
+              "height": 290
+            }
+          ]
+        },
+        {
+          "x2j_section": 46,
+          "record_index": 14,
+          "label": "status_kengai_out_of_service",
+          "category": "non_navigation_ui",
+          "description": "Cellular out-of-service status badge (kengai)",
+          "unique_png_count": 1,
+          "pngs": [
+            {
+              "sha256": "c271fadfed48dc60e7fca93c5c004a2c5fa35c9eee2634abee604eeb57c78fff",
+              "width": 50,
+              "height": 30
+            }
+          ]
+        },
+        {
+          "x2j_section": 46,
+          "record_index": 15,
+          "label": "status_kennai_in_service",
+          "category": "non_navigation_ui",
+          "description": "Cellular in-service status badge (kennai)",
+          "unique_png_count": 1,
+          "pngs": [
+            {
+              "sha256": "ed1c81b815f97332b4daa5869ca72e279ecc3e8255a781f7c7f14e8f8189878b",
+              "width": 50,
+              "height": 30
+            }
+          ]
+        },
+        {
+          "x2j_section": 52,
+          "record_index": 27,
+          "label": "poi_shokujidokoro_restaurant",
+          "category": "japan_navigation_etc_poi",
+          "description": "Restaurant POI icon with JP caption",
+          "unique_png_count": 1,
+          "pngs": [
+            {
+              "sha256": "4d975d2a09d0dc97479ef18500a9559f044dd248a709e04040fb2795f26e261f",
+              "width": 40,
+              "height": 40
+            }
+          ]
+        },
+        {
+          "x2j_section": 52,
+          "record_index": 31,
+          "label": "poi_rurubu_logo",
+          "category": "japan_navigation_etc_poi",
+          "description": "Rurubu JP guidebook POI logo",
+          "unique_png_count": 1,
+          "pngs": [
+            {
+              "sha256": "4458435fe6790dea9fedeff2a55ce454e6c33f69f227ce7f7ce2c2b747b88931",
+              "width": 42,
+              "height": 23
+            }
+          ]
+        },
+        {
+          "x2j_section": 52,
+          "record_index": 58,
+          "label": "parking_heisa_closed",
+          "category": "japan_navigation_etc_poi",
+          "description": "Parking closed badge (heisa, day/night)",
+          "unique_png_count": 2,
+          "pngs": [
+            {
+              "sha256": "a0fd13763ba95dad1ecf1f9ae922c41b8836b1898da2bd1fa3d0a2ac78ff7065",
+              "width": 49,
+              "height": 30
+            },
+            {
+              "sha256": "ef28673fb5d05c5057cae70b3eaacd2e84354ef99c34fa620e0c6401266c5006",
+              "width": 49,
+              "height": 30
+            }
+          ]
+        },
+        {
+          "x2j_section": 52,
+          "record_index": 59,
+          "label": "parking_kusha_vacant",
+          "category": "japan_navigation_etc_poi",
+          "description": "Parking vacant badge (kusha, day/night)",
+          "unique_png_count": 2,
+          "pngs": [
+            {
+              "sha256": "25d5036ad81e28a1e46cfdc4293dac96fdd5ed105b88307370724a46e7e26e3b",
+              "width": 49,
+              "height": 30
+            },
+            {
+              "sha256": "d30b1bc91973c8a3bb69ef426b8a76d79c4e5cf2125558e9ac3805242e859609",
+              "width": 49,
+              "height": 30
+            }
+          ]
+        },
+        {
+          "x2j_section": 52,
+          "record_index": 60,
+          "label": "parking_konzatsu_crowded",
+          "category": "japan_navigation_etc_poi",
+          "description": "Parking crowded badge (konzatsu, day/night)",
+          "unique_png_count": 2,
+          "pngs": [
+            {
+              "sha256": "3b1c77d67785d11421a73de06d9be9176a078b49b06436282bc46d1472e61555",
+              "width": 49,
+              "height": 30
+            },
+            {
+              "sha256": "41ff4d9c9cb12acc012061bbe16ecee1211b459d2de134cb68fc1e8f3fcb61e2",
+              "width": 49,
+              "height": 30
+            }
+          ]
+        },
+        {
+          "x2j_section": 52,
+          "record_index": 61,
+          "label": "parking_mansha_full",
+          "category": "japan_navigation_etc_poi",
+          "description": "Parking full badge (mansha, day/night)",
+          "unique_png_count": 2,
+          "pngs": [
+            {
+              "sha256": "7caa36a8e2064cc49b1577f3c2a619803dbdc56ed324f4cd9f60bf4c16c9089c",
+              "width": 49,
+              "height": 30
+            },
+            {
+              "sha256": "fd04e3804275ceb78bcd737d37afcb5389bb68244cacfa51dcac3393a8508ec8",
+              "width": 49,
+              "height": 30
+            }
+          ]
+        },
+        {
+          "x2j_section": 52,
+          "record_index": 87,
+          "label": "poi_hoka_other",
+          "category": "japan_navigation_etc_poi",
+          "description": "Facility 'other' POI badge (hoka)",
+          "unique_png_count": 1,
+          "pngs": [
+            {
+              "sha256": "bc24b09fb5042e55e0677d894a9390446ce2a425fe074b7f5f598fb7ee36e129",
+              "width": 30,
+              "height": 30
+            }
+          ]
+        },
+        {
+          "x2j_section": 52,
+          "record_index": 91,
+          "label": "poi_card_katakana",
+          "category": "japan_navigation_etc_poi",
+          "description": "Payment card POI badge (katakana)",
+          "unique_png_count": 1,
+          "pngs": [
+            {
+              "sha256": "f9ae9aa2bcf1880b1310ce2e819c7ae8185d8af1143bd284c3cb3212d583edb1",
+              "width": 30,
+              "height": 30
+            }
+          ]
+        },
+        {
+          "x2j_section": 58,
+          "record_index": 96,
+          "label": "toll_etc_ippan_mixed",
+          "category": "japan_navigation_etc_poi",
+          "description": "Mixed ETC/cash toll lane badge",
+          "unique_png_count": 1,
+          "pngs": [
+            {
+              "sha256": "7ee07c4e57272dc59c585890077f160d11b32c510a9613f95102a200b3b5ade7",
+              "width": 44,
+              "height": 29
+            }
+          ]
+        },
+        {
+          "x2j_section": 58,
+          "record_index": 97,
+          "label": "toll_ippan_cash",
+          "category": "japan_navigation_etc_poi",
+          "description": "Cash toll lane badge (ippan)",
+          "unique_png_count": 1,
+          "pngs": [
+            {
+              "sha256": "ed57d02b9a2cfe4452ea467048ef0a4651eb294f3e5301d815df641dd7158afc",
+              "width": 44,
+              "height": 29
+            }
+          ]
+        },
+        {
+          "x2j_section": 58,
+          "record_index": 102,
+          "label": "header_joho_carwings",
+          "category": "non_navigation_ui",
+          "description": "INFO / CarWings header emblem (joho)",
+          "unique_png_count": 1,
+          "pngs": [
+            {
+              "sha256": "4b29b975cfb712e3ccca69157d18f754412364a97e2df0ba97c37d59f72f0ec0",
+              "width": 140,
+              "height": 40
+            }
+          ]
+        },
+        {
+          "x2j_section": 62,
+          "record_index": 107,
+          "label": "map_preview_jp_1",
+          "category": "japan_navigation_etc_poi",
+          "description": "Japanese street map preview 1 (day/night)",
+          "unique_png_count": 2,
+          "pngs": [
+            {
+              "sha256": "07599739f3e181a2fe5da308f53d8209f7b0d28d307595cdc5cd7fb7f29a39f1",
+              "width": 295,
+              "height": 339
+            },
+            {
+              "sha256": "befc3bf61f98ea9d39060ae89d6f59ebcb84e58072e0275f8cef3076d76d0e2d",
+              "width": 295,
+              "height": 339
+            }
+          ]
+        },
+        {
+          "x2j_section": 62,
+          "record_index": 108,
+          "label": "map_preview_jp_2",
+          "category": "japan_navigation_etc_poi",
+          "description": "Japanese street map preview 2 (day/night)",
+          "unique_png_count": 2,
+          "pngs": [
+            {
+              "sha256": "11b457c07f314c711f26703256d683d70a4aab6de3b9bc1e4eb008a82a69dea7",
+              "width": 295,
+              "height": 339
+            },
+            {
+              "sha256": "86fbab1c82a91d4f76af8e773fa8b4ea0633e748c007cbf81ba9bed633077586",
+              "width": 295,
+              "height": 339
+            }
+          ]
+        },
+        {
+          "x2j_section": 62,
+          "record_index": 110,
+          "label": "map_preview_jp_3",
+          "category": "japan_navigation_etc_poi",
+          "description": "Japanese street map preview 3 (day/night)",
+          "unique_png_count": 2,
+          "pngs": [
+            {
+              "sha256": "82ae780177d11e2c07fc81213af959830baf4ef3d13173dea3911dac8f13b602",
+              "width": 295,
+              "height": 339
+            },
+            {
+              "sha256": "c3f3525a52a60f24ab2859515ae41d962725440b123d423db69a79dada9bed8b",
+              "width": 295,
+              "height": 339
+            }
+          ]
+        },
+        {
+          "x2j_section": 62,
+          "record_index": 111,
+          "label": "map_preview_jp_4",
+          "category": "japan_navigation_etc_poi",
+          "description": "Japanese street map preview 4 (day/night)",
+          "unique_png_count": 2,
+          "pngs": [
+            {
+              "sha256": "00573e3dc3c20d3ddbfcc70238b4a9b19c22f9aa1831ac3906024e37e340ae55",
+              "width": 295,
+              "height": 339
+            },
+            {
+              "sha256": "f2e2eee85f98eba5659c130e544d2683867c8e02bb8102910b724df8978b29c8",
+              "width": 295,
+              "height": 339
+            }
+          ]
+        },
+        {
+          "x2j_section": 67,
+          "record_index": 21,
+          "label": "badge_jufuku_duplicate",
+          "category": "non_navigation_ui",
+          "description": "Phonebook duplicate entry badge (jufuku)",
+          "unique_png_count": 1,
+          "pngs": [
+            {
+              "sha256": "9f7b4ef6a70200b48ba8ef2804f6e40b6451e5067b84fe838d288769210e7191",
+              "width": 45,
+              "height": 30
+            }
+          ]
+        }
+      ],
+      "app_bin_embedded_pngs": {
+        "x2j_occurrences": 44,
+        "x2j_unique": 43,
+        "x2ed_occurrences": 258,
+        "x2ed_unique": 253,
+        "x2j_only_unique": 37,
+        "x2j_jp_text_png_count": 0,
+        "summary": "All 43 unique PNGs embedded in X2J92044 APP.BIN are text-free (LHD lane-guidance arrows/junctions, dividers, no-entry signs, and blank blue Japanese route shields)."
+      },
+      "splash_i_rcl_type0_diff": {
+        "x2j_occurrences": 30,
+        "x2j_unique": 21,
+        "x2ed_occurrences": 30,
+        "x2ed_unique": 18,
+        "x2j_only_unique_frames": 3,
+        "x2ed_only_unique_frames": 0,
+        "summary": "TYPE0/4/8 SPLASH_I.RCL differs only in three Infiniti opening-animation fade-out frames; zero text glyphs."
+      },
+      "option_a_skin_modification_required": false
+    }
+  },
+  "regional_subsystem_markers": {
+    "DTV_": {
+      "x2j92044": 530,
+      "x2ed2001": 177,
+      "x2ec2001": 177
+    },
+    "VICS": {
+      "x2j92044": 758,
+      "x2ed2001": 314,
+      "x2ec2001": 314
+    },
+    "ETC_": {
+      "x2j92044": 206,
+      "x2ed2001": 204,
+      "x2ec2001": 204
+    },
+    "DSRC": {
+      "x2j92044": 12,
+      "x2ed2001": 8,
+      "x2ec2001": 8
+    },
+    "CARWINGS": {
+      "x2j92044": 158,
+      "x2ed2001": 41,
+      "x2ec2001": 41
+    },
+    "RDS_": {
+      "x2j92044": 5,
+      "x2ed2001": 14,
+      "x2ec2001": 14
+    },
+    "TMC_": {
+      "x2j92044": 11,
+      "x2ed2001": 361,
+      "x2ec2001": 361
+    },
+    "EON": {
+      "x2j92044": 4,
+      "x2ed2001": 4,
+      "x2ec2001": 4
+    },
+    "XMRADIO": {
+      "x2j92044": 3,
+      "x2ed2001": 15,
+      "x2ec2001": 15
+    },
+    "HDRADIO": {
+      "x2j92044": 3,
+      "x2ed2001": 3,
+      "x2ec2001": 3
+    },
+    "XM_": {
+      "x2j92044": 12,
+      "x2ed2001": 9,
+      "x2ec2001": 9
+    },
+    "HEV_": {
+      "x2j92044": 10,
+      "x2ed2001": 9,
+      "x2ec2001": 13
+    },
+    "VcanInfoGet_HEV": {
+      "x2j92044": 0,
+      "x2ed2001": 0,
+      "x2ec2001": 1
+    },
+    "Select Language": {
+      "x2j92044": 0,
+      "x2ed2001": 1,
+      "x2ec2001": 1
+    },
+    "Language & Units": {
+      "x2j92044": 0,
+      "x2ed2001": 1,
+      "x2ec2001": 1
+    },
+    "LapLogSw": {
+      "x2j92044": 1,
+      "x2ed2001": 1,
+      "x2ec2001": 1
+    },
+    "HDLMFD": {
+      "x2j92044": 348,
+      "x2ed2001": 334,
+      "x2ec2001": 337
+    }
+  },
+  "safety": {
+    "source_images_modified": false,
+    "patched_binary_emitted": false,
+    "personal_or_map_data_accessed": false
+  }
+}

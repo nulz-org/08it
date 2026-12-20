@@ -1,0 +1,1847 @@
+{
+  "schema_version": 1,
+  "app_input": {
+    "id": "x2j-app-x2j92044",
+    "release": "X2J92044",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "verified_regions": [
+    {
+      "id": "hmi_sw_main_remap",
+      "address": "0x0914c684",
+      "file_offset": "0x0114a684",
+      "size_bytes": 290,
+      "sha256": "e56acf4fe16aa6e9f4fc044c40d197256eaa6af966d7a40cfc6af5ec9965c8ff"
+    },
+    {
+      "id": "hmi_sw_centersw_check",
+      "address": "0x0914c8bc",
+      "file_offset": "0x0114a8bc",
+      "size_bytes": 636,
+      "sha256": "8271fbb02510ee4ad7d9e5cf51e22dc2bdbb69686cfb5f27ae053aefa1df244c"
+    },
+    {
+      "id": "hmi_sw_strsw_check",
+      "address": "0x0914cb50",
+      "file_offset": "0x0114ab50",
+      "size_bytes": 234,
+      "sha256": "220423cc05bb323c7588e42d18756a2192d7286c35547392ebd02ce35164211c"
+    },
+    {
+      "id": "hmi_sw_keymicom_check",
+      "address": "0x0914cee0",
+      "file_offset": "0x0114aee0",
+      "size_bytes": 220,
+      "sha256": "c7e32b904a9ab372dfba1e00829b8682b41d098325f712989f0ba36a7d06be49"
+    },
+    {
+      "id": "hmi_sw_info_rpt",
+      "address": "0x0914d034",
+      "file_offset": "0x0114b034",
+      "size_bytes": 196,
+      "sha256": "f954b289a4c53abb021e3bca81e5295369b72789c23207a2825ef363f639a92d"
+    },
+    {
+      "id": "hmi_sw_console_mode",
+      "address": "0x0914d390",
+      "file_offset": "0x0114b390",
+      "size_bytes": 404,
+      "sha256": "b51fdee9f68ff1394bac7a338c19c6d7dc3ed68a3ab1db792c9e61998e9a4434"
+    },
+    {
+      "id": "hmi_sw_self_dev_mode",
+      "address": "0x0914d57c",
+      "file_offset": "0x0114b57c",
+      "size_bytes": 832,
+      "sha256": "b2a8b3a6081b8f00b8c00958f8cd052b04b0a684c0c3f258ff9a3e6ecd433efc"
+    },
+    {
+      "id": "hmi_sw_func_mode",
+      "address": "0x0914dc04",
+      "file_offset": "0x0114bc04",
+      "size_bytes": 480,
+      "sha256": "9659a9226d74aea7006485758c02a51c935a1469dc01cee1d5bb447159a57019"
+    },
+    {
+      "id": "hmi_sw_unitid_cmd",
+      "address": "0x0914e7c4",
+      "file_offset": "0x0114c7c4",
+      "size_bytes": 208,
+      "sha256": "a534f3e9475c85a89af5679ebb7b8edfdebe2a1b989cb734eaa5142b46a31040"
+    },
+    {
+      "id": "hmi_sw_console_cmd",
+      "address": "0x0914e900",
+      "file_offset": "0x0114c900",
+      "size_bytes": 366,
+      "sha256": "4dd114da3b4b27729e62c8b642fda5ab94580aa6deaf2d2c0530c4f749984d42"
+    },
+    {
+      "id": "vmenu_gui_hide_sheet",
+      "address": "0x08f3da8c",
+      "file_offset": "0x00f3ba8c",
+      "size_bytes": 428,
+      "sha256": "67a433d4ad11adadcae03edf9b7413359f050a37cdc80271c2d92afa002e30e5"
+    },
+    {
+      "id": "hms_picture_action_getter",
+      "address": "0x08ad3860",
+      "file_offset": "0x00ad1860",
+      "size_bytes": 58,
+      "sha256": "f3d94ab546ebc5dccaf023bbe3b75ddfd411795c6a602962e6d34f0de25282c2"
+    },
+    {
+      "id": "hup_flag_clear_get_set",
+      "address": "0x08d55fcc",
+      "file_offset": "0x00d53fcc",
+      "size_bytes": 72,
+      "sha256": "4f1dbe69d8060edf1a9b4bb2647cb39bad254df110544c3c46d8106528fc5c55"
+    },
+    {
+      "id": "hdm_screen_judge_wrapper",
+      "address": "0x08c1675e",
+      "file_offset": "0x00c1475e",
+      "size_bytes": 86,
+      "sha256": "a1cf380459f97a02530155975e0d96968c03adc40bd2aca11bb3f03239a441c9"
+    },
+    {
+      "id": "hdm_screen_judge_matrix",
+      "address": "0x08c16620",
+      "file_offset": "0x00c14620",
+      "size_bytes": 134,
+      "sha256": "f067d8f8832d6756dfec1b6e09149668f609e65b5cfedd2ce724274bf4064a1a"
+    },
+    {
+      "id": "hdm_screen_judge_main",
+      "address": "0x08c14d70",
+      "file_offset": "0x00c12d70",
+      "size_bytes": 730,
+      "sha256": "416a6b480538985b19d1c891381f8eccdc517fa1664cdb98135fcf7ed5ac3963"
+    },
+    {
+      "id": "hdlmfd_root_init",
+      "address": "0x09200ecc",
+      "file_offset": "0x011feecc",
+      "size_bytes": 64,
+      "sha256": "5db16f48022eec6eaa27f92ce70cb58d99062b927520c452b2a984ff9efe2e47"
+    },
+    {
+      "id": "hdlmfd_task_entry",
+      "address": "0x09200c1c",
+      "file_offset": "0x011fec1c",
+      "size_bytes": 58,
+      "sha256": "5a3e155462a7990dc0d06ea94ba6d8543ad572631f7aab82fe1b5538d2831b8f"
+    },
+    {
+      "id": "hdlmfd_init_core",
+      "address": "0x09200f58",
+      "file_offset": "0x011fef58",
+      "size_bytes": 132,
+      "sha256": "54ff1f42c9f03a0f76b5f67989bc2f5e5e65b5514f46b4eee0ac6a3dca97fadf"
+    },
+    {
+      "id": "hdlmfd_obj_mapinfo_set_evt",
+      "address": "0x09209cc8",
+      "file_offset": "0x01207cc8",
+      "size_bytes": 164,
+      "sha256": "f870d44a82a024b5141ecbb11f1d842aedfeb89a1f5888c459d9be6837833b00"
+    },
+    {
+      "id": "ems_mgr_init_by_root",
+      "address": "0x0928953c",
+      "file_offset": "0x0128753c",
+      "size_bytes": 20,
+      "sha256": "80180e4c7b144e8a38e44d664a6afca65c0cc67b53ede4a9a21e176918727964"
+    },
+    {
+      "id": "syscnf_feature_gate",
+      "address": "0x08c6c48c",
+      "file_offset": "0x00c6a48c",
+      "size_bytes": 418,
+      "sha256": "1883809ee5a28763498d9b6e83670fd7515ab33ba38c0155a3c4d479e943913b"
+    },
+    {
+      "id": "pdic_sgnl_poll_gpio",
+      "address": "0x08302110",
+      "file_offset": "0x00300110",
+      "size_bytes": 216,
+      "sha256": "c68512e13e8fc964783200cbdeb9b452bad84218d1ef07f349f7de6b025bf20a"
+    },
+    {
+      "id": "pdic_sgnl_debounce_5",
+      "address": "0x083021e8",
+      "file_offset": "0x003001e8",
+      "size_bytes": 126,
+      "sha256": "427afc5598f44b6741f705341f2caf80d34f4e7d664b83c27e7feb7b6dff58ea"
+    },
+    {
+      "id": "gmgr_sgnl_polarity_invert",
+      "address": "0x0831a970",
+      "file_offset": "0x00318970",
+      "size_bytes": 44,
+      "sha256": "6760599ca1eddfdb82987db95dce79482323a19defa6b76f944dfa4c69c02780"
+    },
+    {
+      "id": "gmgr_sgnl_override_mask",
+      "address": "0x0831a9bc",
+      "file_offset": "0x003189bc",
+      "size_bytes": 52,
+      "sha256": "4ec1056c4a0d9659d1f81510b9606fa0a91f09632c9f1389c1574440d39f5d12"
+    },
+    {
+      "id": "gmgr_sgnl_video_mux",
+      "address": "0x0831aa28",
+      "file_offset": "0x00318a28",
+      "size_bytes": 728,
+      "sha256": "8333d6a3f5b5733a6d1aa7ee9027c58e6d00e3228accd07fa5d6e6645e9124f7"
+    },
+    {
+      "id": "gmgr_sgnl_can_decode",
+      "address": "0x0831b680",
+      "file_offset": "0x00319680",
+      "size_bytes": 500,
+      "sha256": "32df0b72b7dace6d5ea893ea5dea6d7bc1cbcd2262e73f61d60cebc5563f8904"
+    },
+    {
+      "id": "camera_dataid27_status",
+      "address": "0x08d7a294",
+      "file_offset": "0x00d78294",
+      "size_bytes": 356,
+      "sha256": "5722aeba9cf577695e93dc7e25242ba60f4be06f6cdccb726bbec6a6bf06f9ee"
+    },
+    {
+      "id": "camera_center_pnt_start",
+      "address": "0x09264c2c",
+      "file_offset": "0x01262c2c",
+      "size_bytes": 584,
+      "sha256": "8a7422f54b795148b7646fcf76ebe013503e58d3ed048ca79160e216224412b7"
+    },
+    {
+      "id": "audio_dataid31_frame_pack",
+      "address": "0x08d7ebac",
+      "file_offset": "0x00d7cbac",
+      "size_bytes": 236,
+      "sha256": "75b91b1dea6380058c40c433e44bedb98606494c55fca103b736bdc6660b41d1"
+    },
+    {
+      "id": "audio_dataid31_cache_init",
+      "address": "0x084805a0",
+      "file_offset": "0x0047e5a0",
+      "size_bytes": 228,
+      "sha256": "8464cc53c864aa74fb3cb66ff34b07933a4083fa550c4547d53f43678d40aa79"
+    },
+    {
+      "id": "audio_dataid31_sndtn_check",
+      "address": "0x08814a24",
+      "file_offset": "0x00812a24",
+      "size_bytes": 76,
+      "sha256": "6885804bb9c803651053dfa5785edfc21c967638b6c0500930307410d182e822"
+    },
+    {
+      "id": "audio_dataid31_mode_select",
+      "address": "0x08830488",
+      "file_offset": "0x0082e488",
+      "size_bytes": 200,
+      "sha256": "743d94f145b862c915abbc445446fd4e2ab4fc42bfa95ad3a12d6d1316e09652"
+    }
+  ],
+  "physical_switch_and_console_entry": {
+    "hmi_sw_unitid_csw_va": "0x0a10ed0c",
+    "hmi_sw_unitid_csw_default": "0xd0",
+    "unitid_to_table_map_va": "0x09ec605c",
+    "center_tables_base_va": "0x09ec6130",
+    "center_tables_shared_by": [
+      "0x0914c8bc (HMI_Sw_CenterSwCheckEvent)",
+      "0x0914cee0 (HMI_Sw_Keymicom_CheckEvent)"
+    ],
+    "center_tables_emitting_0x105c": [
+      7,
+      9,
+      11
+    ],
+    "center_tables_without_0x105c": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10
+    ],
+    "function_0x105c_fixed_key_no": "0x3f",
+    "center_tables": [
+      {
+        "table_index": 0,
+        "table_va": "0x09ec6130",
+        "unit_ids": [
+          "0x01",
+          "0x02",
+          "0x05"
+        ],
+        "unit_id_count": 3,
+        "active_key_count": 39,
+        "key_0x0c_map": "0x100f",
+        "key_0x11_prev": "0x1048",
+        "key_0x3f_value": "0x1000",
+        "function_0x105c_key_indices": []
+      },
+      {
+        "table_index": 1,
+        "table_va": "0x09ec62c0",
+        "unit_ids": [
+          "0x03",
+          "0x04"
+        ],
+        "unit_id_count": 2,
+        "active_key_count": 32,
+        "key_0x0c_map": "0x100f",
+        "key_0x11_prev": "0x1019",
+        "key_0x3f_value": "0x1000",
+        "function_0x105c_key_indices": []
+      },
+      {
+        "table_index": 2,
+        "table_va": "0x09ec6450",
+        "unit_ids": [
+          "0x06"
+        ],
+        "unit_id_count": 1,
+        "active_key_count": 27,
+        "key_0x0c_map": "0x100f",
+        "key_0x11_prev": "0x1000",
+        "key_0x3f_value": "0x1000",
+        "function_0x105c_key_indices": []
+      },
+      {
+        "table_index": 3,
+        "table_va": "0x09ec65e0",
+        "unit_ids": [
+          "0x07",
+          "0x08"
+        ],
+        "unit_id_count": 2,
+        "active_key_count": 32,
+        "key_0x0c_map": "0x100f",
+        "key_0x11_prev": "0x1000",
+        "key_0x3f_value": "0x1000",
+        "function_0x105c_key_indices": []
+      },
+      {
+        "table_index": 4,
+        "table_va": "0x09ec6770",
+        "unit_ids": [
+          "0x09"
+        ],
+        "unit_id_count": 1,
+        "active_key_count": 10,
+        "key_0x0c_map": "0x100f",
+        "key_0x11_prev": "0x1000",
+        "key_0x3f_value": "0x1000",
+        "function_0x105c_key_indices": []
+      },
+      {
+        "table_index": 5,
+        "table_va": "0x09ec6900",
+        "unit_ids": [
+          "0x0a"
+        ],
+        "unit_id_count": 1,
+        "active_key_count": 25,
+        "key_0x0c_map": "0x1000",
+        "key_0x11_prev": "0x1019",
+        "key_0x3f_value": "0x1053",
+        "function_0x105c_key_indices": []
+      },
+      {
+        "table_index": 6,
+        "table_va": "0x09ec6a90",
+        "unit_ids": [
+          "0x0b",
+          "0x0d",
+          "0x1b",
+          "0x1c",
+          "0x5a",
+          "0x61",
+          "0x63",
+          "0xb1"
+        ],
+        "unit_id_count": 8,
+        "active_key_count": 35,
+        "key_0x0c_map": "0x100f",
+        "key_0x11_prev": "0x101a",
+        "key_0x3f_value": "0x1000",
+        "function_0x105c_key_indices": []
+      },
+      {
+        "table_index": 7,
+        "table_va": "0x09ec6c20",
+        "unit_ids": [
+          "0x11",
+          "0x12",
+          "0x1f",
+          "0x26",
+          "0x33",
+          "0x34",
+          "0x3b",
+          "0x46",
+          "0x5e",
+          "0xb4",
+          "0xc4"
+        ],
+        "unit_id_count": 11,
+        "active_key_count": 33,
+        "key_0x0c_map": "0x100f",
+        "key_0x11_prev": "0x101a",
+        "key_0x3f_value": "0x105c",
+        "function_0x105c_key_indices": [
+          63
+        ]
+      },
+      {
+        "table_index": 8,
+        "table_va": "0x09ec6db0",
+        "unit_ids": [
+          "0xa0",
+          "0xa1"
+        ],
+        "unit_id_count": 2,
+        "active_key_count": 28,
+        "key_0x0c_map": "0x100f",
+        "key_0x11_prev": "0x1019",
+        "key_0x3f_value": "0x1000",
+        "function_0x105c_key_indices": []
+      },
+      {
+        "table_index": 9,
+        "table_va": "0x09ec6f40",
+        "unit_ids": [
+          "0x20",
+          "0x25",
+          "0x29",
+          "0x2a",
+          "0x2b",
+          "0x2c",
+          "0x30",
+          "0x32",
+          "0x35",
+          "0x36",
+          "0x39",
+          "0x3d",
+          "0x3f",
+          "0x42",
+          "0x5c",
+          "0x72",
+          "0x80",
+          "0x81",
+          "0x82",
+          "0x83",
+          "0x84",
+          "0x85",
+          "0xc3",
+          "0xc5",
+          "0xc7"
+        ],
+        "unit_id_count": 25,
+        "active_key_count": 44,
+        "key_0x0c_map": "0x100f",
+        "key_0x11_prev": "0x101a",
+        "key_0x3f_value": "0x105c",
+        "function_0x105c_key_indices": [
+          63
+        ]
+      },
+      {
+        "table_index": 10,
+        "table_va": "0x09ec70d0",
+        "unit_ids": [
+          "0x51",
+          "0x52"
+        ],
+        "unit_id_count": 2,
+        "active_key_count": 29,
+        "key_0x0c_map": "0x100f",
+        "key_0x11_prev": "0x101a",
+        "key_0x3f_value": "0x1000",
+        "function_0x105c_key_indices": []
+      },
+      {
+        "table_index": 11,
+        "table_va": "0x09ec7260",
+        "unit_ids": [
+          "0xd0"
+        ],
+        "unit_id_count": 1,
+        "active_key_count": 70,
+        "key_0x0c_map": "0x100f",
+        "key_0x11_prev": "0x101a",
+        "key_0x3f_value": "0x105c",
+        "function_0x105c_key_indices": [
+          63
+        ]
+      }
+    ],
+    "non_center_tables": [
+      {
+        "name": "rotary_sw_4x31",
+        "table_va": "0x09ec5e6c",
+        "entry_count": 124,
+        "active_entry_count": 81,
+        "function_0x105c_hits": [],
+        "consumer": "0x0914c8bc (r3==0x0201 -> HMI_Ac_procSwitch)"
+      },
+      {
+        "name": "center_sub_0x0202_8",
+        "table_va": "0x09ec73f0",
+        "entry_count": 8,
+        "active_entry_count": 8,
+        "function_0x105c_hits": [],
+        "consumer": "0x0914c8bc (r3==0x0202)"
+      },
+      {
+        "name": "rear_sw_0x0100_15",
+        "table_va": "0x09ec7410",
+        "entry_count": 15,
+        "active_entry_count": 6,
+        "function_0x105c_hits": [],
+        "consumer": "0x0914cc68 (r3==0x0100)"
+      },
+      {
+        "name": "rear_ac_0x0101_8",
+        "table_va": "0x09ec744c",
+        "entry_count": 8,
+        "active_entry_count": 7,
+        "function_0x105c_hits": [],
+        "consumer": "0x0914cc68 (r3==0x0101 -> HMI_Ac_procSwitch)"
+      },
+      {
+        "name": "ir_remote_0x639c_256",
+        "table_va": "0x09ec746c",
+        "entry_count": 256,
+        "active_entry_count": 55,
+        "function_0x105c_hits": [],
+        "consumer": "0x0914cd7c (r3==0x639c)"
+      },
+      {
+        "name": "front_remote_256",
+        "table_va": "0x09ec786c",
+        "entry_count": 256,
+        "active_entry_count": 47,
+        "function_0x105c_hits": [],
+        "consumer": "0x0914ce30 (HMI_Sw_FrontRemoteCheckEvent)"
+      },
+      {
+        "name": "center_alt_dev_70",
+        "table_va": "0x09ec7c6c",
+        "entry_count": 70,
+        "active_entry_count": 15,
+        "function_0x105c_hits": [],
+        "consumer": "0x0914c8bc (r3==0x0200, r2!=0x01000000)"
+      },
+      {
+        "name": "steering_sw_25",
+        "table_va": "0x09ec80a4",
+        "entry_count": 25,
+        "active_entry_count": 24,
+        "function_0x105c_hits": [],
+        "consumer": "0x0914cb50 (HMI_Sw_StrSwCheckEvent)"
+      }
+    ],
+    "non_center_tables_zero_0x105c": true,
+    "console_switch_command": {
+      "handler_va": "0x0914e900",
+      "unitid_helper_va": "0x0914e7c4",
+      "remap_global_va": "0x0a10ed50",
+      "remap_source_key_code": "0x01020011 ([I<<])",
+      "remap_handler_va": "0x0914c684",
+      "debug_print_flag_va": "0x0a10ed54",
+      "subcommands": {
+        "switch 1 <SWNo>": "Remaps center-switch [I<<] (0x01020011) to SWNo (e.g. 0x3f -> FUNCTION 0x105c on tables 7/9/11)",
+        "switch 2": "Displays HMI_sw_unitid.{csw,cswsc,sc,rsw,rrcsw} (0x0a10ed0c..0x0a10ed10)",
+        "switch 3 0 <uid>": "Overrides HMI_sw_unitid.csw (e.g. 0xd0 selects table 11)",
+        "switch 8 1": "Enables HMI switch trace logging (*0x0a10ed54 = 1)"
+      }
+    },
+    "secret_key_combo_modes": [
+      {
+        "name": "console_mode",
+        "handler_va": "0x0914d390",
+        "table_va": "0x09ec8524",
+        "timeout_ms": 6000,
+        "table_rows": [
+          [
+            0,
+            0,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            3,
+            3,
+            4,
+            4,
+            5,
+            0
+          ]
+        ],
+        "trigger_action": "Calls 0x084ef81c(2) (debug console enable)",
+        "sequence": "PUSHAUDIO (0x4a3b) x3 -> MAP (0x0102000c) x3 -> PUSHAUDIO x3"
+      },
+      {
+        "name": "self_mode",
+        "handler_va": "0x0914d57c",
+        "table_va": "0x09ec8644",
+        "timeout_ms": 6000,
+        "table_rows": [
+          [
+            1,
+            2,
+            2,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            0
+          ]
+        ],
+        "trigger_action": "Emits event 0x1122 (SELFCHK)",
+        "sequence": "MAP x3 -> PUSHAUDIO x2 -> MAP"
+      },
+      {
+        "name": "dev_mode",
+        "handler_va": "0x0914d57c",
+        "table_va": "0x09ec866c",
+        "timeout_ms": 6000,
+        "table_rows": [
+          [
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            1,
+            3,
+            3,
+            4
+          ]
+        ],
+        "trigger_action": "Emits event 0x1136 (learning data collection)",
+        "sequence": "PUSHAUDIO x1 -> MAP x1 -> PUSHAUDIO x3"
+      },
+      {
+        "name": "func_mode",
+        "handler_va": "0x0914dc04",
+        "table_va": "0x09ec87f0",
+        "timeout_ms": 6000,
+        "table_rows": [
+          [
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0
+          ]
+        ],
+        "trigger_action": "Emits event 0x1137 (SFUNCTIONNSM)",
+        "sequence": "FUNCTION (0x0102003f) x5 -> ENTER (0x01020000) x1 -> FUNCTION x2 (total 7 FUNCTION + 1 ENTER)"
+      }
+    ]
+  },
+  "mfd_entry_override_and_hdm": {
+    "mfd_sheet_global_va": "0x09990ef4",
+    "external_code_entry_refs": [
+      {
+        "literal_va": "0x08a8ddac",
+        "function_va": "0x08a8dcec",
+        "trigger": "Hard-button/event 0x105c (FUNCTION), message kind 1, module 0x35"
+      },
+      {
+        "literal_va": "0x08f3de70",
+        "function_va": "0x08f3da8c",
+        "trigger": "Voice Menu (`Vmenu_GUI_hideSheet`), policy 2, category 0x12, module 0x30"
+      }
+    ],
+    "action_9_alongtouch": {
+      "callback_va": "0x091ec3dc",
+      "action_getter_va": "0x08ad3860",
+      "source_file": "/SI/08/X2J9/SOFT/APP0044/HMI/HMS/SRC/hms_picture.c",
+      "widget_field_offset": "+0x98",
+      "dispatched_event": "kind 5, event 0x105c -> terminal 0x08a8ea60 (not an MFD entry)"
+    },
+    "navigation_override_0x090c740c": {
+      "hup_flag_va": "0x0a067bc8",
+      "hup_flag_getter_va": "0x08d55fe0",
+      "hup_flag_clear_va": "0x08d55fcc",
+      "hup_flag_set_va": "0x08d56000",
+      "hup_clear_caller_literal_va": "0x090c19f4",
+      "hup_set_caller_literal_va": "0x090c3e34",
+      "hup_meaning": "HDD Map Update (HUP) active flag; 0 during normal operation, 1 only during active HUP map update",
+      "obj2_predicate_va": "0x08a84b50",
+      "obj2_reader_va": "0x08a84960",
+      "obj_table_va": "0x0a884b78",
+      "obj_table_init_flag_va": "0x09f7cf48",
+      "obj2_true_range": [
+        5,
+        6
+      ]
+    },
+    "hdm_screen_judge": {
+      "resolver_va": "0x08c1648c",
+      "judge_interrupt_va": "0x08c14c84",
+      "matrix_wrapper_va": "0x08c1675e",
+      "matrix_evaluator_va": "0x08c16620",
+      "judge_main_va": "0x08c14d70",
+      "module_table_va": "0x09bcf968",
+      "matrix_ptr_table_va": "0x09bd05dc",
+      "predicate_ptr_table_va": "0x0a046058",
+      "predicate_count": 30,
+      "mfd_and_vmenu_rows_identical": true,
+      "modules": {
+        "mfd_0x35": {
+          "module_id": "0x35",
+          "table_index": 67,
+          "matrix_index_f1": "0x42",
+          "impose_index_f2": "0x3a",
+          "row_va": "0x0a0403a4",
+          "row_values_30": [
+            -1,
+            -1,
+            6,
+            6,
+            6,
+            6,
+            6,
+            -1,
+            -1,
+            -1,
+            6,
+            6,
+            -1,
+            6,
+            6,
+            6,
+            6,
+            6,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "blocking_slot_count": 18,
+          "non_null_blocking_predicate_count": 16,
+          "blocking_conditions": [
+            {
+              "cond_index": 0,
+              "predicate_va": "0x08c51220",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 1,
+              "predicate_va": "0x08c51300",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 7,
+              "predicate_va": "0x08b98f80",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 8,
+              "predicate_va": "0x08ebd738",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 9,
+              "predicate_va": "0x08b98fa0",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 12,
+              "predicate_va": "0x08af5d54",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 18,
+              "predicate_va": "0x08a84c1c",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 19,
+              "predicate_va": "0x092a350c",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 20,
+              "predicate_va": "0x090c72dc",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 21,
+              "predicate_va": "0x090c731c",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 22,
+              "predicate_va": "0x00000000",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 23,
+              "predicate_va": "0x08ebd390",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 24,
+              "predicate_va": "0x08a84c34",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 25,
+              "predicate_va": "0x08d7d418",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 26,
+              "predicate_va": "0x08c68f1c",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 27,
+              "predicate_va": "0x08c68f70",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 28,
+              "predicate_va": "0x08c68fc8",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 29,
+              "predicate_va": "0x00000000",
+              "matrix_value": -1
+            }
+          ]
+        },
+        "vmenu_0x30": {
+          "module_id": "0x30",
+          "table_index": 61,
+          "matrix_index_f1": "0x3c",
+          "impose_index_f2": "0x34",
+          "row_va": "0x0a0400d4",
+          "row_values_30": [
+            -1,
+            -1,
+            6,
+            6,
+            6,
+            6,
+            6,
+            -1,
+            -1,
+            -1,
+            6,
+            6,
+            -1,
+            6,
+            6,
+            6,
+            6,
+            6,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "blocking_slot_count": 18,
+          "non_null_blocking_predicate_count": 16,
+          "blocking_conditions": [
+            {
+              "cond_index": 0,
+              "predicate_va": "0x08c51220",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 1,
+              "predicate_va": "0x08c51300",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 7,
+              "predicate_va": "0x08b98f80",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 8,
+              "predicate_va": "0x08ebd738",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 9,
+              "predicate_va": "0x08b98fa0",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 12,
+              "predicate_va": "0x08af5d54",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 18,
+              "predicate_va": "0x08a84c1c",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 19,
+              "predicate_va": "0x092a350c",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 20,
+              "predicate_va": "0x090c72dc",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 21,
+              "predicate_va": "0x090c731c",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 22,
+              "predicate_va": "0x00000000",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 23,
+              "predicate_va": "0x08ebd390",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 24,
+              "predicate_va": "0x08a84c34",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 25,
+              "predicate_va": "0x08d7d418",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 26,
+              "predicate_va": "0x08c68f1c",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 27,
+              "predicate_va": "0x08c68f70",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 28,
+              "predicate_va": "0x08c68fc8",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 29,
+              "predicate_va": "0x00000000",
+              "matrix_value": -1
+            }
+          ]
+        },
+        "nav_override_0x5b": {
+          "module_id": "0x5b",
+          "table_index": 63,
+          "matrix_index_f1": "0x3e",
+          "impose_index_f2": "0x36",
+          "row_va": "0x0a0401c4",
+          "row_values_30": [
+            -1,
+            -1,
+            6,
+            1,
+            6,
+            1,
+            1,
+            1,
+            1,
+            1,
+            6,
+            1,
+            6,
+            6,
+            6,
+            6,
+            6,
+            1,
+            -1,
+            -1,
+            6,
+            6,
+            6,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "blocking_slot_count": 11,
+          "non_null_blocking_predicate_count": 10,
+          "blocking_conditions": [
+            {
+              "cond_index": 0,
+              "predicate_va": "0x08c51220",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 1,
+              "predicate_va": "0x08c51300",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 18,
+              "predicate_va": "0x08a84c1c",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 19,
+              "predicate_va": "0x092a350c",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 23,
+              "predicate_va": "0x08ebd390",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 24,
+              "predicate_va": "0x08a84c34",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 25,
+              "predicate_va": "0x08d7d418",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 26,
+              "predicate_va": "0x08c68f1c",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 27,
+              "predicate_va": "0x08c68f70",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 28,
+              "predicate_va": "0x08c68fc8",
+              "matrix_value": -1
+            },
+            {
+              "cond_index": 29,
+              "predicate_va": "0x00000000",
+              "matrix_value": -1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "hdlmfd_startup_and_syscnf_audit": {
+    "hdlmfd_startup": {
+      "root_init_va": "0x09200ecc",
+      "root_init_callees": [
+        {
+          "va": "0x082c8d54",
+          "role": "SYS_Pwr_notifyReq (32-slot power notify table 0x0a6813ec)"
+        },
+        {
+          "va": "0x09209508",
+          "role": "bzero 0x1b70 bytes at 0x0c9d68a8"
+        },
+        {
+          "va": "0x09209cc8",
+          "role": "HDLMFD_OBJ_MapInfoSetEvt (OBJ_MapInfo event 6 registration)"
+        }
+      ],
+      "task_entry_va": "0x09200c1c",
+      "init_core_va": "0x09200f58",
+      "init_subsystem_callees": [
+        "0x09201218",
+        "0x0920efd4",
+        "0x09209124",
+        "0x09208148",
+        "0x0920953c",
+        "0x0921c8fc",
+        "0x09210454",
+        "0x09211550",
+        "0x0920101c",
+        "0x09212144",
+        "0x0921b934"
+      ],
+      "init_ready_flag_va": "0x0ec44b08",
+      "timer_20ms_start_va": "0x09201040",
+      "timer_dispatch_va": "0x092010b4",
+      "timer_periods_ms": {
+        "base": 20,
+        "div5": 100,
+        "div50": 1000,
+        "div3000": 60000
+      },
+      "ems_mgr_init_by_root_va": "0x0928953c",
+      "ems_mgr_init_is_print_only_stub": true
+    },
+    "sys_cnf_exhaustive_audit": {
+      "api_va": "0x082c5330",
+      "aligned_literal_slot_count": 88,
+      "unreferenced_function_pointer_slots": 0,
+      "data_id_count": 38,
+      "block_id_count": 5,
+      "direct_site_counts_by_data_id": {
+        "0": {
+          "name": "Vehicle-body shape",
+          "direct_sites": 0
+        },
+        "1": {
+          "name": "Vehicle type",
+          "direct_sites": 5
+        },
+        "2": {
+          "name": "CAN generation",
+          "direct_sites": 6
+        },
+        "3": {
+          "name": "destination",
+          "direct_sites": 15
+        },
+        "4": {
+          "name": "Steering SW",
+          "direct_sites": 9
+        },
+        "5": {
+          "name": "Steering",
+          "direct_sites": 6
+        },
+        "6": {
+          "name": "Air conditioner",
+          "direct_sites": 6
+        },
+        "7": {
+          "name": "Air conditioner diagnosis",
+          "direct_sites": 2
+        },
+        "8": {
+          "name": "Background color",
+          "direct_sites": 5
+        },
+        "9": {
+          "name": "Opening animation",
+          "direct_sites": 3
+        },
+        "10": {
+          "name": "Drive information",
+          "direct_sites": 0
+        },
+        "11": {
+          "name": "Fuel information",
+          "direct_sites": 1
+        },
+        "12": {
+          "name": "Average fuel consumption",
+          "direct_sites": 0
+        },
+        "13": {
+          "name": "TPMS information",
+          "direct_sites": 1
+        },
+        "14": {
+          "name": "Maintenance information",
+          "direct_sites": 0
+        },
+        "15": {
+          "name": "Off-road information",
+          "direct_sites": 1
+        },
+        "16": {
+          "name": "half-shut warning information",
+          "direct_sites": 1
+        },
+        "17": {
+          "name": "Vehicle configuration",
+          "direct_sites": 0
+        },
+        "18": {
+          "name": "Display for clock",
+          "direct_sites": 0
+        },
+        "19": {
+          "name": "Anti-theft",
+          "direct_sites": 0
+        },
+        "20": {
+          "name": "HEV",
+          "direct_sites": 4
+        },
+        "21": {
+          "name": "Driving type(HEV)",
+          "direct_sites": 1
+        },
+        "22": {
+          "name": "Judgment for D-OP",
+          "direct_sites": 15
+        },
+        "23": {
+          "name": "VoiceRecognition",
+          "direct_sites": 1
+        },
+        "24": {
+          "name": "Roof interlock",
+          "direct_sites": 0
+        },
+        "25": {
+          "name": "CAN With or Without",
+          "direct_sites": 6
+        },
+        "26": {
+          "name": "AUX kind",
+          "direct_sites": 2
+        },
+        "27": {
+          "name": "Camera system",
+          "direct_sites": 1
+        },
+        "28": {
+          "name": "With or without anticipatory line",
+          "direct_sites": 3
+        },
+        "29": {
+          "name": "anticipatory line,Steering gear ratio",
+          "direct_sites": 0
+        },
+        "30": {
+          "name": "Parameter of lens",
+          "direct_sites": 0
+        },
+        "31": {
+          "name": "Output information",
+          "direct_sites": 4
+        },
+        "32": {
+          "name": "Antenna information",
+          "direct_sites": 2
+        },
+        "33": {
+          "name": "Antenna information2",
+          "direct_sites": 1
+        },
+        "34": {
+          "name": "2EQ",
+          "direct_sites": 1
+        },
+        "35": {
+          "name": "Parameter of EQ",
+          "direct_sites": 1
+        },
+        "36": {
+          "name": "Parameter of hands free",
+          "direct_sites": 0
+        },
+        "37": {
+          "name": "Parts number",
+          "direct_sites": 0
+        }
+      },
+      "central_feature_gate": {
+        "wrapper_va": "0x08c6c474",
+        "gate_va": "0x08c6c48c",
+        "cache_va": "0x0a0480ec",
+        "case_count": 22,
+        "total_literal_refs": 42,
+        "mfd_range_refs": 0,
+        "drive_information_case_id": 1,
+        "drive_information_required_for_mfd": false,
+        "cases": [
+          {
+            "feature_id": 0,
+            "target_va": "0x08c6c5a6",
+            "data_id": 6,
+            "data_id_name": "Air conditioner",
+            "semantics": "Air conditioner != 0"
+          },
+          {
+            "feature_id": 1,
+            "target_va": "0x08c6c51c",
+            "data_id": 10,
+            "data_id_name": "Drive information",
+            "semantics": "Drive information == 1"
+          },
+          {
+            "feature_id": 2,
+            "target_va": "0x08c6c522",
+            "data_id": 11,
+            "data_id_name": "Fuel information",
+            "semantics": "Fuel information == 1"
+          },
+          {
+            "feature_id": 3,
+            "target_va": "0x08c6c528",
+            "data_id": 12,
+            "data_id_name": "Average fuel consumption",
+            "semantics": "Average fuel consumption == 1"
+          },
+          {
+            "feature_id": 4,
+            "target_va": "0x08c6c52e",
+            "data_id": null,
+            "data_id_name": null,
+            "semantics": "Helper 0x08c7570c()"
+          },
+          {
+            "feature_id": 5,
+            "target_va": "0x08c6c576",
+            "data_id": null,
+            "data_id_name": null,
+            "semantics": "Helper 0x08c75770() == 0"
+          },
+          {
+            "feature_id": 6,
+            "target_va": "0x08c6c558",
+            "data_id": 14,
+            "data_id_name": "Maintenance information",
+            "semantics": "Maintenance information == 1"
+          },
+          {
+            "feature_id": 7,
+            "target_va": "0x08c6c55e",
+            "data_id": 16,
+            "data_id_name": "half-shut warning information",
+            "semantics": "half-shut warning information == 1"
+          },
+          {
+            "feature_id": 8,
+            "target_va": "0x08c6c570",
+            "data_id": 17,
+            "data_id_name": "Vehicle configuration",
+            "semantics": "Vehicle configuration == 1"
+          },
+          {
+            "feature_id": 9,
+            "target_va": "0x08c6c588",
+            "data_id": 18,
+            "data_id_name": "Display for clock",
+            "semantics": "Display for clock == 1"
+          },
+          {
+            "feature_id": 10,
+            "target_va": "0x08c6c564",
+            "data_id": 19,
+            "data_id_name": "Anti-theft",
+            "semantics": "Anti-theft == 1"
+          },
+          {
+            "feature_id": 11,
+            "target_va": "0x08c6c56a",
+            "data_id": 22,
+            "data_id_name": "Judgment for D-OP",
+            "semantics": "Judgment for D-OP == 1"
+          },
+          {
+            "feature_id": 12,
+            "target_va": "0x08c6c5d4",
+            "data_id": null,
+            "data_id_name": null,
+            "semantics": "case 2 == 0 and case 16 != 0"
+          },
+          {
+            "feature_id": 13,
+            "target_va": "0x08c6c53a",
+            "data_id": 13,
+            "data_id_name": "TPMS information",
+            "semantics": "TPMS information in {1, 2, 3}"
+          },
+          {
+            "feature_id": 14,
+            "target_va": "0x08c6c58e",
+            "data_id": 2,
+            "data_id_name": "CAN generation",
+            "semantics": "CAN generation == 0"
+          },
+          {
+            "feature_id": 15,
+            "target_va": "0x08c6c5bc",
+            "data_id": 13,
+            "data_id_name": "TPMS information",
+            "semantics": "TPMS information == 3"
+          },
+          {
+            "feature_id": 16,
+            "target_va": "0x08c6c5ee",
+            "data_id": 20,
+            "data_id_name": "HEV",
+            "semantics": "HEV == 1"
+          },
+          {
+            "feature_id": 17,
+            "target_va": "0x08c6c5f4",
+            "data_id": 21,
+            "data_id_name": "Driving type(HEV)",
+            "semantics": "Driving type(HEV) == 1"
+          },
+          {
+            "feature_id": 18,
+            "target_va": "0x08c6c5fa",
+            "data_id": 15,
+            "data_id_name": "Off-road information",
+            "semantics": "Off-road information == 1"
+          },
+          {
+            "feature_id": 19,
+            "target_va": "0x08c6c582",
+            "data_id": 13,
+            "data_id_name": "TPMS information",
+            "semantics": "TPMS information == 1"
+          },
+          {
+            "feature_id": 20,
+            "target_va": "0x08c6c600",
+            "data_id": 25,
+            "data_id_name": "CAN With or Without",
+            "semantics": "CAN With or Without == 1"
+          },
+          {
+            "feature_id": 21,
+            "target_va": "0x08c6c618",
+            "data_id": 9,
+            "data_id_name": "Opening animation",
+            "semantics": "case 2 != 0 or Opening animation (DataId 9) == 2"
+          }
+        ]
+      }
+    }
+  },
+  "v36_hardware_subsystems": {
+    "parking_brake_and_signals": {
+      "device_name": "/SIGNAL",
+      "driver_init_va": "0x08301f48",
+      "gpio_poll_va": "0x08302110",
+      "debounce_va": "0x083021e8",
+      "debounce_samples": 5,
+      "gpio_table_va": "0x0963ac60",
+      "gpio_descriptor_count": 13,
+      "gpio_descriptors": [
+        {
+          "table_entry_va": "0x0963ac60",
+          "mmio_reg": "0xff94100c",
+          "read_width_code": 3,
+          "bit_pos": 24,
+          "bit_count": 1,
+          "dst_bit": 0,
+          "signals": [
+            {
+              "bit": 0,
+              "mask": "0x00001",
+              "name": "USBACQ"
+            }
+          ]
+        },
+        {
+          "table_entry_va": "0x0963ac74",
+          "mmio_reg": "0xff94100c",
+          "read_width_code": 3,
+          "bit_pos": 29,
+          "bit_count": 1,
+          "dst_bit": 1,
+          "signals": [
+            {
+              "bit": 1,
+              "mask": "0x00002",
+              "name": "CCU"
+            }
+          ]
+        },
+        {
+          "table_entry_va": "0x0963ac88",
+          "mmio_reg": "0xb80f0002",
+          "read_width_code": 2,
+          "bit_pos": 15,
+          "bit_count": 1,
+          "dst_bit": 2,
+          "signals": [
+            {
+              "bit": 2,
+              "mask": "0x00004",
+              "name": "ILL_DET"
+            }
+          ]
+        },
+        {
+          "table_entry_va": "0x0963ac9c",
+          "mmio_reg": "0xb80f0012",
+          "read_width_code": 2,
+          "bit_pos": 2,
+          "bit_count": 1,
+          "dst_bit": 3,
+          "signals": [
+            {
+              "bit": 3,
+              "mask": "0x00008",
+              "name": "DISP_OPEN"
+            }
+          ]
+        },
+        {
+          "table_entry_va": "0x0963acb0",
+          "mmio_reg": "0xb80f0012",
+          "read_width_code": 2,
+          "bit_pos": 3,
+          "bit_count": 1,
+          "dst_bit": 4,
+          "signals": [
+            {
+              "bit": 4,
+              "mask": "0x00010",
+              "name": "TEL_EXIST"
+            }
+          ]
+        },
+        {
+          "table_entry_va": "0x0963acc4",
+          "mmio_reg": "0xb80f0022",
+          "read_width_code": 2,
+          "bit_pos": 1,
+          "bit_count": 1,
+          "dst_bit": 5,
+          "signals": [
+            {
+              "bit": 5,
+              "mask": "0x00020",
+              "name": "SDC"
+            }
+          ]
+        },
+        {
+          "table_entry_va": "0x0963acd8",
+          "mmio_reg": "0xb80f0022",
+          "read_width_code": 2,
+          "bit_pos": 6,
+          "bit_count": 4,
+          "dst_bit": 6,
+          "signals": [
+            {
+              "bit": 6,
+              "mask": "0x00040",
+              "name": "BRK"
+            },
+            {
+              "bit": 7,
+              "mask": "0x00080",
+              "name": "RV"
+            },
+            {
+              "bit": 8,
+              "mask": "0x00100",
+              "name": "IGN"
+            },
+            {
+              "bit": 9,
+              "mask": "0x00200",
+              "name": "MR"
+            }
+          ]
+        },
+        {
+          "table_entry_va": "0x0963acec",
+          "mmio_reg": "0xb80f0022",
+          "read_width_code": 2,
+          "bit_pos": 10,
+          "bit_count": 1,
+          "dst_bit": 10,
+          "signals": [
+            {
+              "bit": 10,
+              "mask": "0x00400",
+              "name": "R_LAMP"
+            }
+          ]
+        },
+        {
+          "table_entry_va": "0x0963ad00",
+          "mmio_reg": "0xb80f0022",
+          "read_width_code": 2,
+          "bit_pos": 11,
+          "bit_count": 1,
+          "dst_bit": 11,
+          "signals": [
+            {
+              "bit": 11,
+              "mask": "0x00800",
+              "name": "FS_CONT"
+            }
+          ]
+        },
+        {
+          "table_entry_va": "0x0963ad14",
+          "mmio_reg": "0xb80f0032",
+          "read_width_code": 2,
+          "bit_pos": 1,
+          "bit_count": 3,
+          "dst_bit": 12,
+          "signals": [
+            {
+              "bit": 12,
+              "mask": "0x01000",
+              "name": "RESIN1"
+            },
+            {
+              "bit": 13,
+              "mask": "0x02000",
+              "name": "RESIN2"
+            },
+            {
+              "bit": 14,
+              "mask": "0x04000",
+              "name": "RESIN3"
+            }
+          ]
+        },
+        {
+          "table_entry_va": "0x0963ad28",
+          "mmio_reg": "0xb80f0042",
+          "read_width_code": 2,
+          "bit_pos": 3,
+          "bit_count": 1,
+          "dst_bit": 15,
+          "signals": [
+            {
+              "bit": 15,
+              "mask": "0x08000",
+              "name": "ACC"
+            }
+          ]
+        },
+        {
+          "table_entry_va": "0x0963ad3c",
+          "mmio_reg": "0xb80f0042",
+          "read_width_code": 2,
+          "bit_pos": 4,
+          "bit_count": 1,
+          "dst_bit": 16,
+          "signals": [
+            {
+              "bit": 16,
+              "mask": "0x10000",
+              "name": "EJECT"
+            }
+          ]
+        },
+        {
+          "table_entry_va": "0x0963ad50",
+          "mmio_reg": "0xb80f0012",
+          "read_width_code": 2,
+          "bit_pos": 0,
+          "bit_count": 1,
+          "dst_bit": 17,
+          "signals": [
+            {
+              "bit": 17,
+              "mask": "0x20000",
+              "name": "CDMACC"
+            }
+          ]
+        }
+      ],
+      "gmgr_sgnl_polarity_va": "0x0831a970",
+      "gmgr_sgnl_override_va": "0x0831a9bc",
+      "software_inverted_mask": "0x20390",
+      "software_non_inverted_mask": "0x1fc6f",
+      "software_inverted_signals": [
+        "TEL_EXIST",
+        "RV",
+        "IGN",
+        "MR",
+        "CDMACC"
+      ],
+      "software_non_inverted_signals": [
+        "USBACQ",
+        "CCU",
+        "ILL_DET",
+        "DISP_OPEN",
+        "SDC",
+        "BRK",
+        "R_LAMP",
+        "FS_CONT",
+        "RESIN1",
+        "RESIN2",
+        "RESIN3",
+        "ACC",
+        "EJECT"
+      ],
+      "brk_signal_bit": "0x00040",
+      "brk_polarity_configurable_via_sys_cnf": false,
+      "brk_software_inverted": false,
+      "rv_and_ign_software_inverted": true,
+      "nissan_hw_effective_mask": "0x3fdff",
+      "renault_hw_effective_mask": "0x7fd3b",
+      "can_signal_fallback_va": "0x0831b680",
+      "can_signal_fallback_gate": "(SYS_InfoRead(0x3e) & 7) == 4 (Renault only; disabled on Nissan/Infiniti)",
+      "can_signal_table_va": "0x09642d08",
+      "can_signal_entries": [
+        {
+          "can_id": "0x548",
+          "byte_pos_1based": 3,
+          "bit_pos": 0,
+          "bit_mask": "0x03",
+          "signal_bit_mask": "0x0080",
+          "signal_name": "RV",
+          "on_value": 2,
+          "off_value": 1
+        },
+        {
+          "can_id": "0x548",
+          "byte_pos_1based": 3,
+          "bit_pos": 2,
+          "bit_mask": "0x0c",
+          "signal_bit_mask": "0x0040",
+          "signal_name": "BRK",
+          "on_value": 1,
+          "off_value": 0
+        },
+        {
+          "can_id": "0x558",
+          "byte_pos_1based": 1,
+          "bit_pos": 4,
+          "bit_mask": "0x30",
+          "signal_bit_mask": "0x0004",
+          "signal_name": "ILL_DET",
+          "on_value": 1,
+          "off_value": 0
+        }
+      ],
+      "regulation_bypass_flags": {
+        "flag_byte_va": "0x09f7480d",
+        "navi_regulation_reader_va": "0x08a84794",
+        "audio_regulation_reader_va": "0x08a847c4",
+        "bypass_bit_0x40_va": "0x082c03d8",
+        "bypass_bit_0x01_va": "0x082c02fc",
+        "hmi_global_values_va": "0x0e74627c"
+      }
+    },
+    "camera_subsystem": {
+      "hw_strap_api": "SYS_InfoRead(0x3e) -> class=(val&0x18), type=(val&7), SYS_INF_NAVT_SCAMERA=(val&0x20)",
+      "hw_strap_debug_funcs": [
+        "0x0888b15c",
+        "0x0888b220",
+        "0x0888b2dc"
+      ],
+      "data_id_27_camera_system_consumer_va": "0x08d7a294",
+      "data_id_27_sdc_and_rlamp_logic": "Checks DataId 27 == 3 or 0x08c4ea58() == 5 or 0x082c22e8(8, 1) == 1 -> reads GMGR_SGNL 0x12 (SDC) and 0x17 (R_LAMP); SDC is masked off by 0x0831a9bc when SYS_InfoRead(0x3e) in {1, 9}",
+      "data_id_28_anticipatory_line_consumers": [
+        "0x08d7b29c",
+        "0x08d7bf6c",
+        "0x09264c2c"
+      ],
+      "pmgr_camera_center_pnt_start_va": "0x09264c2c",
+      "pmgr_camera_required_can_handles": [
+        "0x002 (steering angle)",
+        "0x7c0 (camera/AVM calibration)"
+      ],
+      "video_mux_va": "0x0831aa28",
+      "video_mux_modes": {
+        "1_MAP_RGB": {
+          "0x18": 1
+        },
+        "2_REAR_CAMERA": {
+          "0x14": 0,
+          "0x18": 1,
+          "0x27": 0,
+          "0x28": 1
+        },
+        "3_SIDE_CAMERA": {
+          "0x14": 1,
+          "0x18": 1,
+          "0x27": 1,
+          "0x28": 0
+        },
+        "4_AUX_VIDEO": {
+          "0x15": 0,
+          "0x18": 1,
+          "0x27": 1,
+          "0x28": 1
+        }
+      }
+    },
+    "audio_amp_subsystem": {
+      "data_id": 31,
+      "data_id_name": "Output information",
+      "frame_packer_va": "0x08d7ebac",
+      "frame_buffer_va": "0x0c645c5c",
+      "frame_size_bytes": 18,
+      "frame_valid_data_id_31_values": [
+        0,
+        1,
+        2
+      ],
+      "frame_rejected_data_id_31_mask": "value & 3 == 3",
+      "frame_packed_inputs": [
+        "DataId 3 (destination)",
+        "DataId 31 (Output information)",
+        "DataId 4 (Steering SW)",
+        "SYS_InfoRead(0x3e) (NAVI Type + SCAMERA)",
+        "DataId 32/33 (Antenna 1/2)",
+        "DataId 5 (Steering)"
+      ],
+      "cache_init_va": "0x084805a0",
+      "cached_global_va": "0x0d3ca590",
+      "sndtn_consumer_va": "0x08814a24",
+      "sndtn_fallback_va": "0x088149dc",
+      "mode_selector_va": "0x08830488",
+      "mode_selector_rule": "Returns 1 on Renault (type==4) or PREMIUM (type==3) with external amp feature 0x082c22e8(4,0)==1 and DataId 31==1; returns 2 for DataId 31==0/2 or non-PREMIUM/no-ext-amp"
+    }
+  },
+  "safety": {
+    "source_images_modified": false,
+    "target_hardware_touched": false,
+    "out_of_scope_user_data_accessed": false
+  }
+}

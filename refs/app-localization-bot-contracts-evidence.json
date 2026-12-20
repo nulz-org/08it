@@ -1,0 +1,2176 @@
+{
+  "schema_version": 1,
+  "inputs": {
+    "x2j_app": {
+      "id": "x2j-app-x2j92044",
+      "size_bytes": 35443668,
+      "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+    },
+    "x2ed_app": {
+      "id": "x2e-app-x2ed2001",
+      "size_bytes": 33309140,
+      "sha256": "ec63f4eabb68559b68b0427edcd23f6100df901c5c0e74adeb37d48af63d7757"
+    },
+    "x2ec_app": {
+      "id": "x2e-app-x2ec2001",
+      "size_bytes": 33385700,
+      "sha256": "2caa3c1aedd3edafada004691e8563aaa5988dda7bdb0e56cfefd3bf75c289e5"
+    }
+  },
+  "option_a_font_and_wrap": {
+    "embedded_fdl_fonts_x2j": [
+      {
+        "name": "jp_gothic_main",
+        "va": "0x080cd024",
+        "file_offset": "0x000cb024",
+        "span_bytes": 1111681,
+        "format_version": "0x0100",
+        "glyph_count": 65510,
+        "offset_table_rel": 848,
+        "glyph_data_rel": 287105,
+        "sha256": "0f3e18dfd90f546d54247056bc6f80b4be491d25bf43fe56d99fa5eb40a19744"
+      },
+      {
+        "name": "aux_symbol_1",
+        "va": "0x081dc6a5",
+        "file_offset": "0x001da6a5",
+        "span_bytes": 4420,
+        "format_version": "0x0100",
+        "glyph_count": 127,
+        "offset_table_rel": 68,
+        "glyph_data_rel": 580,
+        "sha256": "6fb9ded73661ebaae5c923bf3c9b1c2f451b568022ac628b72806c7e631a26b9"
+      },
+      {
+        "name": "aux_symbol_2",
+        "va": "0x081dd7e9",
+        "file_offset": "0x001db7e9",
+        "span_bytes": 2564,
+        "format_version": "0x0100",
+        "glyph_count": 126,
+        "offset_table_rel": 68,
+        "glyph_data_rel": 576,
+        "sha256": "ea0dee4932f541ed24f36313376b3f0e42ac51a81ef8fd3275631cf253d0bd6e"
+      },
+      {
+        "name": "aux_symbol_3",
+        "va": "0x081de1ed",
+        "file_offset": "0x001dc1ed",
+        "span_bytes": 6082,
+        "format_version": "0x0100",
+        "glyph_count": 127,
+        "offset_table_rel": 68,
+        "glyph_data_rel": 580,
+        "sha256": "f12e2de95b0cf17ba98429c00ddd9ee4873f9b83dba9e0bc55c0c21532e6461e"
+      },
+      {
+        "name": "aux_symbol_4",
+        "va": "0x081df9af",
+        "file_offset": "0x001dd9af",
+        "span_bytes": 2190,
+        "format_version": "0x0100",
+        "glyph_count": 112,
+        "offset_table_rel": 68,
+        "glyph_data_rel": 520,
+        "sha256": "6df703490e8ac36a5aa9f3614e37d74880f835b04e9b7002d0dad8fc746dfa72"
+      },
+      {
+        "name": "proportional_latin",
+        "va": "0x081e023d",
+        "file_offset": "0x001de23d",
+        "span_bytes": 57647,
+        "format_version": "0x0100",
+        "glyph_count": 12289,
+        "offset_table_rel": 68,
+        "glyph_data_rel": 49228,
+        "sha256": "00e29ac6bb207ec428a58b449f2cb7b334c20eae036a21ebc647b2b14dec78d7"
+      }
+    ],
+    "proportional_latin_byte_identical_with_x2ed": {
+      "x2j_va": "0x081e023d",
+      "x2ed_va": "0x080ea760",
+      "size_bytes": 57647,
+      "sha256": "00e29ac6bb207ec428a58b449f2cb7b334c20eae036a21ebc647b2b14dec78d7",
+      "printable_ascii_glyphs_present": 78,
+      "excluded_ascii_fallback_to_jp_gothic": [
+        "#",
+        "$",
+        "&",
+        "<",
+        ">",
+        "?",
+        "@",
+        "[",
+        "\\",
+        "]",
+        "^",
+        "_",
+        "`"
+      ]
+    },
+    "dcw_width_formula": {
+      "units_per_em": 1000,
+      "rounding_bias": 999,
+      "formula": "font_w if adv_x == 0 else (adv_x * font_w + 999) // 1000",
+      "fixed_mode_ascii_alpha_transform": "font_type == 0 maps ASCII A-Z/a-z to U+FF21..U+FF5A (+0xfee0) at font_w >> 1",
+      "sample_glyph_advances": {
+        " ": {
+          "proportional_latin_0x081e023d": 333,
+          "jp_gothic_0x080cd024": 333
+        },
+        ".": {
+          "proportional_latin_0x081e023d": 206,
+          "jp_gothic_0x080cd024": 326
+        },
+        "0": {
+          "proportional_latin_0x081e023d": 600,
+          "jp_gothic_0x080cd024": 500
+        },
+        "I": {
+          "proportional_latin_0x081e023d": 334,
+          "jp_gothic_0x080cd024": 333
+        },
+        "A": {
+          "proportional_latin_0x081e023d": 705,
+          "jp_gothic_0x080cd024": 718
+        },
+        "M": {
+          "proportional_latin_0x081e023d": 792,
+          "jp_gothic_0x080cd024": 842
+        },
+        "W": {
+          "proportional_latin_0x081e023d": 862,
+          "jp_gothic_0x080cd024": 960
+        },
+        "a": {
+          "proportional_latin_0x081e023d": 494,
+          "jp_gothic_0x080cd024": 500
+        },
+        "i": {
+          "proportional_latin_0x081e023d": 302,
+          "jp_gothic_0x080cd024": 330
+        },
+        "m": {
+          "proportional_latin_0x081e023d": 838,
+          "jp_gothic_0x080cd024": 848
+        },
+        "w": {
+          "proportional_latin_0x081e023d": 810,
+          "jp_gothic_0x080cd024": 884
+        },
+        "℃": {
+          "proportional_latin_0x081e023d": 914,
+          "jp_gothic_0x080cd024": 0
+        },
+        "漢": {
+          "proportional_latin_0x081e023d": null,
+          "jp_gothic_0x080cd024": 0
+        },
+        "あ": {
+          "proportional_latin_0x081e023d": null,
+          "jp_gothic_0x080cd024": 878
+        }
+      }
+    },
+    "word_wrap_contract": {
+      "wrap_core_x2j_va": "0x08ade16c",
+      "wrap_core_x2ed_va": "0x0885f5f4",
+      "wrap_core_size_bytes": 3364,
+      "wrap_core_non_address_diffs": 0,
+      "wrap_core_address_literal_diffs": 80,
+      "word_boundary_helper_x2j_va": "0x08adcb00",
+      "predicate_x2j_va": "0x08adce70",
+      "predicate_x2j_accepted_codecs": [
+        "0x80ff0003 (Latin-1)"
+      ],
+      "predicate_x2ed_va": "0x0885e2f0",
+      "predicate_x2ed_accepted_codecs": [
+        "0x80ff0003 (Latin-1)",
+        "0x00040010 (UTF-8)"
+      ],
+      "option_a_euc_jp_codec": "0x80ff0002",
+      "option_a_word_wrap_active_under_euc_jp": false,
+      "option_a_char_wrap_active_under_euc_jp": true,
+      "mitigation_options": [
+        "Pre-insert explicit CR (0x0d) breaks at ASCII word boundaries in the 256 multi-line strings (zero code changes).",
+        "Or patch the 18-byte predicate 0x08adce70 to also accept 0x80ff0002 (EUC-JP)."
+      ]
+    },
+    "string_width_audit_at_24px": {
+      "audited_option_a_strings": 5630,
+      "missing_glyph_count": 0,
+      "proportional_mode": {
+        "le_1_00x": 2535,
+        "le_1_25x": 3669,
+        "le_1_50x": 4581,
+        "gt_1_50x": 1049,
+        "gt_2_00x": 417,
+        "median_ratio": 1.056,
+        "p90_ratio": 1.834,
+        "p95_ratio": 2.243,
+        "max_ratio": 18.021
+      },
+      "fixed_width_mode": {
+        "le_1_00x": 2797,
+        "le_1_25x": 4058,
+        "le_1_50x": 4689,
+        "gt_1_50x": 941,
+        "gt_2_00x": 398,
+        "median_ratio": 1.009,
+        "p90_ratio": 1.84,
+        "max_ratio": 18.25
+      },
+      "explicit_line_break_changes": {
+        "en_more_lines_than_jp": 25,
+        "equal_lines": 5349,
+        "en_fewer_lines_than_jp": 256
+      }
+    },
+    "regional_unit_slots_to_preserve": [
+      {
+        "slot_hex": "0x00cd",
+        "index_code": "Gk5",
+        "x2j_jp_unit": "℃",
+        "x2ed_en_unit": "°F"
+      },
+      {
+        "slot_hex": "0x2044",
+        "index_code": "D7n",
+        "x2j_jp_unit": "km/l",
+        "x2ed_en_unit": "-"
+      },
+      {
+        "slot_hex": "0x2045",
+        "index_code": "D7o",
+        "x2j_jp_unit": "-",
+        "x2ed_en_unit": "l/100km"
+      },
+      {
+        "slot_hex": "0x204f",
+        "index_code": "D7y",
+        "x2j_jp_unit": "-",
+        "x2ed_en_unit": "MPH"
+      },
+      {
+        "slot_hex": "0x206d",
+        "index_code": "D8s",
+        "x2j_jp_unit": "x100kPa",
+        "x2ed_en_unit": "psi"
+      },
+      {
+        "slot_hex": "0x207a",
+        "index_code": "D95",
+        "x2j_jp_unit": "MPa",
+        "x2ed_en_unit": "psi"
+      },
+      {
+        "slot_hex": "0x24d6",
+        "index_code": "Dmc",
+        "x2j_jp_unit": "km/l",
+        "x2ed_en_unit": "-"
+      },
+      {
+        "slot_hex": "0x24d7",
+        "index_code": "Dmd",
+        "x2j_jp_unit": "-",
+        "x2ed_en_unit": "l/100km"
+      },
+      {
+        "slot_hex": "0x3f0a",
+        "index_code": "G5x",
+        "x2j_jp_unit": "x100kPa",
+        "x2ed_en_unit": "psi"
+      },
+      {
+        "slot_hex": "0x3f2a",
+        "index_code": "G6t",
+        "x2j_jp_unit": "MPa",
+        "x2ed_en_unit": "psi"
+      },
+      {
+        "slot_hex": "0x4089",
+        "index_code": "Ga8",
+        "x2j_jp_unit": "-",
+        "x2ed_en_unit": "MPH"
+      }
+    ],
+    "mfd_related_slots_audited": 64,
+    "mfd_related_slots": [
+      {
+        "slot_hex": "0x169d",
+        "index_code": "Ccw",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 206,
+        "en_max_px_24": 148,
+        "prop_ratio": 0.718,
+        "x2j_text": "マルチファンクション",
+        "option_a_en": "Multifunction",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x16bc",
+        "index_code": "Cdr",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 96,
+        "en_max_px_24": 270,
+        "prop_ratio": 2.812,
+        "x2j_text": "故障診断",
+        "option_a_en": "System Diagnostic Menu",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x1fd3",
+        "index_code": "H86",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 48,
+        "en_max_px_24": 89,
+        "prop_ratio": 1.854,
+        "x2j_text": "設定",
+        "option_a_en": "Settings",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x1fd4",
+        "index_code": "H88",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 139,
+        "en_max_px_24": 223,
+        "prop_ratio": 1.604,
+        "x2j_text": "詳細ログ出力",
+        "option_a_en": "Detailed Log Output",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x1ff5",
+        "index_code": "D6w",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 172,
+        "en_max_px_24": 172,
+        "prop_ratio": 1.0,
+        "x2j_text": "ACCELERATION",
+        "option_a_en": "ACCELERATION",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x1ff6",
+        "index_code": "D6x",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 97,
+        "en_max_px_24": 97,
+        "prop_ratio": 1.0,
+        "x2j_text": "BRAKING",
+        "option_a_en": "BRAKING",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x1ff7",
+        "index_code": "D6y",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 151,
+        "en_max_px_24": 149,
+        "prop_ratio": 0.987,
+        "x2j_text": "TIME LOGGER",
+        "option_a_en": "STOP WATCH",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x1ff8",
+        "index_code": "D6z",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 107,
+        "en_max_px_24": 107,
+        "prop_ratio": 1.0,
+        "x2j_text": "STEERING",
+        "option_a_en": "STEERING",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x1ffd",
+        "index_code": "D74",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 176,
+        "en_max_px_24": 159,
+        "prop_ratio": 0.903,
+        "x2j_text": "DRIVERS NOTES",
+        "option_a_en": "Driver's Notes",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x1ffe",
+        "index_code": "D75",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 175,
+        "en_max_px_24": 175,
+        "prop_ratio": 1.0,
+        "x2j_text": "GEAR POSITION",
+        "option_a_en": "GEAR POSITION",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x1fff",
+        "index_code": "D76",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 448,
+        "en_max_px_24": 310,
+        "prop_ratio": 0.692,
+        "x2j_text": "設定したいメータパレットを選択してください",
+        "option_a_en": "Select a gauge to customise",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2000",
+        "index_code": "D77",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 173,
+        "en_max_px_24": 173,
+        "prop_ratio": 1.0,
+        "x2j_text": "FUEL ECONOMY",
+        "option_a_en": "FUEL ECONOMY",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2009",
+        "index_code": "D7g",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 418,
+        "en_max_px_24": 278,
+        "prop_ratio": 0.665,
+        "x2j_text": "表示したいメータ機能を選択してください",
+        "option_a_en": "Select a gauge to display",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x200c",
+        "index_code": "D7j",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 104,
+        "en_max_px_24": 186,
+        "prop_ratio": 1.788,
+        "x2j_text": "PRESET 1",
+        "option_a_en": "CUSTOM VIEW 1",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x200d",
+        "index_code": "D7k",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 104,
+        "en_max_px_24": 186,
+        "prop_ratio": 1.788,
+        "x2j_text": "PRESET 2",
+        "option_a_en": "CUSTOM VIEW 2",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x200e",
+        "index_code": "O5s",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 104,
+        "en_max_px_24": 186,
+        "prop_ratio": 1.788,
+        "x2j_text": "PRESET 3",
+        "option_a_en": "CUSTOM VIEW 3",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x200f",
+        "index_code": "O5t",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 104,
+        "en_max_px_24": 186,
+        "prop_ratio": 1.788,
+        "x2j_text": "PRESET 4",
+        "option_a_en": "CUSTOM VIEW 4",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2043",
+        "index_code": "D7m",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 221,
+        "en_max_px_24": 226,
+        "prop_ratio": 1.023,
+        "x2j_text": "AVG CONSUMPTION",
+        "option_a_en": "AVG. CONSUMPTION",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2044",
+        "index_code": "D7n",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 51,
+        "en_max_px_24": 10,
+        "prop_ratio": 0.196,
+        "x2j_text": "km/l",
+        "option_a_en": "-",
+        "preserve_regional_unit": true
+      },
+      {
+        "slot_hex": "0x2045",
+        "index_code": "D7o",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 10,
+        "en_max_px_24": 96,
+        "prop_ratio": 9.6,
+        "x2j_text": "-",
+        "option_a_en": "l/100km",
+        "preserve_regional_unit": true
+      },
+      {
+        "slot_hex": "0x2046",
+        "index_code": "D7p",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 47,
+        "en_max_px_24": 47,
+        "prop_ratio": 1.0,
+        "x2j_text": "min.",
+        "option_a_en": "min.",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2048",
+        "index_code": "A4l",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 102,
+        "en_max_px_24": 89,
+        "prop_ratio": 0.873,
+        "x2j_text": "USB FULL",
+        "option_a_en": "USB Full",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2049",
+        "index_code": "A4s",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 82,
+        "en_max_px_24": 79,
+        "prop_ratio": 0.963,
+        "x2j_text": "NO USB",
+        "option_a_en": "No USB",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x204a",
+        "index_code": "A4t",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 148,
+        "en_max_px_24": 139,
+        "prop_ratio": 0.939,
+        "x2j_text": "USB LOGGING",
+        "option_a_en": "USB Logging",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x204e",
+        "index_code": "D7x",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 57,
+        "en_max_px_24": 57,
+        "prop_ratio": 1.0,
+        "x2j_text": "km/h",
+        "option_a_en": "km/h",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x204f",
+        "index_code": "D7y",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 10,
+        "en_max_px_24": 48,
+        "prop_ratio": 4.8,
+        "x2j_text": "-",
+        "option_a_en": "MPH",
+        "preserve_regional_unit": true
+      },
+      {
+        "slot_hex": "0x2050",
+        "index_code": "D7z",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 333,
+        "en_max_px_24": 538,
+        "prop_ratio": 1.616,
+        "x2j_text": "ダイヤルで画面が切り替わります",
+        "option_a_en": "Please rotate the dial to change the screen view.",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2051",
+        "index_code": "D80",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 149,
+        "en_max_px_24": 177,
+        "prop_ratio": 1.188,
+        "x2j_text": "WATER TEMP",
+        "option_a_en": "COOLANT TEMP",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2052",
+        "index_code": "D81",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 158,
+        "en_max_px_24": 195,
+        "prop_ratio": 1.234,
+        "x2j_text": "ENG OIL TEMP",
+        "option_a_en": "ENGINE OIL TEMP",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2053",
+        "index_code": "D82",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 150,
+        "en_max_px_24": 187,
+        "prop_ratio": 1.247,
+        "x2j_text": "ENG OIL PRES",
+        "option_a_en": "ENGINE OIL PRES",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2054",
+        "index_code": "D83",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 150,
+        "en_max_px_24": 189,
+        "prop_ratio": 1.26,
+        "x2j_text": "TM OIL TEMP",
+        "option_a_en": "TRANS OIL TEMP",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2055",
+        "index_code": "D84",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 142,
+        "en_max_px_24": 181,
+        "prop_ratio": 1.275,
+        "x2j_text": "TM OIL PRES",
+        "option_a_en": "TRANS OIL PRES",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2058",
+        "index_code": "D87",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 109,
+        "en_max_px_24": 109,
+        "prop_ratio": 1.0,
+        "x2j_text": "TIME LOG",
+        "option_a_en": "TIME LOG",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2059",
+        "index_code": "D88",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 15,
+        "en_max_px_24": 15,
+        "prop_ratio": 1.0,
+        "x2j_text": "G",
+        "option_a_en": "G",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x205a",
+        "index_code": "D89",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 113,
+        "en_max_px_24": 172,
+        "prop_ratio": 1.522,
+        "x2j_text": "DISTANCE",
+        "option_a_en": "TRIP DISTANCE",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x205b",
+        "index_code": "D8a",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 40,
+        "en_max_px_24": 40,
+        "prop_ratio": 1.0,
+        "x2j_text": "sec.",
+        "option_a_en": "sec.",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x205e",
+        "index_code": "D8d",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 33,
+        "en_max_px_24": 33,
+        "prop_ratio": 1.0,
+        "x2j_text": "km",
+        "option_a_en": "km",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2060",
+        "index_code": "D8f",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 75,
+        "en_max_px_24": 75,
+        "prop_ratio": 1.0,
+        "x2j_text": "BOOST",
+        "option_a_en": "BOOST",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2061",
+        "index_code": "D8g",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 68,
+        "en_max_px_24": 68,
+        "prop_ratio": 1.0,
+        "x2j_text": "SPEED",
+        "option_a_en": "SPEED",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2062",
+        "index_code": "D8h",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 138,
+        "en_max_px_24": 138,
+        "prop_ratio": 1.0,
+        "x2j_text": "FUEL/RANGE",
+        "option_a_en": "FUEL/RANGE",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2064",
+        "index_code": "D8j",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 229,
+        "en_max_px_24": 121,
+        "prop_ratio": 0.528,
+        "x2j_text": "SECT CONSUMPTION",
+        "option_a_en": "FUEL ECON",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2065",
+        "index_code": "D8k",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 124,
+        "en_max_px_24": 163,
+        "prop_ratio": 1.315,
+        "x2j_text": "FR.TORQUE",
+        "option_a_en": "TORQUE SPLIT",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2068",
+        "index_code": "D8n",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 139,
+        "en_max_px_24": 99,
+        "prop_ratio": 0.712,
+        "x2j_text": "ABSOLUTE G",
+        "option_a_en": "TOTAL G",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x206a",
+        "index_code": "D8p",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 26,
+        "en_max_px_24": 26,
+        "prop_ratio": 1.0,
+        "x2j_text": "Lo",
+        "option_a_en": "Lo",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x206b",
+        "index_code": "D8q",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 23,
+        "en_max_px_24": 23,
+        "prop_ratio": 1.0,
+        "x2j_text": "Hi",
+        "option_a_en": "Hi",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x206c",
+        "index_code": "D8r",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 15,
+        "en_max_px_24": 15,
+        "prop_ratio": 1.0,
+        "x2j_text": "C",
+        "option_a_en": "C",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x206d",
+        "index_code": "D8s",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 96,
+        "en_max_px_24": 32,
+        "prop_ratio": 0.333,
+        "x2j_text": "x100kPa",
+        "option_a_en": "psi",
+        "preserve_regional_unit": true
+      },
+      {
+        "slot_hex": "0x2072",
+        "index_code": "D8x",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 13,
+        "en_max_px_24": 13,
+        "prop_ratio": 1.0,
+        "x2j_text": "E",
+        "option_a_en": "E",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2073",
+        "index_code": "D8y",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 12,
+        "en_max_px_24": 12,
+        "prop_ratio": 1.0,
+        "x2j_text": "F",
+        "option_a_en": "F",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2075",
+        "index_code": "D90",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 123,
+        "en_max_px_24": 123,
+        "prop_ratio": 1.0,
+        "x2j_text": "FUEL FLOW",
+        "option_a_en": "FUEL FLOW",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2076",
+        "index_code": "D91",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 20,
+        "en_max_px_24": 20,
+        "prop_ratio": 1.0,
+        "x2j_text": "%",
+        "option_a_en": "%",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2077",
+        "index_code": "D92",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 52,
+        "en_max_px_24": 54,
+        "prop_ratio": 1.038,
+        "x2j_text": "4WD",
+        "option_a_en": "AWD",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2078",
+        "index_code": "D93",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 51,
+        "en_max_px_24": 51,
+        "prop_ratio": 1.0,
+        "x2j_text": "RWD",
+        "option_a_en": "RWD",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x207a",
+        "index_code": "D95",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 45,
+        "en_max_px_24": 32,
+        "prop_ratio": 0.711,
+        "x2j_text": "MPa",
+        "option_a_en": "psi",
+        "preserve_regional_unit": true
+      },
+      {
+        "slot_hex": "0x207c",
+        "index_code": "D97",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 236,
+        "en_max_px_24": 195,
+        "prop_ratio": 0.826,
+        "x2j_text": "ENG MAP INDICATOR",
+        "option_a_en": "GEAR EFFICIENCY",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x207e",
+        "index_code": "D99",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 95,
+        "en_max_px_24": 95,
+        "prop_ratio": 1.0,
+        "x2j_text": "ACCEL G",
+        "option_a_en": "ACCEL G",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x207f",
+        "index_code": "D9a",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 72,
+        "en_max_px_24": 151,
+        "prop_ratio": 2.097,
+        "x2j_text": "ACCEL",
+        "option_a_en": "ACCEL PEDAL",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2080",
+        "index_code": "D9b",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 94,
+        "en_max_px_24": 120,
+        "prop_ratio": 1.277,
+        "x2j_text": "BRAKE G",
+        "option_a_en": "BRAKING G",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2171",
+        "index_code": "A4x",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 327,
+        "en_max_px_24": 311,
+        "prop_ratio": 0.951,
+        "x2j_text": "USBメモリが接続されていません",
+        "option_a_en": "USB memory not connected.",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x2179",
+        "index_code": "A4y",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 348,
+        "en_max_px_24": 216,
+        "prop_ratio": 0.621,
+        "x2j_text": "USBメモリの空き容量がありません",
+        "option_a_en": "USB memory is full.",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x217a",
+        "index_code": "At2",
+        "jp_lines": 2,
+        "en_lines": 1,
+        "jp_max_px_24": 310,
+        "en_max_px_24": 640,
+        "prop_ratio": 2.065,
+        "x2j_text": "データの転送に失敗しました。\rロギング機能を終了します",
+        "option_a_en": "The transfer of data failed.  The logging function finishes.",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x217b",
+        "index_code": "At3",
+        "jp_lines": 2,
+        "en_lines": 1,
+        "jp_max_px_24": 333,
+        "en_max_px_24": 933,
+        "prop_ratio": 2.802,
+        "x2j_text": "1回の記録の上限に達しました。\rロギング機能を終了します",
+        "option_a_en": "The maximum limit of a recording has been reached.  The logging function finishes.",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x32fe",
+        "index_code": "Mo1",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 35,
+        "en_max_px_24": 35,
+        "prop_ratio": 1.0,
+        "x2j_text": "bar",
+        "option_a_en": "bar",
+        "preserve_regional_unit": false
+      },
+      {
+        "slot_hex": "0x3ec3",
+        "index_code": "G3y",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 32,
+        "en_max_px_24": 32,
+        "prop_ratio": 1.0,
+        "x2j_text": "psi",
+        "option_a_en": "psi",
+        "preserve_regional_unit": false
+      }
+    ],
+    "top_15_proportional_overflow_candidates": [
+      {
+        "slot_hex": "0x456d",
+        "index_code": "",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 144,
+        "en_max_px_24": 2595,
+        "prop_ratio": 18.021,
+        "x2j_preview": "不在着信履歴",
+        "option_a_preview": "You can set destination to nearby point of inter"
+      },
+      {
+        "slot_hex": "0x45c7",
+        "index_code": "",
+        "jp_lines": 1,
+        "en_lines": 3,
+        "jp_max_px_24": 86,
+        "en_max_px_24": 985,
+        "prop_ratio": 11.453,
+        "x2j_preview": "ユーザ E",
+        "option_a_preview": "Please say a number from the displayed list or s"
+      },
+      {
+        "slot_hex": "0x0722",
+        "index_code": "Asd",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 29,
+        "en_max_px_24": 304,
+        "prop_ratio": 10.483,
+        "x2j_preview": "AF",
+        "option_a_preview": "AF (Alternative Frequency)"
+      },
+      {
+        "slot_hex": "0x07dd",
+        "index_code": "Axk",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 32,
+        "en_max_px_24": 310,
+        "prop_ratio": 9.688,
+        "x2j_preview": "TA",
+        "option_a_preview": "TA (Traffic Announcement)"
+      },
+      {
+        "slot_hex": "0x442f",
+        "index_code": "",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 24,
+        "en_max_px_24": 212,
+        "prop_ratio": 8.833,
+        "x2j_preview": "○",
+        "option_a_preview": "Traffic information"
+      },
+      {
+        "slot_hex": "0x443d",
+        "index_code": "",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 31,
+        "en_max_px_24": 262,
+        "prop_ratio": 8.452,
+        "x2j_preview": "CD",
+        "option_a_preview": "Voice guidance ON/OFF"
+      },
+      {
+        "slot_hex": "0x45c6",
+        "index_code": "",
+        "jp_lines": 1,
+        "en_lines": 2,
+        "jp_max_px_24": 89,
+        "en_max_px_24": 717,
+        "prop_ratio": 8.056,
+        "x2j_preview": "ユーザ D",
+        "option_a_preview": "To start dialling, please say, \"Dial\".\rTo correc"
+      },
+      {
+        "slot_hex": "0x45c5",
+        "index_code": "",
+        "jp_lines": 1,
+        "en_lines": 2,
+        "jp_max_px_24": 93,
+        "en_max_px_24": 749,
+        "prop_ratio": 8.054,
+        "x2j_preview": "練習する",
+        "option_a_preview": "Please say the last 4 digits of the phone number"
+      },
+      {
+        "slot_hex": "0x3864",
+        "index_code": "Fj2",
+        "jp_lines": 3,
+        "en_lines": 1,
+        "jp_max_px_24": 326,
+        "en_max_px_24": 2263,
+        "prop_ratio": 6.942,
+        "x2j_preview": "前回出発した場所や以前に設定\rした行き先から地点を検索し、\r目的",
+        "option_a_preview": "This option allows a destination that has been p"
+      },
+      {
+        "slot_hex": "0x3868",
+        "index_code": "Fj6",
+        "jp_lines": 6,
+        "en_lines": 1,
+        "jp_max_px_24": 342,
+        "en_max_px_24": 2323,
+        "prop_ratio": 6.792,
+        "x2j_preview": "施設などの電話番号を市外局番\rから入力して地点を検索し、目的\r地",
+        "option_a_preview": "It is possible to look up a destination by enter"
+      },
+      {
+        "slot_hex": "0x4430",
+        "index_code": "",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 24,
+        "en_max_px_24": 159,
+        "prop_ratio": 6.625,
+        "x2j_preview": "△",
+        "option_a_preview": "Trip computer"
+      },
+      {
+        "slot_hex": "0x456b",
+        "index_code": "",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 144,
+        "en_max_px_24": 922,
+        "prop_ratio": 6.403,
+        "x2j_preview": "音声操作学習",
+        "option_a_preview": "Please say a category from the displayed list. S"
+      },
+      {
+        "slot_hex": "0x1fa1",
+        "index_code": "D5c",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 48,
+        "en_max_px_24": 293,
+        "prop_ratio": 6.104,
+        "x2j_preview": "消去",
+        "option_a_preview": "Delete Driver's Notes data"
+      },
+      {
+        "slot_hex": "0x2d55",
+        "index_code": "O8d",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 24,
+        "en_max_px_24": 141,
+        "prop_ratio": 5.875,
+        "x2j_preview": "IC",
+        "option_a_preview": "Inter Change"
+      },
+      {
+        "slot_hex": "0x38ce",
+        "index_code": "Nne",
+        "jp_lines": 1,
+        "en_lines": 1,
+        "jp_max_px_24": 295,
+        "en_max_px_24": 1713,
+        "prop_ratio": 5.807,
+        "x2j_preview": "設定した目的地を消去します",
+        "option_a_preview": "Delete current route.  If you delete the route, "
+      }
+    ]
+  },
+  "option_b_hardware_diff": {
+    "os_task_tables": {
+      "x2j92044_count": 114,
+      "x2ed2001_count": 98,
+      "x2ec2001_count": 98,
+      "common_x2j_x2ed_count": 89,
+      "x2j_only_tasks": [
+        "CRM_task",
+        "CWS_RSD_ctrl",
+        "CWS_amo_task",
+        "CWS_cbs_lv1_task",
+        "CWS_cbs_lv3_task",
+        "CWS_cbs_man_task",
+        "CWS_com_bup_task",
+        "CWS_com_man_task",
+        "CWS_csq_task",
+        "CWS_ent_task",
+        "CWS_pgm_task",
+        "EMS_mgr",
+        "HDL_VICS",
+        "HDL_VICS_tcnv",
+        "IOM_beacon",
+        "IOM_ifm",
+        "ITS_ARS",
+        "ITS_ARU",
+        "ITS_dsss",
+        "ITS_isa",
+        "PRB_CMP_task",
+        "PRB_task",
+        "TEL_dlc",
+        "VXS_conv",
+        "VXS_ctrl"
+      ],
+      "x2ed_only_tasks": [
+        "HDL_TMC",
+        "HDL_TMC_Ccm",
+        "HIF_task",
+        "LPAVM_mgr",
+        "MUM_hdd",
+        "MUM_media",
+        "TMS_conv",
+        "TMS_ctrl",
+        "VGP_task"
+      ]
+    },
+    "compiled_source_modules": {
+      "x2j92044_files": 528,
+      "x2ed2001_files": 454,
+      "common_files": 402,
+      "x2j_only_audio_player": [
+        "AUDIO/PLAYER/CDDB/SRC/acl_fmtitle_cddb.c",
+        "AUDIO/PLAYER/CDDB/SRC/acl_fmtitle_jaket.c",
+        "AUDIO/PLAYER/DTV/SRC/acl_dtv_cmd.c",
+        "AUDIO/PLAYER/DTV/SRC/acl_dtv_cmn.c",
+        "AUDIO/PLAYER/DTV/SRC/acl_dtv_datainfo.c",
+        "AUDIO/PLAYER/DTV/SRC/acl_dtv_playinfo.c",
+        "AUDIO/PLAYER/DTV/SRC/acl_dtv_rsp.c",
+        "AUDIO/PLAYER/DTV/SRC/acl_dtv_unitinfo.c"
+      ],
+      "x2ed_only_audio_player": [
+        "AUDIO/PLAYER/DDU/SRC/acl_ddu_cmdseq_player.c",
+        "AUDIO/PLAYER/DDU/SRC/acl_ddu_ctrl_player.c",
+        "AUDIO/PLAYER/DDU/SRC/acl_ddu_recvcmd.c",
+        "AUDIO/PLAYER/RADIO/SRC/acl_radio_RDSplayinfo.c",
+        "AUDIO/PLAYER/RADIO/SRC/acl_radio_hdplayinfo.c"
+      ],
+      "x2j_only_traffic_and_unit": [
+        "HDL_NET/DAT/SRC/hnw_dat_dcm_mtx.c",
+        "HDL_NET/VOI/SRC/hnw_voi_dcm_mtx.c",
+        "HMI/UNIT/ETCS/SRC/mnu_etcs_common.c",
+        "TRF/SRC/trf_dat_vics_own.c",
+        "TRF/SRC/trf_map_mal.c",
+        "TRF/SRC/trf_vix_route.c"
+      ],
+      "x2ed_only_traffic_and_res": [
+        "HMI/RES/NAVI/SRC/res_navi_tmc_view.c",
+        "TRF/SRC/trf_ctl_tmc_route.c"
+      ]
+    },
+    "compiled_tuner_band_validators": {
+      "sys_cnf_switchable": false,
+      "x2j92044": {
+        "am_validator_va": "0x08808ae0",
+        "am_range_khz": [
+          522,
+          1629
+        ],
+        "am_step_khz": 9,
+        "fm_validator_va": "0x08808b06",
+        "fm_range_10khz": [
+          7600,
+          9000
+        ],
+        "fm_range_mhz": [
+          76.0,
+          90.0
+        ],
+        "default_am_presets_khz": [
+          531,
+          603,
+          999,
+          1404,
+          1602,
+          1620
+        ],
+        "default_fm_presets_10khz": [
+          7600,
+          7800,
+          8300,
+          8800,
+          9000,
+          9000
+        ]
+      },
+      "x2ed2001": {
+        "am_lw_mw_validator_vas": [
+          "0x085ab024",
+          "0x085ab050"
+        ],
+        "am_lw_mw_range_khz": [
+          153,
+          1602
+        ],
+        "fm_validator_va": "0x085ab080",
+        "fm_range_10khz": [
+          8750,
+          10800
+        ],
+        "fm_range_mhz": [
+          87.5,
+          108.0
+        ]
+      },
+      "jdm_hardware_fm_overlap_mhz": [
+        87.5,
+        90.0
+      ],
+      "jdm_hardware_fm_lost_range_mhz": [
+        76.0,
+        87.4
+      ]
+    },
+    "subsystem_presence_matrix": {
+      "IOM_ifm_task": {
+        "x2j92044": 2,
+        "x2ed2001": 0,
+        "x2ec2001": 0
+      },
+      "IOM_beacon_task": {
+        "x2j92044": 1,
+        "x2ed2001": 0,
+        "x2ec2001": 0
+      },
+      "IOM_FMT_driver": {
+        "x2j92044": 46,
+        "x2ed2001": 0,
+        "x2ec2001": 0
+      },
+      "HDL_VICS_task": {
+        "x2j92044": 6,
+        "x2ed2001": 4,
+        "x2ec2001": 4
+      },
+      "HDL_TMC_task": {
+        "x2j92044": 0,
+        "x2ed2001": 1,
+        "x2ec2001": 1
+      },
+      "acl_dtv_isdb_t": {
+        "x2j92044": 1,
+        "x2ed2001": 0,
+        "x2ec2001": 0
+      },
+      "acl_ddu_rear_display": {
+        "x2j92044": 0,
+        "x2ed2001": 1,
+        "x2ec2001": 1
+      },
+      "acl_radio_RDSplayinfo": {
+        "x2j92044": 0,
+        "x2ed2001": 1,
+        "x2ec2001": 1
+      },
+      "acl_radio_hdplayinfo": {
+        "x2j92044": 0,
+        "x2ed2001": 1,
+        "x2ec2001": 1
+      },
+      "LPAVM_mgr_task": {
+        "x2j92044": 0,
+        "x2ed2001": 1,
+        "x2ec2001": 1
+      },
+      "SYS_INF_NAVT_SCAMERA": {
+        "x2j92044": 2,
+        "x2ed2001": 0,
+        "x2ec2001": 0
+      },
+      "mnu_etcs_common": {
+        "x2j92044": 1,
+        "x2ed2001": 0,
+        "x2ec2001": 0
+      },
+      "CWS_com_man_task": {
+        "x2j92044": 1,
+        "x2ed2001": 0,
+        "x2ec2001": 0
+      },
+      "EMS_mgr_task": {
+        "x2j92044": 1,
+        "x2ed2001": 0,
+        "x2ec2001": 0
+      },
+      "HDLMFD_Task": {
+        "x2j92044": 1,
+        "x2ed2001": 1,
+        "x2ec2001": 1
+      },
+      "PMGR_AUDIO": {
+        "x2j92044": 44,
+        "x2ed2001": 44,
+        "x2ec2001": 44
+      },
+      "PMGR_CAMERA_DEV": {
+        "x2j92044": 1,
+        "x2ed2001": 1,
+        "x2ec2001": 1
+      }
+    },
+    "option_b_risk_verdict": "Option B (rebased European X2ED2001 on JDM V36 08IT hardware) preserves core PMGR_AUDIO/PMGR_CAMERA_DEV/MGR_BT/HDLMFD/SYS_CNF compatibility, but hardcodes EU FM 87.5-108.0 MHz and MW/LW 153-1602 kHz (only 2.5 MHz overlap with JDM 76-90 MHz tuner front-end) and compiles out JDM DTV, VICS/FM-Mux/Beacon, ETC, CarWings/DCM, JDM Side Camera, and HEV EMS_mgr. Option A on native X2J92044 retains 100% JDM hardware support."
+  },
+  "bot_dual_bank_flash": {
+    "flash_region_table_0x0962d724": [
+      {
+        "id": 0,
+        "table_va": "0x0962d724",
+        "flash_offset": "0x00000000",
+        "nor_flash_p2_va": "0xa0000000",
+        "size_bytes": 65536,
+        "size_hex": "0x00010000",
+        "file_offset": "0x00000000"
+      },
+      {
+        "id": 1,
+        "table_va": "0x0962d734",
+        "flash_offset": "0x00010000",
+        "nor_flash_p2_va": "0xa0010000",
+        "size_bytes": 1507328,
+        "size_hex": "0x00170000",
+        "file_offset": "0x00010000"
+      },
+      {
+        "id": 2,
+        "table_va": "0x0962d744",
+        "flash_offset": "0x00180000",
+        "nor_flash_p2_va": "0xa0180000",
+        "size_bytes": 1048576,
+        "size_hex": "0x00100000",
+        "file_offset": "0x00180000"
+      },
+      {
+        "id": 3,
+        "table_va": "0x0962d754",
+        "flash_offset": "0x00180000",
+        "nor_flash_p2_va": "0xa0180000",
+        "size_bytes": 1507328,
+        "size_hex": "0x00170000",
+        "file_offset": "0x00280000"
+      }
+    ],
+    "reset_stub_bank_selector": {
+      "cold_entry_offset": "0x000000",
+      "warm_reboot_entry_offset": "0x000030",
+      "cmpl_check_va": "0xa0181000",
+      "cmpl_magic": "0x434d504c ('CMPL')",
+      "bank1_target_va": "0xa0180000",
+      "bank0_target_va": "0xa0010000",
+      "shared_64kb_stub_sha256_all_6_bots": "60d62866819608987feb58dd7b404ae7d3b2bdbb351c5b054f2ce6c5c5319d72",
+      "overwritten_by_pld_bot_prog": false,
+      "verified_readonly_by_0x082def64": true
+    },
+    "three_phase_failsafe_flash_sequence": [
+      {
+        "phase": 1,
+        "states": [
+          2,
+          3
+        ],
+        "region_id": 3,
+        "action": "Erase 0xa0180000..0xa02effff, write BOT[0x280000..EOF] (Bank 1), commit 'CMPL' at 0xa0181000 so power loss boots Bank 1."
+      },
+      {
+        "phase": 2,
+        "states": [
+          4,
+          5
+        ],
+        "region_id": 1,
+        "action": "Erase 0xa0010000..0xa017ffff, write BOT[0x010000..0x180000] (Bank 0), commit 'CMPL' at 0xa0011000."
+      },
+      {
+        "phase": 3,
+        "states": [
+          6,
+          7
+        ],
+        "region_id": 2,
+        "action": "Erase 0xa0180000..0xa027ffff (clearing Bank 1 'CMPL' at 0xa0181000 to switch boot back to Bank 0), write BOT[0x180000..0x280000] (OPNG/Boot-UI), commit 'CMPL' at 0xa0180000."
+      },
+      {
+        "phase": 4,
+        "states": [
+          8
+        ],
+        "region_id": null,
+        "action": "Verify regions 0, 1, and 2 in NOR Flash (0x082def64) and delete staged /<candidate>/BOT directory (0x082df978)."
+      }
+    ],
+    "splash_loader_cmpl_safety_guard": {
+      "function_va": "0x082e7050",
+      "rule": "Refuses to flash SPLASH (returns error state 7, code 2) if *(u32*)0xa0181000 == 'CMPL' (interrupted BOT update)."
+    },
+    "verified_european_bot_images": [
+      {
+        "id": "x1e-bot-x1eh0001",
+        "size_bytes": 4127476,
+        "sha256": "978f445cd5e3109484e58ebab682c410454be8c79d9e80206d45fd4be5c76116",
+        "version_tag": "X1EH0001",
+        "checksum_3region_valid": true,
+        "bank1_size_bytes": 1506036,
+        "bank0_vs_bank1_identical_u32": 349151,
+        "bank0_vs_bank1_exact_plus_0x170000_reloc_u32": 27353,
+        "bank0_vs_bank1_non_reloc_diff_offsets": [
+          "+0x001010",
+          "+0x0010d4",
+          "+0x0018f4",
+          "+0x12ae9c",
+          "+0x16faf0"
+        ],
+        "mid_opng_png_count": 39
+      },
+      {
+        "id": "x2e-bot-x2ed0001",
+        "size_bytes": 4127476,
+        "sha256": "3bf5e714e99d9abfd8d5a777ef7a726b4102e0a382e388a7cb3b487136e1bc1b",
+        "version_tag": "X2ED0001",
+        "checksum_3region_valid": true,
+        "bank1_size_bytes": 1506036,
+        "bank0_vs_bank1_identical_u32": 349150,
+        "bank0_vs_bank1_exact_plus_0x170000_reloc_u32": 27353,
+        "bank0_vs_bank1_non_reloc_diff_offsets": [
+          "+0x001010",
+          "+0x0010d4",
+          "+0x0018f4",
+          "+0x12ae98",
+          "+0x12ae9c",
+          "+0x16faf0"
+        ],
+        "mid_opng_png_count": 39
+      },
+      {
+        "id": "x3e-bot-x3e80002",
+        "size_bytes": 4127476,
+        "sha256": "151b3713cc40fbca010e9e6c03c1b539f1e0bf6e95dfccb0ca0fca36a8cc4fdb",
+        "version_tag": "X3E80002",
+        "checksum_3region_valid": true,
+        "bank1_size_bytes": 1506036,
+        "bank0_vs_bank1_identical_u32": 349150,
+        "bank0_vs_bank1_exact_plus_0x170000_reloc_u32": 27353,
+        "bank0_vs_bank1_non_reloc_diff_offsets": [
+          "+0x001010",
+          "+0x0010d4",
+          "+0x0018f4",
+          "+0x12ae98",
+          "+0x12ae9c",
+          "+0x16faf0"
+        ],
+        "mid_opng_png_count": 39
+      },
+      {
+        "id": "x1e-bot-x1eg0001",
+        "size_bytes": 4127188,
+        "sha256": "e6df0d772b4939ba8c6f957caf0b3a1f3acbdc038ae16b4a6142840d4d071883",
+        "version_tag": "X1EG0001",
+        "checksum_3region_valid": true,
+        "bank1_size_bytes": 1505748,
+        "bank0_vs_bank1_identical_u32": 349082,
+        "bank0_vs_bank1_exact_plus_0x170000_reloc_u32": 27350,
+        "bank0_vs_bank1_non_reloc_diff_offsets": [
+          "+0x001010",
+          "+0x0010d4",
+          "+0x0018f4",
+          "+0x12ad9c",
+          "+0x16f9d0"
+        ],
+        "mid_opng_png_count": 39
+      },
+      {
+        "id": "x2e-bot-x2ec0001",
+        "size_bytes": 4127188,
+        "sha256": "d63964f9c1a4b52664c43c812260530cc1b5df3d2b71b07a0f15b2fa35e2aa9f",
+        "version_tag": "X2EC0001",
+        "checksum_3region_valid": true,
+        "bank1_size_bytes": 1505748,
+        "bank0_vs_bank1_identical_u32": 349082,
+        "bank0_vs_bank1_exact_plus_0x170000_reloc_u32": 27350,
+        "bank0_vs_bank1_non_reloc_diff_offsets": [
+          "+0x001010",
+          "+0x0010d4",
+          "+0x0018f4",
+          "+0x12ad9c",
+          "+0x16f9d0"
+        ],
+        "mid_opng_png_count": 39
+      },
+      {
+        "id": "x3e-bot-x3e50002",
+        "size_bytes": 4127188,
+        "sha256": "7f680e98463d9b10fc7d68c7dc1472d3146fdf50cc58906e57ee4925055d6aa9",
+        "version_tag": "X3E50002",
+        "checksum_3region_valid": true,
+        "bank1_size_bytes": 1505748,
+        "bank0_vs_bank1_identical_u32": 349081,
+        "bank0_vs_bank1_exact_plus_0x170000_reloc_u32": 27350,
+        "bank0_vs_bank1_non_reloc_diff_offsets": [
+          "+0x001010",
+          "+0x0010d0",
+          "+0x0010d4",
+          "+0x0018f4",
+          "+0x12ad9c",
+          "+0x16f9d0"
+        ],
+        "mid_opng_png_count": 39
+      }
+    ]
+  },
+  "loading_dat_and_ecu": {
+    "loading_dat_lifecycle": {
+      "path": "/LOADING.DAT",
+      "path_selector": "0x59",
+      "record_size_bytes": 92,
+      "status_enum": {
+        "0": "INIT",
+        "1": "LOAD",
+        "2": "OK",
+        "3": "ERROR",
+        "4": "SKIP"
+      },
+      "all_six_consumers": [
+        {
+          "va": "0x082db2e0",
+          "role": "create",
+          "sole_caller": "0x082de8d0 (PLD_Mgr start, mode 0)"
+        },
+        {
+          "va": "0x082db350",
+          "role": "write_old_new_cu",
+          "sole_caller": "0x082ddf5c (LOAD_MODE)"
+        },
+        {
+          "va": "0x082db470",
+          "role": "write_component_status",
+          "callers": [
+            "0x082de528",
+            "0x082de60c",
+            "0x082de302"
+          ]
+        },
+        {
+          "va": "0x082db634",
+          "role": "console_dump_20_fields",
+          "sole_caller": "console diagnostic"
+        },
+        {
+          "va": "0x082c8cb4",
+          "role": "post_restart_startup_probe",
+          "message_sent": "0x00a5 -> SYS_Load 0x082d2534"
+        },
+        {
+          "va": "0x082db310",
+          "role": "unlink_cleanup",
+          "sole_caller": "0x082de458 (PLD_Mgr terminal completion)"
+        }
+      ],
+      "post_restart_probe_matrix": [
+        {
+          "has_loading_dat": true,
+          "has_dvd_mec": false,
+          "status_0x00a5": 1,
+          "sys_load_action": "Enter recovery/SAFE route (state 0x10, mode 0)"
+        },
+        {
+          "has_loading_dat": true,
+          "has_dvd_mec": true,
+          "status_0x00a5": 2,
+          "sys_load_action": "Resume ECU/ECU_AFTER (mode 4, path 0x1c DVD_MEC)"
+        },
+        {
+          "has_loading_dat": false,
+          "has_bot_bin_or_ecu_up": true,
+          "status_0x00a5": 3,
+          "sys_load_action": "Resume BOT/SPLASH/ECU (mode 3, path 0x0b)"
+        },
+        {
+          "has_loading_dat": false,
+          "has_bot_bin_or_ecu_up": false,
+          "status_0x00a5": 0,
+          "sys_load_action": "Normal startup"
+        }
+      ],
+      "cleanup_rule_0x082de458": "Deletes /LOADING.DAT via 0x082db310 only when result == 0 (OK) or (result == 8 and mode != 5), and mode != 4. Any non-skippable error intentionally preserves /LOADING.DAT so the next boot enters recovery."
+    },
+    "pld_ecu_and_after_resolution": {
+      "has_special_proprietary_ecu_binary_container": false,
+      "component_9_ecu_prog": {
+        "dispatcher_va": "0x082da438",
+        "state_handlers": [
+          "0x082e26b4",
+          "0x082e2794",
+          "0x082e281c",
+          "0x082e2854"
+        ],
+        "behavior": "Probes source medium (0x082e2600; missing medium -> fatal result 1) and recursively copies /<family>/ECU_UP (selector 0x11) to HDD (0x082e2794 -> 0x082e1c3c). Individual peripheral binaries inside ECU_UP use the already-verified common segment format (components 10..17, DVD_MEC) or two-record BTFW format."
+      },
+      "component_18_ecu_after": {
+        "dispatcher_va": "0x082da6f8",
+        "state_handlers": [
+          "0x082e6324",
+          "0x082e639c",
+          "0x082e6408",
+          "0x082e6468"
+        ],
+        "behavior": "Waits for background DVD_MEC/BTFW loading completion (0x082e6324, 0x082e639c msg 0x6e) and deletes staged /<candidate>/ECU_UP tree (0x082e6408)."
+      },
+      "component_20_after_proc": {
+        "dispatcher_va": "0x082dae54",
+        "state_handlers": [
+          "0x082e0be4",
+          "0x082e0c64",
+          "0x00000000",
+          "0x082e0c70"
+        ],
+        "behavior": "Reads old_cu (selector 0x51) and deletes the superseded family directory tree under /dev1 (0x082e0be4)."
+      }
+    }
+  },
+  "verified_x2j_regions": [
+    {
+      "name": "font_select_table",
+      "va": "0x080cbbd4",
+      "file_offset": "0x000c9bd4",
+      "size_bytes": 220,
+      "sha256": "40a519383096310019dfa57dde068906b8bca5d3ff3fafaa2a1da23d463ad9d8"
+    },
+    {
+      "name": "font_get_outline_font",
+      "va": "0x080cc228",
+      "file_offset": "0x000ca228",
+      "size_bytes": 876,
+      "sha256": "242b9fea59d6f4ec61187b31d843b6cd4050c81d1dabe3e3056b2698070aebd5"
+    },
+    {
+      "name": "font_get_image_info",
+      "va": "0x080cc9f8",
+      "file_offset": "0x000ca9f8",
+      "size_bytes": 126,
+      "sha256": "1cd4e927629b6cba75ec0b3e32b68c0e60a600e3cfd08474b5f97b81797f35cd"
+    },
+    {
+      "name": "font_get_outline_info",
+      "va": "0x080cca98",
+      "file_offset": "0x000caa98",
+      "size_bytes": 630,
+      "sha256": "3d8799988b9850ce07c445bcb17351dedb0ff3d971ba94de97f2ce1cef27860c"
+    },
+    {
+      "name": "font_code_convert",
+      "va": "0x080ccd58",
+      "file_offset": "0x000cad58",
+      "size_bytes": 430,
+      "sha256": "50e39446a38b286cc0038dc83287b52400f2d13c0a739332862f52cb4c502745"
+    },
+    {
+      "name": "dcw_create",
+      "va": "0x081ee36c",
+      "file_offset": "0x001ec36c",
+      "size_bytes": 584,
+      "sha256": "0cc391da11d0735a1c3984326f390f16f0ad989783d2ba6a1f0f229968a0a9b4"
+    },
+    {
+      "name": "dcw_get_char_width",
+      "va": "0x081ee970",
+      "file_offset": "0x001ec970",
+      "size_bytes": 246,
+      "sha256": "ad6da85cc967eca3043dc57b2bb79c42bc0ac35e2e6f421fccfd430440afb1d4"
+    },
+    {
+      "name": "dcw_read_le_uint",
+      "va": "0x081ef708",
+      "file_offset": "0x001ed708",
+      "size_bytes": 50,
+      "sha256": "75982ae2e115cbe99ed2255977e309352a715ae010c861324971dadb6e5cf338"
+    },
+    {
+      "name": "dcw_get_glyph_metrics",
+      "va": "0x081efb78",
+      "file_offset": "0x001edb78",
+      "size_bytes": 578,
+      "sha256": "63b5dc94663828b9517d6975fa0a219a8ba3c71f9b0fc4b60a6ab23da733218c"
+    },
+    {
+      "name": "hmi_find_word_boundary",
+      "va": "0x08adcb00",
+      "file_offset": "0x00adab00",
+      "size_bytes": 98,
+      "sha256": "c36d66b5098706b78e7b6dd1435108605f48c583525ff69cd2ad9f1c1c554d67"
+    },
+    {
+      "name": "hmi_is_word_wrap_codec",
+      "va": "0x08adce70",
+      "file_offset": "0x00adae70",
+      "size_bytes": 18,
+      "sha256": "fd3ecdd14414acf29419f20fbc7414bab4081fe1d6041d92a0e3a30fc37b86f5"
+    },
+    {
+      "name": "hmi_wrap_text_core",
+      "va": "0x08ade16c",
+      "file_offset": "0x00adc16c",
+      "size_bytes": 3364,
+      "sha256": "9938cd44208063562ba5acdde281fb99f99a8327302da844da69b17d21093f4e"
+    },
+    {
+      "name": "hmi_wrap_text_entry",
+      "va": "0x08ae0600",
+      "file_offset": "0x00ade600",
+      "size_bytes": 440,
+      "sha256": "9f8c74e8a3e0cc0b838567242acedac4225e797b888aa30bb51087a9a8fe9772"
+    },
+    {
+      "name": "hmi_layout_multiline",
+      "va": "0x08ae0994",
+      "file_offset": "0x00ade994",
+      "size_bytes": 2338,
+      "sha256": "a44fc44725dd9073dcc200d09fa7c0ef9fe4872c962a99d8fa343491ae4b5965"
+    },
+    {
+      "name": "hmi_measure_wrapped_text",
+      "va": "0x08adf5dc",
+      "file_offset": "0x00add5dc",
+      "size_bytes": 412,
+      "sha256": "86090ba291ef0b91f9d203127771bf7fc9f524639d4af043ff86deafe36a9c5e"
+    },
+    {
+      "name": "master_font_table",
+      "va": "0x0939b9dc",
+      "file_offset": "0x013999dc",
+      "size_bytes": 1340,
+      "sha256": "2b0287f3b18b5bc5a5075f65f2efd2161a93cc908682ea5dbddc94ace61a0650"
+    },
+    {
+      "name": "acl_radio_freq_call_am",
+      "va": "0x08803fa8",
+      "file_offset": "0x00801fa8",
+      "size_bytes": 218,
+      "sha256": "48d1fbdc5d0fb671a8bee08e1fee143bbafe8e3822ce4006dd55aa0d38311ab6"
+    },
+    {
+      "name": "acl_radio_is_valid_am_freq",
+      "va": "0x08808ae0",
+      "file_offset": "0x00806ae0",
+      "size_bytes": 34,
+      "sha256": "ad10ccc87188016cabb5244d426be76de319c9659ff81106af4a2ea0793fcdd0"
+    },
+    {
+      "name": "acl_radio_is_valid_fm_freq",
+      "va": "0x08808b06",
+      "file_offset": "0x00806b06",
+      "size_bytes": 34,
+      "sha256": "ad10ccc87188016cabb5244d426be76de319c9659ff81106af4a2ea0793fcdd0"
+    },
+    {
+      "name": "acl_radio_band_console_help",
+      "va": "0x0880a4c0",
+      "file_offset": "0x008084c0",
+      "size_bytes": 1120,
+      "sha256": "dbb5153221e32d37ba7bd47dbcdcd6715f25049bb7d31211db21e6a2e3b27c8b"
+    },
+    {
+      "name": "acl_radio_preset_console_cmd",
+      "va": "0x0880a9fc",
+      "file_offset": "0x008089fc",
+      "size_bytes": 564,
+      "sha256": "372b846cad843f8c5da4e158eb0f4050e794bec727631b770c1d851d0c27edcc"
+    },
+    {
+      "name": "acl_radio_default_presets_fn",
+      "va": "0x0880b2c8",
+      "file_offset": "0x008092c8",
+      "size_bytes": 508,
+      "sha256": "630618febf3ed3fb7d22a3d7421621c78a35a9f3d09ce3aa530bd24187f69dfc"
+    },
+    {
+      "name": "pld_boot_prog_dispatch",
+      "va": "0x082da2d8",
+      "file_offset": "0x002d82d8",
+      "size_bytes": 96,
+      "sha256": "95aa9cdbf1334e2d72df45b4862cf539a30da51ad85251fd1a4bb6d92d13eb76"
+    },
+    {
+      "name": "pld_boot_state_table",
+      "va": "0x0962b024",
+      "file_offset": "0x01629024",
+      "size_bytes": 144,
+      "sha256": "452c3da998d94901b922c844d428c3dae549d15453b6abf600b4ad2db4950d8d"
+    },
+    {
+      "name": "pld_boot_flash_region_table",
+      "va": "0x0962d724",
+      "file_offset": "0x0162b724",
+      "size_bytes": 64,
+      "sha256": "306f3d8de76305f2fa409479c68681dc0050c35428947452208dd75137f377db"
+    },
+    {
+      "name": "pld_boot_stage_and_check",
+      "va": "0x082ded2c",
+      "file_offset": "0x002dcd2c",
+      "size_bytes": 308,
+      "sha256": "cce1708b1d0d4015a37b1fe948b2617e8e181e29737bae8c0ddaeb541b356ac2"
+    },
+    {
+      "name": "pld_boot_flash_verify",
+      "va": "0x082def64",
+      "file_offset": "0x002dcf64",
+      "size_bytes": 368,
+      "sha256": "55c61b6f79741737b55e2077f7b73d227eb07b6d80ac1d50f9288b577eba5115"
+    },
+    {
+      "name": "pld_boot_prepare_flash",
+      "va": "0x082df0ec",
+      "file_offset": "0x002dd0ec",
+      "size_bytes": 98,
+      "sha256": "97db9cc74ba0d0370b1ed62c877908f6c9fef4d7c7c77b93fba42fccd17a0cb0"
+    },
+    {
+      "name": "pld_boot_checksum_3region",
+      "va": "0x082df2b8",
+      "file_offset": "0x002dd2b8",
+      "size_bytes": 270,
+      "sha256": "f25e081eb7b19c666b1c5aea648ea6bc4950955eb4c272b3dd207a882e88f0b6"
+    },
+    {
+      "name": "pld_boot_flash_erase",
+      "va": "0x082df3d8",
+      "file_offset": "0x002dd3d8",
+      "size_bytes": 288,
+      "sha256": "6f46859c1ac7e9c2c561d58e80be1f2c270ef7ce0e40de0c759ed98d7d3a9a16"
+    },
+    {
+      "name": "pld_boot_flash_write",
+      "va": "0x082df658",
+      "file_offset": "0x002dd658",
+      "size_bytes": 410,
+      "sha256": "b8645f4014309859dada90745b558c060138a81f94b98bc2cdbd8a60fcbc3e99"
+    },
+    {
+      "name": "pld_boot_get_region_addr",
+      "va": "0x082df838",
+      "file_offset": "0x002dd838",
+      "size_bytes": 114,
+      "sha256": "f9f5450ced2589d6e8858cecd734469904919393bcb27d6dccad07079e89b63a"
+    },
+    {
+      "name": "pld_boot_verify_and_clean",
+      "va": "0x082df8f4",
+      "file_offset": "0x002dd8f4",
+      "size_bytes": 102,
+      "sha256": "a8d71a552517ce3b3f77d64030e7eccad3da25c89a4b848299ac30709052772b"
+    },
+    {
+      "name": "pld_boot_delete_staging",
+      "va": "0x082df978",
+      "file_offset": "0x002dd978",
+      "size_bytes": 40,
+      "sha256": "33ff0ed2082fee934e0eee517ce187cb7dc4df1ee641d39468e72ef32caac255"
+    },
+    {
+      "name": "pld_splash_flash_loader",
+      "va": "0x082e7050",
+      "file_offset": "0x002e5050",
+      "size_bytes": 378,
+      "sha256": "2865cf96bd2032615b7787bae34605dcc037bf81d86fb30b1b11c233d004f340"
+    },
+    {
+      "name": "loading_dat_startup_probe",
+      "va": "0x082c8cb4",
+      "file_offset": "0x002c6cb4",
+      "size_bytes": 132,
+      "sha256": "be4919027a4ebdd0a43226cd44b6725c3bc6df749e29056dd5a9757de49496b7"
+    },
+    {
+      "name": "sys_load_recovery_dispatch",
+      "va": "0x082d2534",
+      "file_offset": "0x002d0534",
+      "size_bytes": 178,
+      "sha256": "b6c53f92b22159e7ae2db6e4cb161770ce4eff4169536060cbf719937cc544fc"
+    },
+    {
+      "name": "loading_dat_create",
+      "va": "0x082db2e0",
+      "file_offset": "0x002d92e0",
+      "size_bytes": 36,
+      "sha256": "8cee7142b0570e4bd5cb468a74fb10f0fedb24a4ed5e35d0af40917347e52079"
+    },
+    {
+      "name": "loading_dat_delete",
+      "va": "0x082db310",
+      "file_offset": "0x002d9310",
+      "size_bytes": 52,
+      "sha256": "e69744fe26cd04153704c9d194e76d27e0ebbd30c83f10de6ede0615c65aa4f2"
+    },
+    {
+      "name": "loading_dat_write_cu",
+      "va": "0x082db350",
+      "file_offset": "0x002d9350",
+      "size_bytes": 236,
+      "sha256": "4239a38dc4ad56f6846a3a81d969d4cdfd959c305ba452fdc3e6abcfa0d1d21f"
+    },
+    {
+      "name": "loading_dat_write_status",
+      "va": "0x082db470",
+      "file_offset": "0x002d9470",
+      "size_bytes": 380,
+      "sha256": "4f9e13102b54faf32ad9692f31ce03c2839404c6c5e19633cf979fbe6dc257b0"
+    },
+    {
+      "name": "loading_dat_console_dump",
+      "va": "0x082db634",
+      "file_offset": "0x002d9634",
+      "size_bytes": 364,
+      "sha256": "7edebf02baa10cd94a01737f6ca44bb9a495043e2cfdb6ddff182cf67be51fcc"
+    },
+    {
+      "name": "pld_mgr_component_done",
+      "va": "0x082de302",
+      "file_offset": "0x002dc302",
+      "size_bytes": 146,
+      "sha256": "2b96abc7899ab6e3da04cae817881356255fda25c60935c44412edccd0d067cb"
+    },
+    {
+      "name": "pld_mgr_session_done",
+      "va": "0x082de458",
+      "file_offset": "0x002dc458",
+      "size_bytes": 156,
+      "sha256": "0ee996e2c2b7bfd96d0bda87ffc9a56f45dcc74025f8a65d0bbe02bf8b720d53"
+    },
+    {
+      "name": "pld_mgr_session_start",
+      "va": "0x082de8d0",
+      "file_offset": "0x002dc8d0",
+      "size_bytes": 286,
+      "sha256": "7ca0f7601cbba1d3fed61298587ad59b48f44a7aa1d72697ef5592d145f4dc26"
+    },
+    {
+      "name": "pld_ecu_prog_dispatch",
+      "va": "0x082da438",
+      "file_offset": "0x002d8438",
+      "size_bytes": 96,
+      "sha256": "bb820ad7b289eb38134a8b12999ca96e750fc2042c2f169b421b7a6e3d1a46ef"
+    },
+    {
+      "name": "pld_ecu_state_table",
+      "va": "0x0962b15c",
+      "file_offset": "0x0162915c",
+      "size_bytes": 48,
+      "sha256": "6592b4859e8885ff505ceee85bb9136f84acac72b1686aaf90b63834508459fb"
+    },
+    {
+      "name": "pld_ecu_probe_source",
+      "va": "0x082e2600",
+      "file_offset": "0x002e0600",
+      "size_bytes": 78,
+      "sha256": "948f677a3fe59cee467b182972c92c02d66fdbc1df31783c2e194c3fc34070da"
+    },
+    {
+      "name": "pld_ecu_stage_check",
+      "va": "0x082e26b4",
+      "file_offset": "0x002e06b4",
+      "size_bytes": 178,
+      "sha256": "a132864f68807f7c0f35390efbf4fb7b3c59418d2ed66a9604fce719f44c8652"
+    },
+    {
+      "name": "pld_ecu_copy_tree",
+      "va": "0x082e2794",
+      "file_offset": "0x002e0794",
+      "size_bytes": 110,
+      "sha256": "5c225a5e2f9a3376817ee8304436ec104d3a0e7e2960fce536d4758183913c2e"
+    },
+    {
+      "name": "pld_ecu_af_dispatch",
+      "va": "0x082da6f8",
+      "file_offset": "0x002d86f8",
+      "size_bytes": 96,
+      "sha256": "81ba480e6ff243243c9e0db7bf5bffe135c221b7905bde7e5d38e894444cc2d8"
+    },
+    {
+      "name": "pld_ecu_af_wait_bg",
+      "va": "0x082e6324",
+      "file_offset": "0x002e4324",
+      "size_bytes": 94,
+      "sha256": "67d3416e4dec8e5cdac061cc879b578954728e8c05798c2c07a106976a1dd3b7"
+    },
+    {
+      "name": "pld_ecu_af_bg_done_msg",
+      "va": "0x082e639c",
+      "file_offset": "0x002e439c",
+      "size_bytes": 92,
+      "sha256": "4d3c628200a273b52d713a83a3222e6a4451ab4dd666c6544959c61a4104b063"
+    },
+    {
+      "name": "pld_ecu_af_delete_ecu_up",
+      "va": "0x082e6408",
+      "file_offset": "0x002e4408",
+      "size_bytes": 76,
+      "sha256": "150d585677f661feaac738b12d886d9de27d747f56642468f8ecf483e7534e7c"
+    },
+    {
+      "name": "pld_after_proc_dispatch",
+      "va": "0x082dae54",
+      "file_offset": "0x002d8e54",
+      "size_bytes": 96,
+      "sha256": "f4df0699f44d8a1bb862fe5cc06eb728b8f46cc9607aeac3b06a5cb53333e418"
+    },
+    {
+      "name": "pld_after_proc_delete_old_cu",
+      "va": "0x082e0be4",
+      "file_offset": "0x002debe4",
+      "size_bytes": 98,
+      "sha256": "f03dd34bec7ec18ca0eae5dbb702a3758b8a97bd88d078a0d6914de840336474"
+    }
+  ]
+}

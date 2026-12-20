@@ -1,0 +1,127 @@
+SHELL := /bin/sh
+.DEFAULT_GOAL := help
+
+UV ?= uv
+PYTHON ?= $(UV) run python
+PYTEST ?= $(UV) run pytest
+PYTEST_JOBS ?= 4
+DOCKER_CONTEXT ?= $(if $(filter Darwin,$(shell uname -s)),desktop-linux,default)
+APP ?=
+CONFIG ?=
+OUTPUT ?= work/out
+BLOBS ?=
+IMAGE ?= work/out/APP0001
+PORT ?=
+
+.PHONY: help setup check test test-fast test-full test-changed verify
+.PHONY: graph-up graph-down graph-preflight graph-sync
+.PHONY: assemble build config-build package-blobs install flash panel screenshot
+
+help:
+	@printf '%s\n' \
+		'Usage: make <target> [VARIABLE=value]' \
+		'' \
+		'Targets:' \
+		'  help                Show this help.' \
+		'  setup               Sync the locked uv Python environment.' \
+		'  install             One-command USB CDC install (backup -> patch -> delta flash).' \
+		'  assemble            Assemble SH-4 modules via Ghidra (developers).' \
+		'  build               Build patched APP0001 and USB update tree.' \
+		'  config-build        Compile a TOML MFD config into binary MFDC.' \
+		'  package-blobs       Package prebuilt SH-4 blobs ZIP for Ghidra-free installs.' \
+		'  flash               Flash a built APP0001 over USB CDC serial.' \
+		'  panel               Launch the desktop 08IT bench control panel.' \
+		'  screenshot          Capture an 800x480 PNG screenshot over USB CDC serial.' \
+		'  check               Run parallel offline source, syntax, and single-source checks.' \
+		'  test-fast           Run fast pytest tests (excluding slow and graph markers).' \
+		'  test                Alias for test-fast.' \
+		'  test-full           Run the complete offline pytest suite with xdist.' \
+		'  test-changed        Run fast tests selected by tools/test-map.toml for changed paths.' \
+		'  verify              Run check and test-full in sequence.' \
+		'  graph-up            Start the project-scoped Memgraph MAGE and Lab stack.' \
+		'  graph-down          Stop the project-scoped Memgraph MAGE and Lab stack.' \
+		'  graph-preflight     Run Memgraph dry-run preflight for every locked program.' \
+		'  graph-sync          Replace and audit live Memgraph projections for every locked program.' \
+		'' \
+		'Variables:' \
+		'  UV, PYTHON, PYTEST  Python entry points (default: uv, uv run python, uv run pytest).' \
+		'  PYTEST_JOBS         Worker count for make test-full (default: 4).' \
+		'  APP                 Path to stock APP.BIN (optional for make install).' \
+		'  CONFIG              Path to TOML MFD config (default: configs/custom-mfd.toml).' \
+		'  BLOBS               Path to prebuilt SH-4 blobs ZIP or directory (skips Ghidra).' \
+		'  OUTPUT              Output directory or file path (default: work/out).' \
+		'  IMAGE               Target APP0001 image for make flash (default: work/out/APP0001).' \
+		'  PORT                Serial device path (default: auto-detect VID:PID 04A4:0083).' \
+		'  DOCKER_CONTEXT      Docker context for Memgraph Compose (default: desktop-linux).' \
+		'  GHIDRA_HOME, GHIDRA_JAVA_HOME  Ghidra and JDK >= 21 roots; unset paths use Homebrew.'
+
+setup:
+	$(UV) sync --frozen
+
+check:
+	$(PYTHON) tools/run_checks.py --python "$(PYTHON)"
+
+test-fast:
+	$(PYTEST) -q -m "not slow and not graph"
+
+test: test-fast
+
+test-full:
+	$(PYTEST) -q -n $(PYTEST_JOBS) --dist loadgroup -m "not graph"
+
+test-changed:
+	$(PYTHON) tools/changed_tests.py --pytest "$(PYTEST)" --make "$(MAKE)"
+
+verify:
+	+$(MAKE) check
+	+$(MAKE) test-full
+
+graph-up:
+	docker --context "$(DOCKER_CONTEXT)" compose -f tools/memgraph/docker-compose.yml up -d
+
+graph-down:
+	docker --context "$(DOCKER_CONTEXT)" compose -f tools/memgraph/docker-compose.yml down
+
+graph-preflight:
+	@for id in $$($(PYTHON) -c 'from tools.run_checks import locked_program_ids; print(" ".join(locked_program_ids()))'); do \
+		$(PYTHON) tools/memgraph/ingest.py "$$id" --dry-run || exit 1; \
+	done
+
+graph-sync:
+	@for id in $$($(PYTHON) -c 'from tools.run_checks import locked_program_ids; print(" ".join(locked_program_ids()))'); do \
+		$(PYTHON) tools/memgraph/ingest.py "$$id" || exit 1; \
+	done
+
+assemble:
+	$(PYTHON) tools/build_firmware.py --assemble $(if $(strip $(APP)),--app "$(APP)",)
+
+build:
+	@test -n "$(strip $(APP))" || { printf '%s\n' 'APP=path/to/APP.BIN is required' >&2; exit 2; }
+	$(PYTHON) tools/build_firmware.py --build --app "$(APP)" --output "$(OUTPUT)" \
+		$(if $(strip $(CONFIG)),--config "$(CONFIG)",) \
+		$(if $(strip $(BLOBS)),--blobs-dir "$(BLOBS)",)
+
+config-build:
+	$(PYTHON) tools/build_firmware.py --config-only \
+		$(if $(strip $(CONFIG)),--config "$(CONFIG)",) \
+		--output "$(if $(filter work/out,$(OUTPUT)),work/out/config.bin,$(OUTPUT))"
+
+package-blobs:
+	$(PYTHON) tools/build_firmware.py --package-blobs "$(if $(filter work/out,$(OUTPUT)),work/out/sh4-blobs.zip,$(OUTPUT))"
+
+install:
+	$(PYTHON) tools/install.py \
+		$(if $(strip $(PORT)),--port "$(PORT)",) \
+		$(if $(strip $(APP)),--app "$(APP)",) \
+		$(if $(strip $(CONFIG)),--config "$(CONFIG)",) \
+		$(if $(strip $(BLOBS)),--blobs-dir "$(BLOBS)",)
+
+flash:
+	$(PYTHON) tools/bench_serial_flash.py --reboot $(if $(strip $(PORT)),--port "$(PORT)",) $(if $(strip $(BLOBS)),--blobs-dir "$(BLOBS)",) "$(IMAGE)"
+
+panel:
+	$(PYTHON) tools/bench_control_panel.py $(if $(strip $(PORT)),--port "$(PORT)",)
+
+screenshot:
+	$(PYTHON) tools/bench_screenshot.py $(if $(strip $(PORT)),--port "$(PORT)",) \
+		--output "$(if $(filter work/out,$(OUTPUT)),work/out/screenshot.png,$(OUTPUT))"

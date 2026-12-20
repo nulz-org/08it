@@ -1,0 +1,1338 @@
+{
+  "schema_version": 1,
+  "inputs": {
+    "app": {
+      "path": "X2J/APP/APP.BIN",
+      "size_bytes": 35443668,
+      "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+    },
+    "v36_ecm_rom": {
+      "path": "23710-JK08A/1JK08A-20260726-stock.bin",
+      "size_bytes": 1048576,
+      "sha256": "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+    },
+    "v36_official_signal_matrix": {
+      "path": "nissan-esm-2007-g35-sedan/can_signals.csv",
+      "size_bytes": 31828,
+      "sha256": "4abe5fb6427af163fa5e431a356e8a408156667d53c6ef9b23e529db1eb9b063"
+    },
+    "v36_exact_can_specification": {
+      "path": "defs/JK08A.can.md",
+      "size_bytes": 7379,
+      "sha256": "09c70b90dd3bbecb081a450638603beb46dcb669a00f16ff09c9123d510829f4"
+    },
+    "homologous_z34_frames": {
+      "path": "370z-can-logger/can_frames.csv",
+      "size_bytes": 14735,
+      "sha256": "a2e934b3b92f9e093139e253daaac4912052eeec8de5f1083d6e1341b80f229e"
+    },
+    "homologous_z34_bindings": {
+      "path": "370z-can-logger/can_bindings.csv",
+      "size_bytes": 3819,
+      "sha256": "bc40e4c55bd137db653ab1296e63cb1b8c8f9fb792af3c66d75616f7ed23e71e"
+    }
+  },
+  "evidence_model": {
+    "app_static": "Exact MFD registrations and decoders verified from APP.BIN.",
+    "exact_v36_ecm": "Exact mailbox configuration from the owned V36 ECM ROM. TX proves configured source capability; RX proves configured input capability.",
+    "exact_v36_can_specification": "Hash-locked reviewed serializer and cadence findings for the same exact V36 ECM ROM.",
+    "official_v36_matrix": "Official 2007 G35 Sedan network signal names and ECU roles. The matrix does not expose CAN identifiers or payload geometry.",
+    "homologous_z34": "Community-observed or community-defined evidence from a related Z34 network. It is not direct evidence for the owned V36 or an R35."
+  },
+  "v36_ecm_mailbox_table": {
+    "offset": "0x0975a",
+    "size_bytes": 120,
+    "sha256": "8b16200c9f1bcbc277aaf94072cbf11c19895b2e1625d021cb521b2e9259a62d",
+    "records": [
+      {
+        "physical_mailbox": 1,
+        "record_offset": "0x0975a",
+        "firmware_type": 3,
+        "direction": "TX",
+        "dlc": 5,
+        "can_id": "0x239",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 2,
+        "record_offset": "0x0975e",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 8,
+        "can_id": "0x2b0",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 3,
+        "record_offset": "0x09762",
+        "firmware_type": 3,
+        "direction": "TX",
+        "dlc": 3,
+        "can_id": "0x6e2",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 4,
+        "record_offset": "0x09766",
+        "firmware_type": 3,
+        "direction": "TX",
+        "dlc": 8,
+        "can_id": "0x551",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 5,
+        "record_offset": "0x0976a",
+        "firmware_type": 3,
+        "direction": "TX",
+        "dlc": 8,
+        "can_id": "0x1f9",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 6,
+        "record_offset": "0x0976e",
+        "firmware_type": 3,
+        "direction": "TX",
+        "dlc": 3,
+        "can_id": "0x580",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 7,
+        "record_offset": "0x09772",
+        "firmware_type": 3,
+        "direction": "TX",
+        "dlc": 7,
+        "can_id": "0x182",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 8,
+        "record_offset": "0x09776",
+        "firmware_type": 3,
+        "direction": "TX",
+        "dlc": 8,
+        "can_id": "0x180",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 9,
+        "record_offset": "0x0977a",
+        "firmware_type": 3,
+        "direction": "TX",
+        "dlc": 7,
+        "can_id": "0x160",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 10,
+        "record_offset": "0x0977e",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 3,
+        "can_id": "0x560",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 11,
+        "record_offset": "0x09782",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 6,
+        "can_id": "0x177",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 12,
+        "record_offset": "0x09786",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 8,
+        "can_id": "0x174",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 13,
+        "record_offset": "0x0978a",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 7,
+        "can_id": "0x176",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 14,
+        "record_offset": "0x0978e",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 8,
+        "can_id": "0x284",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 15,
+        "record_offset": "0x09792",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 8,
+        "can_id": "0x354",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 16,
+        "record_offset": "0x09796",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 8,
+        "can_id": "0x245",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 17,
+        "record_offset": "0x0979a",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 5,
+        "can_id": "0x1a5",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 18,
+        "record_offset": "0x0979e",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 8,
+        "can_id": "0x5c5",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 19,
+        "record_offset": "0x097a2",
+        "firmware_type": 3,
+        "direction": "TX",
+        "dlc": 4,
+        "can_id": "0x512",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 20,
+        "record_offset": "0x097a6",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 4,
+        "can_id": "0x342",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 21,
+        "record_offset": "0x097aa",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 8,
+        "can_id": "0x54c",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 22,
+        "record_offset": "0x097ae",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 8,
+        "can_id": "0x35d",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 23,
+        "record_offset": "0x097b2",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 8,
+        "can_id": "0x358",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 24,
+        "record_offset": "0x097b6",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 6,
+        "can_id": "0x215",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 25,
+        "record_offset": "0x097ba",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 6,
+        "can_id": "0x625",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 26,
+        "record_offset": "0x097be",
+        "firmware_type": 5,
+        "direction": "inactive",
+        "dlc": 0,
+        "can_id": null,
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 27,
+        "record_offset": "0x097c2",
+        "firmware_type": 1,
+        "direction": "RX",
+        "dlc": 8,
+        "can_id": "0x280",
+        "configured_at_runtime": false
+      },
+      {
+        "physical_mailbox": 28,
+        "record_offset": "0x097c6",
+        "firmware_type": 4,
+        "direction": "TX",
+        "dlc": 0,
+        "can_id": null,
+        "configured_at_runtime": true
+      },
+      {
+        "physical_mailbox": 29,
+        "record_offset": "0x097ca",
+        "firmware_type": 2,
+        "direction": "RX",
+        "dlc": 0,
+        "can_id": null,
+        "configured_at_runtime": true
+      },
+      {
+        "physical_mailbox": 30,
+        "record_offset": "0x097ce",
+        "firmware_type": 2,
+        "direction": "RX",
+        "dlc": 0,
+        "can_id": null,
+        "configured_at_runtime": true
+      }
+    ]
+  },
+  "exact_v36_ecm_payload_cross_checks": [
+    {
+      "can_id": "0x180",
+      "serializer": "0x000c577a",
+      "app_signal_id": "engine_rpm",
+      "v36_ecm_geometry": "bytes 0..1, big-endian",
+      "v36_ecm_conversion": "raw / 8",
+      "comparison": "same_geometry_and_conversion",
+      "relative_cadence": "Tcan"
+    },
+    {
+      "can_id": "0x180",
+      "serializer": "0x000c577a",
+      "app_signal_id": "raw_sensor",
+      "v36_ecm_geometry": "byte 5 and byte 6 bits 7..6",
+      "v36_ecm_source": "0xffff279c, limited to 1000",
+      "comparison": "same_geometry",
+      "semantic_status": "Accelerator-pedal meaning remains a homologous and live-correlation claim.",
+      "relative_cadence": "Tcan"
+    },
+    {
+      "can_id": "0x551",
+      "serializer": "0x000c5372",
+      "app_signal_id": "engine_coolant_temp_ecm",
+      "v36_ecm_geometry": "byte 0",
+      "v36_ecm_conversion": "positive code - 40 deg C",
+      "comparison": "same_geometry_and_conversion",
+      "relative_cadence": "10*Tcan"
+    },
+    {
+      "can_id": "0x551",
+      "serializer": "0x000c5372",
+      "app_signal_id": "requested_speed",
+      "v36_ecm_geometry": "byte 4",
+      "v36_ecm_value": 0,
+      "comparison": "field_forced_to_zero_in_exact_JK08A",
+      "relative_cadence": "10*Tcan"
+    },
+    {
+      "can_id": "0x551",
+      "serializer": "0x000c5372",
+      "app_signal_id": "ascd",
+      "v36_ecm_geometry": "byte 5 bits 6..4",
+      "v36_ecm_source": "0xffff40d0 & 7",
+      "comparison": "same_geometry",
+      "relative_cadence": "10*Tcan"
+    },
+    {
+      "can_id": "0x580",
+      "serializer": "0x000c5508",
+      "app_signal_id": null,
+      "comparison": "exact_transmit_ID_DLC_and_cadence_only",
+      "relative_cadence": "10*Tcan"
+    }
+  ],
+  "v36_ecm_cadence_boundary": {
+    "formula": "Tcan = 204800 / Pphi seconds",
+    "board_clock_candidate": "Pphi = 20 MHz",
+    "derived_candidate": "Tcan = 10.24 ms",
+    "evidence_limit": "The formula is code-proven. The board clock and resulting absolute period remain candidates until verified from physical timestamps."
+  },
+  "official_v36_signals": [
+    {
+      "name": "Accelerator pedal position signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "ECM"
+      ],
+      "receivers": [
+        "4WD",
+        "ABS",
+        "ICC",
+        "TCM"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0028:can_signal_matrix"
+    },
+    {
+      "name": "Engine coolant temperature signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "ECM"
+      ],
+      "receivers": [
+        "M&A"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0028:can_signal_matrix"
+    },
+    {
+      "name": "Engine speed signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "ECM"
+      ],
+      "receivers": [
+        "4WD",
+        "ABS",
+        "AFS",
+        "ICC",
+        "M&A",
+        "RAS",
+        "TCM"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0028:can_signal_matrix"
+    },
+    {
+      "name": "Fuel consumption monitor signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "ECM"
+      ],
+      "receivers": [
+        "M&A"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0028:can_signal_matrix"
+    },
+    {
+      "name": "Current gear position signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "TCM"
+      ],
+      "receivers": [
+        "ABS",
+        "ICC"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0029:can_signal_matrix"
+    },
+    {
+      "name": "Shift position signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "TCM"
+      ],
+      "receivers": [
+        "ABS",
+        "AFS",
+        "ICC",
+        "M&A"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0029:can_signal_matrix"
+    },
+    {
+      "name": "ABS operation signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "ABS"
+      ],
+      "receivers": [
+        "ICC",
+        "TCM"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+    },
+    {
+      "name": "Brake pressure control signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "ABS"
+      ],
+      "receivers": [
+        "ICC"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+    },
+    {
+      "name": "Distance to empty signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "M&A"
+      ],
+      "receivers": [],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+    },
+    {
+      "name": "Fuel level low warning signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "M&A"
+      ],
+      "receivers": [],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+    },
+    {
+      "name": "Fuel level sensor signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "M&A"
+      ],
+      "receivers": [
+        "ECM"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+    },
+    {
+      "name": "Side G sensor signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "ABS"
+      ],
+      "receivers": [
+        "TCM"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+    },
+    {
+      "name": "Steering angle sensor signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "STRG"
+      ],
+      "receivers": [
+        "ABS",
+        "AFS",
+        "RAS"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+    },
+    {
+      "name": "VDC operation signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "ABS",
+        "ICC"
+      ],
+      "receivers": [
+        "ABS",
+        "ICC"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+    },
+    {
+      "name": "Vehicle speed signal",
+      "vehicle_id": "infiniti-g35-sedan-2007-usdm-vq35hr",
+      "bus": "v36-primary-can",
+      "transmitters": [
+        "ABS"
+      ],
+      "receivers": [
+        "4WD",
+        "BCM",
+        "ICC",
+        "M&A",
+        "RAS"
+      ],
+      "can_id": null,
+      "binding_status": "unknown",
+      "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+    }
+  ],
+  "mfd_frames": [
+    {
+      "can_id": "0x180",
+      "app_diagnostic_name": "ECM_TorqueControl_RN1",
+      "app_subscription_type": "0x31",
+      "app_accepted_minimum_bytes": 7,
+      "app_referenced_bytes": 7,
+      "classification": "exact_v36_ecm_transmit_configuration",
+      "v36_ecm_mailboxes": [
+        {
+          "physical_mailbox": 8,
+          "record_offset": "0x09776",
+          "firmware_type": 3,
+          "direction": "TX",
+          "dlc": 8,
+          "can_id": "0x180",
+          "configured_at_runtime": false
+        }
+      ],
+      "v36_ecm_dlc_covers_app_references": true,
+      "homologous_z34_observation": {
+        "dlc": 8,
+        "verification_status": "community_observed",
+        "applicability_status": "homologous_community",
+        "source_fragment_id": "370z-can-logger-2025-07-05:candata-ids-csv:l0005-l0005:source-row-ids"
+      },
+      "official_v36_semantic_candidates": [
+        {
+          "mfd_signal_id": "engine_rpm",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Engine speed signal",
+              "transmitters": [
+                "ECM"
+              ],
+              "receivers": [
+                "4WD",
+                "ABS",
+                "AFS",
+                "ICC",
+                "M&A",
+                "RAS",
+                "TCM"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0028:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        },
+        {
+          "mfd_signal_id": "raw_sensor",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Accelerator pedal position signal",
+              "transmitters": [
+                "ECM"
+              ],
+              "receivers": [
+                "4WD",
+                "ABS",
+                "ICC",
+                "TCM"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0028:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        }
+      ]
+    },
+    {
+      "can_id": "0x2de",
+      "app_diagnostic_name": "METMSG1",
+      "app_subscription_type": "0x31",
+      "app_accepted_minimum_bytes": 8,
+      "app_referenced_bytes": 8,
+      "classification": "homologous_z34_observation",
+      "v36_ecm_mailboxes": [],
+      "v36_ecm_dlc_covers_app_references": null,
+      "homologous_z34_observation": {
+        "dlc": 8,
+        "verification_status": "community_observed",
+        "applicability_status": "homologous_community",
+        "source_fragment_id": "370z-can-logger-2025-07-05:candata-ids-csv:l0015-l0015:source-row-ids"
+      },
+      "official_v36_semantic_candidates": [
+        {
+          "mfd_signal_id": "distance_to_empty",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Distance to empty signal",
+              "transmitters": [
+                "M&A"
+              ],
+              "receivers": [],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        }
+      ]
+    },
+    {
+      "can_id": "0x280",
+      "app_diagnostic_name": "CLUSTER_BasicInfo_1",
+      "app_subscription_type": "0x30",
+      "app_accepted_minimum_bytes": 6,
+      "app_referenced_bytes": 6,
+      "classification": "exact_v36_ecm_receive_configuration",
+      "v36_ecm_mailboxes": [
+        {
+          "physical_mailbox": 27,
+          "record_offset": "0x097c2",
+          "firmware_type": 1,
+          "direction": "RX",
+          "dlc": 8,
+          "can_id": "0x280",
+          "configured_at_runtime": false
+        }
+      ],
+      "v36_ecm_dlc_covers_app_references": true,
+      "homologous_z34_observation": {
+        "dlc": 8,
+        "verification_status": "community_observed",
+        "applicability_status": "homologous_community",
+        "source_fragment_id": "370z-can-logger-2025-07-05:candata-ids-csv:l0011-l0011:source-row-ids"
+      },
+      "official_v36_semantic_candidates": [
+        {
+          "mfd_signal_id": "fuel_gauge_cluster",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Fuel level sensor signal",
+              "transmitters": [
+                "M&A"
+              ],
+              "receivers": [
+                "ECM"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        },
+        {
+          "mfd_signal_id": "vehicle_speed_cluster_copy",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Vehicle speed signal",
+              "transmitters": [
+                "ABS"
+              ],
+              "receivers": [
+                "4WD",
+                "BCM",
+                "ICC",
+                "M&A",
+                "RAS"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        }
+      ]
+    },
+    {
+      "can_id": "0x292",
+      "app_diagnostic_name": "VehicleDynamic02",
+      "app_subscription_type": "0x31",
+      "app_accepted_minimum_bytes": 7,
+      "app_referenced_bytes": 7,
+      "classification": "homologous_z34_observation",
+      "v36_ecm_mailboxes": [],
+      "v36_ecm_dlc_covers_app_references": null,
+      "homologous_z34_observation": {
+        "dlc": 8,
+        "verification_status": "community_observed",
+        "applicability_status": "homologous_community",
+        "source_fragment_id": "370z-can-logger-2025-07-05:candata-ids-csv:l0014-l0014:source-row-ids"
+      },
+      "official_v36_semantic_candidates": [
+        {
+          "mfd_signal_id": "trans_acc_02",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Side G sensor signal",
+              "transmitters": [
+                "ABS"
+              ],
+              "receivers": [
+                "TCM"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        },
+        {
+          "mfd_signal_id": "pss_02",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Brake pressure control signal",
+              "transmitters": [
+                "ABS"
+              ],
+              "receivers": [
+                "ICC"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        }
+      ]
+    },
+    {
+      "can_id": "0x355",
+      "app_diagnostic_name": "CLUSTER_BasicInfo_2",
+      "app_subscription_type": "0x31",
+      "app_accepted_minimum_bytes": 7,
+      "app_referenced_bytes": 7,
+      "classification": "homologous_z34_observation",
+      "v36_ecm_mailboxes": [],
+      "v36_ecm_dlc_covers_app_references": null,
+      "homologous_z34_observation": {
+        "dlc": 7,
+        "verification_status": "community_observed",
+        "applicability_status": "homologous_community",
+        "source_fragment_id": "370z-can-logger-2025-07-05:candata-ids-csv:l0019-l0019:source-row-ids"
+      },
+      "official_v36_semantic_candidates": []
+    },
+    {
+      "can_id": "0x551",
+      "app_diagnostic_name": "ECM_GeneralStatus",
+      "app_subscription_type": "0x31",
+      "app_accepted_minimum_bytes": 6,
+      "app_referenced_bytes": 6,
+      "classification": "exact_v36_ecm_transmit_configuration",
+      "v36_ecm_mailboxes": [
+        {
+          "physical_mailbox": 4,
+          "record_offset": "0x09766",
+          "firmware_type": 3,
+          "direction": "TX",
+          "dlc": 8,
+          "can_id": "0x551",
+          "configured_at_runtime": false
+        }
+      ],
+      "v36_ecm_dlc_covers_app_references": true,
+      "homologous_z34_observation": {
+        "dlc": 8,
+        "verification_status": "community_observed",
+        "applicability_status": "homologous_community",
+        "source_fragment_id": "370z-can-logger-2025-07-05:candata-ids-csv:l0026-l0026:source-row-ids"
+      },
+      "official_v36_semantic_candidates": [
+        {
+          "mfd_signal_id": "engine_coolant_temp_ecm",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Engine coolant temperature signal",
+              "transmitters": [
+                "ECM"
+              ],
+              "receivers": [
+                "M&A"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0028:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        }
+      ]
+    },
+    {
+      "can_id": "0x580",
+      "app_diagnostic_name": "ECM_to_ITM",
+      "app_subscription_type": "0x30",
+      "app_accepted_minimum_bytes": 2,
+      "app_referenced_bytes": 3,
+      "classification": "exact_v36_ecm_transmit_configuration",
+      "v36_ecm_mailboxes": [
+        {
+          "physical_mailbox": 6,
+          "record_offset": "0x0976e",
+          "firmware_type": 3,
+          "direction": "TX",
+          "dlc": 3,
+          "can_id": "0x580",
+          "configured_at_runtime": false
+        }
+      ],
+      "v36_ecm_dlc_covers_app_references": true,
+      "homologous_z34_observation": {
+        "dlc": 8,
+        "verification_status": "community_observed",
+        "applicability_status": "homologous_community",
+        "source_fragment_id": "370z-can-logger-2025-07-05:candata-ids-csv:l0027-l0027:source-row-ids"
+      },
+      "official_v36_semantic_candidates": [
+        {
+          "mfd_signal_id": "fuel_consumption_fine",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Fuel consumption monitor signal",
+              "transmitters": [
+                "ECM"
+              ],
+              "receivers": [
+                "M&A"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0028:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        }
+      ]
+    },
+    {
+      "can_id": "0x59a",
+      "app_diagnostic_name": "METER_MultiFunctionData1",
+      "app_subscription_type": "0x31",
+      "app_accepted_minimum_bytes": 7,
+      "app_referenced_bytes": 7,
+      "classification": "app_static_only",
+      "v36_ecm_mailboxes": [],
+      "v36_ecm_dlc_covers_app_references": null,
+      "homologous_z34_observation": null,
+      "official_v36_semantic_candidates": []
+    },
+    {
+      "can_id": "0x002",
+      "app_diagnostic_name": "LWSOUT",
+      "app_subscription_type": "0x31",
+      "app_accepted_minimum_bytes": 2,
+      "app_referenced_bytes": 5,
+      "classification": "homologous_z34_observation",
+      "v36_ecm_mailboxes": [],
+      "v36_ecm_dlc_covers_app_references": null,
+      "homologous_z34_observation": {
+        "dlc": 5,
+        "verification_status": "community_observed",
+        "applicability_status": "homologous_community",
+        "source_fragment_id": "370z-can-logger-2025-07-05:candata-ids-csv:l0003-l0003:source-row-ids"
+      },
+      "official_v36_semantic_candidates": [
+        {
+          "mfd_signal_id": "steering_angle",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Steering angle sensor signal",
+              "transmitters": [
+                "STRG"
+              ],
+              "receivers": [
+                "ABS",
+                "AFS",
+                "RAS"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        }
+      ]
+    },
+    {
+      "can_id": "0x2d5",
+      "app_diagnostic_name": "CLUSTER_MultiFunctionFastData1",
+      "app_subscription_type": "0x31",
+      "app_accepted_minimum_bytes": 7,
+      "app_referenced_bytes": 7,
+      "classification": "app_static_only",
+      "v36_ecm_mailboxes": [],
+      "v36_ecm_dlc_covers_app_references": null,
+      "homologous_z34_observation": null,
+      "official_v36_semantic_candidates": [
+        {
+          "mfd_signal_id": "range_indication",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Current gear position signal",
+              "transmitters": [
+                "TCM"
+              ],
+              "receivers": [
+                "ABS",
+                "ICC"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0029:can_signal_matrix"
+            },
+            {
+              "name": "Shift position signal",
+              "transmitters": [
+                "TCM"
+              ],
+              "receivers": [
+                "ABS",
+                "AFS",
+                "ICC",
+                "M&A"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0029:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        },
+        {
+          "mfd_signal_id": "fuel_gauge_mfd",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Fuel level sensor signal",
+              "transmitters": [
+                "M&A"
+              ],
+              "receivers": [
+                "ECM"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        },
+        {
+          "mfd_signal_id": "engine_coolant_temp_cluster",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Engine coolant temperature signal",
+              "transmitters": [
+                "ECM"
+              ],
+              "receivers": [
+                "M&A"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0028:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        }
+      ]
+    },
+    {
+      "can_id": "0x354",
+      "app_diagnostic_name": "Brake_GeneralData",
+      "app_subscription_type": "0x31",
+      "app_accepted_minimum_bytes": 7,
+      "app_referenced_bytes": 3,
+      "classification": "exact_v36_ecm_receive_configuration",
+      "v36_ecm_mailboxes": [
+        {
+          "physical_mailbox": 15,
+          "record_offset": "0x09792",
+          "firmware_type": 1,
+          "direction": "RX",
+          "dlc": 8,
+          "can_id": "0x354",
+          "configured_at_runtime": false
+        }
+      ],
+      "v36_ecm_dlc_covers_app_references": true,
+      "homologous_z34_observation": {
+        "dlc": 8,
+        "verification_status": "community_observed",
+        "applicability_status": "homologous_community",
+        "source_fragment_id": "370z-can-logger-2025-07-05:candata-ids-csv:l0018-l0018:source-row-ids"
+      },
+      "official_v36_semantic_candidates": [
+        {
+          "mfd_signal_id": "esp_state_lamp",
+          "official_v36_signal_candidates": [
+            {
+              "name": "VDC operation signal",
+              "transmitters": [
+                "ABS",
+                "ICC"
+              ],
+              "receivers": [
+                "ABS",
+                "ICC"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        },
+        {
+          "mfd_signal_id": "abs_in_regulation",
+          "official_v36_signal_candidates": [
+            {
+              "name": "ABS operation signal",
+              "transmitters": [
+                "ABS"
+              ],
+              "receivers": [
+                "ICC",
+                "TCM"
+              ],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        }
+      ]
+    },
+    {
+      "can_id": "0x5c5",
+      "app_diagnostic_name": "CLUSTER_GeneralStatus",
+      "app_subscription_type": "0x31",
+      "app_accepted_minimum_bytes": 1,
+      "app_referenced_bytes": 4,
+      "classification": "exact_v36_ecm_receive_configuration",
+      "v36_ecm_mailboxes": [
+        {
+          "physical_mailbox": 18,
+          "record_offset": "0x0979e",
+          "firmware_type": 1,
+          "direction": "RX",
+          "dlc": 8,
+          "can_id": "0x5c5",
+          "configured_at_runtime": false
+        }
+      ],
+      "v36_ecm_dlc_covers_app_references": true,
+      "homologous_z34_observation": {
+        "dlc": 8,
+        "verification_status": "community_observed",
+        "applicability_status": "homologous_community",
+        "source_fragment_id": "370z-can-logger-2025-07-05:candata-ids-csv:l0028-l0028:source-row-ids"
+      },
+      "official_v36_semantic_candidates": [
+        {
+          "mfd_signal_id": "fuel_low_84",
+          "official_v36_signal_candidates": [
+            {
+              "name": "Fuel level low warning signal",
+              "transmitters": [
+                "M&A"
+              ],
+              "receivers": [],
+              "source_fragment_id": "nissan-esm-2007-g35-sedan-v1:lan-system:p0030:can_signal_matrix"
+            }
+          ],
+          "evidence_limit": "Name and vehicle-network role convergence only; the official matrix does not provide CAN ID, DLC, or bit layout."
+        }
+      ]
+    }
+  ],
+  "coverage_counts": {
+    "exact_v36_ecm_transmit_configuration": 3,
+    "homologous_z34_observation": 4,
+    "exact_v36_ecm_receive_configuration": 3,
+    "app_static_only": 2
+  },
+  "homologous_z34_binding_comparisons": [
+    {
+      "can_id": "0x180",
+      "app_signal_id": "engine_rpm",
+      "z34_signal_name": "Engine speed",
+      "comparison": "same_geometry_and_conversion",
+      "z34_binding": {
+        "byte_offset": 0,
+        "byte_length": 2,
+        "bit_offset": 0,
+        "bit_length": 16,
+        "byte_order": "big",
+        "signed": false,
+        "factor": "0.125",
+        "addend": "0",
+        "unit": "rpm",
+        "formula": "((A << 8) + B) / 8",
+        "verification_status": "community_defined",
+        "source_fragment_id": "370z-can-logger-2025-07-05:can-decoder-cli-py:l0113-l0118:can-decoder"
+      },
+      "evidence_limit": "The comparison is homologous Z34 evidence and does not prove the payload on the owned V36 or R35."
+    },
+    {
+      "can_id": "0x180",
+      "app_signal_id": "raw_sensor",
+      "z34_signal_name": "Throttle pedal position",
+      "comparison": "overlapping_byte_but_different_width_and_conversion",
+      "z34_binding": {
+        "byte_offset": 5,
+        "byte_length": 1,
+        "bit_offset": 0,
+        "bit_length": 8,
+        "byte_order": "big",
+        "signed": false,
+        "factor": "0.39215686274509803",
+        "addend": "0",
+        "unit": "%",
+        "formula": "F / 255 * 100",
+        "verification_status": "community_defined",
+        "source_fragment_id": "370z-can-logger-2025-07-05:can-decoder-cli-py:l0113-l0118:can-decoder"
+      },
+      "evidence_limit": "The comparison is homologous Z34 evidence and does not prove the payload on the owned V36 or R35."
+    },
+    {
+      "can_id": "0x280",
+      "app_signal_id": "vehicle_speed_cluster_copy",
+      "z34_signal_name": "Vehicle speed",
+      "comparison": "same_geometry_and_conversion",
+      "z34_binding": {
+        "byte_offset": 4,
+        "byte_length": 2,
+        "bit_offset": 0,
+        "bit_length": 16,
+        "byte_order": "big",
+        "signed": false,
+        "factor": "0.01",
+        "addend": "0",
+        "unit": "km/h",
+        "formula": "((E << 8) + F) / 100",
+        "verification_status": "community_approximate",
+        "source_fragment_id": "370z-can-logger-2025-07-05:can-decoder-cli-py:l0124-l0130:can-decoder"
+      },
+      "evidence_limit": "The comparison is homologous Z34 evidence and does not prove the payload on the owned V36 or R35."
+    },
+    {
+      "can_id": "0x002",
+      "app_signal_id": "steering_angle",
+      "z34_signal_name": "Steering angle",
+      "comparison": "same_geometry_conversion_and_signedness",
+      "z34_binding": {
+        "byte_offset": 0,
+        "byte_length": 2,
+        "bit_offset": 0,
+        "bit_length": 16,
+        "byte_order": "little",
+        "signed": true,
+        "factor": "0.1",
+        "addend": "0",
+        "unit": "degree",
+        "formula": "signed16((B << 8) + A) / 10",
+        "verification_status": "community_defined",
+        "source_fragment_id": "370z-can-logger-2025-07-05:can-decoder-cli-py:l0131-l0138:can-decoder"
+      },
+      "evidence_limit": "The comparison is homologous Z34 evidence and does not prove the payload on the owned V36 or R35."
+    },
+    {
+      "can_id": "0x551",
+      "app_signal_id": "engine_coolant_temp_ecm",
+      "z34_signal_name": "Engine coolant temperature",
+      "comparison": "same_geometry_and_conversion",
+      "z34_binding": {
+        "byte_offset": 0,
+        "byte_length": 1,
+        "bit_offset": 0,
+        "bit_length": 8,
+        "byte_order": "big",
+        "signed": false,
+        "factor": "1",
+        "addend": "-40",
+        "unit": "degC",
+        "formula": "A - 40",
+        "verification_status": "community_approximate",
+        "source_fragment_id": "370z-can-logger-2025-07-05:can-decoder-cli-py:l0139-l0144:can-decoder"
+      },
+      "evidence_limit": "The comparison is homologous Z34 evidence and does not prove the payload on the owned V36 or R35."
+    },
+    {
+      "can_id": "0x551",
+      "app_signal_id": "requested_speed",
+      "z34_signal_name": "Cruise control set point",
+      "comparison": "same_geometry_and_conversion",
+      "z34_binding": {
+        "byte_offset": 4,
+        "byte_length": 1,
+        "bit_offset": 0,
+        "bit_length": 8,
+        "byte_order": "big",
+        "signed": false,
+        "factor": "1",
+        "addend": "0",
+        "unit": "km/h",
+        "formula": "E; zero means unavailable",
+        "verification_status": "community_defined",
+        "source_fragment_id": "370z-can-logger-2025-07-05:can-decoder-cli-py:l0139-l0144:can-decoder"
+      },
+      "evidence_limit": "The comparison is homologous Z34 evidence and does not prove the payload on the owned V36 or R35."
+    }
+  ],
+  "capture_priority": [
+    {
+      "can_ids": [
+        "0x59a",
+        "0x2d5"
+      ],
+      "reason": "Present in the exact APP decoder set but absent from both the exact V36 ECM mailbox table and the homologous Z34 observation."
+    },
+    {
+      "can_ids": [
+        "0x002",
+        "0x292",
+        "0x2de",
+        "0x355"
+      ],
+      "reason": "Observed on the homologous Z34 network but not represented in the exact V36 ECM mailbox table."
+    },
+    {
+      "can_ids": [
+        "0x180",
+        "0x280",
+        "0x354",
+        "0x551",
+        "0x580",
+        "0x5c5"
+      ],
+      "reason": "Represented in the exact V36 ECM configuration; passive capture is still required to prove target-vehicle traffic and payload."
+    }
+  ],
+  "findings": [
+    "Three MFD frames are configured V36 ECM transmissions: 0x180, 0x551, and 0x580.",
+    "Three MFD frames are configured V36 ECM receives: 0x280, 0x354, and 0x5c5. This does not identify their source ECU or prove live traffic.",
+    "Four additional MFD frames are observed only in the homologous Z34 evidence: 0x002, 0x292, 0x2de, and 0x355.",
+    "Frames 0x59a and 0x2d5 currently remain APP-static-only and are the highest-priority identifiers for a passive target-vehicle capture.",
+    "The official V36 signal matrix independently confirms relevant signal names and ECU roles but cannot bind any signal to a CAN identifier.",
+    "The homologous Z34 bindings exactly match APP geometry and conversion for engine speed, vehicle speed, steering angle, and coolant temperature.",
+    "Exact JK08A serializer analysis independently matches APP engine-speed and coolant geometry and conversion, and matches the ASCD geometry."
+  ],
+  "interpretation_limits": [
+    "An ECM RX mailbox is configured capability, not proof that the named frame is transmitted on the target vehicle.",
+    "The official V36 matrix proves network-level signal roles but supplies no CAN ID, DLC, period, scale, or bit position.",
+    "Homologous Z34 observations and bindings are useful cross-checks but cannot establish V36 or R35 compatibility.",
+    "No CAN traffic was captured or transmitted, and no firmware, configuration, storage medium, or target hardware was modified."
+  ]
+}

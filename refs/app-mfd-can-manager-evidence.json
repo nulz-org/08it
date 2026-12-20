@@ -1,0 +1,640 @@
+{
+  "schema_version": 1,
+  "input": {
+    "path": "X2J/APP/APP.BIN",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "mapping_base_address": "0x08002000",
+  "reviewed_code": [
+    {
+      "id": "mgr_can_init",
+      "address": "0x08b3e53c",
+      "file_offset": "0x00b3c53c",
+      "size_bytes": 58,
+      "sha256": "cbaf26b82be1d17dfccd458ef2bb6ef03ace60fc16e1a4e7ce9673553ff4ec20"
+    },
+    {
+      "id": "mgr_can_default_request",
+      "address": "0x08b3e5a0",
+      "file_offset": "0x00b3c5a0",
+      "size_bytes": 88,
+      "sha256": "88f8238607c229db5be9c97e6d89b4fe394ae8d9a1e0897d3b05bbda5597d504"
+    },
+    {
+      "id": "mgr_can_register",
+      "address": "0x08b3e600",
+      "file_offset": "0x00b3c600",
+      "size_bytes": 436,
+      "sha256": "d634126c8fe6afe960bc57043b0732810643b7341bb1bdf14ae7b7737347527a"
+    },
+    {
+      "id": "mgr_can_start",
+      "address": "0x08b3ea24",
+      "file_offset": "0x00b3ca24",
+      "size_bytes": 94,
+      "sha256": "cfcd4775fb91d8b4786099799fb856ec50b27f34ec2bd1ed99f2cee9e6ee8483"
+    },
+    {
+      "id": "mgr_can_read",
+      "address": "0x08b3eb90",
+      "file_offset": "0x00b3cb90",
+      "size_bytes": 132,
+      "sha256": "b4caab4b89c032509477ef278d5f2046dbc4ca2c2b962265f7d08a1f84e3ad8d"
+    },
+    {
+      "id": "mgr_can_event_dispatch",
+      "address": "0x08b3ecc4",
+      "file_offset": "0x00b3ccc4",
+      "size_bytes": 274,
+      "sha256": "85b730ce6b88c610f9340a09d472a49e2d6d8a2bf3e3f015d36c2a04008721e4"
+    },
+    {
+      "id": "mfd_vcan_registration_helper",
+      "address": "0x092082f4",
+      "file_offset": "0x012062f4",
+      "size_bytes": 134,
+      "sha256": "93d4b9a56c4beb92ec307da8deb8c4f7b0edf53cc97b86a710465d553f8d5e13"
+    },
+    {
+      "id": "mfd_vcan_callback",
+      "address": "0x09207548",
+      "file_offset": "0x01205548",
+      "size_bytes": 764,
+      "sha256": "c35355e259a29d34f68bb83e8703f16b0c1f7895d4142047b8f209c64eb9e347"
+    },
+    {
+      "id": "can_generation_selector",
+      "address": "0x082fe630",
+      "file_offset": "0x002fc630",
+      "size_bytes": 42,
+      "sha256": "4d94f5b7850faf8845566cd486029a2880a3efd32c2dfd4d2e9a6cd5b71baa7a"
+    },
+    {
+      "id": "lower_vcan_default_dcb",
+      "address": "0x082fe664",
+      "file_offset": "0x002fc664",
+      "size_bytes": 70,
+      "sha256": "52f562ae518a2d2347d1ace4bf4dd32aa2f1d3b55701230032f647fb28f72801"
+    },
+    {
+      "id": "gdic_scpu_vcan_creator",
+      "address": "0x08856f40",
+      "file_offset": "0x00854f40",
+      "size_bytes": 160,
+      "sha256": "b5f20445676aafb8a1e14826961a21e4719734973ad84c6e3e14d48848c3e52a"
+    },
+    {
+      "id": "gdic_scpu_vcan_create_mb",
+      "address": "0x08857894",
+      "file_offset": "0x00855894",
+      "size_bytes": 704,
+      "sha256": "28f62d54c0cb0eb77c08c64d31124e75a4552ccbed0f038a9450c2d798238b43"
+    },
+    {
+      "id": "gdic_scpu_vcan_normalize_dcb",
+      "address": "0x08858fa4",
+      "file_offset": "0x00856fa4",
+      "size_bytes": 100,
+      "sha256": "7f8e9469501147da17ee073f7b5df3a9845cd5b4afea99ba7f99e553d3b9d630"
+    },
+    {
+      "id": "gdic_scpu_find_rx_id_group",
+      "address": "0x08857bdc",
+      "file_offset": "0x00855bdc",
+      "size_bytes": 42,
+      "sha256": "988dbe4396e4a349a8f4578e46c0acd68048b7d644abf38c972bc1d769ee1b0d"
+    },
+    {
+      "id": "gdic_scpu_find_subscriber_slot",
+      "address": "0x08857c08",
+      "file_offset": "0x00855c08",
+      "size_bytes": 50,
+      "sha256": "3df2139de48d84d7c535ba84ebe5a32a78184d19ccf4521af582737451df6fd0"
+    },
+    {
+      "id": "gdic_scpu_find_free_rx_id_group",
+      "address": "0x08857c3c",
+      "file_offset": "0x00855c3c",
+      "size_bytes": 42,
+      "sha256": "e0b3b7da8823766d28a80cf16eea2cf87a93c067260b8e2c2f14635f7789532e"
+    },
+    {
+      "id": "gdic_scpu_aggregate_rx_id_dcb",
+      "address": "0x08858386",
+      "file_offset": "0x00856386",
+      "size_bytes": 908,
+      "sha256": "eec7133ba4aa15c8aeb31b2649b8c1257e206be1f8757cabb5d450f6a9bda58f"
+    },
+    {
+      "id": "gdic_scpu_serialize_rx_id_dcb",
+      "address": "0x0885a560",
+      "file_offset": "0x00858560",
+      "size_bytes": 230,
+      "sha256": "9b45de60118f4c8bfc35b8548aeec257fd8e3226b0d7e47bb7470a4d966aed5a"
+    }
+  ],
+  "instruction_checks": [
+    {
+      "description": "MFD helper callback",
+      "instruction_address": "0x09208318",
+      "opcode": "0xd119",
+      "literal_address": "0x09208380",
+      "target": "0x09207548"
+    },
+    {
+      "description": "MFD helper manager registration",
+      "instruction_address": "0x09208344",
+      "opcode": "0xd111",
+      "literal_address": "0x0920838c",
+      "target": "0x08b3e600"
+    },
+    {
+      "description": "MFD helper manager start",
+      "instruction_address": "0x09208358",
+      "opcode": "0xd10d",
+      "literal_address": "0x09208390",
+      "target": "0x08b3ea24"
+    },
+    {
+      "description": "manager lower DCB initializer",
+      "instruction_address": "0x08b3e65c",
+      "opcode": "0xd162",
+      "literal_address": "0x08b3e7e8",
+      "target": "0x082fe664"
+    },
+    {
+      "description": "manager CAN generation selector",
+      "instruction_address": "0x08b3e6b2",
+      "opcode": "0xd14e",
+      "literal_address": "0x08b3e7ec",
+      "target": "0x082fe630"
+    },
+    {
+      "description": "generation 1 VCAN creator",
+      "instruction_address": "0x082fe63c",
+      "opcode": "0xd107",
+      "literal_address": "0x082fe65c",
+      "target": "0x08856f40"
+    },
+    {
+      "description": "generation 0 HCAN2 creator",
+      "instruction_address": "0x082fe64c",
+      "opcode": "0xd104",
+      "literal_address": "0x082fe660",
+      "target": "0x0834050c"
+    },
+    {
+      "description": "GDIC SCPU CreateMB",
+      "instruction_address": "0x08856f80",
+      "opcode": "0xd11d",
+      "literal_address": "0x08856ff8",
+      "target": "0x08857894"
+    },
+    {
+      "description": "manager highest record index constant",
+      "address": "0x08b3e6a2",
+      "opcode": "0xe13f"
+    },
+    {
+      "description": "VCAN highest RX ID group index constant",
+      "address": "0x08857be8",
+      "opcode": "0xe33f"
+    },
+    {
+      "description": "VCAN highest subscriber index constant",
+      "address": "0x08857c18",
+      "opcode": "0xe709"
+    }
+  ],
+  "diagnostic_help": [
+    {
+      "id": "dcb_rx_id",
+      "address": "0x09a94f08",
+      "file_offset": "0x01a92f08",
+      "ascii": " 2|DCB Set       :parameter 1 -> RX ID\n",
+      "required_fragment": "parameter 1 -> RX ID"
+    },
+    {
+      "id": "dcb_notice_type",
+      "address": "0x09a94f30",
+      "file_offset": "0x01a92f30",
+      "ascii": "  |              :parameter 2 -> NoticeType\n",
+      "required_fragment": "parameter 2 -> NoticeType"
+    },
+    {
+      "id": "notice_every_frame",
+      "address": "0x09a94f60",
+      "file_offset": "0x01a92f60",
+      "ascii": "  |                            >> 0:Eveytime\n",
+      "required_fragment": "0:Eveytime"
+    },
+    {
+      "id": "notice_difference",
+      "address": "0x09a94f90",
+      "file_offset": "0x01a92f90",
+      "ascii": "  |                            >> 1:Difference\n",
+      "required_fragment": "1:Difference"
+    },
+    {
+      "id": "notice_cycle",
+      "address": "0x09a94fc0",
+      "file_offset": "0x01a92fc0",
+      "ascii": "  |                            >> 2:Cycle\n",
+      "required_fragment": "2:Cycle"
+    },
+    {
+      "id": "dcb_tx_id",
+      "address": "0x09a94fec",
+      "file_offset": "0x01a92fec",
+      "ascii": "  |              :parameter 3 -> TX ID\n",
+      "required_fragment": "parameter 3 -> TX ID"
+    },
+    {
+      "id": "dcb_cycle_time",
+      "address": "0x09a95014",
+      "file_offset": "0x01a93014",
+      "ascii": "  |              :parameter 4 -> Cycle Time\n",
+      "required_fragment": "parameter 4 -> Cycle Time"
+    },
+    {
+      "id": "dcb_rx_diagnosis",
+      "address": "0x09a95044",
+      "file_offset": "0x01a93044",
+      "ascii": "  |              :parameter 5 -> rxDiagnosis\n",
+      "required_fragment": "parameter 5 -> rxDiagnosis"
+    },
+    {
+      "id": "rx_diagnosis_off",
+      "address": "0x09a95074",
+      "file_offset": "0x01a93074",
+      "ascii": "  |                            >> 0:MGR_CAN_DIAG_OFF\n",
+      "required_fragment": "0:MGR_CAN_DIAG_OFF"
+    },
+    {
+      "id": "rx_diagnosis_on",
+      "address": "0x09a950ac",
+      "file_offset": "0x01a930ac",
+      "ascii": "  |                            >> 1:MGR_CAN_DIAG_ON\n",
+      "required_fragment": "1:MGR_CAN_DIAG_ON"
+    },
+    {
+      "id": "manager_diagnosis",
+      "address": "0x09a950e4",
+      "file_offset": "0x01a930e4",
+      "ascii": "  |              :parameter 6 -> Mgr_CanDiag\n",
+      "required_fragment": "parameter 6 -> Mgr_CanDiag"
+    }
+  ],
+  "mfd_registration_request": {
+    "size_bytes": 40,
+    "fields": [
+      {
+        "offset": "0x00",
+        "size_bytes": 4,
+        "field": "callback",
+        "mfd_value": "0x09207548"
+      },
+      {
+        "offset": "0x04",
+        "size_bytes": 4,
+        "field": "can_generation",
+        "mfd_value": 1
+      },
+      {
+        "offset": "0x08",
+        "size_bytes": 4,
+        "field": "receive_can_id",
+        "mfd_value": "per subscription"
+      },
+      {
+        "offset": "0x0c",
+        "size_bytes": 4,
+        "field": "receive_buffer_elements",
+        "mfd_value": 1
+      },
+      {
+        "offset": "0x10",
+        "size_bytes": 4,
+        "field": "transmit_can_id",
+        "mfd_value": -1
+      },
+      {
+        "offset": "0x14",
+        "size_bytes": 4,
+        "field": "notice_type",
+        "mfd_value": "0x30 or 0x31"
+      },
+      {
+        "offset": "0x18",
+        "size_bytes": 8,
+        "field": "difference_mask",
+        "mfd_value": "ffffffffffffffff"
+      },
+      {
+        "offset": "0x20",
+        "size_bytes": 4,
+        "field": "notice_cycle",
+        "mfd_value": 0
+      },
+      {
+        "offset": "0x24",
+        "size_bytes": 4,
+        "field": "manager_status_events",
+        "mfd_value": "0x31"
+      }
+    ],
+    "subscriptions": [
+      {
+        "can_id": "0x180",
+        "notice_type": "0x31",
+        "notice_semantics": "difference",
+        "ring_buffer": "0x0c9d075c"
+      },
+      {
+        "can_id": "0x2de",
+        "notice_type": "0x31",
+        "notice_semantics": "difference",
+        "ring_buffer": "0x0c9d13ec"
+      },
+      {
+        "can_id": "0x280",
+        "notice_type": "0x30",
+        "notice_semantics": "every_frame",
+        "ring_buffer": "0x0c9d1a3c"
+      },
+      {
+        "can_id": "0x292",
+        "notice_type": "0x31",
+        "notice_semantics": "difference",
+        "ring_buffer": "0x0c9d208c"
+      },
+      {
+        "can_id": "0x355",
+        "notice_type": "0x31",
+        "notice_semantics": "difference",
+        "ring_buffer": "0x0c9d23bc"
+      },
+      {
+        "can_id": "0x551",
+        "notice_type": "0x31",
+        "notice_semantics": "difference",
+        "ring_buffer": "0x0c9d250c"
+      },
+      {
+        "can_id": "0x580",
+        "notice_type": "0x30",
+        "notice_semantics": "every_frame",
+        "ring_buffer": "0x0c9d265c"
+      },
+      {
+        "can_id": "0x59a",
+        "notice_type": "0x31",
+        "notice_semantics": "difference",
+        "ring_buffer": "0x0c9d27ac"
+      },
+      {
+        "can_id": "0x002",
+        "notice_type": "0x31",
+        "notice_semantics": "difference",
+        "ring_buffer": "0x0c9d343c"
+      },
+      {
+        "can_id": "0x2d5",
+        "notice_type": "0x31",
+        "notice_semantics": "difference",
+        "ring_buffer": "0x0c9d3a8c"
+      },
+      {
+        "can_id": "0x354",
+        "notice_type": "0x31",
+        "notice_semantics": "difference",
+        "ring_buffer": "0x0c9d3dbc"
+      },
+      {
+        "can_id": "0x5c5",
+        "notice_type": "0x31",
+        "notice_semantics": "difference",
+        "ring_buffer": "0x0c9d3f0c"
+      }
+    ],
+    "summary": {
+      "every_frame_ids": [
+        "0x280",
+        "0x580"
+      ],
+      "difference_ids": [
+        "0x180",
+        "0x2de",
+        "0x292",
+        "0x355",
+        "0x551",
+        "0x59a",
+        "0x002",
+        "0x2d5",
+        "0x354",
+        "0x5c5"
+      ],
+      "cycle_ids": []
+    },
+    "existing_callback_constraint": "The compiled MFD callback accepts exactly these 12 identifiers. Registering another identifier with the same callback is insufficient because its unknown-ID path returns before reading a payload."
+  },
+  "manager_abi": {
+    "registration_function": "0x08b3e600",
+    "start_function": "0x08b3ea24",
+    "read_function": "0x08b3eb90",
+    "event_dispatch_function": "0x08b3ecc4",
+    "request_to_lower_dcb": [
+      {
+        "request_offset": "0x08",
+        "lower_dcb_offset": "0x00",
+        "field": "receive_can_id"
+      },
+      {
+        "request_offset": "0x0c",
+        "lower_dcb_offset": "0x08",
+        "field": "receive_buffer_elements"
+      },
+      {
+        "request_offset": "0x10",
+        "lower_dcb_offset": "0x0c",
+        "field": "transmit_can_id"
+      },
+      {
+        "request_offset": "0x14",
+        "lower_dcb_offset": "0x20",
+        "field": "notice_type"
+      },
+      {
+        "request_offset": "0x18",
+        "lower_dcb_offset": "0x24",
+        "field": "difference_mask"
+      },
+      {
+        "request_offset": "0x20",
+        "lower_dcb_offset": "0x2c",
+        "field": "notice_cycle"
+      }
+    ],
+    "forced_lower_dcb_fields": [
+      {
+        "offset": "0x30",
+        "value": "0x31",
+        "meaning": "receive diagnosis enabled"
+      }
+    ],
+    "record_table": {
+      "address": "0x0c1d2498",
+      "record_size_bytes": 32,
+      "record_count": 64,
+      "operational_handle_min": 1,
+      "operational_handle_max": 63,
+      "layout": [
+        {
+          "offset": "0x00",
+          "field": "callback"
+        },
+        {
+          "offset": "0x04",
+          "field": "driver_object"
+        },
+        {
+          "offset": "0x08",
+          "field": "file_descriptor"
+        },
+        {
+          "offset": "0x0c",
+          "field": "can_generation"
+        },
+        {
+          "offset": "0x10",
+          "field": "receive_can_id"
+        },
+        {
+          "offset": "0x14",
+          "field": "transmit_can_id"
+        },
+        {
+          "offset": "0x18",
+          "field": "manager_status_events"
+        },
+        {
+          "offset": "0x1c",
+          "field": "diagnostic_trace_enabled"
+        }
+      ]
+    },
+    "allocation_lifecycle": {
+      "count_address": "0x0a01ead4",
+      "count_literal_addresses": [
+        "0x08b3e59c",
+        "0x08b3e7e0",
+        "0x08b3e9ec"
+      ],
+      "initial_count": 1,
+      "reserved_record_index": 0,
+      "behavior": "Initialization clears the 64-record table and sets the count to 1, which reserves record index 0. Both verified registration variants allocate the current count index and increment the count. Start, read, and callback dispatch accept handles 1 through 63.",
+      "limit": "The verified direct count users contain no decrement. Indirect cleanup and the live count for a selected vehicle configuration remain unproven, so available runtime capacity must be measured."
+    },
+    "callback_contract": {
+      "signature": [
+        "can_generation",
+        "can_id",
+        "event",
+        "status_or_driver_parameter"
+      ],
+      "events": {
+        "0x0100": "receive",
+        "0x0200": "send",
+        "0x0400": "status"
+      },
+      "status_delivery_gate": "manager_status_events == 0x31",
+      "receive_read_limit_bytes": 8,
+      "execution_model": "MGR_CAN invokes the client callback synchronously from its driver event dispatcher. The callback must copy data it needs before the driver receive buffer is cleared."
+    }
+  },
+  "vcan_backend": {
+    "mfd_generation": 1,
+    "generation_routes": {
+      "0": "HCAN2 creator with physical channel argument fixed to 0",
+      "1": "GDIC_Scpu virtual CAN creator"
+    },
+    "physical_bus_limit": "The MFD request selects generation 1, not a physical CAN channel. The physical bus mapping behind the SCPU VCAN transport is not parameterized by this registration request.",
+    "notice_types": {
+      "0x30": "every_frame",
+      "0x31": "difference",
+      "0x32": "cycle"
+    },
+    "capacity": {
+      "distinct_receive_id_groups": 64,
+      "subscribers_per_receive_id": 10,
+      "receive_buffer_elements_min": 1,
+      "receive_buffer_elements_max": 20,
+      "invalid_receive_buffer_elements_default": 4
+    },
+    "identifier_encoding": {
+      "manager_field_bits": 32,
+      "scpu_command_bits": 16,
+      "byte_order": "big",
+      "standard_11_bit_ids": "supported",
+      "values_0x800_through_0xffff": "serialized, but physical and virtual runtime semantics are unverified",
+      "extended_29_bit_ids": "unsupported by this path because only the low 16 bits are serialized",
+      "examples": [
+        {
+          "input_id": "0x59a",
+          "class": "standard_11_bit_supported",
+          "notice_type": "0x31",
+          "command_hex": "4131310000059affffffffffffffff"
+        },
+        {
+          "input_id": "0x280",
+          "class": "standard_11_bit_supported",
+          "notice_type": "0x30",
+          "command_hex": "41303100000280"
+        },
+        {
+          "input_id": "0x001abcde",
+          "class": "truncated_to_16_bits_unsupported",
+          "encoded_id": "0xbcde",
+          "command_hex": "4130310000bcde"
+        }
+      ]
+    }
+  },
+  "mfd_callback_path": {
+    "required_generation": 1,
+    "accepted_can_ids": [
+      "0x180",
+      "0x2de",
+      "0x280",
+      "0x292",
+      "0x355",
+      "0x551",
+      "0x580",
+      "0x59a",
+      "0x002",
+      "0x2d5",
+      "0x354",
+      "0x5c5"
+    ],
+    "unknown_can_id_behavior": "log error and return without reading",
+    "status_event": "Store the supplied status for the selected ring and diagnose values other than 0x33.",
+    "receive_event": "Read at most eight bytes through MGR_CAN, copy the payload, length, and timestamp into the selected hard-coded ring, then clear the manager receive buffer.",
+    "consumer": "The callback does not run an MFD decoder. The existing 20 ms MFD update path drains the hard-coded rings and calls their getters."
+  },
+  "implementation_consequences": [
+    "A fixed rebind can reuse an existing registration, ring, decoder, and current-data field if the source payload is compatible.",
+    "A new CAN ID cannot be added by appending a call to the existing MFD helper alone. The callback switch, ring state, and consumer path must also be extended, or the new registration must use a new callback.",
+    "A descriptor producer should create one manager registration per unique standard CAN ID and decode all configured fields for that ID from one copied payload.",
+    "NoticeType 0x30 is the conservative choice when timeout freshness depends on seeing repeated identical frames. NoticeType 0x31 suppresses unchanged payload notifications according to the compiled Difference contract.",
+    "The live manager count must be checked before allocating new handles; the static maximum does not prove free capacity in a vehicle-specific startup configuration.",
+    "The recovered APP path cannot subscribe to a 29-bit extended CAN ID."
+  ],
+  "interpretation_limits": [
+    "This report proves static behavior for one exact APP.BIN hash.",
+    "Generation 1 proves routing through the GDIC_Scpu VCAN implementation, not the physical bus or gateway topology behind that implementation.",
+    "The manager maximum and VCAN table dimensions do not prove the number of free entries at runtime.",
+    "The callback call chain establishes synchronous data ownership but does not identify a named operating-system task for every driver event.",
+    "No CAN frame was transmitted and no firmware, configuration, storage medium, or target hardware was modified."
+  ]
+}

@@ -1,0 +1,2042 @@
+{
+  "schema_version": 2,
+  "input": {
+    "path": "X2J/APP/APP.BIN",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+    "mapping_base_address": "0x08002000"
+  },
+  "verified_regions": [
+    {
+      "id": "mfd_p1_5_source_handler",
+      "address": "0x091e1312",
+      "file_offset": "0x011df312",
+      "size_bytes": 244,
+      "sha256": "a665440a00376fc9be980cc131beb6d06e4250c2186488bafe093ffa2d13cf8f"
+    },
+    {
+      "id": "palette_help_runtime_ids",
+      "address": "0x091e15da",
+      "file_offset": "0x011df5da",
+      "size_bytes": 114,
+      "sha256": "54347d23ec7d93cee6d4edb5032da1419d1d062717234767f54285d5748c1a87"
+    },
+    {
+      "id": "mfd_p1_6_palette_handler",
+      "address": "0x091e1580",
+      "file_offset": "0x011df580",
+      "size_bytes": 228,
+      "sha256": "8074ad71ec45a4a1c18e9276585517a8fae0d0e1b7f248dd1bffa99b3d1f8592"
+    },
+    {
+      "id": "source_setter",
+      "address": "0x091e58d8",
+      "file_offset": "0x011e38d8",
+      "size_bytes": 40,
+      "sha256": "c0af1bee73c34d105fa79f7787d6b09c88607969fa427f8fd35a5e0b38479d23"
+    },
+    {
+      "id": "palette_setter",
+      "address": "0x091e5904",
+      "file_offset": "0x011e3904",
+      "size_bytes": 334,
+      "sha256": "5f33a6d64252db3bbdde6b4dfc635142816a15d6c6bb3c548ddbb3f05dfa26c8"
+    },
+    {
+      "id": "retrieval_dispatcher",
+      "address": "0x091e44b8",
+      "file_offset": "0x011e24b8",
+      "size_bytes": 96,
+      "sha256": "7dfedebf7203df4efc22c1c2788a2255347a46fcd0c7935986c4816613abe42d"
+    },
+    {
+      "id": "retrieval_jump_table",
+      "address": "0x091e4518",
+      "file_offset": "0x011e2518",
+      "size_bytes": 62,
+      "sha256": "dafeabc9f6849fdb23b3f178075926e810d5fe24aa382a306f99520ded13e577"
+    },
+    {
+      "id": "input_value_scalar_path",
+      "address": "0x091e503c",
+      "file_offset": "0x011e303c",
+      "size_bytes": 10,
+      "sha256": "dd1e3721d66b549d74552e81acdc9ebb9078026532ee35c3b7771830f8d35a41"
+    },
+    {
+      "id": "input_value_packed_pair_path",
+      "address": "0x091e4b22",
+      "file_offset": "0x011e2b22",
+      "size_bytes": 32,
+      "sha256": "92dfff9f37cd1c7f02cbbd4e97c8f0cf6c4b8644bf0290b1ff21a0c7ce31a9d9"
+    },
+    {
+      "id": "retrieval_result_path",
+      "address": "0x091e56c2",
+      "file_offset": "0x011e36c2",
+      "size_bytes": 40,
+      "sha256": "3e55f5e3dbbbd70a152019068b31fa6ed22a34ca4955a144b7a94bfe020a8800"
+    },
+    {
+      "id": "retrieval_decision_region",
+      "address": "0x091e4556",
+      "file_offset": "0x011e2556",
+      "size_bytes": 4500,
+      "sha256": "41ed63eb18780cbf983d4e618e5e2ae1ff525477b9a88c30070273e16e84a049"
+    },
+    {
+      "id": "compiled_layout_table",
+      "address": "0x0a170880",
+      "file_offset": "0x0216e880",
+      "size_bytes": 352,
+      "sha256": "390cd611c9bde643a4e9e13dd26ecc0cc7d2c700d481fa918bdfd8e7d7fc99ee"
+    },
+    {
+      "id": "initial_source_table",
+      "address": "0x0a1709e0",
+      "file_offset": "0x0216e9e0",
+      "size_bytes": 396,
+      "sha256": "58553b15fb3888e443e29fff5663675b8f70e37f0ea6c54076489d6ff04c1032"
+    }
+  ],
+  "console": {
+    "command_registry": {
+      "record_address": "0x09f50580",
+      "record_file_offset": "0x01f4e580",
+      "name": "mfd",
+      "name_address": "0x09f506e8",
+      "handler_address": "0x091e1028"
+    },
+    "source_case": {
+      "p1": 5,
+      "address": "0x091e1312",
+      "candidate_syntax": "mfd 5 <contents_id> <mode> <value0> <value1>",
+      "single_slot_transform": {
+        "internal_index": "contents_id - 1",
+        "stored_mode": "mode - 1",
+        "value0": "unchanged 32-bit argument",
+        "value1": "unchanged 32-bit argument"
+      },
+      "all_slots_condition": "contents_id > 33",
+      "all_slots_range": [
+        0,
+        32
+      ],
+      "setter_load": {
+        "instruction_address": "0x091e13f6",
+        "opcode": "0xd161",
+        "destination_register": "r1",
+        "literal_address": "0x091e157c",
+        "value": "0x091e58d8"
+      }
+    },
+    "palette_case": {
+      "p1": 6,
+      "address": "0x091e1580",
+      "candidate_syntax": "mfd 6 <scene_no> <palette_no> <contents_id>",
+      "setter_load": {
+        "instruction_address": "0x091e165a",
+        "opcode": "0xd1ad",
+        "destination_register": "r1",
+        "literal_address": "0x091e1910",
+        "value": "0x091e5904"
+      },
+      "palette_argument_transform": "palette number - 1",
+      "content_argument_transform": "external content ID - 1"
+    }
+  },
+  "source_help": {
+    "title": {
+      "pointer_slot": "0x091e1508",
+      "pointer_file_offset": "0x011df508",
+      "string_address": "0x09efb480",
+      "string_file_offset": "0x01ef9480",
+      "text": "Multi_Function_Display dummy data help!\n"
+    },
+    "content_argument": {
+      "string": {
+        "pointer_slot": "0x091e150c",
+        "pointer_file_offset": "0x011df50c",
+        "string_address": "0x09efb4ac",
+        "string_file_offset": "0x01ef94ac",
+        "text": "arg2  : Contents ID.[0-%d]\n"
+      },
+      "printed_maximum": 33,
+      "maximum_instruction_address": "0x091e1324",
+      "maximum_opcode": "0xe521",
+      "zero_behavior": "print help"
+    },
+    "entries": [
+      {
+        "pointer_slot": "0x091e1510",
+        "pointer_file_offset": "0x011df510",
+        "string_address": "0x09efb4c8",
+        "string_file_offset": "0x01ef94c8",
+        "text": "        [ 3:HMI_MFD_ID_EG_COOLANT_TEMP              ]\n",
+        "printed_id": 3,
+        "name": "HMI_MFD_ID_EG_COOLANT_TEMP"
+      },
+      {
+        "pointer_slot": "0x091e1514",
+        "pointer_file_offset": "0x011df514",
+        "string_address": "0x09efb500",
+        "string_file_offset": "0x01ef9500",
+        "text": "        [ 4:HMI_MFD_ID_EG_OIL_TEMP                  ]\n",
+        "printed_id": 4,
+        "name": "HMI_MFD_ID_EG_OIL_TEMP"
+      },
+      {
+        "pointer_slot": "0x091e1518",
+        "pointer_file_offset": "0x011df518",
+        "string_address": "0x09efb538",
+        "string_file_offset": "0x01ef9538",
+        "text": "        [ 5:HMI_MFD_ID_EG_OIL_PRESSURE              ]\n",
+        "printed_id": 5,
+        "name": "HMI_MFD_ID_EG_OIL_PRESSURE"
+      },
+      {
+        "pointer_slot": "0x091e151c",
+        "pointer_file_offset": "0x011df51c",
+        "string_address": "0x09efb570",
+        "string_file_offset": "0x01ef9570",
+        "text": "        [ 6:HMI_MFD_ID_TM_OIL_PRESSURE              ]\n",
+        "printed_id": 6,
+        "name": "HMI_MFD_ID_TM_OIL_PRESSURE"
+      },
+      {
+        "pointer_slot": "0x091e1520",
+        "pointer_file_offset": "0x011df520",
+        "string_address": "0x09efb5a8",
+        "string_file_offset": "0x01ef95a8",
+        "text": "        [ 7:HMI_MFD_ID_TM_OIL_TEMP                  ]\n",
+        "printed_id": 7,
+        "name": "HMI_MFD_ID_TM_OIL_TEMP"
+      },
+      {
+        "pointer_slot": "0x091e1524",
+        "pointer_file_offset": "0x011df524",
+        "string_address": "0x09efb5e0",
+        "string_file_offset": "0x01ef95e0",
+        "text": "        [ 8:HMI_MFD_ID_BOOST_PRESSURE               ]\n",
+        "printed_id": 8,
+        "name": "HMI_MFD_ID_BOOST_PRESSURE"
+      },
+      {
+        "pointer_slot": "0x091e1528",
+        "pointer_file_offset": "0x011df528",
+        "string_address": "0x09efb618",
+        "string_file_offset": "0x01ef9618",
+        "text": "        [ 9:HMI_MFD_ID_VEHICLE_SPEED                ]\n",
+        "printed_id": 9,
+        "name": "HMI_MFD_ID_VEHICLE_SPEED"
+      },
+      {
+        "pointer_slot": "0x091e152c",
+        "pointer_file_offset": "0x011df52c",
+        "string_address": "0x09efb650",
+        "string_file_offset": "0x01ef9650",
+        "text": "        [10:HMI_MFD_ID_AP_OSF_GAUGE                 ]\n",
+        "printed_id": 10,
+        "name": "HMI_MFD_ID_AP_OSF_GAUGE"
+      },
+      {
+        "pointer_slot": "0x091e1530",
+        "pointer_file_offset": "0x011df530",
+        "string_address": "0x09efb688",
+        "string_file_offset": "0x01ef9688",
+        "text": "        [11:HMI_MFD_ID_TORQUE_DISTRIBUTION_RATIO    ]\n",
+        "printed_id": 11,
+        "name": "HMI_MFD_ID_TORQUE_DISTRIBUTION_RATIO"
+      },
+      {
+        "pointer_slot": "0x091e1534",
+        "pointer_file_offset": "0x011df534",
+        "string_address": "0x09efb6c0",
+        "string_file_offset": "0x01ef96c0",
+        "text": "        [12:HMI_MFD_ID_FUEL_REMAINDER               ]\n",
+        "printed_id": 12,
+        "name": "HMI_MFD_ID_FUEL_REMAINDER"
+      },
+      {
+        "pointer_slot": "0x091e1538",
+        "pointer_file_offset": "0x011df538",
+        "string_address": "0x09efb6f8",
+        "string_file_offset": "0x01ef96f8",
+        "text": "        [13:HMI_MFD_ID_FUEL_DISTANCE_TO_EMPTY       ]\n",
+        "printed_id": 13,
+        "name": "HMI_MFD_ID_FUEL_DISTANCE_TO_EMPTY"
+      },
+      {
+        "pointer_slot": "0x091e153c",
+        "pointer_file_offset": "0x011df53c",
+        "string_address": "0x09efb730",
+        "string_file_offset": "0x01ef9730",
+        "text": "        [14:HMI_MFD_ID_FUEL_CONSUMPTION             ]\n",
+        "printed_id": 14,
+        "name": "HMI_MFD_ID_FUEL_CONSUMPTION"
+      },
+      {
+        "pointer_slot": "0x091e1540",
+        "pointer_file_offset": "0x011df540",
+        "string_address": "0x09efb768",
+        "string_file_offset": "0x01ef9768",
+        "text": "        [15:HMI_MFD_ID_FUEL_EFFICIENCY              ]\n",
+        "printed_id": 15,
+        "name": "HMI_MFD_ID_FUEL_EFFICIENCY"
+      },
+      {
+        "pointer_slot": "0x091e1544",
+        "pointer_file_offset": "0x011df544",
+        "string_address": "0x09efb7a0",
+        "string_file_offset": "0x01ef97a0",
+        "text": "        [16:HMI_MFD_ID_VEHICLE_GRAVITY_ABSOLUTE     ]\n",
+        "printed_id": 16,
+        "name": "HMI_MFD_ID_VEHICLE_GRAVITY_ABSOLUTE"
+      },
+      {
+        "pointer_slot": "0x091e1548",
+        "pointer_file_offset": "0x011df548",
+        "string_address": "0x09efb7d8",
+        "string_file_offset": "0x01ef97d8",
+        "text": "        [17:HMI_MFD_ID_VEHICLE_GRAVITY_ACCEL        ]\n",
+        "printed_id": 17,
+        "name": "HMI_MFD_ID_VEHICLE_GRAVITY_ACCEL"
+      },
+      {
+        "pointer_slot": "0x091e154c",
+        "pointer_file_offset": "0x011df54c",
+        "string_address": "0x09efb810",
+        "string_file_offset": "0x01ef9810",
+        "text": "        [18:HMI_MFD_ID_VEHICLE_GRAVITY_BRAKE        ]\n",
+        "printed_id": 18,
+        "name": "HMI_MFD_ID_VEHICLE_GRAVITY_BRAKE"
+      },
+      {
+        "pointer_slot": "0x091e1550",
+        "pointer_file_offset": "0x011df550",
+        "string_address": "0x09efb848",
+        "string_file_offset": "0x01ef9848",
+        "text": "        [19:HMI_MFD_ID_VEHICLE_GRAVITY_LATERAL      ]\n",
+        "printed_id": 19,
+        "name": "HMI_MFD_ID_VEHICLE_GRAVITY_LATERAL"
+      },
+      {
+        "pointer_slot": "0x091e1554",
+        "pointer_file_offset": "0x011df554",
+        "string_address": "0x09efb880",
+        "string_file_offset": "0x01ef9880",
+        "text": "        [20:HMI_MFD_ID_GEAR_POSITION                ]\n",
+        "printed_id": 20,
+        "name": "HMI_MFD_ID_GEAR_POSITION"
+      },
+      {
+        "pointer_slot": "0x091e1558",
+        "pointer_file_offset": "0x011df558",
+        "string_address": "0x09efb8b8",
+        "string_file_offset": "0x01ef98b8",
+        "text": "        [21:HMI_MFD_ID_STEERING_ANGLE               ]\n",
+        "printed_id": 21,
+        "name": "HMI_MFD_ID_STEERING_ANGLE"
+      },
+      {
+        "pointer_slot": "0x091e155c",
+        "pointer_file_offset": "0x011df55c",
+        "string_address": "0x09efb8f0",
+        "string_file_offset": "0x01ef98f0",
+        "text": "        [22:HMI_MFD_ID_BRAKE_FLUID_PRESSURE         ]\n",
+        "printed_id": 22,
+        "name": "HMI_MFD_ID_BRAKE_FLUID_PRESSURE"
+      },
+      {
+        "pointer_slot": "0x091e1560",
+        "pointer_file_offset": "0x011df560",
+        "string_address": "0x09efb928",
+        "string_file_offset": "0x01ef9928",
+        "text": "        [23:HMI_MFD_ID_SMART_GRAPH                  ]\n",
+        "printed_id": 23,
+        "name": "HMI_MFD_ID_SMART_GRAPH"
+      },
+      {
+        "pointer_slot": "0x091e1564",
+        "pointer_file_offset": "0x011df564",
+        "string_address": "0x09efb960",
+        "string_file_offset": "0x01ef9960",
+        "text": "        [24:HMI_MFD_ID_GPS_CLOCK                    ]\n",
+        "printed_id": 24,
+        "name": "HMI_MFD_ID_GPS_CLOCK"
+      }
+    ],
+    "modes": [
+      {
+        "pointer_slot": "0x091e1570",
+        "pointer_file_offset": "0x011df570",
+        "string_address": "0x09efb9e4",
+        "string_file_offset": "0x01ef99e4",
+        "text": "        [ 1:V-CAN                       ]\n",
+        "user_value": 1,
+        "stored_value": 0
+      },
+      {
+        "pointer_slot": "0x091e1574",
+        "pointer_file_offset": "0x011df574",
+        "string_address": "0x09efba10",
+        "string_file_offset": "0x01ef9a10",
+        "text": "        [ 2:Dummy Data                  ]\n",
+        "user_value": 2,
+        "stored_value": 1
+      },
+      {
+        "pointer_slot": "0x091e1578",
+        "pointer_file_offset": "0x011df578",
+        "string_address": "0x09efba3c",
+        "string_file_offset": "0x01ef9a3c",
+        "text": "        [ 3:Input Value                 ]\n",
+        "user_value": 3,
+        "stored_value": 2
+      }
+    ]
+  },
+  "runtime_palette_help": {
+    "title": {
+      "pointer_slot": "0x091e1898",
+      "pointer_file_offset": "0x011df898",
+      "string_address": "0x09efba68",
+      "string_file_offset": "0x01ef9a68",
+      "text": "Multi_Function_Display debug contents help!\n"
+    },
+    "scene_argument": {
+      "pointer_slot": "0x091e189c",
+      "pointer_file_offset": "0x011df89c",
+      "string_address": "0x09efba98",
+      "string_file_offset": "0x01ef9a98",
+      "text": "arg2  : Scene NO.[0-11]\n"
+    },
+    "palette_argument": {
+      "pointer_slot": "0x091e18a0",
+      "pointer_file_offset": "0x011df8a0",
+      "string_address": "0x09efbab4",
+      "string_file_offset": "0x01ef9ab4",
+      "text": "arg3  : Palette NO.[1-7]\n"
+    },
+    "content_argument": {
+      "string": {
+        "pointer_slot": "0x091e18c0",
+        "pointer_file_offset": "0x011df8c0",
+        "string_address": "0x09efbc04",
+        "string_file_offset": "0x01ef9c04",
+        "text": "arg4  : Contents ID.[1-26]\n"
+      },
+      "printed_range": [
+        1,
+        26
+      ],
+      "conflict": "the same compiled help path emits circuit-mode external ID 33"
+    },
+    "entries": [
+      {
+        "external_id": 1,
+        "internal_index_after_p1_6_subtraction": 0,
+        "name": "HMI_MFD_ID_INVISIBLE",
+        "string": {
+          "pointer_slot": "0x091e18c4",
+          "pointer_file_offset": "0x011df8c4",
+          "string_address": "0x09efbc20",
+          "string_file_offset": "0x01ef9c20",
+          "text": "        [%2d:HMI_MFD_ID_INVISIBLE                        ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e15da",
+          "opcode": "0xd4ba",
+          "destination_register": "r4",
+          "literal_address": "0x091e18c4",
+          "value": "0x09efbc20"
+        },
+        "id_instruction_address": "0x091e15de",
+        "id_opcode": "0xe501"
+      },
+      {
+        "external_id": 2,
+        "internal_index_after_p1_6_subtraction": 1,
+        "name": "HMI_MFD_ID_NONE",
+        "string": {
+          "pointer_slot": "0x091e18c8",
+          "pointer_file_offset": "0x011df8c8",
+          "string_address": "0x09efbc5c",
+          "string_file_offset": "0x01ef9c5c",
+          "text": "        [%2d:HMI_MFD_ID_NONE                             ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e15e0",
+          "opcode": "0xd4b9",
+          "destination_register": "r4",
+          "literal_address": "0x091e18c8",
+          "value": "0x09efbc5c"
+        },
+        "id_instruction_address": "0x091e15e4",
+        "id_opcode": "0xe502"
+      },
+      {
+        "external_id": 3,
+        "internal_index_after_p1_6_subtraction": 2,
+        "name": "HMI_MFD_ID_EG_COOLANT_TEMP",
+        "string": {
+          "pointer_slot": "0x091e18cc",
+          "pointer_file_offset": "0x011df8cc",
+          "string_address": "0x09efbc98",
+          "string_file_offset": "0x01ef9c98",
+          "text": "        [%2d:HMI_MFD_ID_EG_COOLANT_TEMP                  ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e15e6",
+          "opcode": "0xd4b9",
+          "destination_register": "r4",
+          "literal_address": "0x091e18cc",
+          "value": "0x09efbc98"
+        },
+        "id_instruction_address": "0x091e15ea",
+        "id_opcode": "0xe503"
+      },
+      {
+        "external_id": 4,
+        "internal_index_after_p1_6_subtraction": 3,
+        "name": "HMI_MFD_ID_EG_OIL_TEMP",
+        "string": {
+          "pointer_slot": "0x091e18d0",
+          "pointer_file_offset": "0x011df8d0",
+          "string_address": "0x09efbcd4",
+          "string_file_offset": "0x01ef9cd4",
+          "text": "        [%2d:HMI_MFD_ID_EG_OIL_TEMP                      ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e15ec",
+          "opcode": "0xd4b8",
+          "destination_register": "r4",
+          "literal_address": "0x091e18d0",
+          "value": "0x09efbcd4"
+        },
+        "id_instruction_address": "0x091e15f0",
+        "id_opcode": "0xe504"
+      },
+      {
+        "external_id": 5,
+        "internal_index_after_p1_6_subtraction": 4,
+        "name": "HMI_MFD_ID_EG_OIL_PRESSURE",
+        "string": {
+          "pointer_slot": "0x091e18d4",
+          "pointer_file_offset": "0x011df8d4",
+          "string_address": "0x09efbd10",
+          "string_file_offset": "0x01ef9d10",
+          "text": "        [%2d:HMI_MFD_ID_EG_OIL_PRESSURE                  ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e15f2",
+          "opcode": "0xd4b8",
+          "destination_register": "r4",
+          "literal_address": "0x091e18d4",
+          "value": "0x09efbd10"
+        },
+        "id_instruction_address": "0x091e15f6",
+        "id_opcode": "0xe505"
+      },
+      {
+        "external_id": 6,
+        "internal_index_after_p1_6_subtraction": 5,
+        "name": "HMI_MFD_ID_TM_OIL_PRESSURE",
+        "string": {
+          "pointer_slot": "0x091e18d8",
+          "pointer_file_offset": "0x011df8d8",
+          "string_address": "0x09efbd4c",
+          "string_file_offset": "0x01ef9d4c",
+          "text": "        [%2d:HMI_MFD_ID_TM_OIL_PRESSURE                  ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e15f8",
+          "opcode": "0xd4b7",
+          "destination_register": "r4",
+          "literal_address": "0x091e18d8",
+          "value": "0x09efbd4c"
+        },
+        "id_instruction_address": "0x091e15fc",
+        "id_opcode": "0xe506"
+      },
+      {
+        "external_id": 7,
+        "internal_index_after_p1_6_subtraction": 6,
+        "name": "HMI_MFD_ID_TM_OIL_TEMP",
+        "string": {
+          "pointer_slot": "0x091e18dc",
+          "pointer_file_offset": "0x011df8dc",
+          "string_address": "0x09efbd88",
+          "string_file_offset": "0x01ef9d88",
+          "text": "        [%2d:HMI_MFD_ID_TM_OIL_TEMP                      ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e15fe",
+          "opcode": "0xd4b7",
+          "destination_register": "r4",
+          "literal_address": "0x091e18dc",
+          "value": "0x09efbd88"
+        },
+        "id_instruction_address": "0x091e1602",
+        "id_opcode": "0xe507"
+      },
+      {
+        "external_id": 8,
+        "internal_index_after_p1_6_subtraction": 7,
+        "name": "HMI_MFD_ID_BOOST_PRESSURE",
+        "string": {
+          "pointer_slot": "0x091e18e0",
+          "pointer_file_offset": "0x011df8e0",
+          "string_address": "0x09efbdc4",
+          "string_file_offset": "0x01ef9dc4",
+          "text": "        [%2d:HMI_MFD_ID_BOOST_PRESSURE                   ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e1604",
+          "opcode": "0xd4b6",
+          "destination_register": "r4",
+          "literal_address": "0x091e18e0",
+          "value": "0x09efbdc4"
+        },
+        "id_instruction_address": "0x091e1608",
+        "id_opcode": "0xe508"
+      },
+      {
+        "external_id": 9,
+        "internal_index_after_p1_6_subtraction": 8,
+        "name": "HMI_MFD_ID_VEHICLE_SPEED",
+        "string": {
+          "pointer_slot": "0x091e18e4",
+          "pointer_file_offset": "0x011df8e4",
+          "string_address": "0x09efbe00",
+          "string_file_offset": "0x01ef9e00",
+          "text": "        [%2d:HMI_MFD_ID_VEHICLE_SPEED                    ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e160a",
+          "opcode": "0xd4b6",
+          "destination_register": "r4",
+          "literal_address": "0x091e18e4",
+          "value": "0x09efbe00"
+        },
+        "id_instruction_address": "0x091e160e",
+        "id_opcode": "0xe509"
+      },
+      {
+        "external_id": 10,
+        "internal_index_after_p1_6_subtraction": 9,
+        "name": "HMI_MFD_ID_AP_OSF_GAUGE",
+        "string": {
+          "pointer_slot": "0x091e18e8",
+          "pointer_file_offset": "0x011df8e8",
+          "string_address": "0x09efbe3c",
+          "string_file_offset": "0x01ef9e3c",
+          "text": "        [%2d:HMI_MFD_ID_AP_OSF_GAUGE                     ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e1610",
+          "opcode": "0xd4b5",
+          "destination_register": "r4",
+          "literal_address": "0x091e18e8",
+          "value": "0x09efbe3c"
+        },
+        "id_instruction_address": "0x091e1614",
+        "id_opcode": "0xe50a"
+      },
+      {
+        "external_id": 11,
+        "internal_index_after_p1_6_subtraction": 10,
+        "name": "HMI_MFD_ID_TORQUE_DISTRIBUTION_RATIO",
+        "string": {
+          "pointer_slot": "0x091e18ec",
+          "pointer_file_offset": "0x011df8ec",
+          "string_address": "0x09efbe78",
+          "string_file_offset": "0x01ef9e78",
+          "text": "        [%2d:HMI_MFD_ID_TORQUE_DISTRIBUTION_RATIO        ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e1616",
+          "opcode": "0xd4b5",
+          "destination_register": "r4",
+          "literal_address": "0x091e18ec",
+          "value": "0x09efbe78"
+        },
+        "id_instruction_address": "0x091e161a",
+        "id_opcode": "0xe50b"
+      },
+      {
+        "external_id": 16,
+        "internal_index_after_p1_6_subtraction": 15,
+        "name": "HMI_MFD_ID_VEHICLE_GRAVITY_ABSOLUTE",
+        "string": {
+          "pointer_slot": "0x091e18f0",
+          "pointer_file_offset": "0x011df8f0",
+          "string_address": "0x09efbeb4",
+          "string_file_offset": "0x01ef9eb4",
+          "text": "        [%2d:HMI_MFD_ID_VEHICLE_GRAVITY_ABSOLUTE         ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e161c",
+          "opcode": "0xd4b4",
+          "destination_register": "r4",
+          "literal_address": "0x091e18f0",
+          "value": "0x09efbeb4"
+        },
+        "id_instruction_address": "0x091e1620",
+        "id_opcode": "0xe510"
+      },
+      {
+        "external_id": 17,
+        "internal_index_after_p1_6_subtraction": 16,
+        "name": "HMI_MFD_ID_VEHICLE_GRAVITY_ACCEL",
+        "string": {
+          "pointer_slot": "0x091e18f4",
+          "pointer_file_offset": "0x011df8f4",
+          "string_address": "0x09efbef0",
+          "string_file_offset": "0x01ef9ef0",
+          "text": "        [%2d:HMI_MFD_ID_VEHICLE_GRAVITY_ACCEL            ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e1622",
+          "opcode": "0xd4b4",
+          "destination_register": "r4",
+          "literal_address": "0x091e18f4",
+          "value": "0x09efbef0"
+        },
+        "id_instruction_address": "0x091e1626",
+        "id_opcode": "0xe511"
+      },
+      {
+        "external_id": 12,
+        "internal_index_after_p1_6_subtraction": 11,
+        "name": "HMI_MFD_ID_FUEL_REMAINDER",
+        "string": {
+          "pointer_slot": "0x091e18f8",
+          "pointer_file_offset": "0x011df8f8",
+          "string_address": "0x09efbf2c",
+          "string_file_offset": "0x01ef9f2c",
+          "text": "        [%2d:HMI_MFD_ID_FUEL_REMAINDER                   ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e1628",
+          "opcode": "0xd4b3",
+          "destination_register": "r4",
+          "literal_address": "0x091e18f8",
+          "value": "0x09efbf2c"
+        },
+        "id_instruction_address": "0x091e162c",
+        "id_opcode": "0xe50c"
+      },
+      {
+        "external_id": 14,
+        "internal_index_after_p1_6_subtraction": 13,
+        "name": "HMI_MFD_ID_FUEL_CONSUMPTION",
+        "string": {
+          "pointer_slot": "0x091e18fc",
+          "pointer_file_offset": "0x011df8fc",
+          "string_address": "0x09efbf68",
+          "string_file_offset": "0x01ef9f68",
+          "text": "        [%2d:HMI_MFD_ID_FUEL_CONSUMPTION                 ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e162e",
+          "opcode": "0xd4b3",
+          "destination_register": "r4",
+          "literal_address": "0x091e18fc",
+          "value": "0x09efbf68"
+        },
+        "id_instruction_address": "0x091e1632",
+        "id_opcode": "0xe50e"
+      },
+      {
+        "external_id": 15,
+        "internal_index_after_p1_6_subtraction": 14,
+        "name": "HMI_MFD_ID_FUEL_EFFICIENCY",
+        "string": {
+          "pointer_slot": "0x091e1900",
+          "pointer_file_offset": "0x011df900",
+          "string_address": "0x09efbfa4",
+          "string_file_offset": "0x01ef9fa4",
+          "text": "        [%2d:HMI_MFD_ID_FUEL_EFFICIENCY                  ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e1634",
+          "opcode": "0xd4b2",
+          "destination_register": "r4",
+          "literal_address": "0x091e1900",
+          "value": "0x09efbfa4"
+        },
+        "id_instruction_address": "0x091e1638",
+        "id_opcode": "0xe50f"
+      },
+      {
+        "external_id": 21,
+        "internal_index_after_p1_6_subtraction": 20,
+        "name": "HMI_MFD_ID_GEAR_POSITION",
+        "string": {
+          "pointer_slot": "0x091e1904",
+          "pointer_file_offset": "0x011df904",
+          "string_address": "0x09efbfe0",
+          "string_file_offset": "0x01ef9fe0",
+          "text": "        [%2d:HMI_MFD_ID_GEAR_POSITION                    ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e163a",
+          "opcode": "0xd4b2",
+          "destination_register": "r4",
+          "literal_address": "0x091e1904",
+          "value": "0x09efbfe0"
+        },
+        "id_instruction_address": "0x091e163e",
+        "id_opcode": "0xe515"
+      },
+      {
+        "external_id": 22,
+        "internal_index_after_p1_6_subtraction": 21,
+        "name": "HMI_MFD_ID_STEERING_ANGLE",
+        "string": {
+          "pointer_slot": "0x091e1908",
+          "pointer_file_offset": "0x011df908",
+          "string_address": "0x09efc01c",
+          "string_file_offset": "0x01efa01c",
+          "text": "        [%2d:HMI_MFD_ID_STEERING_ANGLE                   ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e1640",
+          "opcode": "0xd4b1",
+          "destination_register": "r4",
+          "literal_address": "0x091e1908",
+          "value": "0x09efc01c"
+        },
+        "id_instruction_address": "0x091e1644",
+        "id_opcode": "0xe516"
+      },
+      {
+        "external_id": 33,
+        "internal_index_after_p1_6_subtraction": 32,
+        "name": "HMI_MFD_ID_CIRCUIT_MODE",
+        "string": {
+          "pointer_slot": "0x091e190c",
+          "pointer_file_offset": "0x011df90c",
+          "string_address": "0x09efc058",
+          "string_file_offset": "0x01efa058",
+          "text": "        [%2d:HMI_MFD_ID_CIRCUIT_MODE                     ]\n"
+        },
+        "string_load": {
+          "instruction_address": "0x091e1646",
+          "opcode": "0xd4b1",
+          "destination_register": "r4",
+          "literal_address": "0x091e190c",
+          "value": "0x09efc058"
+        },
+        "id_instruction_address": "0x091e164a",
+        "id_opcode": "0xe521"
+      }
+    ]
+  },
+  "direct_help_conflicts": [
+    {
+      "name": "HMI_MFD_ID_GEAR_POSITION",
+      "mfd_p1_5_printed_id": 20,
+      "mfd_p1_6_runtime_id": 21,
+      "runtime_internal_index": 20
+    },
+    {
+      "name": "HMI_MFD_ID_STEERING_ANGLE",
+      "mfd_p1_5_printed_id": 21,
+      "mfd_p1_6_runtime_id": 22,
+      "runtime_internal_index": 21
+    }
+  ],
+  "source_override_table": {
+    "address": "0x091e58d8",
+    "table_base_load": {
+      "instruction_address": "0x091e58dc",
+      "opcode": "0xd308",
+      "destination_register": "r3",
+      "literal_address": "0x091e5900",
+      "value": "0x0a1709e0"
+    },
+    "slot_count": 33,
+    "slot_size_bytes": 12,
+    "fields": [
+      {
+        "offset": 0,
+        "name": "mode",
+        "size_bytes": 4
+      },
+      {
+        "offset": 4,
+        "name": "value0",
+        "size_bytes": 4
+      },
+      {
+        "offset": 8,
+        "name": "value1",
+        "size_bytes": 4
+      }
+    ],
+    "write_contract": "mode is always stored; value0 and value1 are stored only when the internal mode equals 2",
+    "publication_order": [
+      "mode",
+      "value0 when internal mode equals 2",
+      "value1 when internal mode equals 2"
+    ],
+    "synchronization": "the setter contains no lock, queue operation, or critical-section call"
+  },
+  "direct_reference_inventory": {
+    "encoding": "exact little-endian 32-bit values across APP.BIN",
+    "inventories": [
+      {
+        "id": "source_setter_address",
+        "value": "0x091e58d8",
+        "literal_slots": [
+          "0x091e157c"
+        ],
+        "file_offsets": [
+          "0x011df57c"
+        ]
+      },
+      {
+        "id": "source_table_base",
+        "value": "0x0a1709e0",
+        "literal_slots": [
+          "0x091e464c",
+          "0x091e47e8",
+          "0x091e4a54",
+          "0x091e4c78",
+          "0x091e4ee4",
+          "0x091e5110",
+          "0x091e5364",
+          "0x091e5580",
+          "0x091e5700",
+          "0x091e5900"
+        ],
+        "file_offsets": [
+          "0x011e264c",
+          "0x011e27e8",
+          "0x011e2a54",
+          "0x011e2c78",
+          "0x011e2ee4",
+          "0x011e3110",
+          "0x011e3364",
+          "0x011e3580",
+          "0x011e3700",
+          "0x011e3900"
+        ]
+      }
+    ],
+    "limit": "this inventory does not exclude an address assembled at runtime or reached through an unrecognized alias"
+  },
+  "tail_input_paths": {
+    "mode2_zero_paths": [
+      {
+        "internal_index": 25,
+        "external_id": 26,
+        "entry_address": "0x091e51c8",
+        "source_table_load": {
+          "instruction_address": "0x091e51c8",
+          "opcode": "0xd266",
+          "destination_register": "r2",
+          "literal_address": "0x091e5364",
+          "value": "0x0a1709e0"
+        },
+        "mode_comparison_address": "0x091e51d2",
+        "zero_result_target": "0x091e51c4"
+      },
+      {
+        "internal_index": 27,
+        "external_id": 28,
+        "entry_address": "0x091e53b0",
+        "source_table_load": {
+          "instruction_address": "0x091e53b0",
+          "opcode": "0xd273",
+          "destination_register": "r2",
+          "literal_address": "0x091e5580",
+          "value": "0x0a1709e0"
+        },
+        "mode_comparison_address": "0x091e53ba",
+        "zero_result_target": "0x091e5348"
+      },
+      {
+        "internal_index": 28,
+        "external_id": 29,
+        "entry_address": "0x091e5472",
+        "source_table_load": {
+          "instruction_address": "0x091e5472",
+          "opcode": "0xd243",
+          "destination_register": "r2",
+          "literal_address": "0x091e5580",
+          "value": "0x0a1709e0"
+        },
+        "mode_comparison_address": "0x091e547c",
+        "zero_result_target": "0x091e546e"
+      },
+      {
+        "internal_index": 29,
+        "external_id": 30,
+        "entry_address": "0x091e5614",
+        "source_table_load": {
+          "instruction_address": "0x091e5614",
+          "opcode": "0xd13a",
+          "destination_register": "r1",
+          "literal_address": "0x091e5700",
+          "value": "0x0a1709e0"
+        },
+        "mode_comparison_address": "0x091e5620",
+        "zero_result_target": "0x091e56c2"
+      }
+    ],
+    "source_table_bypass_indices": [
+      24,
+      26,
+      30,
+      31,
+      32
+    ],
+    "circuit_mode": {
+      "internal_index": 32,
+      "external_id": 33,
+      "entry_address": "0x091e569e",
+      "global_address": "0x0a17087c",
+      "global_load": {
+        "instruction_address": "0x091e569e",
+        "opcode": "0xd11f",
+        "destination_register": "r1",
+        "literal_address": "0x091e571c",
+        "value": "0x0a17087c"
+      }
+    }
+  },
+  "palette_layout_contract": {
+    "address": "0x091e5904",
+    "compiled_table_load": {
+      "instruction_address": "0x091e5932",
+      "opcode": "0xd048",
+      "destination_register": "r0",
+      "literal_address": "0x091e5a54",
+      "value": "0x0a170880"
+    },
+    "runtime_table_load": {
+      "instruction_address": "0x091e593e",
+      "opcode": "0xd946",
+      "destination_register": "r9",
+      "literal_address": "0x091e5a58",
+      "value": "0x0c821dfc"
+    },
+    "compiled_record_count": 11,
+    "compiled_record_size_bytes": 32,
+    "record_fields": [
+      {
+        "word_index": 0,
+        "name": "scene_number"
+      },
+      {
+        "word_indices": [
+          1,
+          7
+        ],
+        "name": "seven_internal_content_indices"
+      }
+    ],
+    "argument_contract": {
+      "scene_number": "unchanged signed 16-bit argument",
+      "palette_index": "one-based console value minus 1",
+      "internal_content_index": "one-based external content ID minus 1"
+    }
+  },
+  "runtime_retrieval": {
+    "retrieval_address": "0x091e44b8",
+    "dispatch_table_address": "0x091e4518",
+    "dispatch": [
+      {
+        "internal_index": 2,
+        "external_id_if_one_based": 3,
+        "target_address": "0x091e4556"
+      },
+      {
+        "internal_index": 3,
+        "external_id_if_one_based": 4,
+        "target_address": "0x091e4cc6"
+      },
+      {
+        "internal_index": 4,
+        "external_id_if_one_based": 5,
+        "target_address": "0x091e4cee"
+      },
+      {
+        "internal_index": 5,
+        "external_id_if_one_based": 6,
+        "target_address": "0x091e4db6"
+      },
+      {
+        "internal_index": 6,
+        "external_id_if_one_based": 7,
+        "target_address": "0x091e4e10"
+      },
+      {
+        "internal_index": 7,
+        "external_id_if_one_based": 8,
+        "target_address": "0x091e4582"
+      },
+      {
+        "internal_index": 8,
+        "external_id_if_one_based": 9,
+        "target_address": "0x091e48b4"
+      },
+      {
+        "internal_index": 9,
+        "external_id_if_one_based": 10,
+        "target_address": "0x091e4e48"
+      },
+      {
+        "internal_index": 10,
+        "external_id_if_one_based": 11,
+        "target_address": "0x091e4ff8"
+      },
+      {
+        "internal_index": 11,
+        "external_id_if_one_based": 12,
+        "target_address": "0x091e4ebc"
+      },
+      {
+        "internal_index": 12,
+        "external_id_if_one_based": 13,
+        "target_address": "0x091e56a4"
+      },
+      {
+        "internal_index": 13,
+        "external_id_if_one_based": 14,
+        "target_address": "0x091e4e7e"
+      },
+      {
+        "internal_index": 14,
+        "external_id_if_one_based": 15,
+        "target_address": "0x091e4d1c"
+      },
+      {
+        "internal_index": 15,
+        "external_id_if_one_based": 16,
+        "target_address": "0x091e476e"
+      },
+      {
+        "internal_index": 16,
+        "external_id_if_one_based": 17,
+        "target_address": "0x091e45d4"
+      },
+      {
+        "internal_index": 17,
+        "external_id_if_one_based": 18,
+        "target_address": "0x091e45d4"
+      },
+      {
+        "internal_index": 18,
+        "external_id_if_one_based": 19,
+        "target_address": "0x091e46e2"
+      },
+      {
+        "internal_index": 19,
+        "external_id_if_one_based": 20,
+        "target_address": "0x091e45d4"
+      },
+      {
+        "internal_index": 20,
+        "external_id_if_one_based": 21,
+        "target_address": "0x091e49ac"
+      },
+      {
+        "internal_index": 21,
+        "external_id_if_one_based": 22,
+        "target_address": "0x091e4c0e"
+      },
+      {
+        "internal_index": 22,
+        "external_id_if_one_based": 23,
+        "target_address": "0x091e4e9e"
+      },
+      {
+        "internal_index": 23,
+        "external_id_if_one_based": 24,
+        "target_address": "0x091e505e"
+      },
+      {
+        "internal_index": 24,
+        "external_id_if_one_based": 25,
+        "target_address": "0x091e56a4"
+      },
+      {
+        "internal_index": 25,
+        "external_id_if_one_based": 26,
+        "target_address": "0x091e51c8"
+      },
+      {
+        "internal_index": 26,
+        "external_id_if_one_based": 27,
+        "target_address": "0x091e56a4"
+      },
+      {
+        "internal_index": 27,
+        "external_id_if_one_based": 28,
+        "target_address": "0x091e53b0"
+      },
+      {
+        "internal_index": 28,
+        "external_id_if_one_based": 29,
+        "target_address": "0x091e5472"
+      },
+      {
+        "internal_index": 29,
+        "external_id_if_one_based": 30,
+        "target_address": "0x091e5614"
+      },
+      {
+        "internal_index": 30,
+        "external_id_if_one_based": 31,
+        "target_address": "0x091e56a4"
+      },
+      {
+        "internal_index": 31,
+        "external_id_if_one_based": 32,
+        "target_address": "0x091e56a4"
+      },
+      {
+        "internal_index": 32,
+        "external_id_if_one_based": 33,
+        "target_address": "0x091e569e"
+      }
+    ],
+    "reviewed_content_slots": [
+      {
+        "external_id": 3,
+        "internal_index": 2,
+        "id": "engine_coolant_temperature",
+        "dispatch_address": "0x091e4556",
+        "source_slot": {
+          "mode_address": "0x0a1709f8",
+          "value0_address": "0x0a1709fc",
+          "value1_address": "0x0a170a00"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct debug name and Getval path",
+        "getval_requests": [
+          3
+        ]
+      },
+      {
+        "external_id": 4,
+        "internal_index": 3,
+        "id": "engine_oil_temperature",
+        "dispatch_address": "0x091e4cc6",
+        "source_slot": {
+          "mode_address": "0x0a170a04",
+          "value0_address": "0x0a170a08",
+          "value1_address": "0x0a170a0c"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct debug name and Getval path",
+        "getval_requests": [
+          4
+        ]
+      },
+      {
+        "external_id": 5,
+        "internal_index": 4,
+        "id": "engine_oil_pressure",
+        "dispatch_address": "0x091e4cee",
+        "source_slot": {
+          "mode_address": "0x0a170a10",
+          "value0_address": "0x0a170a14",
+          "value1_address": "0x0a170a18"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct debug name and Getval path",
+        "getval_requests": [
+          5
+        ]
+      },
+      {
+        "external_id": 6,
+        "internal_index": 5,
+        "id": "transmission_oil_pressure",
+        "dispatch_address": "0x091e4db6",
+        "source_slot": {
+          "mode_address": "0x0a170a1c",
+          "value0_address": "0x0a170a20",
+          "value1_address": "0x0a170a24"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct debug name and Getval path",
+        "getval_requests": [
+          8
+        ]
+      },
+      {
+        "external_id": 7,
+        "internal_index": 6,
+        "id": "transmission_oil_temperature",
+        "dispatch_address": "0x091e4e10",
+        "source_slot": {
+          "mode_address": "0x0a170a28",
+          "value0_address": "0x0a170a2c",
+          "value1_address": "0x0a170a30"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct debug name and Getval path",
+        "getval_requests": [
+          7
+        ]
+      },
+      {
+        "external_id": 8,
+        "internal_index": 7,
+        "id": "boost_pressure",
+        "dispatch_address": "0x091e4582",
+        "source_slot": {
+          "mode_address": "0x0a170a34",
+          "value0_address": "0x0a170a38",
+          "value1_address": "0x0a170a3c"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct debug name and Getval path",
+        "getval_requests": [
+          6
+        ]
+      },
+      {
+        "external_id": 9,
+        "internal_index": 8,
+        "id": "vehicle_speed",
+        "dispatch_address": "0x091e48b4",
+        "source_slot": {
+          "mode_address": "0x0a170a40",
+          "value0_address": "0x0a170a44",
+          "value1_address": "0x0a170a48"
+        },
+        "input_behavior": "packed_u16_pair",
+        "input_behavior_description": "result = ((value0 & 0xffff) << 16) | (value1 & 0xffff)",
+        "semantic_evidence": "direct debug name and Getval path",
+        "getval_requests": [
+          12
+        ]
+      },
+      {
+        "external_id": 10,
+        "internal_index": 9,
+        "id": "accelerator_opening",
+        "dispatch_address": "0x091e4e48",
+        "source_slot": {
+          "mode_address": "0x0a170a4c",
+          "value0_address": "0x0a170a50",
+          "value1_address": "0x0a170a54"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct debug name and Getval path",
+        "getval_requests": [
+          11
+        ]
+      },
+      {
+        "external_id": 11,
+        "internal_index": 10,
+        "id": "torque_distribution",
+        "dispatch_address": "0x091e4ff8",
+        "source_slot": {
+          "mode_address": "0x0a170a58",
+          "value0_address": "0x0a170a5c",
+          "value1_address": "0x0a170a60"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct debug name and Getval path",
+        "getval_requests": [
+          14
+        ]
+      },
+      {
+        "external_id": 12,
+        "internal_index": 11,
+        "id": "fuel_remainder",
+        "dispatch_address": "0x091e4ebc",
+        "source_slot": {
+          "mode_address": "0x0a170a64",
+          "value0_address": "0x0a170a68",
+          "value1_address": "0x0a170a6c"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct debug name and composite Getval path",
+        "getval_requests": [
+          25,
+          58,
+          57
+        ]
+      },
+      {
+        "external_id": 13,
+        "internal_index": 12,
+        "id": "fuel_distance_to_empty",
+        "dispatch_address": "0x091e56a4",
+        "source_slot": {
+          "mode_address": "0x0a170a70",
+          "value0_address": "0x0a170a74",
+          "value1_address": "0x0a170a78"
+        },
+        "input_behavior": "hardwired_dummy_history",
+        "input_behavior_description": "dispatch bypasses the source table and uses the compiled dummy/history path",
+        "semantic_evidence": "debug name; dispatch bypasses source table",
+        "getval_requests": []
+      },
+      {
+        "external_id": 14,
+        "internal_index": 13,
+        "id": "fuel_consumption",
+        "dispatch_address": "0x091e4e7e",
+        "source_slot": {
+          "mode_address": "0x0a170a7c",
+          "value0_address": "0x0a170a80",
+          "value1_address": "0x0a170a84"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct debug name and Getval path",
+        "getval_requests": [
+          20
+        ]
+      },
+      {
+        "external_id": 15,
+        "internal_index": 14,
+        "id": "fuel_efficiency",
+        "dispatch_address": "0x091e4d1c",
+        "source_slot": {
+          "mode_address": "0x0a170a88",
+          "value0_address": "0x0a170a8c",
+          "value1_address": "0x0a170a90"
+        },
+        "input_behavior": "mode2_zero",
+        "input_behavior_description": "mode 2 returns the initialized zero result and does not consume value0 or value1",
+        "semantic_evidence": "direct debug name; mode 2 does not load either input value",
+        "getval_requests": [
+          23
+        ]
+      },
+      {
+        "external_id": 16,
+        "internal_index": 15,
+        "id": "g_force_absolute",
+        "dispatch_address": "0x091e476e",
+        "source_slot": {
+          "mode_address": "0x0a170a94",
+          "value0_address": "0x0a170a98",
+          "value1_address": "0x0a170a9c"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct runtime palette name and G-force paths",
+        "getval_requests": [
+          15,
+          16
+        ]
+      },
+      {
+        "external_id": 17,
+        "internal_index": 16,
+        "id": "g_force_accel",
+        "dispatch_address": "0x091e45d4",
+        "source_slot": {
+          "mode_address": "0x0a170aa0",
+          "value0_address": "0x0a170aa4",
+          "value1_address": "0x0a170aa8"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct runtime palette name and shared G-force path",
+        "getval_requests": [
+          15
+        ]
+      },
+      {
+        "external_id": 18,
+        "internal_index": 17,
+        "id": "g_force_brake",
+        "dispatch_address": "0x091e45d4",
+        "source_slot": {
+          "mode_address": "0x0a170aac",
+          "value0_address": "0x0a170ab0",
+          "value1_address": "0x0a170ab4"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "ordered debug name and shared G-force path",
+        "getval_requests": [
+          15
+        ]
+      },
+      {
+        "external_id": 19,
+        "internal_index": 18,
+        "id": "g_force_lateral",
+        "dispatch_address": "0x091e46e2",
+        "source_slot": {
+          "mode_address": "0x0a170ab8",
+          "value0_address": "0x0a170abc",
+          "value1_address": "0x0a170ac0"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "ordered debug name and lateral G-force path",
+        "getval_requests": [
+          16
+        ]
+      },
+      {
+        "external_id": 20,
+        "internal_index": 19,
+        "id": "extra_g_force_variant",
+        "dispatch_address": "0x091e45d4",
+        "source_slot": {
+          "mode_address": "0x0a170ac4",
+          "value0_address": "0x0a170ac8",
+          "value1_address": "0x0a170acc"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "inferred missing enum entry; likely longitudinal G",
+        "getval_requests": [
+          15
+        ]
+      },
+      {
+        "external_id": 21,
+        "internal_index": 20,
+        "id": "gear_position",
+        "dispatch_address": "0x091e49ac",
+        "source_slot": {
+          "mode_address": "0x0a170ad0",
+          "value0_address": "0x0a170ad4",
+          "value1_address": "0x0a170ad8"
+        },
+        "input_behavior": "packed_u16_pair",
+        "input_behavior_description": "result = ((value0 & 0xffff) << 16) | (value1 & 0xffff)",
+        "semantic_evidence": "direct runtime palette ID and compiled layout",
+        "getval_requests": []
+      },
+      {
+        "external_id": 22,
+        "internal_index": 21,
+        "id": "steering_angle",
+        "dispatch_address": "0x091e4c0e",
+        "source_slot": {
+          "mode_address": "0x0a170adc",
+          "value0_address": "0x0a170ae0",
+          "value1_address": "0x0a170ae4"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "direct runtime palette ID and Getval path",
+        "getval_requests": [
+          17,
+          13
+        ]
+      },
+      {
+        "external_id": 23,
+        "internal_index": 22,
+        "id": "brake_fluid_pressure",
+        "dispatch_address": "0x091e4e9e",
+        "source_slot": {
+          "mode_address": "0x0a170ae8",
+          "value0_address": "0x0a170aec",
+          "value1_address": "0x0a170af0"
+        },
+        "input_behavior": "scalar_u32",
+        "input_behavior_description": "result = value0 & 0xffffffff; value1 is not consumed",
+        "semantic_evidence": "Getval request 9 plus shifted stale help",
+        "getval_requests": [
+          9
+        ]
+      },
+      {
+        "external_id": 24,
+        "internal_index": 23,
+        "id": "smart_graph",
+        "dispatch_address": "0x091e505e",
+        "source_slot": {
+          "mode_address": "0x0a170af4",
+          "value0_address": "0x0a170af8",
+          "value1_address": "0x0a170afc"
+        },
+        "input_behavior": "mode2_zero",
+        "input_behavior_description": "mode 2 returns the initialized zero result and does not consume value0 or value1",
+        "semantic_evidence": "compiled smart-graph path plus shifted stale help",
+        "getval_requests": [
+          13
+        ]
+      },
+      {
+        "external_id": 25,
+        "internal_index": 24,
+        "id": "gps_clock_candidate",
+        "dispatch_address": "0x091e56a4",
+        "source_slot": {
+          "mode_address": "0x0a170b00",
+          "value0_address": "0x0a170b04",
+          "value1_address": "0x0a170b08"
+        },
+        "input_behavior": "hardwired_dummy_history",
+        "input_behavior_description": "dispatch bypasses the source table and uses the compiled dummy/history path",
+        "semantic_evidence": "shifted stale help inference; dispatch bypasses source table",
+        "getval_requests": []
+      },
+      {
+        "external_id": 26,
+        "internal_index": 25,
+        "id": "runtime_content_26",
+        "dispatch_address": "0x091e51c8",
+        "source_slot": {
+          "mode_address": "0x0a170b0c",
+          "value0_address": "0x0a170b10",
+          "value1_address": "0x0a170b14"
+        },
+        "input_behavior": "mode2_zero",
+        "input_behavior_description": "mode 2 returns the initialized zero result and does not consume value0 or value1",
+        "semantic_evidence": "compiled dispatch; semantic name unresolved",
+        "getval_requests": []
+      },
+      {
+        "external_id": 27,
+        "internal_index": 26,
+        "id": "runtime_content_27",
+        "dispatch_address": "0x091e56a4",
+        "source_slot": {
+          "mode_address": "0x0a170b18",
+          "value0_address": "0x0a170b1c",
+          "value1_address": "0x0a170b20"
+        },
+        "input_behavior": "hardwired_dummy_history",
+        "input_behavior_description": "dispatch bypasses the source table and uses the compiled dummy/history path",
+        "semantic_evidence": "compiled dispatch; semantic name unresolved",
+        "getval_requests": []
+      },
+      {
+        "external_id": 28,
+        "internal_index": 27,
+        "id": "runtime_content_28",
+        "dispatch_address": "0x091e53b0",
+        "source_slot": {
+          "mode_address": "0x0a170b24",
+          "value0_address": "0x0a170b28",
+          "value1_address": "0x0a170b2c"
+        },
+        "input_behavior": "mode2_zero",
+        "input_behavior_description": "mode 2 returns the initialized zero result and does not consume value0 or value1",
+        "semantic_evidence": "compiled dispatch; semantic name unresolved",
+        "getval_requests": []
+      },
+      {
+        "external_id": 29,
+        "internal_index": 28,
+        "id": "runtime_content_29",
+        "dispatch_address": "0x091e5472",
+        "source_slot": {
+          "mode_address": "0x0a170b30",
+          "value0_address": "0x0a170b34",
+          "value1_address": "0x0a170b38"
+        },
+        "input_behavior": "mode2_zero",
+        "input_behavior_description": "mode 2 returns the initialized zero result and does not consume value0 or value1",
+        "semantic_evidence": "compiled dispatch; semantic name unresolved",
+        "getval_requests": []
+      },
+      {
+        "external_id": 30,
+        "internal_index": 29,
+        "id": "runtime_content_30",
+        "dispatch_address": "0x091e5614",
+        "source_slot": {
+          "mode_address": "0x0a170b3c",
+          "value0_address": "0x0a170b40",
+          "value1_address": "0x0a170b44"
+        },
+        "input_behavior": "mode2_zero",
+        "input_behavior_description": "mode 2 returns the initialized zero result and does not consume value0 or value1",
+        "semantic_evidence": "compiled dispatch; semantic name unresolved",
+        "getval_requests": []
+      },
+      {
+        "external_id": 31,
+        "internal_index": 30,
+        "id": "runtime_content_31",
+        "dispatch_address": "0x091e56a4",
+        "source_slot": {
+          "mode_address": "0x0a170b48",
+          "value0_address": "0x0a170b4c",
+          "value1_address": "0x0a170b50"
+        },
+        "input_behavior": "hardwired_dummy_history",
+        "input_behavior_description": "dispatch bypasses the source table and uses the compiled dummy/history path",
+        "semantic_evidence": "compiled dispatch; semantic name unresolved",
+        "getval_requests": []
+      },
+      {
+        "external_id": 32,
+        "internal_index": 31,
+        "id": "runtime_content_32",
+        "dispatch_address": "0x091e56a4",
+        "source_slot": {
+          "mode_address": "0x0a170b54",
+          "value0_address": "0x0a170b58",
+          "value1_address": "0x0a170b5c"
+        },
+        "input_behavior": "hardwired_dummy_history",
+        "input_behavior_description": "dispatch bypasses the source table and uses the compiled dummy/history path",
+        "semantic_evidence": "compiled dispatch; semantic name unresolved",
+        "getval_requests": []
+      },
+      {
+        "external_id": 33,
+        "internal_index": 32,
+        "id": "circuit_mode",
+        "dispatch_address": "0x091e569e",
+        "source_slot": {
+          "mode_address": "0x0a170b60",
+          "value0_address": "0x0a170b64",
+          "value1_address": "0x0a170b68"
+        },
+        "input_behavior": "source_table_bypassed_global",
+        "input_behavior_description": "dispatch bypasses the source table and returns a compiled global value",
+        "semantic_evidence": "direct runtime palette name and global result load",
+        "getval_requests": []
+      }
+    ],
+    "verified_input_value_consumers": {
+      "count": 19,
+      "external_ids": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "scalar_external_ids": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        22,
+        23
+      ],
+      "packed_pair_external_ids": [
+        9,
+        21
+      ]
+    },
+    "compiled_layouts": [
+      {
+        "layout_id": 1,
+        "internal_content_indices": [
+          7,
+          0,
+          0,
+          3,
+          0,
+          0,
+          4
+        ],
+        "one_based_content_ids": [
+          8,
+          1,
+          1,
+          4,
+          1,
+          1,
+          5
+        ]
+      },
+      {
+        "layout_id": 2,
+        "internal_content_indices": [
+          0,
+          2,
+          3,
+          4,
+          10,
+          6,
+          5
+        ],
+        "one_based_content_ids": [
+          1,
+          3,
+          4,
+          5,
+          11,
+          7,
+          6
+        ]
+      },
+      {
+        "layout_id": 5,
+        "internal_content_indices": [
+          16,
+          0,
+          0,
+          7,
+          0,
+          0,
+          9
+        ],
+        "one_based_content_ids": [
+          17,
+          1,
+          1,
+          8,
+          1,
+          1,
+          10
+        ]
+      },
+      {
+        "layout_id": 6,
+        "internal_content_indices": [
+          17,
+          0,
+          0,
+          8,
+          0,
+          0,
+          22
+        ],
+        "one_based_content_ids": [
+          18,
+          1,
+          1,
+          9,
+          1,
+          1,
+          23
+        ]
+      },
+      {
+        "layout_id": 7,
+        "internal_content_indices": [
+          18,
+          0,
+          0,
+          8,
+          0,
+          0,
+          21
+        ],
+        "one_based_content_ids": [
+          19,
+          1,
+          1,
+          9,
+          1,
+          1,
+          22
+        ]
+      },
+      {
+        "layout_id": 8,
+        "internal_content_indices": [
+          20,
+          0,
+          0,
+          8,
+          0,
+          0,
+          20
+        ],
+        "one_based_content_ids": [
+          21,
+          1,
+          1,
+          9,
+          1,
+          1,
+          21
+        ]
+      },
+      {
+        "layout_id": 9,
+        "internal_content_indices": [
+          23,
+          0,
+          0,
+          14,
+          0,
+          0,
+          23
+        ],
+        "one_based_content_ids": [
+          24,
+          1,
+          1,
+          15,
+          1,
+          1,
+          24
+        ]
+      },
+      {
+        "layout_id": 10,
+        "internal_content_indices": [
+          25,
+          0,
+          0,
+          8,
+          0,
+          0,
+          27
+        ],
+        "one_based_content_ids": [
+          26,
+          1,
+          1,
+          9,
+          1,
+          1,
+          28
+        ]
+      },
+      {
+        "layout_id": 11,
+        "internal_content_indices": [
+          28,
+          0,
+          0,
+          11,
+          0,
+          0,
+          29
+        ],
+        "one_based_content_ids": [
+          29,
+          1,
+          1,
+          12,
+          1,
+          1,
+          30
+        ]
+      },
+      {
+        "layout_id": 3,
+        "internal_content_indices": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "one_based_content_ids": [
+          2,
+          1,
+          1,
+          2,
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "layout_id": 4,
+        "internal_content_indices": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "one_based_content_ids": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    "initial_source_table": {
+      "base_address": "0x0a1709e0",
+      "size_bytes": 396,
+      "initial_state": "all 33 records contain mode=0, value0=0, value1=0",
+      "default_mode": "V-CAN"
+    }
+  },
+  "findings": [
+    "The registered mfd console handler exposes p1=5 as a per-content source selector.",
+    "User modes 1, 2, and 3 are stored as internal modes 0, 1, and 2: V-CAN, dummy data, and input value.",
+    "The setter writes one of 33 twelve-byte RAM records at 0x0a1709e0; input values are retained only for internal mode 2.",
+    "The setter publishes mode before value0 and value1 and contains no internal synchronization operation.",
+    "Most reviewed scalar gauges can return value0 directly, while vehicle speed and gear position pack the low halves of value0 and value1 into one 32-bit result.",
+    "Distance-to-empty and the candidate GPS-clock slot bypass the source table; fuel efficiency and smart graph return zero in input-value mode.",
+    "The p1=5 help is stale from at least gear position onward: p1=6 and the compiled layouts use gear ID 21 and steering ID 22, not 20 and 21.",
+    "The p1=6 help prints a content range of 1 through 26 but emits circuit-mode ID 33 on the same path.",
+    "External IDs 26 through 33 expose no additional Input Value consumer: IDs 26, 28, 29, and 30 return zero in that mode; IDs 27, 31, and 32 bypass the table; ID 33 returns a global.",
+    "The exact source-setter address occurs once as a direct 32-bit literal in the mfd handler. Every exact source-table-base literal is inside the retrieval function or setter.",
+    "This mechanism can feed existing HMI content formats without adding a CAN subscription or a new visual gauge definition."
+  ],
+  "engineering_consequences": {
+    "existing_visuals": "Nineteen external IDs have a verified Input Value consumer: 17 scalar slots and the packed vehicle-speed and gear slots.",
+    "arbitrary_can": "The source override does not register or decode a new CAN identifier. A separate bridge, reused decoder/current-data path, or CAN-manager patch is still required.",
+    "new_gauge": "Adding a new gauge type or layout remains a separate HMI/resource change; the verified path selects sources for compiled content slots only.",
+    "publication": "A recurring producer must serialize updates with HMI retrieval or add a safe publication mechanism. The compiled setter can expose a new mode before its values and can expose mixed halves of a packed pair."
+  },
+  "interpretation_limits": [
+    "No console transport or production reachability has been established.",
+    "The source table is writable runtime data initialized to zero; persistence across reboot has not been observed.",
+    "The direct-literal inventory does not exclude computed addresses, aliases, or external writers.",
+    "Input values are final HMI result encodings, not proven physical-unit inputs for every gauge.",
+    "The extra internal G-force slot 19 is inferred to be longitudinal G from ordering and nearby diagnostics, not from a surviving enum-name string.",
+    "GPS-clock placement at internal index 24 is an inference from the one-entry help shift and requires an independent consumer trace.",
+    "Static control flow does not prove successful runtime invocation or display behavior."
+  ],
+  "safety": {
+    "app_modified": false,
+    "console_command_executed": false,
+    "can_frame_transmitted": false,
+    "configuration_modified": false,
+    "storage_media_modified": false,
+    "target_hardware_modified": false
+  }
+}

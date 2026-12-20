@@ -1,0 +1,1036 @@
+{
+  "schema_version": 1,
+  "image": {
+    "id": "x2j-app-x2j92044",
+    "release": "X2J92044",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "obj_driveinfo_enums": {
+    "debug_formatter": {
+      "address": "0x083a4f94",
+      "size_bytes": 318,
+      "sha256": "f95440e68d7f628dab75de7c3549244a549d4c97b0eb4d2101543a1788959149"
+    },
+    "cf_drive_setter": {
+      "address": "0x0920c638",
+      "size_bytes": 192,
+      "sha256": "815cc040585f121b2cc1761ccc0b0b1d4449cff2d9d7bc0097b516d07f80271f"
+    },
+    "external_drive_index": 3,
+    "required_recog_sts": {
+      "value": 2,
+      "name": "RECOGCOMP"
+    },
+    "required_media_type": {
+      "value": 8,
+      "name": "USB"
+    },
+    "recog_sts_bitmask": [
+      {
+        "bit_index": 0,
+        "value": 1,
+        "value_hex": "0x01",
+        "name": "RECOGWAY"
+      },
+      {
+        "bit_index": 1,
+        "value": 2,
+        "value_hex": "0x02",
+        "name": "RECOGCOMP"
+      },
+      {
+        "bit_index": 2,
+        "value": 4,
+        "value_hex": "0x04",
+        "name": "EJECTWAY"
+      },
+      {
+        "bit_index": 3,
+        "value": 8,
+        "value_hex": "0x08",
+        "name": "CHACKING"
+      },
+      {
+        "bit_index": 4,
+        "value": 16,
+        "value_hex": "0x10",
+        "name": "NODISC"
+      },
+      {
+        "bit_index": 5,
+        "value": 32,
+        "value_hex": "0x20",
+        "name": "LOADINGWAY"
+      },
+      {
+        "bit_index": 6,
+        "value": 64,
+        "value_hex": "0x40",
+        "name": "STOP"
+      },
+      {
+        "bit_index": 7,
+        "value": 128,
+        "value_hex": "0x80",
+        "name": "RECOGRELOADWAY"
+      }
+    ],
+    "obst_sts_enum": [
+      {
+        "value": 0,
+        "name": "NOERR"
+      },
+      {
+        "value": 1,
+        "name": "HEIGHTERR"
+      },
+      {
+        "value": 2,
+        "name": "CONNECTERR"
+      },
+      {
+        "value": 3,
+        "name": "POWEROFF"
+      },
+      {
+        "value": 4,
+        "name": "COMMUNICATIONERR"
+      },
+      {
+        "value": 5,
+        "name": "HIGHTEMPERR"
+      },
+      {
+        "value": 6,
+        "name": "LOWTEMPERR"
+      },
+      {
+        "value": 7,
+        "name": "MECHAERR"
+      },
+      {
+        "value": 8,
+        "name": "DISCERR"
+      },
+      {
+        "value": 9,
+        "name": "READWRITEERR"
+      },
+      {
+        "value": 10,
+        "name": "REGIONCODEERR"
+      },
+      {
+        "value": 11,
+        "name": "AUTHORIZATIONERR"
+      },
+      {
+        "value": 12,
+        "name": "RENTALEXPIRED"
+      },
+      {
+        "value": 13,
+        "name": "NOTSUPPORTFILE"
+      },
+      {
+        "value": 14,
+        "name": "NOTSUPORTDEVICE"
+      }
+    ],
+    "media_type_enum": [
+      {
+        "value": 0,
+        "name": "CD"
+      },
+      {
+        "value": 1,
+        "name": "CD-ROM"
+      },
+      {
+        "value": 2,
+        "name": "Mixed CD,CD Extra"
+      },
+      {
+        "value": 3,
+        "name": "dtsCD"
+      },
+      {
+        "value": 4,
+        "name": "DVD"
+      },
+      {
+        "value": 5,
+        "name": "HDD"
+      },
+      {
+        "value": 6,
+        "name": "CF"
+      },
+      {
+        "value": 7,
+        "name": "CF ADAPTER"
+      },
+      {
+        "value": 8,
+        "name": "USB"
+      },
+      {
+        "value": 9,
+        "name": "IPOD"
+      },
+      {
+        "value": 10,
+        "name": "MTPOTHER"
+      }
+    ],
+    "usb_vs_cf_resolution": "Internal HDLMFD identifiers (cf_insert_st, cf_remain, cf_err_info, file_num_laplog_cf) refer to external removable drive index 3 (IOM_Stg device 7), but both HDLMFD_OBJ_DriveInfoStsCFSet (0x0920c638) and CURRENT_STATUS_ENCODER (0x0920ee48) enforce RecogSts == 0x02 (RECOGCOMP) AND MediaType == 8 (USB), rejecting CF (6), CF ADAPTER (7), IPOD (9), and MTPOTHER (10)."
+  },
+  "hdlmfd_status_word": {
+    "encoder": {
+      "address": "0x0920ee48",
+      "size_bytes": 372,
+      "sha256": "75bc71f8bfa89b23935a5ba926ef84d0976d0b348f3b696931f0c318df1e33c5"
+    },
+    "hmi_reducer": {
+      "address": "0x091e6e38",
+      "size_bytes": 90,
+      "sha256": "ea740aba79b09d0848c4c5ff8b48f17506c2a5cbdc964f8e1f1ac6e45eef666c"
+    },
+    "lap_start_handler": {
+      "address": "0x09212670",
+      "size_bytes": 512,
+      "sha256": "4bfa5c216a61f4ba708079b36a92647a25632c7aa02006ab65296b3b2eae6f26"
+    },
+    "gps_validity_updater": {
+      "address": "0x09202f14",
+      "size_bytes": 194,
+      "sha256": "219e73f7234e2585fcf8a7cb9dc27d39228bd44b96efa6d91ae4edba9456f596"
+    },
+    "status_struct_va": "0x0ec46c84",
+    "gps_time_valid_flag_va": "0x0ec44b3a",
+    "laplog_readiness_mask": "0x05f0",
+    "mask_equivalence": "0x05f0 == (0x0100 | 0x0400 | 0x00f0). HMI_STATUS_REDUCER (0x091e6e38) tests the exact same 6 bits in precedence order: bit 8 -> 0x17 (NO USB), bit 10 -> 0x19 (USB FULL), bits 4..7 -> 0x28 (USB ObstSts fault), else 0.",
+    "status_bits": [
+      {
+        "bits": "0..3",
+        "mask": "0x0000000f",
+        "source_field": "0x0ec46c84 + 0x1c (hdd_err_info)",
+        "condition": "OBJ_DriveInfo ObstSts (0..14) on HDD drive; 0 = NOERR",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": 21
+      },
+      {
+        "bits": "4..7",
+        "mask": "0x000000f0",
+        "source_field": "0x0ec46c84 + 0x20 (cf_err_info)",
+        "condition": "OBJ_DriveInfo ObstSts (0..14) on USB/external drive 3; 0 = NOERR",
+        "in_0x05f0": true,
+        "hmi_reduced_code": "0x28",
+        "lap_start_ordinary_error": null
+      },
+      {
+        "bits": "8",
+        "mask": "0x00000100",
+        "source_field": "0x0ec46c84 + 0x18 (cf_insert_st), + 0x24 (media_type)",
+        "condition": "NOT (cf_insert_st == 2 [RECOGCOMP] AND media_type == 8 [USB])",
+        "in_0x05f0": true,
+        "hmi_reduced_code": "0x17",
+        "lap_start_ordinary_error": null
+      },
+      {
+        "bits": "9",
+        "mask": "0x00000200",
+        "source_field": "0x0ec46c84 + 0x00 (hdd_remainH), + 0x04 (hdd_remainL)",
+        "condition": "HDD free space <= 100,000 bytes (0x000186a0)",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": 24
+      },
+      {
+        "bits": "10",
+        "mask": "0x00000400",
+        "source_field": "0x0ec46c84 + 0x10 (cf_remainH), + 0x14 (cf_remainL)",
+        "condition": "USB free space <= 100,000 bytes (0x000186a0)",
+        "in_0x05f0": true,
+        "hmi_reduced_code": "0x19",
+        "lap_start_ordinary_error": null
+      },
+      {
+        "bits": "11",
+        "mask": "0x00000800",
+        "source_field": "0x0ec46c84 + 0x38 (file_num_laplog_cf)",
+        "condition": "file_num_laplog_cf > 254 (>= 255)",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": null
+      },
+      {
+        "bits": "12",
+        "mask": "0x00001000",
+        "source_field": "0x0ec46c84 + 0x28 (file_num_laplist_hdd)",
+        "condition": "file_num_laplist_hdd > 254 (>= 255)",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": 27
+      },
+      {
+        "bits": "13",
+        "mask": "0x00002000",
+        "source_field": "0x0ec46c84 + 0x30 (file_num_trvsect_hdd)",
+        "condition": "file_num_trvsect_hdd > 9 (>= 10)",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": null
+      },
+      {
+        "bits": "14",
+        "mask": "0x00004000",
+        "source_field": "0x0ec46c84 + 0x2c (file_num_trvmark_hdd)",
+        "condition": "file_num_trvmark_hdd > 9 (>= 10)",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": null
+      },
+      {
+        "bits": "15",
+        "mask": "0x00008000",
+        "source_field": "0x0ec44b3a (GPS local clock validity, 0x0ec44b0c + 0x2e)",
+        "condition": "*(u8*)0x0ec44b3a != 1 (neither GPS fix bit 0x02 nor GPS clock bit 0x08 valid)",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": 30
+      },
+      {
+        "bits": "16",
+        "mask": "0x00010000",
+        "source_field": "0x0ec46c84 + 0x00/+0x04 (hdd_remain)",
+        "condition": "100,000 < HDD free space <= 1,000,000 bytes (0x000f4240)",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": null
+      },
+      {
+        "bits": "17",
+        "mask": "0x00020000",
+        "source_field": "0x0ec46c84 + 0x10/+0x14 (cf_remain)",
+        "condition": "100,000 < USB free space <= 1,000,000 bytes (0x000f4240)",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": null
+      },
+      {
+        "bits": "18",
+        "mask": "0x00040000",
+        "source_field": "0x0ec46c84 + 0x38 (file_num_laplog_cf)",
+        "condition": "239 < file_num_laplog_cf <= 254",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": null
+      },
+      {
+        "bits": "19",
+        "mask": "0x00080000",
+        "source_field": "0x0ec46c84 + 0x28 (file_num_laplist_hdd)",
+        "condition": "239 < file_num_laplist_hdd <= 254",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": null
+      },
+      {
+        "bits": "20",
+        "mask": "0x00100000",
+        "source_field": "0x0ec46c84 + 0x30 (file_num_trvsect_hdd)",
+        "condition": "Statically unreachable: checks > 239 only in else-branch of > 9",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": null
+      },
+      {
+        "bits": "21",
+        "mask": "0x00200000",
+        "source_field": "0x0ec46c84 + 0x2c (file_num_trvmark_hdd)",
+        "condition": "Statically unreachable: checks > 239 only in else-branch of > 9",
+        "in_0x05f0": false,
+        "hmi_reduced_code": null,
+        "lap_start_ordinary_error": null
+      }
+    ],
+    "debug_field_names": {
+      "hdd_remainH": " - hdd_remainH          : %d\n",
+      "hdd_remainL": " - hdd_remainL          : %d\n",
+      "cf_remainH": " - cf_remainH           : %d\n",
+      "cf_remainL": " - cf_remainL           : %d\n",
+      "cf_insert_st": " - cf_insert_st         : %d\n",
+      "hdd_err_info": " - hdd_err_info         : %d\n",
+      "cf_err_info": " - cf_err_info          : %d\n",
+      "media_type": " - media_type           : %d\n",
+      "file_num_laplist_hdd": " - file_num_laplist_hdd : %d\n",
+      "file_num_trvmark_hdd": " - file_num_trvmark_hdd : %d\n",
+      "file_num_trvsect_hdd": " - file_num_trvsect_hdd : %d\n",
+      "file_num_laplog_cf": " - file_num_laplog_cf   : %d\n"
+    }
+  },
+  "ui_bindings_and_gates": {
+    "footer_menu_item_binding": {
+      "descriptor_va": "0x0a171f50",
+      "laplog_getter_va": "0x091e9148",
+      "ui_string": {
+        "string_id": "0x1fd4",
+        "string_id_dec": 8148,
+        "index_key": "H88",
+        "text_va": "0x098c2d6c",
+        "text_jp": "詳細ログ出力"
+      }
+    },
+    "time_logger_banner_binding": {
+      "widget_draw_va": "0x091fb5e8",
+      "banner_branch_region": {
+        "address": "0x091fbbb0",
+        "size_bytes": 296,
+        "sha256": "29bdabf15d12ac8d783c16401a1157aefe86bc2142c1cd72a2d0111b8f83c612"
+      },
+      "recording_active_flag_va": "0x0a171bee",
+      "states": {
+        "0x17": {
+          "ui_string": {
+            "string_id": "0x2049",
+            "string_id_dec": 8265,
+            "index_key": "A4s",
+            "text_va": "0x098c2c2c",
+            "text_jp": "NO USB"
+          },
+          "gradient_rgb": [
+            "#d6d6d6",
+            "#adadad"
+          ]
+        },
+        "0x19": {
+          "ui_string": {
+            "string_id": "0x2048",
+            "string_id_dec": 8264,
+            "index_key": "A4l",
+            "text_va": "0x098c2c34",
+            "text_jp": "USB FULL"
+          },
+          "gradient_rgb": [
+            "#d6d6d6",
+            "#adadad"
+          ]
+        },
+        "0x00_active": {
+          "ui_string": {
+            "string_id": "0x204a",
+            "string_id_dec": 8266,
+            "index_key": "A4t",
+            "text_va": "0x098c2c20",
+            "text_jp": "USB LOGGING"
+          },
+          "gradient_rgb": [
+            "#f70000",
+            "#c60000"
+          ]
+        },
+        "0x00_idle": {
+          "ui_string": null
+        },
+        "0x28": {
+          "ui_string": null
+        }
+      }
+    },
+    "async_error_popups": {
+      "hmi_handler_region": {
+        "address": "0x091e8068",
+        "size_bytes": 136,
+        "sha256": "76dd35ed6e7f22633c061318b48d37cacf218b7a65a100f8661d3142372b6142"
+      },
+      "by_error_factor": {
+        "23_0x17": {
+          "string_id": "0x2171",
+          "string_id_dec": 8561,
+          "index_key": "A4x",
+          "text_va": "0x098c2938",
+          "text_jp": "USBメモリが接続されていません"
+        },
+        "25_0x19": {
+          "string_id": "0x2179",
+          "string_id_dec": 8569,
+          "index_key": "A4y",
+          "text_va": "0x098c2838",
+          "text_jp": "USBメモリの空き容量がありません"
+        },
+        "32_0x20": {
+          "string_id": "0x217b",
+          "string_id_dec": 8571,
+          "index_key": "At3",
+          "text_va": "0x098c27c8",
+          "text_jp": "1回の記録の上限に達しました。\rロギング機能を終了します"
+        },
+        "default_transfer_error": {
+          "string_id": "0x217a",
+          "string_id_dec": 8570,
+          "index_key": "At2",
+          "text_va": "0x098c2800",
+          "text_jp": "データの転送に失敗しました。\rロギング機能を終了します"
+        }
+      }
+    },
+    "nismo_sheet_headers": [
+      {
+        "string_id": "0x16bc",
+        "string_id_dec": 5820,
+        "index_key": "Cdr",
+        "text_va": "0x098cd674",
+        "text_jp": "故障診断"
+      },
+      {
+        "string_id": "0x169d",
+        "string_id_dec": 5789,
+        "index_key": "Ccw",
+        "text_va": "0x098cd794",
+        "text_jp": "マルチファンクション"
+      }
+    ],
+    "nismo_gate_audit": [
+      {
+        "name": "footer_menu_sheet_init",
+        "address": "0x091ef11c",
+        "size_bytes": 166,
+        "sha256": "61a968ecaf6239b0a03e253be8691d8e75710f6d4088b036fa833ccc9269bc38",
+        "external_literals": [
+          "0x08a85c60",
+          "0x08a993ac",
+          "0x08a9a59c",
+          "0x08a9a618",
+          "0x08a9c760",
+          "0x08aaaa18",
+          "0x08abc3e8",
+          "0x08abd1ac",
+          "0x08ac7ce8",
+          "0x08ad38ac",
+          "0x08b114a4",
+          "0x091e23a4",
+          "0x091e29e4",
+          "0x091e9148",
+          "0x09990d80",
+          "0x09990e4c",
+          "0x09990ef0",
+          "0x0a171f50"
+        ],
+        "regional_or_can_gate_found": false
+      },
+      {
+        "name": "footer_menu_laplog_toggle",
+        "address": "0x091ef20c",
+        "size_bytes": 106,
+        "sha256": "38c14b379adc4fd9b4c5ad88507f43a14e5cd84762f44f564bd1d2be894e6282",
+        "external_literals": [
+          "0x08abc3e8",
+          "0x08ac7724",
+          "0x08ac7ce8",
+          "0x08ac8c30",
+          "0x091e6fd4",
+          "0x091e9134",
+          "0x091e9148"
+        ],
+        "regional_or_can_gate_found": false
+      },
+      {
+        "name": "nismo_sheet_render",
+        "address": "0x091ef374",
+        "size_bytes": 128,
+        "sha256": "c0a840595c5d73a2923c869c3bea7356a096181ddd82b2331b44863bbd617af2",
+        "external_literals": [
+          "0x08a99940",
+          "0x08a99ca0",
+          "0x08a9a618",
+          "0x08adc39c",
+          "0x08adc478",
+          "0x08b0e898",
+          "0x08b0f070",
+          "0x091e90f4",
+          "0x091e915c",
+          "0x09990edc",
+          "0x09990f2c",
+          "0x09f0142c",
+          "0x09f01438",
+          "0x09fe6958"
+        ],
+        "regional_or_can_gate_found": false
+      },
+      {
+        "name": "nismo_button_toggle",
+        "address": "0x091ef430",
+        "size_bytes": 188,
+        "sha256": "079ac120a763329ef77e81cc195d8aa62c72c59dabd77174e825910e2d0252f1",
+        "external_literals": [
+          "0x00400000",
+          "0x00800000",
+          "0x08a948c8",
+          "0x08a9a59c",
+          "0x08a9a618",
+          "0x08ad3860",
+          "0x08adc39c",
+          "0x08adc478",
+          "0x091e6fd4",
+          "0x091e90f4",
+          "0x091e9134",
+          "0x091e915c",
+          "0x091e9170",
+          "0x09990edc",
+          "0x09f0142c",
+          "0x09f01438",
+          "0x09fe6958"
+        ],
+        "regional_or_can_gate_found": false
+      },
+      {
+        "name": "nismo_sheet_handler",
+        "address": "0x091ef5d0",
+        "size_bytes": 156,
+        "sha256": "cb80dd72317116c1ba614d862d87131eee7febb17e653d760d8e8ca427a5c3b4",
+        "external_literals": [
+          "0x00800028",
+          "0x00800029",
+          "0x0800cdcc",
+          "0x08014bdc",
+          "0x08a9a618",
+          "0x08aaaa18",
+          "0x08ad3860",
+          "0x091e66b4",
+          "0x091e7d80",
+          "0x091f9ce0",
+          "0x09990d80"
+        ],
+        "regional_or_can_gate_found": false
+      }
+    ],
+    "gate_audit_conclusion": "None of the Nismo sheet, Nismo toggle, or Time Logger footer-menu callbacks reference SYS_CNF, regional/destination tables, or CAN gates. Once the MFD subsystem is enabled via VehicleType == 0x5245, Nismo visibility is governed solely by scene 8 (Gear Position, event 0x1137) and scene 10 (Time Logger, Nismo == 1)."
+  },
+  "hdlmfd_file_and_mtrinfo": {
+    "hdlmfd_file_dispatch_table": [
+      {
+        "index": 0,
+        "record_va": "0x09f0cccc",
+        "message_id": "0x11d1",
+        "handler_va": "0x0921662c",
+        "role": "READ"
+      },
+      {
+        "index": 1,
+        "record_va": "0x09f0ccd4",
+        "message_id": "0x11d2",
+        "handler_va": "0x09216874",
+        "role": "WRITE"
+      },
+      {
+        "index": 2,
+        "record_va": "0x09f0ccdc",
+        "message_id": "0x11d3",
+        "handler_va": "0x09217530",
+        "role": "DELETE_OR_LIST"
+      },
+      {
+        "index": 3,
+        "record_va": "0x09f0cce4",
+        "message_id": "0x11d4",
+        "handler_va": "0x092175f0",
+        "role": "COPY_CF_TO_HDD"
+      },
+      {
+        "index": 4,
+        "record_va": "0x09f0ccec",
+        "message_id": "0x11d5",
+        "handler_va": "0x09217990",
+        "role": "COPY_HDD_TO_CF"
+      },
+      {
+        "index": 5,
+        "record_va": "0x09f0ccf4",
+        "message_id": "0x11d6",
+        "handler_va": "0x09217a7c",
+        "role": "HDD_READY_SCAN"
+      },
+      {
+        "index": 6,
+        "record_va": "0x09f0ccfc",
+        "message_id": "0x11d7",
+        "handler_va": "0x09217d50",
+        "role": "LIST_SYNC"
+      },
+      {
+        "index": 7,
+        "record_va": "0x09f0cd04",
+        "message_id": "0x11d8",
+        "handler_va": "0x09218164",
+        "role": "TRV_SUMMARY_READ"
+      },
+      {
+        "index": 8,
+        "record_va": "0x09f0cd0c",
+        "message_id": "0x11d9",
+        "handler_va": "0x0921822c",
+        "role": "CF_READY_SCAN"
+      },
+      {
+        "index": 9,
+        "record_va": "0x09f0cd14",
+        "message_id": "0x11da",
+        "handler_va": "0x09218344",
+        "role": "CLEAR_ALL_MFD_DIRS"
+      }
+    ],
+    "hdlmfd_file_descriptors": [
+      {
+        "index": 0,
+        "address": "0x09f0cd24",
+        "drive_id": 7,
+        "drive_role": "USB/external (device 7)",
+        "handle_slot": 0,
+        "directory": "/MFD/TLOG",
+        "temp_name": "TLOGTEMP.dat",
+        "temp_path": "/MFD/TLOG/TLOGTEMP.dat",
+        "prefix": "TLOG",
+        "list_buffer_va": null,
+        "record_size": 8,
+        "header_offset": 0
+      },
+      {
+        "index": 1,
+        "address": "0x09f0cd48",
+        "drive_id": 7,
+        "drive_role": "USB/external (device 7)",
+        "handle_slot": 0,
+        "directory": "/MFD/TLOG",
+        "temp_name": "TLOGTEMP.dat",
+        "temp_path": "/MFD/TLOG/TLOGTEMP.dat",
+        "prefix": "TLOG",
+        "list_buffer_va": null,
+        "record_size": 1048,
+        "header_offset": 8
+      },
+      {
+        "index": 2,
+        "address": "0x09f0cd6c",
+        "drive_id": 7,
+        "drive_role": "USB/external (device 7)",
+        "handle_slot": 0,
+        "directory": "/MFD/TLOG",
+        "temp_name": "TLOGTEMP.dat",
+        "temp_path": "/MFD/TLOG/TLOGTEMP.dat",
+        "prefix": "TLOG",
+        "list_buffer_va": null,
+        "record_size": 68,
+        "header_offset": 0
+      },
+      {
+        "index": 3,
+        "address": "0x09f0cd90",
+        "drive_id": 4,
+        "drive_role": "HDD /USER (device 4)",
+        "handle_slot": 1,
+        "directory": "/USER/MFD/TIME",
+        "temp_name": "TIMETEMP.dat",
+        "temp_path": "/USER/MFD/TIME/TIMETEMP.dat",
+        "prefix": "TIME",
+        "list_buffer_va": "0x0c9e6a70",
+        "record_size": 32,
+        "header_offset": 0
+      },
+      {
+        "index": 4,
+        "address": "0x09f0cdb4",
+        "drive_id": 4,
+        "drive_role": "HDD /USER (device 4)",
+        "handle_slot": 2,
+        "directory": "/USER/MFD/TRV",
+        "temp_name": "TRV1TEMP.dat",
+        "temp_path": "/USER/MFD/TRV/TRV1TEMP.dat",
+        "prefix": "TRV1",
+        "list_buffer_va": "0x0c9e8a54",
+        "record_size": 40,
+        "header_offset": 0
+      },
+      {
+        "index": 5,
+        "address": "0x09f0cdd8",
+        "drive_id": 4,
+        "drive_role": "HDD /USER (device 4)",
+        "handle_slot": 2,
+        "directory": "/USER/MFD/TRV",
+        "temp_name": "TRV1TEMP.dat",
+        "temp_path": "/USER/MFD/TRV/TRV1TEMP.dat",
+        "prefix": "TRV1",
+        "list_buffer_va": "0x0c9e8a54",
+        "record_size": 4212,
+        "header_offset": 40
+      },
+      {
+        "index": 6,
+        "address": "0x09f0cdfc",
+        "drive_id": 4,
+        "drive_role": "HDD /USER (device 4)",
+        "handle_slot": 2,
+        "directory": "/USER/MFD/TRV",
+        "temp_name": "TRV1TEMP.dat",
+        "temp_path": "/USER/MFD/TRV/TRV1TEMP.dat",
+        "prefix": "TRV1",
+        "list_buffer_va": "0x0c9e8a54",
+        "record_size": 40,
+        "header_offset": 0
+      },
+      {
+        "index": 7,
+        "address": "0x09f0ce20",
+        "drive_id": 4,
+        "drive_role": "HDD /USER (device 4)",
+        "handle_slot": 3,
+        "directory": "/USER/MFD/TRV",
+        "temp_name": "TRV2TEMP.dat",
+        "temp_path": "/USER/MFD/TRV/TRV2TEMP.dat",
+        "prefix": "TRV2",
+        "list_buffer_va": "0x0c9eaa38",
+        "record_size": 40,
+        "header_offset": 0
+      },
+      {
+        "index": 8,
+        "address": "0x09f0ce44",
+        "drive_id": 4,
+        "drive_role": "HDD /USER (device 4)",
+        "handle_slot": 3,
+        "directory": "/USER/MFD/TRV",
+        "temp_name": "TRV2TEMP.dat",
+        "temp_path": "/USER/MFD/TRV/TRV2TEMP.dat",
+        "prefix": "TRV2",
+        "list_buffer_va": "0x0c9eaa38",
+        "record_size": 52,
+        "header_offset": 40
+      },
+      {
+        "index": 9,
+        "address": "0x09f0ce68",
+        "drive_id": 4,
+        "drive_role": "HDD /USER (device 4)",
+        "handle_slot": 3,
+        "directory": "/USER/MFD/TRV",
+        "temp_name": "TRV2TEMP.dat",
+        "temp_path": "/USER/MFD/TRV/TRV2TEMP.dat",
+        "prefix": "TRV2",
+        "list_buffer_va": "0x0c9eaa38",
+        "record_size": 3820,
+        "header_offset": 0
+      },
+      {
+        "index": 10,
+        "address": "0x09f0ce8c",
+        "drive_id": 4,
+        "drive_role": "HDD /USER (device 4)",
+        "handle_slot": 4,
+        "directory": "/USER/MFD/CTL",
+        "temp_name": "CTLINFO.dat",
+        "temp_path": "/USER/MFD/CTL/CTLINFO.dat",
+        "prefix": null,
+        "list_buffer_va": null,
+        "record_size": 4420,
+        "header_offset": 0
+      },
+      {
+        "index": 11,
+        "address": "0x09f0ceb0",
+        "drive_id": 4,
+        "drive_role": "HDD /USER (device 4)",
+        "handle_slot": 5,
+        "directory": "/USER/MFD/MTR",
+        "temp_name": "MTRINFO.dat",
+        "temp_path": "/USER/MFD/MTR/MTRINFO.dat",
+        "prefix": null,
+        "list_buffer_va": null,
+        "record_size": 0,
+        "header_offset": 0
+      },
+      {
+        "index": 12,
+        "address": "0x09f0ced4",
+        "drive_id": 7,
+        "drive_role": "USB/external (device 7)",
+        "handle_slot": 6,
+        "directory": "/MFD/DMP",
+        "temp_name": "TRACELOG1.dat",
+        "temp_path": "/MFD/DMP/TRACELOG1.dat",
+        "prefix": null,
+        "list_buffer_va": null,
+        "record_size": 64,
+        "header_offset": 0
+      },
+      {
+        "index": 13,
+        "address": "0x09f0cef8",
+        "drive_id": 4,
+        "drive_role": "HDD /USER (device 4)",
+        "handle_slot": 7,
+        "directory": "/USER/MFD/CTL",
+        "temp_name": "TIMELIST.dat",
+        "temp_path": "/USER/MFD/CTL/TIMELIST.dat",
+        "prefix": null,
+        "list_buffer_va": "0x0c9e6a70",
+        "record_size": 0,
+        "header_offset": 0
+      },
+      {
+        "index": 14,
+        "address": "0x09f0cf1c",
+        "drive_id": 4,
+        "drive_role": "HDD /USER (device 4)",
+        "handle_slot": 8,
+        "directory": "/USER/MFD/CTL",
+        "temp_name": "TRV1LIST.dat",
+        "temp_path": "/USER/MFD/CTL/TRV1LIST.dat",
+        "prefix": null,
+        "list_buffer_va": "0x0c9e8a54",
+        "record_size": 0,
+        "header_offset": 0
+      },
+      {
+        "index": 15,
+        "address": "0x09f0cf40",
+        "drive_id": 4,
+        "drive_role": "HDD /USER (device 4)",
+        "handle_slot": 9,
+        "directory": "/USER/MFD/CTL",
+        "temp_name": "TRV2LIST.dat",
+        "temp_path": "/USER/MFD/CTL/TRV2LIST.dat",
+        "prefix": null,
+        "list_buffer_va": "0x0c9eaa38",
+        "record_size": 0,
+        "header_offset": 0
+      }
+    ],
+    "error_codes": [
+      {
+        "code": 0,
+        "meaning": "Success"
+      },
+      {
+        "code": 3,
+        "meaning": "IOM_Stg_openFunc (0x0844edf0) failure"
+      },
+      {
+        "code": 4,
+        "meaning": "IOM_Stg_closeFunc (0x0844eed0) failure (after optional -221 retry)"
+      },
+      {
+        "code": 5,
+        "meaning": "IOM_Stg_lseekFunc (0x0844f184) failure"
+      },
+      {
+        "code": 6,
+        "meaning": "IOM_Stg_writeFunc (0x0844f094) failure"
+      },
+      {
+        "code": 8,
+        "meaning": "IOM_Stg_readFunc (0x0844efa4) or open-for-read failure"
+      },
+      {
+        "code": 9,
+        "meaning": "CTLINFO.dat / MTRINFO.dat size mismatch -> auto-unlink (0x0844f358) + recreate via 0x09218570"
+      },
+      {
+        "code": 10,
+        "meaning": "IOM_Stg_creatFunc (0x0844f274) failure or sequence exhaustion (> 999 files in 0x092187c0)"
+      },
+      {
+        "code": 11,
+        "meaning": "IOM_Stg_unlinkFunc (0x0844f358) failure"
+      },
+      {
+        "code": 18,
+        "meaning": "IOM_StgFunc_rmdirFunc (0x0844f720) failure during 0x11da clear"
+      },
+      {
+        "code": 20,
+        "meaning": "0x14: HDLMFD_FileReqEnd override when abort/cancel flag 0x092120ec() != 0"
+      },
+      {
+        "code": 40,
+        "meaning": "0x28: Invalid request parameter / null pointer (0x09218448)"
+      }
+    ],
+    "stg_poweroff_retry_errno": -221,
+    "stg_get_errno_trigger": -237,
+    "tlog_write_error_isolation": {
+      "write_ans_laplog_region": {
+        "address": "0x09214488",
+        "size_bytes": 392,
+        "sha256": "fe585c15a64a20d0b7eac7ddc3c3ace5dc478ac77b4be1ca483b602cae421603"
+      },
+      "ftask_err_ans_laplog_region": {
+        "address": "0x09215b64",
+        "size_bytes": 450,
+        "sha256": "8bc0a69ea92a25e8c0489c2641ebf6aeb2044d97cf1fea58c2eacfe4c8ed7a0d"
+      },
+      "max_retries": 10,
+      "missing_usb_post_retry_factor": 23,
+      "post_write_usb_full_factor": 25,
+      "hmi_async_error_msg": "0x11c5",
+      "cleared_state_va": "0x0c9e63e8",
+      "ordinary_hdd_lap_timer_preserved": true
+    },
+    "hdd_write_space_guards": {
+      "full_threshold_bytes": 100000,
+      "full_error_handler": "0x09215978(24)",
+      "low_warning_threshold_bytes": 1000000,
+      "low_warning_msg": "0x11c3(6)"
+    },
+    "mtrinfo_persistence": {
+      "physical_path": "/USER/MFD/MTR/MTRINFO.dat",
+      "descriptor_index": 11,
+      "drive_id": 4,
+      "storage_medium": "HDD /USER partition (not NOR Flash PROM, not SRAM)",
+      "file_size_bytes": 124,
+      "ram_buffer_va": "0x0c829fd0",
+      "save_request_id": "0x119e",
+      "save_hdlmfd_handler": {
+        "address": "0x09213e54",
+        "size_bytes": 126,
+        "sha256": "a5b1f507f7dee5ddf527b4e85287e00d48b1f7d229dae340095d37f091e61ddf"
+      },
+      "restore_request_id": "0x119f",
+      "restore_hdlmfd_handler": {
+        "address": "0x09213ee4",
+        "size_bytes": 122,
+        "sha256": "9f1d2083bc0d49b5deb1e6988dd03f852c66283b1aed8a690fe3187c80b4927e"
+      },
+      "layout": [
+        {
+          "offset": "0x00..0x03",
+          "size_bytes": 4,
+          "field": "active_mfd_scene_index (mod 11)"
+        },
+        {
+          "offset": "0x04..0x73",
+          "size_bytes": 112,
+          "field": "4 x 28-byte User Settings custom meter layouts (0x0c821dfc)"
+        },
+        {
+          "offset": "0x74..0x77",
+          "size_bytes": 4,
+          "field": "nismo_mode (0x0a171c44)"
+        },
+        {
+          "offset": "0x78..0x7b",
+          "size_bytes": 4,
+          "field": "lap_log_sw (0x0a171c40, forced 0 on restore if nismo_mode != 1)"
+        }
+      ],
+      "rollback_and_error_recovery": {
+        "size_mismatch": "0x09218e2c returns 9, unlinks corrupt MTRINFO.dat via IOM_Stg_unlinkFunc (0x0844f358), and recreates an empty file via 0x09218570.",
+        "read_failure": "0x091e8042 skips restore handler 0x091e703c (preserving Nismo=0, LapLogSw=0 defaults), while 0x091e3d7c logs METER_READ_ANS ERROR, activates UI buttons, and sets ready flag 0x0a170ce8=1.",
+        "factory_reset": "0x11da (0x09218344) removes /USER/MFD and /MFD via IOM_StgFunc_rmdirFunc and clears in-RAM list buffers.",
+        "v36_rollback_implication": "Disabling or rolling back Nismo mode and LapLogSw touches only HDD file /USER/MFD/MTR/MTRINFO.dat (no NOR Flash PROM writes)."
+      }
+    }
+  }
+}

@@ -1,0 +1,475 @@
+# Unified 08IT + JK08A Telemetry v3 custom MFD configuration.
+#
+# Compile to a hot-reloadable USB config (`/MFD/config.bin`) or
+# bake into `APP0001` as the cold-boot default:
+#   make config-build CONFIG=configs/custom-mfd.toml OUTPUT=work/out/config.bin
+#
+# Any signal from `configs/signals-catalog.toml` or any custom `[signal.<id>]`
+# declared inline can be mapped onto any dial, bar, digital, or 20-second
+# scrolling graph slot with custom title, unit, tick marks, warning zones,
+# and digital decimal formatting.
+
+[mfd]
+schema_version = 2
+catalog = "signals-catalog.toml"
+default_timeout_ms = 2000
+unlock_big_meter_picker = true
+linear_ext6_needle = true
+linear_ext8_needle = true
+strip_fuel_economy = true
+free_dead_r35_can_ids = true
+
+# Pre-subscribed CAN IDs locked at cold boot (16 IDs <= 17 MFM1 ceiling):
+# - 3 already subscribed by stock APP.BIN (0 extra Sub-CPU RX slots): 0x180, 0x280, 0x551
+# - 4 Nissan chassis IDs (0x174 Gear, 0x2A0 Lat G/Yaw, 0x2B4 Brake, 0x421 PRND)
+# - 9 JK08A Telemetry v3 IDs (0x6F0..0x6F8, including 0x6F8 status/ACK)
+# With 4 dead R35-only IDs (0x292, 0x2D5, 0x580, 0x59A) freed in HDLMFD_VcanInit,
+# net new Sub-CPU AFCAN0 RX usage is only +9 slots (28/31, 3 hardware slots spare).
+preload_can_ids = [
+    0x174,
+    0x180,
+    0x280,
+    0x2A0,
+    0x2B4,
+    0x421,
+    0x551,
+    0x6F0,
+    0x6F1,
+    0x6F2,
+    0x6F3,
+    0x6F4,
+    0x6F5,
+    0x6F6,
+    0x6F7,
+    0x6F8,
+]
+
+# ---------------------------------------------------------------------------
+# Dial / Bar gauges (standard 0x091f28ac renderer, Big + Small supported)
+# ---------------------------------------------------------------------------
+
+# Stock title/unit/ticks/scale ("WATER TEMP", degC, 50..130, warn 110) already match APP.BIN
+[slot.water_temp]
+signal = "nissan.coolant_temp"
+scale_min = 50.0
+scale_max = 130.0
+warn_high = 110.0
+digital_format = "int"
+
+[slot.eng_oil_temp]
+signal = "jk08a.oil_temp"
+title = "OIL TEMP"
+ticks = ["60", "80", "100", "120", "140"]
+scale_min = 60.0
+scale_max = 140.0
+warn_high = 125.0
+digital_format = "int"
+
+[slot.eng_oil_pres]
+signal = "jk08a.engine_load"
+title = "ENG LOAD"
+unit = "%"
+ticks = ["0", "40", "80", "120", "160"]
+scale_min = 0.0
+scale_max = 160.0
+warn_high = 140.0
+digital_format = "int"
+
+[slot.tm_oil_pres]
+signal = "jk08a.afr_b1"
+title = "AFR B1"
+unit = "AFR"
+layout_subtype = 0
+ticks = ["10", "12", "14", "16", "18"]
+scale_min = 10.0
+scale_max = 18.0
+warn_low = 11.0
+warn_high = 15.8
+digital_format = "dec1"
+
+[slot.tm_oil_temp]
+signal = "jk08a.iat"
+title = "INTAKE AIR"
+layout_subtype = 0
+ticks = ["0", "20", "40", "60", "80"]
+scale_min = 0.0
+scale_max = 80.0
+warn_high = 60.0
+digital_format = "int"
+
+[slot.boost]
+signal = "jk08a.final_timing"
+title = "IGN TIMING"
+unit = "deg"
+layout_subtype = 2
+ticks = ["-10", "0", "10", "20", "30", "40", "50"]
+scale_min = -10.0
+scale_max = 50.0
+digital_format = "signed_int"
+
+# Stock title/unit/ticks ("BRAKE", %, 0..100) already match APP.BIN
+[slot.brake]
+signal = "nissan.brake_pressure"
+scale_min = 0.0
+scale_max = 100.0
+digital_format = "int"
+
+# ---------------------------------------------------------------------------
+# Native Nissan chassis widgets (Speed 0x280, Gear 0x174+0x421, Active Map bar)
+# ---------------------------------------------------------------------------
+
+[slot.speed]
+signal = "nissan.vehicle_speed"
+title = "SPEED"
+picker_title = "Vehicle Speed"
+unit = "km/h"
+scale_min = 0.0
+scale_max = 300.0
+ticks = ["0", "75", "150", "225", "300"]
+
+[slot.gear]
+signal = "nissan.gear_r35_word"
+title = "GEAR"
+picker_title = "Gear Position"
+
+[slot.fr_torque]
+signal = "jk08a.active_map"
+title = "ACTIVE MAP"
+picker_title = "Active Map (Bar)"
+left_label = "M1"
+right_label = "M5"
+bar_min = 1.0
+bar_max = 5.0
+
+# ---------------------------------------------------------------------------
+# Real 20-second G-force graphs (0x2A0 Lat G + dv/dt Long G + Hypot Abs G)
+# ---------------------------------------------------------------------------
+
+[slot.absolute_g]
+signal = "nissan.abs_g"
+graph_min = 0.0
+graph_max = 1.5
+
+[slot.accel_g]
+signal = "nissan.long_g"
+graph_min = -1.5
+graph_max = 1.5
+
+[slot.brake_g]
+signal = "nissan.long_g"
+graph_min = -1.5
+graph_max = 1.5
+
+[slot.cornering_g]
+signal = "nissan.lat_g"
+graph_min = -1.5
+graph_max = 1.5
+
+[slot.accel_braking_g]
+signal = "nissan.long_g"
+graph_min = -1.5
+graph_max = 1.5
+
+# ---------------------------------------------------------------------------
+# Stage 2 extended custom dials (content_id 34..43, selectable in Picker &
+# persisted in 124-byte MTRINFO.dat on Custom 1..4 in both Big and Small)
+# ---------------------------------------------------------------------------
+
+[slot.afr_b2]
+content_id = 34
+signal = "jk08a.afr_b2"
+title = "AFR B2"
+picker_title = "AFR Bank 2"
+unit = "AFR"
+layout_subtype = 0
+ticks = ["10", "12", "14", "16", "18"]
+scale_min = 10.0
+scale_max = 18.0
+warn_low = 11.0
+warn_high = 15.8
+digital_format = "dec1"
+
+[slot.maf_flow]
+content_id = 35
+signal = "jk08a.maf_total"
+title = "MAF FLOW"
+picker_title = "MAF Airflow"
+unit = "g/s"
+layout_subtype = 0
+ticks = ["0", "75", "150", "225", "300"]
+scale_min = 0.0
+scale_max = 300.0
+digital_format = "int"
+
+[slot.throttle]
+content_id = 36
+signal = "jk08a.throttle_abs"
+title = "THROTTLE"
+picker_title = "Throttle Pos"
+unit = "%"
+layout_subtype = 0
+ticks = ["0", "25", "50", "75", "100"]
+scale_min = 0.0
+scale_max = 100.0
+digital_format = "int"
+
+[slot.stft_b1]
+content_id = 37
+signal = "jk08a.stft_b1"
+title = "STFT B1"
+picker_title = "STFT Bank 1"
+unit = "%"
+layout_subtype = 0
+ticks = ["-20", "-10", "0", "+10", "+20"]
+scale_min = -20.0
+scale_max = 20.0
+warn_low = -10.0
+warn_high = 10.0
+digital_format = "dec1"
+
+[slot.stft_b2]
+content_id = 38
+signal = "jk08a.stft_b2"
+title = "STFT B2"
+picker_title = "STFT Bank 2"
+unit = "%"
+layout_subtype = 0
+ticks = ["-20", "-10", "0", "+10", "+20"]
+scale_min = -20.0
+scale_max = 20.0
+warn_low = -10.0
+warn_high = 10.0
+digital_format = "dec1"
+
+[slot.ltft_b1]
+content_id = 39
+signal = "jk08a.ltft_b1"
+title = "LTFT B1"
+picker_title = "LTFT Bank 1"
+unit = "%"
+layout_subtype = 0
+ticks = ["-20", "-10", "0", "+10", "+20"]
+scale_min = -20.0
+scale_max = 20.0
+warn_low = -10.0
+warn_high = 10.0
+digital_format = "dec1"
+
+[slot.ltft_b2]
+content_id = 40
+signal = "jk08a.ltft_b2"
+title = "LTFT B2"
+picker_title = "LTFT Bank 2"
+unit = "%"
+layout_subtype = 0
+ticks = ["-20", "-10", "0", "+10", "+20"]
+scale_min = -20.0
+scale_max = 20.0
+warn_low = -10.0
+warn_high = 10.0
+digital_format = "dec1"
+
+[slot.knock_cnt]
+content_id = 41
+signal = "jk08a.knock_count"
+title = "KNOCK CNT"
+picker_title = "Knock Count"
+unit = "cnt"
+layout_subtype = 0
+ticks = ["0", "5", "10", "15", "20"]
+scale_min = 0.0
+scale_max = 20.0
+warn_high = 1.0
+digital_format = "int"
+
+[slot.cvtc_in]
+content_id = 42
+signal = "jk08a.cvtc_in_b1"
+title = "CVTC IN"
+picker_title = "Intake CVTC B1"
+unit = "deg"
+layout_subtype = 0
+ticks = ["0", "15", "30", "45", "60"]
+scale_min = 0.0
+scale_max = 60.0
+digital_format = "dec1"
+
+[slot.inj_pw_b1]
+content_id = 43
+signal = "jk08a.inj_pw_b1"
+title = "INJ PW B1"
+picker_title = "Injector PW B1"
+unit = "ms"
+layout_subtype = 0
+ticks = ["0", "5", "10", "15", "20"]
+scale_min = 0.0
+scale_max = 20.0
+warn_high = 16.0
+digital_format = "dec1"
+
+[slot.battery_v]
+content_id = 44
+signal = "jk08a.battery_v"
+title = "BATTERY"
+picker_title = "Battery Voltage"
+unit = "V"
+layout_subtype = 0
+ticks = ["10", "11.5", "13", "14.5", "16"]
+scale_min = 10.0
+scale_max = 16.0
+warn_low = 11.8
+warn_high = 15.2
+digital_format = "dec1"
+
+# ---------------------------------------------------------------------------
+# Computed dual-bank custom dials (content_id 45..49)
+# ---------------------------------------------------------------------------
+
+[slot.afr_avg]
+content_id = 45
+signal = "jk08a.afr_avg"
+title = "AFR AVG"
+picker_title = "AFR Average (B1+B2)"
+unit = "AFR"
+layout_subtype = 0
+ticks = ["10", "12", "14", "16", "18"]
+scale_min = 10.0
+scale_max = 18.0
+warn_low = 11.0
+warn_high = 15.8
+digital_format = "dec1"
+
+[slot.afr_delta]
+content_id = 46
+signal = "jk08a.afr_delta"
+title = "AFR DIFF"
+picker_title = "AFR Delta (B1-B2)"
+unit = "AFR"
+layout_subtype = 0
+ticks = ["-2", "-1", "0", "+1", "+2"]
+scale_min = -2.0
+scale_max = 2.0
+warn_low = -0.8
+warn_high = 0.8
+digital_format = "dec1"
+
+[slot.stft_avg]
+content_id = 47
+signal = "jk08a.stft_avg"
+title = "STFT AVG"
+picker_title = "STFT Average (B1+B2)"
+unit = "%"
+layout_subtype = 0
+ticks = ["-20", "-10", "0", "+10", "+20"]
+scale_min = -20.0
+scale_max = 20.0
+warn_low = -10.0
+warn_high = 10.0
+digital_format = "dec1"
+
+[slot.ltft_avg]
+content_id = 48
+signal = "jk08a.ltft_avg"
+title = "LTFT AVG"
+picker_title = "LTFT Average (B1+B2)"
+unit = "%"
+layout_subtype = 0
+ticks = ["-20", "-10", "0", "+10", "+20"]
+scale_min = -20.0
+scale_max = 20.0
+warn_low = -10.0
+warn_high = 10.0
+digital_format = "dec1"
+
+[slot.inj_pw_avg]
+content_id = 49
+signal = "jk08a.inj_pw_avg"
+title = "INJ PW"
+picker_title = "Injector PW Avg"
+unit = "ms"
+layout_subtype = 0
+ticks = ["0", "5", "10", "15", "20"]
+scale_min = 0.0
+scale_max = 20.0
+warn_high = 16.0
+digital_format = "dec1"
+
+[slot.active_map]
+content_id = 50
+signal = "jk08a.active_map"
+title = "ACTIVE MAP"
+picker_title = "Active ECU Map"
+unit = "MAP"
+layout_subtype = 0
+ticks = ["1", "2", "3", "4", "5"]
+scale_min = 1.0
+scale_max = 5.0
+digital_format = "map"
+
+# ---------------------------------------------------------------------------
+# Phase B: All 11 pages freely customizable with per-slot universal views
+# ---------------------------------------------------------------------------
+
+[pages."2"]
+layout = "6small"
+slots = [
+  "afr_avg:dial",
+  "afr_delta:dial",
+  "battery_v:dial",
+  "stft_avg:dial",
+  "ltft_avg:dial",
+  "maf_flow:dial",
+]
+
+[pages."3"]
+layout = "6small"
+slots = [
+  "knock_cnt:dial",
+  "cvtc_in:dial",
+  "inj_pw_avg:dial",
+  "throttle:eco_bar",
+  "maf_flow:torque_bar",
+  "tm_oil_temp:dial",
+]
+
+[pages."4"]
+layout = "6small"
+slots = [
+  "water_temp:numeric",
+  "eng_oil_temp:numeric",
+  "afr_avg:numeric",
+  "boost:numeric",
+  "active_map:numeric",
+  "battery_v:numeric",
+]
+
+[pages."E"]
+title = "FUEL & TRIMS"
+layout = "6small"
+slots = [
+  "tm_oil_pres:eco_bar",
+  "afr_b2:eco_bar",
+  "stft_b1:eco_bar",
+  "stft_b2:eco_bar",
+  "ltft_b1:torque_bar",
+  "ltft_b2:torque_bar",
+]
+
+[pages."G"]
+title = "TELEMETRY"
+layout = "big_2small"
+slots = [
+  "afr_avg:graph",
+  "active_map:numeric",
+  "battery_v:eco_bar",
+]
+
+# ---------------------------------------------------------------------------
+# Multi-Parameter Tables (cid 60..63, editable via checkboxes on head unit)
+# ---------------------------------------------------------------------------
+
+[tables]
+table_1 = ["water_temp", "eng_oil_temp", "afr_avg", "boost", "knock_cnt", "battery_v"]
+table_2 = ["tm_oil_pres", "afr_b2", "stft_avg", "ltft_avg", "inj_pw_avg", "maf_flow"]
+table_3 = ["speed", "gear", "throttle", "brake", "eng_oil_pres", "tm_oil_temp"]
+table_4 = ["water_temp", "eng_oil_temp", "tm_oil_pres", "afr_b2", "knock_cnt", "battery_v"]

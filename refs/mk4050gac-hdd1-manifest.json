@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "source": {
+    "image": {
+      "sha256": "4acaca6c8128a60f7d7fa3cab3a8854bc0f88226f30ee9c33baebf8a2e377df9",
+      "size_bytes": 40007761920
+    },
+    "partition": {
+      "id": "hdd1",
+      "index": 1,
+      "label": "ITM HDD1",
+      "mbr_type": "0x0b",
+      "filesystem": "FAT32",
+      "start_sector": 63,
+      "sector_count": 1526112,
+      "size_bytes": 781369344,
+      "sha256": "d189bbe5066e024d48140a83cefef4466bd2aa714835fba6be5f2bfc501523e0",
+      "scope": "in-scope system partition"
+    }
+  },
+  "scope": {
+    "filesystem": "FAT32",
+    "timestamp_semantics": "local FAT timestamp without a timezone",
+    "excluded": [
+      "any path component named .DS_Store, .Spotlight-V100, .Trashes, .fseventsd, or System Volume Information",
+      "any path component whose name starts with ~ENTR~"
+    ]
+  },
+  "files": [
+    {
+      "path": "X2J/APP/APP.BAK",
+      "class": "code",
+      "size_bytes": 35443668,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+    },
+    {
+      "path": "X2J/APP/APP.BIN",
+      "class": "code",
+      "size_bytes": 35443668,
+      "modified_local": "2017-03-18T12:26:54",
+      "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+    },
+    {
+      "path": "X2J/CNFTBL/CONF08_M3H.BIN",
+      "class": "config",
+      "size_bytes": 2000,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "11766cae3f3711cb0e9114b438740435aca63e821df7af24ba67e1250374e5a4"
+    },
+    {
+      "path": "X2J/CNFTBL/CONF08_N2DIN.BIN",
+      "class": "config",
+      "size_bytes": 2000,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "e37aa2f4dee28316870873fb36da2fb9c9b42c05ac99c02815ddfb059f64fa2c"
+    },
+    {
+      "path": "X2J/CNFTBL/CONF08_PREMIUM.BIN",
+      "class": "config",
+      "size_bytes": 2000,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "075c6b2cc50980cfe5118b18848618380a7616b797dfede1ab125650f892f74a"
+    },
+    {
+      "path": "X2J/CNFTBL/CONF08_W2DIND.BIN",
+      "class": "config",
+      "size_bytes": 2000,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "ae186223e4024af5674ff9b573b61e3a4a24c99ea20f99eb7d5d398c2611318f"
+    },
+    {
+      "path": "X2J/CNFTBL/CONF08_W2DINM.BIN",
+      "class": "config",
+      "size_bytes": 2000,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "ca291494f055b9f14f0b09d955c5517cee9b4d9120d3727a982c23721a4de4c8"
+    },
+    {
+      "path": "X2J/DSP/DSP.BAK",
+      "class": "code",
+      "size_bytes": 908724,
+      "modified_local": "2017-03-18T12:26:56",
+      "sha256": "bef34bed04802992fb2350735fc3d66d426b0cf4b45b080cc7b84b1485456223"
+    },
+    {
+      "path": "X2J/DSP/DSP.BIN",
+      "class": "code",
+      "size_bytes": 908724,
+      "modified_local": "2017-03-18T12:26:56",
+      "sha256": "bef34bed04802992fb2350735fc3d66d426b0cf4b45b080cc7b84b1485456223"
+    },
+    {
+      "path": "X2J/LANG/LANGVER.DAT",
+      "class": "metadata",
+      "size_bytes": 8,
+      "modified_local": "2017-03-18T12:26:56",
+      "sha256": "fb7d3cdc2eb1dcb34f99b67b18cde0a5faaa2c7820ab70d7288d1cc9b42211e0"
+    },
+    {
+      "path": "X2J/LANG/VOICE/JP/GUIDE/VSJPX000.GID",
+      "class": "resource",
+      "size_bytes": 39169724,
+      "modified_local": "2017-03-18T12:26:56",
+      "sha256": "ba0d8fa47ee737beb0ffaec48afc363c39a7a1567658d404a71d09947dfed40e"
+    },
+    {
+      "path": "X2J/LANG/VOICE/JP/TTS/VSJPX001.TTS",
+      "class": "resource",
+      "size_bytes": 87215220,
+      "modified_local": "2017-03-18T12:26:58",
+      "sha256": "34a000479af23a8f148edde6b3763fdb7060199e1a2da923c1282ae5c2974e1c"
+    },
+    {
+      "path": "X2J/LANG/VOICE/JP/VR/VRJPC001.AMO",
+      "class": "resource",
+      "size_bytes": 1185256,
+      "modified_local": "2017-03-18T12:27:02",
+      "sha256": "0b823ae79c140b12b100640f9d62b049924210426222c71a5c29f33bf09cb331"
+    },
+    {
+      "path": "X2J/LANG/VOICE/JP/VR/VRJPC001.GRM",
+      "class": "resource",
+      "size_bytes": 2234892,
+      "modified_local": "2017-03-18T12:27:02",
+      "sha256": "5d1b25a9676b6b2db720163b063d799a65ce6d7e5c2fe5c35bce725b75879c70"
+    },
+    {
+      "path": "X2J/SKIN/IMAGE/COLOR0/CLUSTER1.RCL",
+      "class": "resource",
+      "size_bytes": 15794304,
+      "modified_local": "2017-03-18T12:27:02",
+      "sha256": "65f908df24171de02a1cdc9065ec0d1feb6346996f2dfc5fd9b7e22eb8c067a7"
+    },
+    {
+      "path": "X2J/SKIN/IMAGE/COLOR1/CLUSTER2.RCL",
+      "class": "resource",
+      "size_bytes": 16045108,
+      "modified_local": "2017-03-18T12:27:02",
+      "sha256": "0623c5976f0b967ca527a0df1b4f5af6e5c89c533ab21ad452db6dc270e0cde0"
+    },
+    {
+      "path": "X2J/SKIN/IMAGE/COLOR2/CLUSTER3.RCL",
+      "class": "resource",
+      "size_bytes": 15104384,
+      "modified_local": "2017-03-18T12:27:02",
+      "sha256": "44c8ea85c4a3fa8b334e8f9c73da4bc4721b4290b6225a8b750ee10047b82288"
+    },
+    {
+      "path": "X2J/SKIN/IMAGE/COLOR3/CLUSTER1.RCL",
+      "class": "resource",
+      "size_bytes": 14806924,
+      "modified_local": "2017-03-18T12:27:04",
+      "sha256": "a07e24c566d01e2a19c2ae407e9cd437ef6055c4d622bc64dc04ca8b0b6d8273"
+    },
+    {
+      "path": "X2J/SKIN/IMAGE/COLOR4/CLUSTER2.RCL",
+      "class": "resource",
+      "size_bytes": 15295772,
+      "modified_local": "2017-03-18T12:27:04",
+      "sha256": "ae054470ff878577c4cfec965d4360a85b8c326a73f719e2a3367fb9d026bf1d"
+    },
+    {
+      "path": "X2J/SKIN/IMAGE/COLOR5/CLUSTER3.RCL",
+      "class": "resource",
+      "size_bytes": 14907652,
+      "modified_local": "2017-03-18T12:27:04",
+      "sha256": "2497dcbb24a272a7c436ef41b20a1e0c248bf8ef7c36c9d3a7c54825880abf0b"
+    },
+    {
+      "path": "X2J/SKIN/SPLASH/TYPE0/SPLASH_I.RCL",
+      "class": "resource",
+      "size_bytes": 475764,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "a548226b2e02700164892850584ab8496dade37c071cbf2e335fcba253502fbc"
+    },
+    {
+      "path": "X2J/SKIN/SPLASH/TYPE1/SPLASH_N.RCL",
+      "class": "resource",
+      "size_bytes": 461828,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "aef626e7858080de43ed5d58db163e60dfea7104965a7bc9cd1d959a42ff9a2b"
+    },
+    {
+      "path": "X2J/SKIN/SPLASH/TYPE10/SPLASH_G.RCL",
+      "class": "resource",
+      "size_bytes": 584868,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "cf90b8d45c3079a4ea5247ef4bd5eb3c5a8dcac66acf947460af002ef3134a5f"
+    },
+    {
+      "path": "X2J/SKIN/SPLASH/TYPE11/SPLASH_N.RCL",
+      "class": "resource",
+      "size_bytes": 489168,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "f1fa9ad430c063118e36e2bba73977f73d02d7d417f79f2ae4cb0fff49ba4cc3"
+    },
+    {
+      "path": "X2J/SKIN/SPLASH/TYPE2/SPLASH_G.RCL",
+      "class": "resource",
+      "size_bytes": 584868,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "cf90b8d45c3079a4ea5247ef4bd5eb3c5a8dcac66acf947460af002ef3134a5f"
+    },
+    {
+      "path": "X2J/SKIN/SPLASH/TYPE3/SPLASH_N.RCL",
+      "class": "resource",
+      "size_bytes": 461828,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "aef626e7858080de43ed5d58db163e60dfea7104965a7bc9cd1d959a42ff9a2b"
+    },
+    {
+      "path": "X2J/SKIN/SPLASH/TYPE4/SPLASH_I.RCL",
+      "class": "resource",
+      "size_bytes": 475764,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "a548226b2e02700164892850584ab8496dade37c071cbf2e335fcba253502fbc"
+    },
+    {
+      "path": "X2J/SKIN/SPLASH/TYPE5/SPLASH_N.RCL",
+      "class": "resource",
+      "size_bytes": 481448,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "06e8972f76a28200774ef228e234a9c57a35e55eaeec0afa9b363440ded396b9"
+    },
+    {
+      "path": "X2J/SKIN/SPLASH/TYPE6/SPLASH_G.RCL",
+      "class": "resource",
+      "size_bytes": 584868,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "cf90b8d45c3079a4ea5247ef4bd5eb3c5a8dcac66acf947460af002ef3134a5f"
+    },
+    {
+      "path": "X2J/SKIN/SPLASH/TYPE7/SPLASH_N.RCL",
+      "class": "resource",
+      "size_bytes": 481448,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "06e8972f76a28200774ef228e234a9c57a35e55eaeec0afa9b363440ded396b9"
+    },
+    {
+      "path": "X2J/SKIN/SPLASH/TYPE8/SPLASH_I.RCL",
+      "class": "resource",
+      "size_bytes": 475764,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "a548226b2e02700164892850584ab8496dade37c071cbf2e335fcba253502fbc"
+    },
+    {
+      "path": "X2J/SKIN/SPLASH/TYPE9/SPLASH_N.RCL",
+      "class": "resource",
+      "size_bytes": 489168,
+      "modified_local": "2017-03-18T12:27:06",
+      "sha256": "f1fa9ad430c063118e36e2bba73977f73d02d7d417f79f2ae4cb0fff49ba4cc3"
+    }
+  ]
+}

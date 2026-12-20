@@ -1,0 +1,33 @@
+[project]
+name = "nulz08it"
+# uv requires a version in [project]; the project is not packaged and no tool
+# reads this value.
+version = "0.1.0"
+description = "Reverse engineering, custom MFD runtime, and tooling for Nissan/Infiniti 08IT"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "pyserial>=3.5,<4",
+]
+
+[dependency-groups]
+dev = [
+    "neo4j>=5.28,<7",
+    "pytest>=9,<10",
+    "pytest-xdist>=3.6,<4",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = ["--import-mode=importlib", "-p", "tools.pytest_timeout_guard"]
+pythonpath = ["."]
+fast_test_timeout = 120
+fast_test_budget = 60
+markers = [
+    "slow: integration checks included by full test entry points",
+    "graph: tests that require a running synced Memgraph instance",
+]

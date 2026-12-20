@@ -1,0 +1,876 @@
+{
+  "schema_version": 1,
+  "inputs": {
+    "subcpu_image_id": "x2e-subcpu-vcan-v19",
+    "subcpu_sha256": "c4f105c2e428750828ebd595579782102a112fe06745b58f37df87fc746edc04",
+    "subcpu_size_bytes": 61556,
+    "subcpu_container_version": "19",
+    "subcpu_segment0_tag": "2012022108IT_VCAhex",
+    "subcpu_segment0_file_offset": "0x70",
+    "subcpu_segment0_size_bytes": 61440,
+    "subcpu_segment0_sha256": "7133d4aa1dfcc26f4a32706f4326089caa43502e9b6d230d908b29498c804e3d",
+    "subcpu_runtime_base": "0x00011000",
+    "subcpu_code_end": "0x000159e4",
+    "subcpu_trailing_be_word": "0x59ae680a",
+    "subcpu_body_eac_be_sum": "0xa65197f6",
+    "subcpu_full_eac_be_sum": "0x00000001",
+    "subcpu_tail_version_hex": "0x19",
+    "subcpu_tail_build_date": "2012-02-21",
+    "owned_app_id": "x2j-app-x2j92044",
+    "owned_app_sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+    "platform_evidence_sha256": "22404fbed228012e098a6b5638848ee12afe2d1177fa9d2363f6ad6e1d5a3986",
+    "provenance_boundary": "VCAN_SUB.BIN v19 is byte-identical across all six acquired European branches (X1E/X2E/X3E); target X2J Sub-CPU version and live occupancy require hardware verification."
+  },
+  "mcu_and_bus_topology": {
+    "architecture": "Renesas/NEC V850ES (V850:LE:32:default, uPD70F328x/SG2 or FG2 register map)",
+    "derived_system_clock_hz": 32000000,
+    "clock_cross_proof": "fXX = 32 MHz simultaneously yields exact 500.0 kbps on AFCAN0 and 228,571 bps (-0.79% vs APP.BIN /SUBCPU 230,400 bps) on UARTA0.",
+    "can_channel_count": 1,
+    "afcan0_bases": {
+      "c0gm": "0x03fec000",
+      "c0ctrl": "0x03fec040",
+      "c0mb": "0x03fec100",
+      "c0ie": "0x3f00",
+      "c0ctrl_init": "0x40"
+    },
+    "afcan0_bit_timing": {
+      "c0gmcs_raw": 0,
+      "c0gmcs_div": 1,
+      "c0brp_raw": 3,
+      "c0brp_div": 4,
+      "c0btr_raw": "0x120b",
+      "tseg1_tq": 12,
+      "tseg2_tq": 3,
+      "sjw_tq": 2,
+      "total_tq_per_bit": 16,
+      "sample_point_pct": 81.25,
+      "assumed_fcan_hz": 32000000,
+      "derived_baud_bps": 500000
+    },
+    "afcan0_masks": [
+      "0x1fffffff",
+      "0x1fffffff",
+      "0x1fffffff",
+      "0x1fffffff"
+    ],
+    "afcan0_message_buffers": {
+      "total": 32,
+      "rx_buffers": {
+        "indices": "0..30",
+        "count": 31,
+        "mconf": "0x89",
+        "mflags": "0x00"
+      },
+      "tx_buffer": {
+        "index": 31,
+        "addr": "0x03fec4e0",
+        "mconf": "0x01",
+        "mflags": "0x88"
+      }
+    },
+    "uarta0_host_link": {
+      "app_device_name": "/SUBCPU",
+      "app_baud_literal_va": "0x08856004",
+      "app_baud_bps": 230400,
+      "ua0ctl0": "0xfe (8E1, LSB-first, TXE+RXE+PW)",
+      "framing": "DLE/STX (0x10 0x02) + 0x10-stuffed payload + DLE/ETX (0x10 0x03) + XOR BCC + 0xff",
+      "timing": {
+        "ua0ctl1_raw": "0x00",
+        "ua0ctl2_raw": "0x46",
+        "ua0ctl2_k": 70,
+        "assumed_fxx_hz": 32000000,
+        "actual_bps": 228571.43,
+        "target_host_bps": 230400,
+        "error_pct": -0.794
+      }
+    },
+    "mmio_audit": {
+      "afcan0": [
+        "0x03fec000",
+        "0x03fec002",
+        "0x03fec040",
+        "0x03fec048",
+        "0x03fec050",
+        "0x03fec053",
+        "0x03fec058",
+        "0x03fec05a",
+        "0x03fec05c",
+        "0x03fec05e",
+        "0x03fec100",
+        "0x03fec101",
+        "0x03fec102",
+        "0x03fec4ee"
+      ],
+      "uarta0": [
+        "0xfffffa00",
+        "0xfffffa01",
+        "0xfffffa02",
+        "0xfffffa03",
+        "0xfffffa04",
+        "0xfffffa06",
+        "0xfffffa07"
+      ],
+      "tmm0_timer": [
+        "0xfffff690"
+      ],
+      "wdt2_watchdog": [
+        "0xfffff6d1"
+      ],
+      "port3_alt_func": [
+        "0xfffff446",
+        "0xfffffc66"
+      ],
+      "interrupt_controllers": [
+        "0xfffff150",
+        "0xfffff162",
+        "0xfffff164",
+        "0xfffff17e",
+        "0xfffff180",
+        "0xfffff182",
+        "0xfffff184"
+      ],
+      "has_second_can_channel": false,
+      "has_gpio_buttons_or_pkb_or_buzzer": false
+    }
+  },
+  "timing_and_diagnostics": {
+    "timer_isr_va": "0x00011118",
+    "timer_tick_step_ms": 2,
+    "rx_diag_timeout_stage1_ms": 1000,
+    "rx_diag_timeout_stage2_total_ms": 2000,
+    "tx_diag_timeout_stage1_ms": 1000,
+    "tx_diag_timeout_stage2_total_ms": 2000,
+    "diag_pool_capacity": 50,
+    "busoff_confirmed_timeout_ms": 2000,
+    "notice_type_0x32_cycle_unit_ms": 100,
+    "hvac_tx_cycle_ms": 100,
+    "hvac_rx_diff_timeout_ms": 1000,
+    "uart_dle_rx_timeout_ms": 10,
+    "connect_ack_timeout_ms": 100,
+    "rx_diag_fsm_trace": [
+      {
+        "t_ms": 1000,
+        "cmd": "0x64",
+        "code": "0x34",
+        "next_timer_ms": 1000
+      },
+      {
+        "t_ms": 2000,
+        "cmd": "0x64",
+        "code": "0x35",
+        "next_timer_ms": null
+      }
+    ],
+    "tx_diag_fsm_trace": [
+      {
+        "t_ms": 1000,
+        "cmd": "0x64",
+        "code": "0x31",
+        "next_timer_ms": 1000
+      },
+      {
+        "t_ms": 2000,
+        "cmd": "0x64",
+        "code": "0x32",
+        "next_timer_ms": null
+      }
+    ]
+  },
+  "id_width_and_filtering": {
+    "allocator_shift_va": "0x000137c4",
+    "allocator_shift_bytes_hex": "0678c27a6b7f0c00",
+    "rx_isr_mask_va": "0x00013194",
+    "rx_isr_mask": "0x7ff",
+    "examples": [
+      {
+        "input_id_u16": "0x0002",
+        "c0midh_written": "0x0008",
+        "std_id_bits_12_2": "0x002",
+        "reserved_bits_14_13": 0,
+        "ide_bit_15": 0,
+        "rx_isr_masked_id": "0x002",
+        "classification": "valid_standard_11bit"
+      },
+      {
+        "input_id_u16": "0x059a",
+        "c0midh_written": "0x1668",
+        "std_id_bits_12_2": "0x59a",
+        "reserved_bits_14_13": 0,
+        "ide_bit_15": 0,
+        "rx_isr_masked_id": "0x59a",
+        "classification": "valid_standard_11bit"
+      },
+      {
+        "input_id_u16": "0x07ff",
+        "c0midh_written": "0x1ffc",
+        "std_id_bits_12_2": "0x7ff",
+        "reserved_bits_14_13": 0,
+        "ide_bit_15": 0,
+        "rx_isr_masked_id": "0x7ff",
+        "classification": "valid_standard_11bit"
+      },
+      {
+        "input_id_u16": "0x0800",
+        "c0midh_written": "0x2000",
+        "std_id_bits_12_2": "0x000",
+        "reserved_bits_14_13": 1,
+        "ide_bit_15": 0,
+        "rx_isr_masked_id": "0x000",
+        "classification": "overflows_reserved_bits_13_14"
+      },
+      {
+        "input_id_u16": "0x1fff",
+        "c0midh_written": "0x7ffc",
+        "std_id_bits_12_2": "0x7ff",
+        "reserved_bits_14_13": 3,
+        "ide_bit_15": 0,
+        "rx_isr_masked_id": "0x7ff",
+        "classification": "overflows_reserved_bits_13_14"
+      },
+      {
+        "input_id_u16": "0x2000",
+        "c0midh_written": "0x8000",
+        "std_id_bits_12_2": "0x000",
+        "reserved_bits_14_13": 0,
+        "ide_bit_15": 1,
+        "rx_isr_masked_id": "0x000",
+        "classification": "sets_ide_extended_29bit_corrupted"
+      },
+      {
+        "input_id_u16": "0xffff",
+        "c0midh_written": "0xfffc",
+        "std_id_bits_12_2": "0x7ff",
+        "reserved_bits_14_13": 3,
+        "ide_bit_15": 1,
+        "rx_isr_masked_id": "0x7ff",
+        "classification": "sets_ide_extended_29bit_corrupted"
+      }
+    ],
+    "conclusion": "AFCAN0 writes C0MIDH = (id_u16 << 2) with exact masks 0x1fffffff while RX ISR masks incoming IDs with & 0x7ff. Only standard 11-bit IDs (0x000..0x7ff) work; 0x800..0x1fff corrupt reserved bits 13..14 and >= 0x2000 toggle IDE=1 (extended 29-bit mode)."
+  },
+  "rx_slot_capacity_and_bug": {
+    "safe_hardware_rx_slots": 31,
+    "ram_array_dimensions": {
+      "rx_descriptors_gp_minus_0x6e40": {
+        "count": 31,
+        "stride_bytes": 28,
+        "total_bytes": 868
+      },
+      "rx_count_byte_gp_minus_0x6adc": {
+        "offset": "-0x6adc",
+        "immediately_after_31st_descriptor": true
+      },
+      "rx_notice_state_gp_minus_0x6ad8": {
+        "count": 31,
+        "stride_bytes": 8,
+        "total_bytes": 248
+      },
+      "rx_cycle_timers_gp_minus_0x69e0": {
+        "count": 31,
+        "stride_bytes": 20,
+        "total_bytes": 620
+      },
+      "diag_timers_gp_minus_0x6774": {
+        "count": 50,
+        "stride_bytes": 24,
+        "total_bytes": 1200
+      },
+      "periodic_tx_slots_gp_minus_0x61f8": {
+        "count": 10,
+        "stride_bytes": 36,
+        "total_bytes": 360
+      }
+    },
+    "single_id_rx_unregister_command_exists": false,
+    "gdic_scpu_close_sends_subcpu_unregister": false,
+    "only_rx_clear_mechanism": "Global connect/reset command 0x23 (0x00012dc0) resets all 32 MBs and zeros rx_count=0.",
+    "off_by_one_bug": {
+      "va": "0x0001370e",
+      "bytes_hex": "200e1f00e179c305",
+      "instruction": "movea 0x1f, r0, r1; cmp r1, r15; bnh 0x0001371c (allows rx_count <= 31 instead of < 31)",
+      "slot_30_model": {
+        "rx_count_before": 30,
+        "allocated": true,
+        "slot_index": 30,
+        "rx_count_after": 31,
+        "afcan_mb_addr": "0x03fec4c0",
+        "ram_record_gp_offset": "-0x6af8",
+        "safe": true,
+        "overwrites_tx_mb31": false,
+        "corrupts_rx_count_ram": false
+      },
+      "slot_31_corrupting_model": {
+        "rx_count_before": 31,
+        "allocated": true,
+        "slot_index": 31,
+        "rx_count_after": 32,
+        "afcan_mb_addr": "0x03fec4e0",
+        "ram_record_gp_offset": "-0x6adc",
+        "safe": false,
+        "overwrites_tx_mb31": true,
+        "corrupts_rx_count_ram": true
+      },
+      "slot_32_rejected_model": {
+        "rx_count_before": 32,
+        "allocated": false,
+        "return_code": 255,
+        "safe": true,
+        "overwrites_tx_mb31": false,
+        "corrupts_rx_count_ram": false
+      }
+    }
+  },
+  "hvac_and_combined_vcan_rx_budget": {
+    "app_hvac_tx_table_va": "0x09f786e4",
+    "app_hvac_rx_table_va": "0x09f78748",
+    "hvac_types": [
+      {
+        "hvac_type": 0,
+        "tx_count": 2,
+        "tx_ids": [
+          "0x540",
+          "0x541"
+        ],
+        "rx_count": 2,
+        "rx_ids": [
+          "0x54a",
+          "0x54b"
+        ]
+      },
+      {
+        "hvac_type": 1,
+        "tx_count": 4,
+        "tx_ids": [
+          "0x540",
+          "0x541",
+          "0x542",
+          "0x545"
+        ],
+        "rx_count": 4,
+        "rx_ids": [
+          "0x54a",
+          "0x54b",
+          "0x54d",
+          "0x54e"
+        ]
+      },
+      {
+        "hvac_type": 2,
+        "tx_count": 4,
+        "tx_ids": [
+          "0x540",
+          "0x541",
+          "0x542",
+          "0x545"
+        ],
+        "rx_count": 4,
+        "rx_ids": [
+          "0x54a",
+          "0x54b",
+          "0x54d",
+          "0x54e"
+        ]
+      },
+      {
+        "hvac_type": 3,
+        "tx_count": 4,
+        "tx_ids": [
+          "0x540",
+          "0x541",
+          "0x542",
+          "0x545"
+        ],
+        "rx_count": 4,
+        "rx_ids": [
+          "0x54a",
+          "0x54b",
+          "0x54d",
+          "0x54e"
+        ]
+      },
+      {
+        "hvac_type": 4,
+        "tx_count": 3,
+        "tx_ids": [
+          "0x540",
+          "0x541",
+          "0x542"
+        ],
+        "rx_count": 3,
+        "rx_ids": [
+          "0x54a",
+          "0x54b",
+          "0x54c"
+        ]
+      }
+    ],
+    "mgr_can_v36_gtr_unique_rx_ids_count": 18,
+    "mgr_can_all_options_unique_rx_ids_count": 25,
+    "combined_budget_by_hvac_type": [
+      {
+        "hvac_type": 0,
+        "hvac_rx_ids": [
+          "0x54a",
+          "0x54b"
+        ],
+        "v36_gtr_new_ids_from_hvac": [
+          "0x54b"
+        ],
+        "v36_gtr_total_afcan_rx_mbs_used": 19,
+        "v36_gtr_safe_free_afcan_rx_mbs": 12,
+        "all_options_new_ids_from_hvac": [
+          "0x54b"
+        ],
+        "all_options_total_afcan_rx_mbs_used": 26,
+        "all_options_safe_free_afcan_rx_mbs": 5
+      },
+      {
+        "hvac_type": 1,
+        "hvac_rx_ids": [
+          "0x54a",
+          "0x54b",
+          "0x54d",
+          "0x54e"
+        ],
+        "v36_gtr_new_ids_from_hvac": [
+          "0x54b",
+          "0x54d",
+          "0x54e"
+        ],
+        "v36_gtr_total_afcan_rx_mbs_used": 21,
+        "v36_gtr_safe_free_afcan_rx_mbs": 10,
+        "all_options_new_ids_from_hvac": [
+          "0x54b",
+          "0x54d",
+          "0x54e"
+        ],
+        "all_options_total_afcan_rx_mbs_used": 28,
+        "all_options_safe_free_afcan_rx_mbs": 3
+      },
+      {
+        "hvac_type": 2,
+        "hvac_rx_ids": [
+          "0x54a",
+          "0x54b",
+          "0x54d",
+          "0x54e"
+        ],
+        "v36_gtr_new_ids_from_hvac": [
+          "0x54b",
+          "0x54d",
+          "0x54e"
+        ],
+        "v36_gtr_total_afcan_rx_mbs_used": 21,
+        "v36_gtr_safe_free_afcan_rx_mbs": 10,
+        "all_options_new_ids_from_hvac": [
+          "0x54b",
+          "0x54d",
+          "0x54e"
+        ],
+        "all_options_total_afcan_rx_mbs_used": 28,
+        "all_options_safe_free_afcan_rx_mbs": 3
+      },
+      {
+        "hvac_type": 3,
+        "hvac_rx_ids": [
+          "0x54a",
+          "0x54b",
+          "0x54d",
+          "0x54e"
+        ],
+        "v36_gtr_new_ids_from_hvac": [
+          "0x54b",
+          "0x54d",
+          "0x54e"
+        ],
+        "v36_gtr_total_afcan_rx_mbs_used": 21,
+        "v36_gtr_safe_free_afcan_rx_mbs": 10,
+        "all_options_new_ids_from_hvac": [
+          "0x54b",
+          "0x54d",
+          "0x54e"
+        ],
+        "all_options_total_afcan_rx_mbs_used": 28,
+        "all_options_safe_free_afcan_rx_mbs": 3
+      },
+      {
+        "hvac_type": 4,
+        "hvac_rx_ids": [
+          "0x54a",
+          "0x54b",
+          "0x54c"
+        ],
+        "v36_gtr_new_ids_from_hvac": [
+          "0x54b",
+          "0x54c"
+        ],
+        "v36_gtr_total_afcan_rx_mbs_used": 20,
+        "v36_gtr_safe_free_afcan_rx_mbs": 11,
+        "all_options_new_ids_from_hvac": [
+          "0x54b",
+          "0x54c"
+        ],
+        "all_options_total_afcan_rx_mbs_used": 27,
+        "all_options_safe_free_afcan_rx_mbs": 4
+      }
+    ],
+    "v36_gtr_safe_new_id_headroom_range": [
+      10,
+      12
+    ],
+    "all_options_safe_new_id_headroom_min": 3,
+    "impact_on_mfm1": "Sub-CPU AFCAN0 31-slot ceiling (10..12 free new IDs on non-HEV V36 + 0x5245 depending on HVAC type) is stricter than both APP GDIC SCPU (64 software RX groups) and MFM1's 17-ID architectural limit. Reusing an already-registered CAN ID costs 0 additional AFCAN0 MBs because 0x000133b8 deduplicates by ID."
+  },
+  "protocol_commands": {
+    "host_to_subcpu": [
+      {
+        "cmd": "0x23",
+        "min_len": 1,
+        "exact_len": 1,
+        "handler_va": "0x00012dc0",
+        "role": "Global connect/reset: clears all 32 AFCAN MBs and zeros rx_count=0, replies 0x24 version/date"
+      },
+      {
+        "cmd": "0x25",
+        "min_len": 1,
+        "exact_len": 1,
+        "handler_va": "0x00011b84",
+        "role": "Handshake ACK: enables normal command acceptance (gp-0x7ddc = 1)"
+      },
+      {
+        "cmd": "0x41",
+        "min_len": 7,
+        "exact_len": null,
+        "handler_va": "0x000133b8",
+        "role": "Register/update standard RX CAN ID (NoticeType 0x30/0x31/0x32, diag 0x30/0x31, transport_flag, cycle*100ms, id_u16_be, optional 8B mask); never frees MB"
+      },
+      {
+        "cmd": "0x42",
+        "min_len": 11,
+        "exact_len": 11,
+        "handler_va": "0x000120da",
+        "role": "Echo/ACK only (no CAN MB allocation or removal)"
+      },
+      {
+        "cmd": "0x43",
+        "min_len": 6,
+        "exact_len": null,
+        "handler_va": "0x00014798",
+        "role": "Register HVAC RX group (up to 5 CAN IDs, allocates shared MB0..MB30 via 0x00013700)"
+      },
+      {
+        "cmd": "0x44",
+        "min_len": 2,
+        "exact_len": null,
+        "handler_va": "0x00014ad6",
+        "role": "Configure HVAC RX notice mode (0x30 every / 0x31 diff + 1000 ms holdoff); NOT an RX unregister command"
+      },
+      {
+        "cmd": "0x51",
+        "min_len": 5,
+        "exact_len": null,
+        "handler_va": "0x000139cc",
+        "role": "One-shot CAN TX frame (uses single TX buffer MB31 at 0x03fec4e0)"
+      },
+      {
+        "cmd": "0x52",
+        "min_len": 6,
+        "exact_len": null,
+        "handler_va": "0x000140b4",
+        "role": "Configure HVAC TX group (up to 5 IDs, 100 ms cycle)"
+      },
+      {
+        "cmd": "0x53",
+        "min_len": 2,
+        "exact_len": null,
+        "handler_va": "0x000142b4",
+        "role": "Update HVAC TX payload bytes (12 ms / 89 ms debounce)"
+      },
+      {
+        "cmd": "0x54",
+        "min_len": 13,
+        "exact_len": 13,
+        "handler_va": "0x00013cf4",
+        "role": "Periodic CAN TX register (up to 10 slots, cycle*100ms, or immediate if cycle==0)"
+      },
+      {
+        "cmd": "0x55",
+        "min_len": 12,
+        "exact_len": 12,
+        "handler_va": "0x00013f3c",
+        "role": "Periodic CAN TX update or stop (mode '0' removes periodic TX slot, NOT RX)"
+      },
+      {
+        "cmd": "0x61",
+        "min_len": 2,
+        "exact_len": 2,
+        "handler_va": "0x00012e3e",
+        "role": "Switch transport/IGN power mode flag (arms/disarms 1000 ms RX diag timers per slot transport_flag)"
+      },
+      {
+        "cmd": "0x62",
+        "min_len": 1,
+        "exact_len": 1,
+        "handler_va": "0x00013afa",
+        "role": "Query CAN hardware self-test result (replies 0x62 + '1' OK / '0' fail)"
+      },
+      {
+        "cmd": "0x63",
+        "min_len": 1,
+        "exact_len": 1,
+        "handler_va": "0x00013abe",
+        "role": "Query CAN Bus-Off status (replies 0x63 + '0' ON / '1' Bus-Off / '2' Confirmed Bus-Off)"
+      },
+      {
+        "cmd": "0x64",
+        "min_len": 3,
+        "exact_len": 3,
+        "handler_va": "0x0001259a",
+        "role": "Query diagnostic status by 16-bit CAN ID (searches 50-slot diag pool, replies 0x64)"
+      },
+      {
+        "cmd": "0x79",
+        "min_len": 5,
+        "exact_len": 5,
+        "handler_va": "0x00012156",
+        "role": "Enter Sub-CPU flash reprogramming mode (disables AFCAN0, jumps to bootloader via WDT reset)"
+      }
+    ],
+    "subcpu_to_host": [
+      {
+        "cmd": "0x24",
+        "producer_va": "0x0001207e",
+        "format": "[0x24, 0x19, 0x07, 0xdc, 0x02, 0x15]",
+        "role": "Connect reply: version 0x19 (25), build date 2012-02-21"
+      },
+      {
+        "cmd": "0x51",
+        "producer_va": "0x0001330a",
+        "format": "[0x51, id_hi, id_lo]",
+        "role": "TX completion ACK"
+      },
+      {
+        "cmd": "0x62",
+        "producer_va": "0x00013afa",
+        "format": "[0x62, '0'|'1']",
+        "role": "AFCAN0 register/RAM self-test status (APP handler 0x0885b342)"
+      },
+      {
+        "cmd": "0x63",
+        "producer_va": "0x00013abe",
+        "format": "[0x63, '0'|'1'|'2']",
+        "role": "Bus-Off state: 0x30 CANBus_ON, 0x31 CANBus_OFF, 0x32 Confirmed_Bus_Off after 2000 ms (APP handler 0x0885b588)"
+      },
+      {
+        "cmd": "0x64",
+        "producer_va": "0x0001253e",
+        "format": "[0x64, id_hi, id_lo, code]",
+        "role": "Diagnostic state: RX 0x33 OK / 0x34 1000ms loss / 0x35 2000ms loss; TX 0x30 OK / 0x31 1000ms / 0x32 2000ms (APP handler 0x0885b62c)"
+      },
+      {
+        "cmd": "0x65",
+        "producer_va": "0x0001308a",
+        "format": "[0x65, id_hi, id_lo, data[0..dlc-1]]",
+        "role": "Standard CAN RX frame delivery"
+      },
+      {
+        "cmd": "0x67",
+        "producer_va": "0x00014dd4",
+        "format": "[0x67, rx_mask, 8B * hvac_cnt]",
+        "role": "Bundled HVAC CAN RX delivery (APP handler 0x0885b80e)"
+      },
+      {
+        "cmd": "0x79",
+        "producer_va": "0x00012156",
+        "format": "[0x79, 0x30, err]",
+        "role": "Reprogramming mode error reply"
+      }
+    ]
+  },
+  "evidence_anchors": {
+    "subcpu_vcan_v19": {
+      "main_loop_wdt": {
+        "va": "0x00011000",
+        "offset": "0x000000",
+        "size_bytes": 144,
+        "sha256": "4102e5771c328a13ab2c8ab59ff94cf0d99cc36bcfad4eb49c2186134363fb34"
+      },
+      "isr_table_install": {
+        "va": "0x000110ac",
+        "offset": "0x0000ac",
+        "size_bytes": 108,
+        "sha256": "5a2ecfb63fa2cabc2c81b7c09524920f5b70c9633334f73370ecca4dffee159b"
+      },
+      "timer_2ms_isr": {
+        "va": "0x00011118",
+        "offset": "0x000118",
+        "size_bytes": 22,
+        "sha256": "a3f2767d7d25baa2ba6cd1abcc76412f7e7306f30a14ea154be3fe4bb2f212b5"
+      },
+      "uarta0_init": {
+        "va": "0x00011328",
+        "offset": "0x000328",
+        "size_bytes": 190,
+        "sha256": "e43d4ac78970fae6708605c318d3268e3b67cb5a8549b6d8622cf809d8fb52b0"
+      },
+      "uarta0_tx_fsm": {
+        "va": "0x000113e4",
+        "offset": "0x0003e4",
+        "size_bytes": 438,
+        "sha256": "1821e35d21af3bb94f08e01af6c1c81b7a8df391b9e58c03243f1c7c5a2c0ae4"
+      },
+      "uarta0_rx_isr": {
+        "va": "0x00011808",
+        "offset": "0x000808",
+        "size_bytes": 400,
+        "sha256": "3b20987182939c842ad173b3206a0cd0cd0a9489a334808975288d2a4822b38e"
+      },
+      "cmd_dispatcher": {
+        "va": "0x00011b80",
+        "offset": "0x000b80",
+        "size_bytes": 1188,
+        "sha256": "f735a637c5e7a57da972c2191d36a8bc7fc9d9972fa1f2dc71bb533b0dc13ed0"
+      },
+      "cmd_0x24_version_reply": {
+        "va": "0x0001207c",
+        "offset": "0x00107c",
+        "size_bytes": 92,
+        "sha256": "0ddc29affdb3591f3329c8a11130086d49a491d51f30af4c76706680186d3a45"
+      },
+      "busoff_monitor": {
+        "va": "0x000121d8",
+        "offset": "0x0011d8",
+        "size_bytes": 256,
+        "sha256": "0fcbd840770407cea9df3ebd244640e0a9576aeac714e918ec2be2ee58a10c1f"
+      },
+      "diag_timeout_fsm": {
+        "va": "0x00012386",
+        "offset": "0x001386",
+        "size_bytes": 238,
+        "sha256": "932de0d399a2621d181cab141edb5507eed060dcdb876adb761abb9e59e6dcfc"
+      },
+      "diag_cmd_0x64_sender": {
+        "va": "0x0001253c",
+        "offset": "0x00153c",
+        "size_bytes": 92,
+        "sha256": "02fe981a1019641a83124733c8ada5b5dc93c0628d8d7a8a8bfb156aabf71425"
+      },
+      "diag_query_0x64": {
+        "va": "0x00012598",
+        "offset": "0x001598",
+        "size_bytes": 124,
+        "sha256": "130e00c27651b32fccca4bc5b0ac45913c435506f99833c52d97e4b7dcd2b9fd"
+      },
+      "ram_tables_zero_init": {
+        "va": "0x00012a1c",
+        "offset": "0x001a1c",
+        "size_bytes": 256,
+        "sha256": "91c70a460b6f6a150d3d778cc1348ef87ec69f33277414ebfacd988131d1af6c"
+      },
+      "can_rx_tx_pump": {
+        "va": "0x00012b44",
+        "offset": "0x001b44",
+        "size_bytes": 634,
+        "sha256": "01962edbef59bfb7d07da05f21d543ac107d39081c3083a8fb81b6ba7e0e7f69"
+      },
+      "can_rx_isr": {
+        "va": "0x00013194",
+        "offset": "0x002194",
+        "size_bytes": 268,
+        "sha256": "effb2a5d3fa225f9539d3e069ae4d97afe003772ea3e5ef28b674af6289a9cac"
+      },
+      "cmd_0x41_rx_register": {
+        "va": "0x000133b4",
+        "offset": "0x0023b4",
+        "size_bytes": 838,
+        "sha256": "15b835712ad853d613dc057b7206c07f2bbaa85e746bee0f7c71752b29d96887"
+      },
+      "afcan_rx_mb_alloc": {
+        "va": "0x000136fc",
+        "offset": "0x0026fc",
+        "size_bytes": 252,
+        "sha256": "4400bf6ecd58686e84647c930103cb2b82bac3debb285c95471651300288b94c"
+      },
+      "cmd_0x43_hvac_rx_reg": {
+        "va": "0x00014794",
+        "offset": "0x003794",
+        "size_bytes": 832,
+        "sha256": "921745b9632f9886a5f5e82e322135a88d41e424b2e612a4521f98c9233224a4"
+      },
+      "afcan_hw_init": {
+        "va": "0x00015354",
+        "offset": "0x004354",
+        "size_bytes": 580,
+        "sha256": "3484745a93c0234c85b76a08922ea007ccbe0b4863bf11b10fecf88dee088c93"
+      },
+      "afcan_hw_config_table": {
+        "va": "0x000158c8",
+        "offset": "0x0048c8",
+        "size_bytes": 284,
+        "sha256": "fcf8aaf722f7128a92cebfd7fd180980bda3ba43441a9be754258bd351017bd8"
+      },
+      "tail_version_block": {
+        "va": "0x0001ffe0",
+        "offset": "0x00efe0",
+        "size_bytes": 32,
+        "sha256": "ffa1b73a7996b56e570aa750d63b14be316bf4bd6db735665f4f922a64c06376"
+      }
+    },
+    "x2j92044_app": {
+      "gdic_scpu_uart_baud_pool": {
+        "va": "0x08855fe0",
+        "offset": "0x853fe0",
+        "size_bytes": 216,
+        "sha256": "34eb84453c72f53448b2ea146386a396bed537b5308735bd9e41267a69bfa37c"
+      },
+      "gdic_scpu_hvac_rx_reg": {
+        "va": "0x088563f4",
+        "offset": "0x8543f4",
+        "size_bytes": 328,
+        "sha256": "57324139b0d92755001067d80c460886871123e1f0354a2e6d77c0da6ca4122a"
+      },
+      "gdic_scpu_close": {
+        "va": "0x08857018",
+        "offset": "0x855018",
+        "size_bytes": 380,
+        "sha256": "43c18407020ad218b0e8e0a181d0b43930d279c3eaea4785f9929dd99420fa94"
+      },
+      "gdic_scpu_rx_selftest": {
+        "va": "0x0885b342",
+        "offset": "0x859342",
+        "size_bytes": 102,
+        "sha256": "a55d0ccaee328f1880d4cc208c2303eab90e6ca5f3c23f6e218a8c7f5c5a6d8c"
+      },
+      "gdic_scpu_rx_busoff": {
+        "va": "0x0885b588",
+        "offset": "0x859588",
+        "size_bytes": 138,
+        "sha256": "f8c84062f0d45f20b066f7c668c21b6ee9a516eb0018a2917d01a734bf743fd1"
+      },
+      "iom_ac_hvac_rx_wrapper": {
+        "va": "0x083453f8",
+        "offset": "0x3433f8",
+        "size_bytes": 138,
+        "sha256": "048bc090b0c15005a3d1f55b47241b2e8b091bbd90090d2ae3769f87dab4b5c4"
+      },
+      "iom_ac_all_connected": {
+        "va": "0x08346dfc",
+        "offset": "0x344dfc",
+        "size_bytes": 232,
+        "sha256": "99bcc4f49532df00f35a7739219f31182ed72d164bb87a2bd5129dee8a445e0c"
+      },
+      "iom_ac_hvac_tx_table": {
+        "va": "0x09f786e4",
+        "offset": "0x1f766e4",
+        "size_bytes": 100,
+        "sha256": "dc3553a160fb2f71a8303f355f4d8c66bb988744b58a1e0c885ed2a70c239b06"
+      },
+      "iom_ac_hvac_rx_table": {
+        "va": "0x09f78748",
+        "offset": "0x1f76748",
+        "size_bytes": 100,
+        "sha256": "3b9c933204673522450329566823671c34ba0a70bf68905444c63d9c3a51375c"
+      }
+    }
+  }
+}

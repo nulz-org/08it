@@ -1,0 +1,552 @@
+{
+  "schema_version": 2,
+  "status": "fixed RAM ownership and capacity fixture; no functional loader or descriptor producer; not approved for target deployment",
+  "input": {
+    "path": "X2J/APP/APP.BIN",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+    "mapping_base_address": "0x08002000",
+    "trailing_checksum": {
+      "file_offset": "0x021cd3d0",
+      "stored_word": "0x74607109",
+      "validation_value": "0x00000000"
+    }
+  },
+  "reviewed_regions": [
+    {
+      "id": "primary_initializer",
+      "address": "0x092a4dc0",
+      "file_offset": "0x012a2dc0",
+      "size_bytes": 168,
+      "sha256": "acfd7a42b8454c86a1cc8562bd44fb333efb146f50284b1cab99b0cba3c39ee2"
+    },
+    {
+      "id": "memory_end_constant_getter",
+      "address": "0x08003740",
+      "file_offset": "0x00001740",
+      "size_bytes": 24,
+      "sha256": "e7f2af416a61399b1d0f9a5d956415fca1026ea508ada80a2c0a66d1814a3af4"
+    },
+    {
+      "id": "memory_end_cached_getter",
+      "address": "0x08003760",
+      "file_offset": "0x00001760",
+      "size_bytes": 36,
+      "sha256": "44c8b185341ed2a543fe31f4e46b85dbb2717d121619cb7e16cc57c348631632"
+    },
+    {
+      "id": "kernel_initialization",
+      "address": "0x0936a100",
+      "file_offset": "0x01368100",
+      "size_bytes": 288,
+      "sha256": "ab213c92dfabfcebde544589d49d0eee9a9fd4188937785c998790399ab658ec"
+    },
+    {
+      "id": "byte_fill",
+      "address": "0x092e1ac0",
+      "file_offset": "0x012dfac0",
+      "size_bytes": 132,
+      "sha256": "c20f3e1b21f410143e641e4ba0eeb4d81a8f1db1240ac0ce086504289d01fb7c"
+    },
+    {
+      "id": "root_task",
+      "address": "0x092a4ec0",
+      "file_offset": "0x012a2ec0",
+      "size_bytes": 444,
+      "sha256": "7f77263459de28ac07a62caa518b906e0a1c5c5f9846fc18c03fd06e42795b6b"
+    },
+    {
+      "id": "memory_initialization_forwarder",
+      "address": "0x093417a0",
+      "file_offset": "0x0133f7a0",
+      "size_bytes": 38,
+      "sha256": "bcd6ffede1e6aedd3bac72c0c2ae9e77c4028e6fea54af82b6a2913dbc895ed7"
+    },
+    {
+      "id": "main_partition_initialization",
+      "address": "0x09342020",
+      "file_offset": "0x01340020",
+      "size_bytes": 110,
+      "sha256": "fcf85650f172c29536e0f8ffac4a4898f80a057e90d69e5dfe0e1a4798f5e8ab"
+    },
+    {
+      "id": "osm_malloc",
+      "address": "0x08209608",
+      "file_offset": "0x00207608",
+      "size_bytes": 88,
+      "sha256": "3be4df6b2c2bec48517b4b67a01bed46023bdcbe54146db45765756615f71a49"
+    },
+    {
+      "id": "system_partition_malloc",
+      "address": "0x09342c80",
+      "file_offset": "0x01340c80",
+      "size_bytes": 22,
+      "sha256": "550038494f08d1d1086d3b4d954503730a5a80d94fc68be6f549ed851ae5f1ac"
+    }
+  ],
+  "reviewed_literals": [
+    {
+      "id": "root_memory_size",
+      "address": "0x092a4e68",
+      "file_offset": "0x012a2e68",
+      "width_bytes": 2,
+      "value": "0x1f40",
+      "bytes": "401f"
+    },
+    {
+      "id": "memory_end_getter",
+      "address": "0x092a4ea4",
+      "file_offset": "0x012a2ea4",
+      "width_bytes": 4,
+      "value": "0x08003760",
+      "bytes": "60370008"
+    },
+    {
+      "id": "pool_boundary_pointer",
+      "address": "0x092a4ea8",
+      "file_offset": "0x012a2ea8",
+      "width_bytes": 4,
+      "value": "0x09f65148",
+      "bytes": "4851f609"
+    },
+    {
+      "id": "kernel_initialization_target",
+      "address": "0x092a4eac",
+      "file_offset": "0x012a2eac",
+      "width_bytes": 4,
+      "value": "0x0936a100",
+      "bytes": "00a13609"
+    },
+    {
+      "id": "root_task_entry",
+      "address": "0x092a4eb0",
+      "file_offset": "0x012a2eb0",
+      "width_bytes": 4,
+      "value": "0x092a4ec0",
+      "bytes": "c04e2a09"
+    },
+    {
+      "id": "pool_boundary_value",
+      "address": "0x09f65148",
+      "file_offset": "0x01f63148",
+      "width_bytes": 4,
+      "value": "0x0eccd510",
+      "bytes": "10d5cc0e"
+    },
+    {
+      "id": "memory_end_cache_storage",
+      "address": "0x08003758",
+      "file_offset": "0x00001758",
+      "width_bytes": 4,
+      "value": "0x09f6512c",
+      "bytes": "2c51f609"
+    },
+    {
+      "id": "memory_end_value",
+      "address": "0x0800375c",
+      "file_offset": "0x0000175c",
+      "width_bytes": 4,
+      "value": "0x14f7c000",
+      "bytes": "00c0f714"
+    },
+    {
+      "id": "cached_memory_end_storage",
+      "address": "0x08003784",
+      "file_offset": "0x00001784",
+      "width_bytes": 4,
+      "value": "0x09f65130",
+      "bytes": "3051f609"
+    },
+    {
+      "id": "memory_end_constant_target",
+      "address": "0x08003788",
+      "file_offset": "0x00001788",
+      "width_bytes": 4,
+      "value": "0x08003740",
+      "bytes": "40370008"
+    },
+    {
+      "id": "kernel_root_memory_size_storage",
+      "address": "0x0936a230",
+      "file_offset": "0x01368230",
+      "width_bytes": 4,
+      "value": "0x0eccceb4",
+      "bytes": "b4cecc0e"
+    },
+    {
+      "id": "kernel_interrupt_stack_end_storage",
+      "address": "0x0936a240",
+      "file_offset": "0x01368240",
+      "width_bytes": 4,
+      "value": "0x0ecccecc",
+      "bytes": "cccecc0e"
+    },
+    {
+      "id": "kernel_byte_fill_target",
+      "address": "0x0936a244",
+      "file_offset": "0x01368244",
+      "width_bytes": 4,
+      "value": "0x092e1ac0",
+      "bytes": "c01a2e09"
+    },
+    {
+      "id": "kernel_interrupt_stack_start_storage",
+      "address": "0x0936a248",
+      "file_offset": "0x01368248",
+      "width_bytes": 4,
+      "value": "0x0eccced8",
+      "bytes": "d8cecc0e"
+    },
+    {
+      "id": "kernel_address_segment_getter",
+      "address": "0x0936a250",
+      "file_offset": "0x01368250",
+      "width_bytes": 4,
+      "value": "0x092e5820",
+      "bytes": "20582e09"
+    },
+    {
+      "id": "kernel_pool_end_storage",
+      "address": "0x0936a260",
+      "file_offset": "0x01368260",
+      "width_bytes": 4,
+      "value": "0x0eccced4",
+      "bytes": "d4cecc0e"
+    },
+    {
+      "id": "kernel_root_tcb_storage",
+      "address": "0x0936a264",
+      "file_offset": "0x01368264",
+      "width_bytes": 4,
+      "value": "0x0eccd004",
+      "bytes": "04d0cc0e"
+    },
+    {
+      "id": "kernel_root_task_name",
+      "address": "0x0936a268",
+      "file_offset": "0x01368268",
+      "width_bytes": 4,
+      "value": "0x09f62600",
+      "bytes": "0026f609"
+    },
+    {
+      "id": "kernel_task_initializer",
+      "address": "0x0936a26c",
+      "file_offset": "0x0136826c",
+      "width_bytes": 4,
+      "value": "0x0936dda0",
+      "bytes": "a0dd3609"
+    },
+    {
+      "id": "kernel_task_starter",
+      "address": "0x0936a274",
+      "file_offset": "0x01368274",
+      "width_bytes": 4,
+      "value": "0x0936e160",
+      "bytes": "60e13609"
+    },
+    {
+      "id": "root_memory_initialization",
+      "address": "0x092a5084",
+      "file_offset": "0x012a3084",
+      "width_bytes": 4,
+      "value": "0x093417a0",
+      "bytes": "a0173409"
+    },
+    {
+      "id": "memory_library_initialization",
+      "address": "0x093417c8",
+      "file_offset": "0x0133f7c8",
+      "width_bytes": 4,
+      "value": "0x09341720",
+      "bytes": "20173409"
+    },
+    {
+      "id": "partition_initialization",
+      "address": "0x093417cc",
+      "file_offset": "0x0133f7cc",
+      "width_bytes": 4,
+      "value": "0x09342020",
+      "bytes": "20203409"
+    },
+    {
+      "id": "partition_builder",
+      "address": "0x0934209c",
+      "file_offset": "0x0134009c",
+      "width_bytes": 4,
+      "value": "0x09342180",
+      "bytes": "80213409"
+    },
+    {
+      "id": "system_partition_from_root",
+      "address": "0x093420b0",
+      "file_offset": "0x013400b0",
+      "width_bytes": 4,
+      "value": "0x0cb5ccd4",
+      "bytes": "d4ccb50c"
+    },
+    {
+      "id": "osm_partition_malloc_target",
+      "address": "0x08209664",
+      "file_offset": "0x00207664",
+      "width_bytes": 4,
+      "value": "0x09342c80",
+      "bytes": "802c3409"
+    },
+    {
+      "id": "system_partition_from_malloc",
+      "address": "0x09342c9c",
+      "file_offset": "0x01340c9c",
+      "width_bytes": 4,
+      "value": "0x0cb5ccd4",
+      "bytes": "d4ccb50c"
+    }
+  ],
+  "kernel_memory_contract": {
+    "classification": "The exact call shape, tRootTask name, stack preparation, root-memory handoff, and partition initialization match a six-argument kernel initialization contract. Names are semantic reconstruction from the verified control flow.",
+    "arguments": [
+      {
+        "position": 1,
+        "role": "root task entry",
+        "value": "0x092a4ec0"
+      },
+      {
+        "position": 2,
+        "role": "root memory size",
+        "value": "0x00001f40"
+      },
+      {
+        "position": 3,
+        "role": "memory pool start",
+        "value": "0x0eccd510"
+      },
+      {
+        "position": 4,
+        "role": "memory pool end",
+        "value": "0x14f7c000"
+      },
+      {
+        "position": 5,
+        "role": "interrupt stack size",
+        "value": "0x00001f40"
+      },
+      {
+        "position": 6,
+        "role": "lockout level",
+        "value": "0x0000000d"
+      }
+    ],
+    "stock": {
+      "kernel_pool_start": "0x0eccd510",
+      "interrupt_stack_end": "0x0eccf450",
+      "nominal_partition_end": "0x14f7a0c0",
+      "nominal_partition_size": "0x062aac70"
+    },
+    "with_reservation": {
+      "kernel_pool_start": "0x0ecce510",
+      "interrupt_stack_end": "0x0ecd0450",
+      "nominal_partition_end": "0x14f7a0c0",
+      "nominal_partition_size": "0x062a9c70"
+    },
+    "partition_size_reduction_bytes": 4096,
+    "runtime_address_boundary": "The kernel normalizes address-segment bits before the root handoff. The 0x1000 start delta and size reduction are invariant; the report's absolute partition values are the pre-normalization arithmetic.",
+    "handoff": {
+      "root_task_first_call": "0x093417a0",
+      "main_partition_initializer": "0x09342020",
+      "system_partition_control": "0x0cb5ccd4",
+      "osm_malloc": "0x08209608",
+      "rule": "The root task forwards its first two incoming arguments unchanged to the main partition builder. OSM_Malloc uses the same partition."
+    }
+  },
+  "reservation": {
+    "strategy": "advance the fixed kernel memory-pool start by 4096 bytes",
+    "start": "0x0eccd510",
+    "end_exclusive": "0x0ecce510",
+    "size_bytes": 4096,
+    "word_alignment_bytes": 4,
+    "boundary_occurrences": [
+      {
+        "file_offset": "0x00000024",
+        "mapped_address": "0x08002024",
+        "value": "0x0eccd510",
+        "bytes": "10d5cc0e"
+      },
+      {
+        "file_offset": "0x000002d8",
+        "mapped_address": "0x080022d8",
+        "value": "0x0eccd510",
+        "bytes": "10d5cc0e"
+      },
+      {
+        "file_offset": "0x01f63148",
+        "mapped_address": "0x09f65148",
+        "value": "0x0eccd510",
+        "bytes": "10d5cc0e"
+      }
+    ],
+    "stock_write_interval": {
+      "start": "0x0eccd510",
+      "end_exclusive": "0x0eccf450",
+      "size_bytes": 8000,
+      "relationship": "the complete reservation lies inside this stock-filled interval"
+    },
+    "ownership_result": "Advancing all three boundary words moves the interrupt stack and main partition start together. The reserved interval is excluded from both.",
+    "runtime_limit": "Static ownership and the exact 4096-byte partition reduction are established. Live worst-case partition headroom remains a target measurement."
+  },
+  "storage_layout": {
+    "base_address": "0x0eccd510",
+    "end_address_exclusive": "0x0ecce510",
+    "size_bytes": 4096,
+    "maximum_descriptor_blob_size": 708,
+    "descriptor_slot_size": 712,
+    "maximum_frame_and_descriptor_count": 17,
+    "stage1_container_maximum_size": 1407,
+    "regions": [
+      {
+        "id": "control",
+        "offset": "0x00000000",
+        "address": "0x0eccd510",
+        "end_address_exclusive": "0x0eccd610",
+        "size_bytes": 256,
+        "purpose": "loader, generation, registration, reload, and diagnostic control"
+      },
+      {
+        "id": "descriptor_slot_0",
+        "offset": "0x00000100",
+        "address": "0x0eccd610",
+        "end_address_exclusive": "0x0eccd8d8",
+        "size_bytes": 712,
+        "purpose": "complete MFDP artifact plus one-byte oversize sentinel and alignment"
+      },
+      {
+        "id": "descriptor_slot_1",
+        "offset": "0x000003c8",
+        "address": "0x0eccd8d8",
+        "end_address_exclusive": "0x0eccdba0",
+        "size_bytes": 712,
+        "purpose": "complete MFDP artifact plus one-byte oversize sentinel and alignment"
+      },
+      {
+        "id": "frame_mailboxes",
+        "offset": "0x00000690",
+        "address": "0x0eccdba0",
+        "end_address_exclusive": "0x0eccde48",
+        "size_bytes": 680,
+        "purpose": "17 two-slot callback mailboxes with generation words"
+      },
+      {
+        "id": "descriptor_shadow_state",
+        "offset": "0x00000938",
+        "address": "0x0eccde48",
+        "end_address_exclusive": "0x0eccdf14",
+        "size_bytes": 204,
+        "purpose": "value, last-valid tick, and status word for 17 scalar routes"
+      },
+      {
+        "id": "registration_handles",
+        "offset": "0x00000a04",
+        "address": "0x0eccdf14",
+        "end_address_exclusive": "0x0eccdf58",
+        "size_bytes": 68,
+        "purpose": "one 32-bit CAN manager handle per possible unique identifier"
+      },
+      {
+        "id": "registration_request",
+        "offset": "0x00000a48",
+        "address": "0x0eccdf58",
+        "end_address_exclusive": "0x0eccdf80",
+        "size_bytes": 40,
+        "purpose": "one exact 40-byte generation-1 registration request"
+      },
+      {
+        "id": "callback_snapshot",
+        "offset": "0x00000a70",
+        "address": "0x0eccdf80",
+        "end_address_exclusive": "0x0eccdf90",
+        "size_bytes": 16,
+        "purpose": "one aligned frame snapshot used by the periodic worker"
+      },
+      {
+        "id": "stage1_core_slot",
+        "offset": "0x00000a80",
+        "address": "0x0eccdf90",
+        "end_address_exclusive": "0x0ecce510",
+        "size_bytes": 1408,
+        "purpose": "fixed 1408-byte stage-1 core slot; the stage-0 reader accepts at most 1407 bytes and reserves the last byte as an oversize sentinel"
+      }
+    ],
+    "parsed_table_policy": "Validated canonical records remain in their aligned descriptor slot; the target worker does not require a second parsed-table copy."
+  },
+  "reservation_fixture": {
+    "size_bytes": 35443668,
+    "sha256": "7eeba586335c402d6969698a77292cc346a5ba21c0963d01a981476bed630f40",
+    "changed_byte_count": 4,
+    "trailing_checksum": {
+      "file_offset": "0x021cd3d0",
+      "stored_word": "0x74604109",
+      "validation_value": "0x00000000"
+    },
+    "patches": [
+      {
+        "id": "primary_header_pool_boundary",
+        "address": "0x08002024",
+        "file_offset": "0x00000024",
+        "size_bytes": 4,
+        "expected_original_bytes": "10d5cc0e",
+        "modified_bytes": "10e5cc0e"
+      },
+      {
+        "id": "duplicate_header_pool_boundary",
+        "address": "0x080022d8",
+        "file_offset": "0x000002d8",
+        "size_bytes": 4,
+        "expected_original_bytes": "10d5cc0e",
+        "modified_bytes": "10e5cc0e"
+      },
+      {
+        "id": "kernel_pool_boundary_literal",
+        "address": "0x09f65148",
+        "file_offset": "0x01f63148",
+        "size_bytes": 4,
+        "expected_original_bytes": "10d5cc0e",
+        "modified_bytes": "10e5cc0e"
+      },
+      {
+        "id": "trailing_checksum",
+        "address": "0x0a1cf3d0",
+        "file_offset": "0x021cd3d0",
+        "size_bytes": 4,
+        "expected_original_bytes": "09716074",
+        "modified_bytes": "09416074"
+      }
+    ],
+    "artifact_policy": "generated local work product; do not commit or write to physical media",
+    "behavior": "changes only the three pool-boundary words and APP checksum; reserves RAM but installs no reader, callback, decoder, or publisher"
+  },
+  "implementation_boundary": {
+    "established": [
+      "exact kernel memory-pool start, end getter, and two 8000-byte sizes",
+      "stock write access across the complete proposed reservation",
+      "root-task handoff to the system partition used by OSM_Malloc",
+      "fixed nonoverlapping 4096-byte descriptor runtime layout",
+      "fixed 1408-byte stage-1 core slot with an in-buffer oversize sentinel",
+      "three exact boundary patches and complete fixture output identity"
+    ],
+    "unresolved": [
+      "live worst-case system-partition headroom on the target configuration",
+      "target execution proof for the separately assembled stage-0 and stage-1 path",
+      "functional stage-1 callback, dynamic-module loader, decoder, and HMI publisher",
+      "target stack, timing, and registration-capacity measurements",
+      "duplicate-media boot and rollback validation"
+    ],
+    "deployable": false,
+    "source_app_modified": false,
+    "physical_media_modified": false
+  },
+  "interpretation_limits": [
+    "The two duplicated image-header boundary words are kept consistent, but their external loader implementation is not present in APP.BIN.",
+    "The stock byte fill proves mapped writable RAM, not unused runtime partition headroom.",
+    "The reservation fixture intentionally changes memory allocation and is not a behavior-preserving patch.",
+    "No source image, physical medium, target hardware, or CAN bus was modified."
+  ]
+}

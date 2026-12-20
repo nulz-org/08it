@@ -1,0 +1,634 @@
+# Canonical CAN signal catalog for 08IT MFD custom configurations.
+#
+# Signals defined here can be referenced by name in any user TOML config
+# (e.g. `signal = "jk08a.afr_b1"` or `signal = "nissan.coolant_temp"`), or
+# custom `[signal.<name>]` blocks can be declared inline in the user config.
+#
+# All JK08A Telemetry v3 signals match protocol_version=3, schema_version=3,
+# schema_crc16=0x94E7 (big-endian wire framing across 0x6F0..0x6F8).
+
+# ---------------------------------------------------------------------------
+# Native Nissan chassis and ECM CAN signals
+# ---------------------------------------------------------------------------
+
+[signal."nissan.rpm"]
+can_id = 0x180
+start_byte = 0
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.125
+offset = 0.0
+valid_min = 0.0
+valid_max = 9000.0
+unit = "RPM"
+
+[signal."nissan.accel_pedal"]
+can_id = 0x180
+start_byte = 5
+bit_length = 8
+type = "U08"
+byte_order = "little"
+scale = 0.39215686274509803
+offset = 0.0
+valid_min = 0.0
+valid_max = 100.0
+unit = "%"
+
+[signal."nissan.vehicle_speed"]
+can_id = 0x280
+start_byte = 4
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.01
+offset = 0.0
+valid_min = 0.0
+valid_max = 340.0
+unit = "km/h"
+
+[signal."nissan.brake_pressure"]
+can_id = 0x2B4
+start_byte = 0
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.02
+offset = 0.0
+valid_min = 0.0
+valid_max = 200.0
+unit = "%"
+
+[signal."nissan.coolant_temp"]
+can_id = 0x551
+start_byte = 0
+bit_length = 8
+type = "U08"
+byte_order = "little"
+scale = 1.0
+offset = -40.0
+valid_min = -40.0
+valid_max = 200.0
+unit = "°C"
+
+[signal."nissan.steering_angle"]
+can_id = 0x002
+start_byte = 0
+bit_length = 16
+type = "S16"
+byte_order = "little"
+scale = 0.1
+offset = 0.0
+valid_min = -756.0
+valid_max = 756.0
+unit = "deg"
+
+# ---------------------------------------------------------------------------
+# JK08A CAN Telemetry v3 core frames (0x6F0..0x6F8)
+# ---------------------------------------------------------------------------
+
+# 0x6F0: Base fuel schedule, engine load, APC command, final timing, knock state
+[signal."jk08a.bfs_ms"]
+can_id = 0x6F0
+start_byte = 1
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.00048828125
+offset = 0.0
+valid_min = 0.0
+valid_max = 32.0
+unit = "ms"
+
+[signal."jk08a.engine_load"]
+can_id = 0x6F0
+start_byte = 3
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 0.78125
+offset = 0.0
+valid_min = 0.0
+valid_max = 200.0
+unit = "%"
+
+[signal."jk08a.apc_timing"]
+can_id = 0x6F0
+start_byte = 4
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = -1.0
+offset = 110.0
+valid_min = -40.0
+valid_max = 70.0
+unit = "deg"
+
+[signal."jk08a.final_timing"]
+can_id = 0x6F0
+start_byte = 5
+bit_length = 8
+type = "S08"
+byte_order = "big"
+scale = 1.0
+offset = 0.0
+valid_min = -40.0
+valid_max = 70.0
+unit = "deg"
+
+[signal."jk08a.knock_timing_state"]
+can_id = 0x6F0
+start_byte = 6
+bit_length = 16
+type = "S16"
+byte_order = "big"
+scale = 0.00390625
+offset = 0.0
+valid_min = -30.0
+valid_max = 30.0
+unit = "deg"
+
+# 0x6F1: MAF airflow, throttle, fuel inhibit, knock counts
+[signal."jk08a.maf_total"]
+can_id = 0x6F1
+start_byte = 0
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.01
+offset = 0.0
+valid_min = 0.0
+valid_max = 650.0
+unit = "g/s"
+
+[signal."jk08a.throttle_target"]
+can_id = 0x6F1
+start_byte = 2
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.030773387235753676
+offset = 0.0
+valid_min = 0.0
+valid_max = 100.0
+unit = "%"
+
+[signal."jk08a.throttle_abs"]
+can_id = 0x6F1
+start_byte = 4
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 0.39215686274509803
+offset = 0.0
+valid_min = 0.0
+valid_max = 100.0
+unit = "%"
+
+[signal."jk08a.fuel_inhibit_mask"]
+can_id = 0x6F1
+start_byte = 5
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 1.0
+offset = 0.0
+valid_min = 0.0
+valid_max = 63.0
+unit = "mask"
+
+[signal."jk08a.knock_count"]
+can_id = 0x6F1
+start_byte = 6
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 1.0
+offset = 0.0
+valid_min = 0.0
+valid_max = 255.0
+unit = "cnt"
+
+# 0x6F2: Injection pulsewidths, knock surface, rolling launch phase
+[signal."jk08a.inj_pw_b1"]
+can_id = 0x6F2
+start_byte = 0
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.01
+offset = 0.0
+valid_min = 0.0
+valid_max = 40.0
+unit = "ms"
+
+[signal."jk08a.inj_pw_b2"]
+can_id = 0x6F2
+start_byte = 2
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.01
+offset = 0.0
+valid_min = 0.0
+valid_max = 40.0
+unit = "ms"
+
+[signal."jk08a.rolling_launch_phase"]
+can_id = 0x6F2
+start_byte = 7
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 1.0
+offset = 0.0
+valid_min = 0.0
+valid_max = 15.0
+unit = "st"
+
+# 0x6F3: Wideband AFR B1/B2, target AF factor, active map
+[signal."jk08a.afr_b1"]
+can_id = 0x6F3
+start_byte = 0
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.002
+offset = 0.0
+valid_min = 8.0
+valid_max = 25.0
+unit = "AFR"
+
+[signal."jk08a.afr_b2"]
+can_id = 0x6F3
+start_byte = 2
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.002
+offset = 0.0
+valid_min = 8.0
+valid_max = 25.0
+unit = "AFR"
+
+[signal."jk08a.af_state_factor"]
+can_id = 0x6F3
+start_byte = 4
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.00006103515625
+offset = 0.0
+valid_min = 0.5
+valid_max = 2.0
+unit = "ratio"
+
+[signal."jk08a.active_map"]
+can_id = 0x6F3
+start_byte = 7
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 1.0
+offset = 1.0
+valid_min = 1.0
+valid_max = 5.0
+unit = "MAP"
+
+# 0x6F4: Knock margins (ch1, ch2, ch4, ch6)
+[signal."jk08a.knock_margin_ch1"]
+can_id = 0x6F4
+start_byte = 0
+bit_length = 16
+type = "S16"
+byte_order = "big"
+scale = 1.0
+offset = 0.0
+valid_min = -32768.0
+valid_max = 32767.0
+unit = "mrg"
+
+[signal."jk08a.knock_margin_ch2"]
+can_id = 0x6F4
+start_byte = 2
+bit_length = 16
+type = "S16"
+byte_order = "big"
+scale = 1.0
+offset = 0.0
+valid_min = -32768.0
+valid_max = 32767.0
+unit = "mrg"
+
+# 0x6F5: Intake / Exhaust CVTC target and actual angles
+[signal."jk08a.cvtc_in_target"]
+can_id = 0x6F5
+start_byte = 0
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 0.5
+offset = -64.0
+valid_min = -20.0
+valid_max = 60.0
+unit = "deg"
+
+[signal."jk08a.cvtc_in_b1"]
+can_id = 0x6F5
+start_byte = 1
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 0.5
+offset = -64.0
+valid_min = -20.0
+valid_max = 60.0
+unit = "deg"
+
+[signal."jk08a.cvtc_in_b2"]
+can_id = 0x6F5
+start_byte = 2
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 0.5
+offset = -64.0
+valid_min = -20.0
+valid_max = 60.0
+unit = "deg"
+
+[signal."jk08a.cvtc_ex_target"]
+can_id = 0x6F5
+start_byte = 5
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 0.5
+offset = -64.0
+valid_min = -60.0
+valid_max = 20.0
+unit = "deg"
+
+[signal."jk08a.cvtc_ex_b1"]
+can_id = 0x6F5
+start_byte = 6
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 0.5
+offset = -64.0
+valid_min = -60.0
+valid_max = 20.0
+unit = "deg"
+
+[signal."jk08a.cvtc_ex_b2"]
+can_id = 0x6F5
+start_byte = 7
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 0.5
+offset = -64.0
+valid_min = -60.0
+valid_max = 20.0
+unit = "deg"
+
+# 0x6F6: MAF voltages, STFT B1/B2
+[signal."jk08a.maf_v_b1"]
+can_id = 0x6F6
+start_byte = 0
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.005
+offset = 0.0
+valid_min = 0.0
+valid_max = 5.5
+unit = "V"
+
+[signal."jk08a.maf_v_b2"]
+can_id = 0x6F6
+start_byte = 2
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = 0.005
+offset = 0.0
+valid_min = 0.0
+valid_max = 5.5
+unit = "V"
+
+# JK08A Telemetry v3 encodes STFT/LTFT as S16 (raw / 256 - 100%, max +27.996%).
+[signal."jk08a.stft_b1"]
+can_id = 0x6F6
+start_byte = 4
+bit_length = 16
+type = "S16"
+byte_order = "big"
+scale = 0.00390625
+offset = -100.0
+valid_min = -50.0
+valid_max = 27.99
+unit = "%"
+
+[signal."jk08a.stft_b2"]
+can_id = 0x6F6
+start_byte = 6
+bit_length = 16
+type = "S16"
+byte_order = "big"
+scale = 0.00390625
+offset = -100.0
+valid_min = -50.0
+valid_max = 27.99
+unit = "%"
+
+# 0x6F7: IAT, Oil Temp, Battery V, Rolling Launch abort, LTFT B1/B2
+[signal."jk08a.iat"]
+can_id = 0x6F7
+start_byte = 0
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 1.0
+offset = -50.0
+valid_min = -40.0
+valid_max = 160.0
+unit = "°C"
+
+[signal."jk08a.oil_temp"]
+can_id = 0x6F7
+start_byte = 1
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 1.0
+offset = -50.0
+valid_min = -40.0
+valid_max = 180.0
+unit = "°C"
+
+[signal."jk08a.battery_v"]
+can_id = 0x6F7
+start_byte = 2
+bit_length = 8
+type = "U08"
+byte_order = "big"
+scale = 0.08
+offset = 0.0
+valid_min = 6.0
+valid_max = 18.0
+unit = "V"
+
+[signal."jk08a.ltft_b1"]
+can_id = 0x6F7
+start_byte = 4
+bit_length = 16
+type = "S16"
+byte_order = "big"
+scale = 0.00390625
+offset = -100.0
+valid_min = -50.0
+valid_max = 27.99
+unit = "%"
+
+[signal."jk08a.ltft_b2"]
+can_id = 0x6F7
+start_byte = 6
+bit_length = 16
+type = "S16"
+byte_order = "big"
+scale = 0.00390625
+offset = -100.0
+valid_min = -50.0
+valid_max = 27.99
+unit = "%"
+
+# ---------------------------------------------------------------------------
+# Nissan alternate chassis signals (VDC G/Yaw 0x2A0, TCM Gear 0x174, PRND 0x421)
+# ---------------------------------------------------------------------------
+
+[signal."nissan.lat_g"]
+can_id = 0x2A0
+start_byte = 1
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = -0.004
+offset = 131.072
+valid_min = -2.0
+valid_max = 2.0
+unit = "G"
+
+[signal."nissan.yaw_rate"]
+can_id = 0x2A0
+start_byte = 3
+bit_length = 16
+type = "U16"
+byte_order = "big"
+scale = -0.25
+offset = 8192.0
+valid_min = -200.0
+valid_max = 200.0
+unit = "deg/s"
+
+# TCM actual gear low nibble (0x174 B3 & 0x0F): 1..6 -> gear 1..6, 9 -> R(8), else 0
+[signal."nissan.tcm_gear_r35"]
+can_id = 0x174
+start_byte = 3
+start_bit = 0
+bit_length = 4
+type = "U08"
+byte_order = "little"
+lookup = [0, 1, 2, 3, 4, 5, 6, 0, 0, 8, 0, 0, 0, 0, 0, 0]
+lookup_default = 0
+scale = 1.0
+offset = 0.0
+valid_min = 0.0
+valid_max = 64.0
+unit = ""
+
+# PRND / Manual selector (0x421 B0 >> 3): 1=P(7), 2=R(8), 3=N(9), 4=D(64=auto), 5=DS(64=auto), 16..21=M1..M6(1..6)
+[signal."nissan.prnd_r35"]
+can_id = 0x421
+start_byte = 0
+start_bit = 3
+bit_length = 5
+type = "U08"
+byte_order = "little"
+lookup = [0, 7, 8, 9, 64, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6]
+lookup_default = 0
+scale = 1.0
+offset = 0.0
+valid_min = 0.0
+valid_max = 127.0
+unit = ""
+
+# ---------------------------------------------------------------------------
+# Computed parameters (evaluated in SH-4 fixed-point inside MFDM-v6)
+# ---------------------------------------------------------------------------
+
+# Native R35 Gear Position word: ((range_code | auto_bit6) << 22) -> ext 21 (0x091f574c).
+# Uses fallback_or: 0x421 directly supplies P/R/N/M1..M6 without 0x174 dependency or shift glitch,
+# and ORs in 0x174 actual gear 1..6 only when 0x421 reports D/DS (auto bit 64, low 6 bits == 0).
+[computed."nissan.gear_r35_word"]
+op = "fallback_or"
+sources = ["nissan.prnd_r35", "nissan.tcm_gear_r35"]
+scale = 4194304.0
+valid_min = 0.0
+valid_max = 536870912.0
+unit = ""
+
+# Longitudinal G derived from 0x280 vehicle speed (1 G = 35.30394 (km/h)/s)
+[computed."nissan.long_g"]
+op = "dv_dt"
+sources = ["nissan.vehicle_speed"]
+period_ms = 100
+scale = 0.02832545
+valid_min = -2.0
+valid_max = 2.0
+unit = "G"
+
+# Combined Absolute G = sqrt(long_g^2 + lat_g^2)
+[computed."nissan.abs_g"]
+op = "hypot"
+sources = ["nissan.long_g", "nissan.lat_g"]
+valid_min = 0.0
+valid_max = 2.5
+unit = "G"
+
+# Dual-bank JK08A computed averages and deltas
+[computed."jk08a.afr_avg"]
+op = "avg"
+sources = ["jk08a.afr_b1", "jk08a.afr_b2"]
+valid_min = 8.0
+valid_max = 22.0
+unit = "AFR"
+
+[computed."jk08a.afr_delta"]
+op = "diff"
+sources = ["jk08a.afr_b1", "jk08a.afr_b2"]
+valid_min = -5.0
+valid_max = 5.0
+unit = "AFR"
+
+[computed."jk08a.stft_avg"]
+op = "avg"
+sources = ["jk08a.stft_b1", "jk08a.stft_b2"]
+valid_min = -50.0
+valid_max = 27.99
+unit = "%"
+
+[computed."jk08a.ltft_avg"]
+op = "avg"
+sources = ["jk08a.ltft_b1", "jk08a.ltft_b2"]
+valid_min = -50.0
+valid_max = 27.99
+unit = "%"
+
+[computed."jk08a.inj_pw_avg"]
+op = "avg"
+sources = ["jk08a.inj_pw_b1", "jk08a.inj_pw_b2"]
+valid_min = 0.0
+valid_max = 40.0
+unit = "ms"

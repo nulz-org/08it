@@ -1,0 +1,2715 @@
+{
+  "schema_version": 1,
+  "evidence_boundary": "Static SH-4 byte analysis of X2J92044 APP.BIN and COLOR0/CLUSTER1.RCL. No source image modified, no CAN frame transmitted, no hardware accessed.",
+  "inputs": {
+    "x2j_app": {
+      "id": "x2j-app-x2j92044",
+      "release": "X2J92044",
+      "size_bytes": 35443668,
+      "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+    },
+    "x2j_color0_cluster1_rcl": {
+      "path": "X2J/SKIN/IMAGE/COLOR0/CLUSTER1.RCL",
+      "sha256": "65f908df24171de02a1cdc9065ec0d1feb6346996f2dfc5fd9b7e22eb8c067a7"
+    }
+  },
+  "verified_regions": [
+    {
+      "name": "scpu_handle_diag_error_notify",
+      "address": "0x0885b62c",
+      "size_bytes": 290,
+      "sha256": "654534530ed03421d9593e3a0d9fedf6d8b899f251c1c1f66b3523bd855d95a4"
+    },
+    {
+      "name": "scpu_translate_diag_status_code",
+      "address": "0x0885b764",
+      "size_bytes": 68,
+      "sha256": "bb438aa5161e3cfb6f1fed0d457440ed47de48a19104af34eb40f0be60371298"
+    },
+    {
+      "name": "hmi_mfd_palette_init_handler",
+      "address": "0x091e3158",
+      "size_bytes": 1002,
+      "sha256": "d184780f0a39b30f57bd05f73d03c3dd0aaefea32d377744039fa373253eb4a4"
+    },
+    {
+      "name": "hmi_mfd_periodic_update_handler",
+      "address": "0x091e38dc",
+      "size_bytes": 2042,
+      "sha256": "8b2ed77ea3847546ea8e5cad181af9f54278f714d6514be29bb687bb511873e4"
+    },
+    {
+      "name": "hmi_mfd_retrieve_metric",
+      "address": "0x091e44b8",
+      "size_bytes": 2972,
+      "sha256": "9f32b08a0e2e1ed9b97ff94fc5a85cbdedf7f11172d598d7830cfebbf2084ed3"
+    },
+    {
+      "name": "hmi_mfd_get_widget_flags",
+      "address": "0x091e6824",
+      "size_bytes": 114,
+      "sha256": "5c5b52c3cda81ee9818290618ec6e54bb188b88e22270f976f0b167acfc6f33e"
+    },
+    {
+      "name": "hmi_mfd_get_content_update_period",
+      "address": "0x091e6f98",
+      "size_bytes": 52,
+      "sha256": "c27a3aa2d8786fedef6f670e1756aedef051cdf4927ea1332d005a561cb808d5"
+    },
+    {
+      "name": "hmi_mfd_get_pressure_unit",
+      "address": "0x091e8cf8",
+      "size_bytes": 90,
+      "sha256": "67632c143a1bbfece0c2b40b25f22b02f836d793e14a2872a88d399e8e53c991"
+    },
+    {
+      "name": "hmi_mfd_get_distance_unit",
+      "address": "0x091e8d64",
+      "size_bytes": 76,
+      "sha256": "8f6b878d1ebae0b864a85e76d8d4f034c82a44476d67f3752d3c2403e9c364f1"
+    },
+    {
+      "name": "hmi_mfd_get_fuel_unit",
+      "address": "0x091e8dbc",
+      "size_bytes": 34,
+      "sha256": "379e40678f977b93bf736db199e59245e9812a6649f5a3f74c94792bec54c8dc"
+    },
+    {
+      "name": "hmi_mfd_convert_pressure",
+      "address": "0x091e8de8",
+      "size_bytes": 126,
+      "sha256": "193dd3e5cc74e0f1c42d6b3fe4331c0e72722e826b55b99b513790a15bc50880"
+    },
+    {
+      "name": "hmi_mfd_temp_identity",
+      "address": "0x091e8e8c",
+      "size_bytes": 18,
+      "sha256": "52ba9cc085e9b7e4655abd99a166d2a8db8638b42db98f1057fc7824ca2b2e72"
+    },
+    {
+      "name": "hmi_mfd_convert_distance",
+      "address": "0x091e8ea4",
+      "size_bytes": 72,
+      "sha256": "9c12d9ba81de7a3ca281be190e7272a37225cfeb65c7ed6fc58d36ffc617c95d"
+    },
+    {
+      "name": "hmi_mfd_convert_fuel_economy",
+      "address": "0x091e8efc",
+      "size_bytes": 148,
+      "sha256": "68cbc9d5c73a676bb050ed2fb304299ebd917869abd45d8f0e68fe344bb77775"
+    },
+    {
+      "name": "hmi_mfd_draw_std_gauge",
+      "address": "0x091f28ac",
+      "size_bytes": 1764,
+      "sha256": "2a1bdeb47d91a431d3d213e462c4532e866e8ce0c3b10e6a094771292d3ffefb"
+    },
+    {
+      "name": "hmi_mfd_get_gauge_scale_param",
+      "address": "0x091f3c68",
+      "size_bytes": 86,
+      "sha256": "79c6f41964074ceccbba1c0b1a34a0366f594fa4b0d32650317d8e3def354e10"
+    },
+    {
+      "name": "hmi_mfd_apply_unit_tables",
+      "address": "0x091f3cc8",
+      "size_bytes": 184,
+      "sha256": "acd959f89315cc17814684e807bbc3ea5b51fbfd4415ea9ba82fdc0c950ff04b"
+    },
+    {
+      "name": "hmi_mfd_copy_scale_variant",
+      "address": "0x091f3d80",
+      "size_bytes": 140,
+      "sha256": "8d3c441d77b0f6eb8e31cbe0acf98c48efe6316c62ff87ef0094087cc81d2126"
+    },
+    {
+      "name": "hmi_mfd_copy_resource_variant",
+      "address": "0x091f3e20",
+      "size_bytes": 148,
+      "sha256": "c7c54b1d70a960073b7faaa66ae7bbeb55e39624bd1d3a0bf2f44038b30c5331"
+    },
+    {
+      "name": "hmi_mfd_draw_steering",
+      "address": "0x091f50f0",
+      "size_bytes": 1128,
+      "sha256": "73a31fc543c4ee1301a8c0b517ff9f2254362bd4cd4b095c1b732e19534b7833"
+    },
+    {
+      "name": "hmi_mfd_draw_gear",
+      "address": "0x091f574c",
+      "size_bytes": 296,
+      "sha256": "18841941db6a6d4b58cdadafd63df5700612db1b76c6979ef7104b66c5767279"
+    },
+    {
+      "name": "hmi_mfd_draw_speed",
+      "address": "0x091f591c",
+      "size_bytes": 262,
+      "sha256": "1979e9c43a39506868988ac9992b567d8af7df53298d6dca5844f2174a97c128"
+    },
+    {
+      "name": "hmi_mfd_draw_accel_g",
+      "address": "0x091f057c",
+      "size_bytes": 1304,
+      "sha256": "21dea4da9f470138f474af1d41f60b76adb681234c75b9af537001178962e4cd"
+    },
+    {
+      "name": "hmi_mfd_draw_brake_g",
+      "address": "0x091f0fb4",
+      "size_bytes": 1312,
+      "sha256": "35a0cc225e1b3100e26e1c2d434405f1dcc964d4a13fe2b7744790d493d78d32"
+    },
+    {
+      "name": "hmi_mfd_draw_lat_g",
+      "address": "0x091f5bcc",
+      "size_bytes": 2174,
+      "sha256": "1adfe7760689a01f64c64955b66045d82aa0745353c9d7dbe5dc89a73a03dcb0"
+    },
+    {
+      "name": "hmi_mfd_draw_abs_g",
+      "address": "0x091f6e04",
+      "size_bytes": 1862,
+      "sha256": "db6b97114e059c00b28820841b99d23d102cb2a5ac7737750c64af26a5679128"
+    },
+    {
+      "name": "hmi_mfd_draw_long_g",
+      "address": "0x091fe1a0",
+      "size_bytes": 2340,
+      "sha256": "9bbfcaaaa8b3b44074130664c842aed0aa3feaac8149dc242e6433b14b762518"
+    },
+    {
+      "name": "hmi_mfd_draw_torque",
+      "address": "0x091f8e24",
+      "size_bytes": 250,
+      "sha256": "4d2a29adb49ab156c5d75a2ce76fae0ac094104f2c8121bdeb972c1fd00b69a9"
+    },
+    {
+      "name": "hmi_mfd_draw_smart_graph",
+      "address": "0x091f6a78",
+      "size_bytes": 554,
+      "sha256": "55ea346e2f01c4a7060d04959ad6b615d9f547c337eec1930915fb34182b09cb"
+    },
+    {
+      "name": "hmi_mfd_draw_gps_clock",
+      "address": "0x091f8c44",
+      "size_bytes": 210,
+      "sha256": "8f9ae582807aeae9c3cce3f52cb2c2d985aebbf4a62bab41d8ecfa60c18ca64c"
+    },
+    {
+      "name": "hdlmfd_current_data_update",
+      "address": "0x09201db8",
+      "size_bytes": 2312,
+      "sha256": "351767b977d100da526af981d4f45b2eba2cf841367a169310970ad37a91b74f"
+    },
+    {
+      "name": "hdlmfd_vcan_callback",
+      "address": "0x09207548",
+      "size_bytes": 764,
+      "sha256": "c35355e259a29d34f68bb83e8703f16b0c1f7895d4142047b8f209c64eb9e347"
+    },
+    {
+      "name": "hdlmfd_obj_carinfo_set",
+      "address": "0x0920c378",
+      "size_bytes": 166,
+      "sha256": "f2ab07f12f0172a9f513c5d6c0987261c241d07511020a3f68a0d95b7f1203bf"
+    },
+    {
+      "name": "hdlmfd_obj_carinfo_get",
+      "address": "0x0920c92c",
+      "size_bytes": 158,
+      "sha256": "6e802bb9c53115cbbec01983a89ecf605e24020a39488071fa210d4bed3f30c4"
+    },
+    {
+      "name": "hdlmfd_getval_numeric_1_31",
+      "address": "0x0920f8e0",
+      "size_bytes": 1382,
+      "sha256": "5ef6eabb18540c7da31f0531527439f56480165d1cbea2f2e95d1534254ec184"
+    },
+    {
+      "name": "hdlmfd_getval_discrete_51_58",
+      "address": "0x0920ffd4",
+      "size_bytes": 320,
+      "sha256": "a087ed59ed7f8128fc906f3651f2efa439ba09ab687f23051c35c30ff0dd7214"
+    },
+    {
+      "name": "hdlmfd_getval_time_61_67",
+      "address": "0x09210134",
+      "size_bytes": 388,
+      "sha256": "3a0b29bf254adc2e7cc042707e213e31b4c2ff7e60f06a6bc88bd6257a68e908"
+    }
+  ],
+  "content_slots": {
+    "slot_count": 31,
+    "input_value_type_counts": {
+      "scalar_int32": 10,
+      "packed_pair_v0_v1": 2,
+      "packed_u32_value0": 2,
+      "source_table_bypassed": 6,
+      "zero_in_input_mode": 6,
+      "pointer_float32_array_unsafe_for_int": 5
+    },
+    "input_value_safety_note": "Only 10 slots accept plain scalar int32 values in value0 (ext 3..8, 10, 11, 14, 23), plus 2 single-word packed u32 slots (ext 12 Fuel/Range, ext 22 Steering+Speed) and 2 packed value0/value1 pair slots (ext 9 Speed, ext 21 Gear). All 5 G-force slots (ext 16..20, internal 15..19) dereference value0 directly as float32* (210 or 119 elements) in their renderers; writing a plain integer to value0 in Input Value mode causes an invalid pointer dereference on SH-4.",
+    "verified_constants": {
+      "accel_pedal_multiplier_va": "0x091e4f30",
+      "accel_pedal_multiplier": 1.03,
+      "steering_angle_decideg_scale_va": "0x091e4ee0",
+      "steering_angle_decideg_scale": 10.0,
+      "km_per_mile_va": "0x091e8ef0",
+      "km_per_mile": 1.609344,
+      "fuel_l100km_numerator_va": "0x091e8f98",
+      "fuel_l100km_numerator": 100.0,
+      "g_force_long_abs_buffer_bytes": 840,
+      "g_force_long_abs_samples": 210,
+      "g_force_lat_buffer_bytes": 476,
+      "g_force_lat_samples": 119,
+      "stopwatch_ticks_per_hour": 360000,
+      "stopwatch_cap_bytes": [
+        9,
+        59,
+        59,
+        99
+      ]
+    },
+    "default_scenes": [
+      {
+        "scene_no": 1,
+        "internal_ids": [
+          7,
+          0,
+          0,
+          3,
+          0,
+          0,
+          4
+        ]
+      },
+      {
+        "scene_no": 2,
+        "internal_ids": [
+          0,
+          2,
+          3,
+          4,
+          10,
+          6,
+          5
+        ]
+      },
+      {
+        "scene_no": 5,
+        "internal_ids": [
+          16,
+          0,
+          0,
+          7,
+          0,
+          0,
+          9
+        ]
+      },
+      {
+        "scene_no": 6,
+        "internal_ids": [
+          17,
+          0,
+          0,
+          8,
+          0,
+          0,
+          22
+        ]
+      },
+      {
+        "scene_no": 7,
+        "internal_ids": [
+          18,
+          0,
+          0,
+          8,
+          0,
+          0,
+          21
+        ]
+      },
+      {
+        "scene_no": 8,
+        "internal_ids": [
+          20,
+          0,
+          0,
+          8,
+          0,
+          0,
+          20
+        ]
+      },
+      {
+        "scene_no": 9,
+        "internal_ids": [
+          23,
+          0,
+          0,
+          14,
+          0,
+          0,
+          23
+        ]
+      },
+      {
+        "scene_no": 10,
+        "internal_ids": [
+          25,
+          0,
+          0,
+          8,
+          0,
+          0,
+          27
+        ]
+      },
+      {
+        "scene_no": 11,
+        "internal_ids": [
+          28,
+          0,
+          0,
+          11,
+          0,
+          0,
+          29
+        ]
+      },
+      {
+        "scene_no": 3,
+        "internal_ids": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "scene_no": 4,
+        "internal_ids": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "slots": [
+      {
+        "internal_id": 2,
+        "external_id": 3,
+        "name": "Engine coolant temperature",
+        "retrieve_case_va": "0x091e4556",
+        "live_draw_case_va": "0x091efdde",
+        "draw_func_va": "0x091f28ac",
+        "update_period_div": 10,
+        "default_placements": [
+          {
+            "scene_no": 2,
+            "palette_index": 1
+          }
+        ],
+        "input_value_type": "scalar_int32",
+        "getval_requests": [
+          3
+        ],
+        "vcan_formula": "trunc(B6 - 40); valid raw 0..254 (255 rejected)"
+      },
+      {
+        "internal_id": 3,
+        "external_id": 4,
+        "name": "Engine oil temperature",
+        "retrieve_case_va": "0x091e4cc6",
+        "live_draw_case_va": "0x091efdde",
+        "draw_func_va": "0x091f28ac",
+        "update_period_div": 10,
+        "default_placements": [
+          {
+            "scene_no": 1,
+            "palette_index": 3
+          },
+          {
+            "scene_no": 2,
+            "palette_index": 2
+          }
+        ],
+        "input_value_type": "scalar_int32",
+        "getval_requests": [
+          4
+        ],
+        "vcan_formula": "trunc(B0 - 50); valid raw 0..255"
+      },
+      {
+        "internal_id": 4,
+        "external_id": 5,
+        "name": "Engine oil pressure",
+        "retrieve_case_va": "0x091e4cee",
+        "live_draw_case_va": "0x091efdde",
+        "draw_func_va": "0x091f28ac",
+        "update_period_div": 2,
+        "default_placements": [
+          {
+            "scene_no": 1,
+            "palette_index": 6
+          },
+          {
+            "scene_no": 2,
+            "palette_index": 3
+          }
+        ],
+        "input_value_type": "scalar_int32",
+        "getval_requests": [
+          5
+        ],
+        "vcan_formula": "trunc(convertPressure(B1 * 0.003847 - 0.098)); RPM==0 forces raw 0x19"
+      },
+      {
+        "internal_id": 5,
+        "external_id": 6,
+        "name": "Transmission oil pressure",
+        "retrieve_case_va": "0x091e4db6",
+        "live_draw_case_va": "0x091efdde",
+        "draw_func_va": "0x091f28ac",
+        "update_period_div": 2,
+        "default_placements": [
+          {
+            "scene_no": 2,
+            "palette_index": 6
+          }
+        ],
+        "input_value_type": "scalar_int32",
+        "getval_requests": [
+          8
+        ],
+        "vcan_formula": "round_half_away(raw * 0.1 * 1000) in 0..6300; RPM==0 forces raw 0"
+      },
+      {
+        "internal_id": 6,
+        "external_id": 7,
+        "name": "Transmission oil temperature",
+        "retrieve_case_va": "0x091e4e10",
+        "live_draw_case_va": "0x091efdde",
+        "draw_func_va": "0x091f28ac",
+        "update_period_div": 10,
+        "default_placements": [
+          {
+            "scene_no": 2,
+            "palette_index": 5
+          }
+        ],
+        "input_value_type": "scalar_int32",
+        "getval_requests": [
+          7
+        ],
+        "vcan_formula": "trunc(B3 - 40); valid raw 0..255"
+      },
+      {
+        "internal_id": 7,
+        "external_id": 8,
+        "name": "Boost pressure",
+        "retrieve_case_va": "0x091e4582",
+        "live_draw_case_va": "0x091efdde",
+        "draw_func_va": "0x091f28ac",
+        "update_period_div": 2,
+        "default_placements": [
+          {
+            "scene_no": 1,
+            "palette_index": 0
+          },
+          {
+            "scene_no": 5,
+            "palette_index": 3
+          }
+        ],
+        "input_value_type": "scalar_int32",
+        "getval_requests": [
+          6
+        ],
+        "vcan_formula": "trunc(convertPressure(B0 - 101) / 10); valid raw 0..254; RPM==0 forces raw 0x65"
+      },
+      {
+        "internal_id": 8,
+        "external_id": 9,
+        "name": "Vehicle speed",
+        "retrieve_case_va": "0x091e48b4",
+        "live_draw_case_va": "0x091efe0a",
+        "draw_func_va": "0x091f591c",
+        "update_period_div": 3,
+        "default_placements": [
+          {
+            "scene_no": 6,
+            "palette_index": 3
+          },
+          {
+            "scene_no": 7,
+            "palette_index": 3
+          },
+          {
+            "scene_no": 8,
+            "palette_index": 3
+          },
+          {
+            "scene_no": 10,
+            "palette_index": 3
+          }
+        ],
+        "input_value_type": "packed_pair_v0_v1",
+        "getval_requests": [
+          12
+        ],
+        "vcan_formula": "bits 0..17 = trunc(Display_Speed * 100); renderer rounds (v+50)/100, clamps 340 km/h / 215 mph"
+      },
+      {
+        "internal_id": 9,
+        "external_id": 10,
+        "name": "Accelerator opening",
+        "retrieve_case_va": "0x091e4e48",
+        "live_draw_case_va": "0x091efdde",
+        "draw_func_va": "0x091f28ac",
+        "update_period_div": 2,
+        "default_placements": [
+          {
+            "scene_no": 5,
+            "palette_index": 6
+          }
+        ],
+        "input_value_type": "scalar_int32",
+        "getval_requests": [
+          11
+        ],
+        "vcan_formula": "trunc(RawSensor * 0.125 * 1.03); valid raw 0..1000"
+      },
+      {
+        "internal_id": 10,
+        "external_id": 11,
+        "name": "Front torque distribution",
+        "retrieve_case_va": "0x091e4ff8",
+        "live_draw_case_va": "0x091efe1e",
+        "draw_func_va": "0x091f8e24",
+        "update_period_div": 2,
+        "default_placements": [
+          {
+            "scene_no": 2,
+            "palette_index": 4
+          }
+        ],
+        "input_value_type": "scalar_int32",
+        "getval_requests": [
+          14
+        ],
+        "vcan_formula": "trunc(B3 * 0.5) in 0..100; valid raw 0..200"
+      },
+      {
+        "internal_id": 11,
+        "external_id": 12,
+        "name": "Fuel remainder and distance to empty",
+        "retrieve_case_va": "0x091e4ebc",
+        "live_draw_case_va": "0x091efdde",
+        "draw_func_va": "0x091f28ac",
+        "update_period_div": 10,
+        "default_placements": [
+          {
+            "scene_no": 11,
+            "palette_index": 3
+          }
+        ],
+        "input_value_type": "packed_u32_value0",
+        "getval_requests": [
+          25,
+          58,
+          57
+        ],
+        "vcan_formula": "(low_fuel<<31) | ((trunc(fuel*0.1)&0x7fff)<<16) | (convertDist(dte_raw)/10 & 0xffff)"
+      },
+      {
+        "internal_id": 12,
+        "external_id": 13,
+        "name": "Unused / dummy fallback slot 12",
+        "retrieve_case_va": "0x091e56a4",
+        "live_draw_case_va": "0x091f00de",
+        "draw_func_va": null,
+        "update_period_div": 10,
+        "default_placements": [],
+        "input_value_type": "source_table_bypassed",
+        "getval_requests": [],
+        "vcan_formula": "falls through to 0x091e56a4 dummy table"
+      },
+      {
+        "internal_id": 13,
+        "external_id": 14,
+        "name": "Fuel consumption flow",
+        "retrieve_case_va": "0x091e4e7e",
+        "live_draw_case_va": "0x091efdde",
+        "draw_func_va": "0x091f28ac",
+        "update_period_div": 2,
+        "default_placements": [],
+        "input_value_type": "scalar_int32",
+        "getval_requests": [
+          20
+        ],
+        "vcan_formula": "trunc(FuelConsumptionFine * 0.3125); scale 0..4611 Lo..Hi"
+      },
+      {
+        "internal_id": 14,
+        "external_id": 15,
+        "name": "Fuel efficiency history",
+        "retrieve_case_va": "0x091e4d1c",
+        "live_draw_case_va": "0x091efe38",
+        "draw_func_va": "0x091f872c",
+        "update_period_div": 6,
+        "default_placements": [
+          {
+            "scene_no": 9,
+            "palette_index": 3
+          }
+        ],
+        "input_value_type": "zero_in_input_mode",
+        "getval_requests": [
+          23
+        ],
+        "vcan_formula": "returns pointer 0x0c81da64 (20-bar history + latest req 23); returns 0 in Input Value mode"
+      },
+      {
+        "internal_id": 15,
+        "external_id": 16,
+        "name": "Absolute G history",
+        "retrieve_case_va": "0x091e476e",
+        "live_draw_case_va": "0x091efe52",
+        "draw_func_va": "0x091f6e04",
+        "update_period_div": 3,
+        "default_placements": [],
+        "input_value_type": "pointer_float32_array_unsafe_for_int",
+        "getval_requests": [
+          15,
+          16
+        ],
+        "vcan_formula": "returns float32[210] ptr 0x0c822454 (sqrt(long^2+lat^2)); renderer dereferences value0 as float*"
+      },
+      {
+        "internal_id": 16,
+        "external_id": 17,
+        "name": "Acceleration G history",
+        "retrieve_case_va": "0x091e45d4",
+        "live_draw_case_va": "0x091efe6c",
+        "draw_func_va": "0x091f057c",
+        "update_period_div": 3,
+        "default_placements": [
+          {
+            "scene_no": 5,
+            "palette_index": 0
+          }
+        ],
+        "input_value_type": "pointer_float32_array_unsafe_for_int",
+        "getval_requests": [
+          15
+        ],
+        "vcan_formula": "returns float32[210] ptr 0x0c821f30 (LONG_ACC_02, raw 48..4048); renderer dereferences value0 as float*"
+      },
+      {
+        "internal_id": 17,
+        "external_id": 18,
+        "name": "Braking G history",
+        "retrieve_case_va": "0x091e45d4",
+        "live_draw_case_va": "0x091efef4",
+        "draw_func_va": "0x091f0fb4",
+        "update_period_div": 3,
+        "default_placements": [
+          {
+            "scene_no": 6,
+            "palette_index": 0
+          }
+        ],
+        "input_value_type": "pointer_float32_array_unsafe_for_int",
+        "getval_requests": [
+          15
+        ],
+        "vcan_formula": "returns float32[210] ptr 0x0c821f30 (LONG_ACC_02, raw 48..4048); renderer dereferences value0 as float*"
+      },
+      {
+        "internal_id": 18,
+        "external_id": 19,
+        "name": "Lateral G history",
+        "retrieve_case_va": "0x091e46e2",
+        "live_draw_case_va": "0x091eff0e",
+        "draw_func_va": "0x091f5bcc",
+        "update_period_div": 5,
+        "default_placements": [
+          {
+            "scene_no": 7,
+            "palette_index": 0
+          }
+        ],
+        "input_value_type": "pointer_float32_array_unsafe_for_int",
+        "getval_requests": [
+          16
+        ],
+        "vcan_formula": "returns float32[119] ptr 0x0c822278 (TRANS_ACC_02, raw 48..4048); renderer dereferences value0 as float*"
+      },
+      {
+        "internal_id": 19,
+        "external_id": 20,
+        "name": "Longitudinal G history",
+        "retrieve_case_va": "0x091e45d4",
+        "live_draw_case_va": "0x091eff28",
+        "draw_func_va": "0x091fe1a0",
+        "update_period_div": 3,
+        "default_placements": [],
+        "input_value_type": "pointer_float32_array_unsafe_for_int",
+        "getval_requests": [
+          15
+        ],
+        "vcan_formula": "returns float32[210] ptr 0x0c821f30 (LONG_ACC_02, raw 48..4048); renderer dereferences value0 as float*"
+      },
+      {
+        "internal_id": 20,
+        "external_id": 21,
+        "name": "Gear position and shift indicator",
+        "retrieve_case_va": "0x091e49ac",
+        "live_draw_case_va": "0x091eff42",
+        "draw_func_va": "0x091f574c",
+        "update_period_div": 2,
+        "default_placements": [
+          {
+            "scene_no": 8,
+            "palette_index": 0
+          },
+          {
+            "scene_no": 8,
+            "palette_index": 6
+          }
+        ],
+        "input_value_type": "packed_pair_v0_v1",
+        "getval_requests": [
+          12,
+          51,
+          52
+        ],
+        "vcan_formula": "bits 0..17 speed*100, bits 22..27 range display code, bit 28 Auto(24..29), bit 29 shift_refused"
+      },
+      {
+        "internal_id": 21,
+        "external_id": 22,
+        "name": "Steering angle and vehicle speed",
+        "retrieve_case_va": "0x091e4c0e",
+        "live_draw_case_va": "0x091eff74",
+        "draw_func_va": "0x091f50f0",
+        "update_period_div": 2,
+        "default_placements": [
+          {
+            "scene_no": 7,
+            "palette_index": 6
+          }
+        ],
+        "input_value_type": "packed_u32_value0",
+        "getval_requests": [
+          17,
+          13
+        ],
+        "vcan_formula": "((s16(trunc(SteeringAngle * 10)) & 0xffff) << 16) | (u16(trunc(VehicleSpeed_CLUSTER_cpy)) & 0xffff); valid steering raw -7560..7560"
+      },
+      {
+        "internal_id": 22,
+        "external_id": 23,
+        "name": "Brake fluid pressure",
+        "retrieve_case_va": "0x091e4e9e",
+        "live_draw_case_va": "0x091efdde",
+        "draw_func_va": "0x091f28ac",
+        "update_period_div": 2,
+        "default_placements": [
+          {
+            "scene_no": 6,
+            "palette_index": 6
+          }
+        ],
+        "input_value_type": "scalar_int32",
+        "getval_requests": [
+          9
+        ],
+        "vcan_formula": "trunc(PSS_02); valid raw 0..254 (255 rejected); gauge scale 0..80 mapped to 0..100% ticks"
+      },
+      {
+        "internal_id": 23,
+        "external_id": 24,
+        "name": "Smart graph eco history",
+        "retrieve_case_va": "0x091e505e",
+        "live_draw_case_va": "0x091eff88",
+        "draw_func_va": "0x091f6a78",
+        "update_period_div": 3,
+        "default_placements": [
+          {
+            "scene_no": 9,
+            "palette_index": 0
+          },
+          {
+            "scene_no": 9,
+            "palette_index": 6
+          }
+        ],
+        "input_value_type": "zero_in_input_mode",
+        "getval_requests": [
+          13
+        ],
+        "vcan_formula": "clears 0x0c81b8d4 and builds eco graph record; returns 0 in Input Value mode"
+      },
+      {
+        "internal_id": 24,
+        "external_id": 25,
+        "name": "GPS clock",
+        "retrieve_case_va": "0x091e56a4",
+        "live_draw_case_va": "0x091effa2",
+        "draw_func_va": "0x091f8c44",
+        "update_period_div": 6,
+        "default_placements": [],
+        "input_value_type": "source_table_bypassed",
+        "getval_requests": [],
+        "vcan_formula": "retrieveMetric falls through to 0x091e56a4; renderer 0x091f8c44 reads clock directly via 0x091fa240 (%d:%02d)"
+      },
+      {
+        "internal_id": 25,
+        "external_id": 26,
+        "name": "Time Logger lap history list",
+        "retrieve_case_va": "0x091e51c8",
+        "live_draw_case_va": "0x091effc4",
+        "draw_func_va": "0x091fb5e8",
+        "update_period_div": 2,
+        "default_placements": [
+          {
+            "scene_no": 10,
+            "palette_index": 0
+          }
+        ],
+        "input_value_type": "zero_in_input_mode",
+        "getval_requests": [],
+        "vcan_formula": "populates lap list struct at 0x0c8227aa (0x6e bytes) with LapLog status; returns 0 in Input Value mode"
+      },
+      {
+        "internal_id": 26,
+        "external_id": 27,
+        "name": "Time Logger split/best lap variant",
+        "retrieve_case_va": "0x091e56a4",
+        "live_draw_case_va": "0x091effde",
+        "draw_func_va": "0x091fbd74",
+        "update_period_div": 2,
+        "default_placements": [],
+        "input_value_type": "source_table_bypassed",
+        "getval_requests": [],
+        "vcan_formula": "falls through to 0x091e56a4; unused in default 11-scene layout"
+      },
+      {
+        "internal_id": 27,
+        "external_id": 28,
+        "name": "Time Logger active/last lap stopwatch",
+        "retrieve_case_va": "0x091e53b0",
+        "live_draw_case_va": "0x091efff8",
+        "draw_func_va": "0x091fc338",
+        "update_period_div": 6,
+        "default_placements": [
+          {
+            "scene_no": 10,
+            "palette_index": 6
+          }
+        ],
+        "input_value_type": "zero_in_input_mode",
+        "getval_requests": [],
+        "vcan_formula": "returns [h,m,s,cs] pointer 0x0c82279c (10ms ticks / 360000 per hour, capped at 9:59:59.99) or last lap pointer"
+      },
+      {
+        "internal_id": 28,
+        "external_id": 29,
+        "name": "Drivers Notes travel history list",
+        "retrieve_case_va": "0x091e5472",
+        "live_draw_case_va": "0x091f0012",
+        "draw_func_va": "0x091fc7c0",
+        "update_period_div": 0,
+        "default_placements": [
+          {
+            "scene_no": 11,
+            "palette_index": 0
+          }
+        ],
+        "input_value_type": "zero_in_input_mode",
+        "getval_requests": [],
+        "vcan_formula": "populates travel list struct at 0x0c822830; returns 0 in Input Value mode"
+      },
+      {
+        "internal_id": 29,
+        "external_id": 30,
+        "name": "Drivers Notes travel distance",
+        "retrieve_case_va": "0x091e5614",
+        "live_draw_case_va": "0x091f002c",
+        "draw_func_va": "0x091fd648",
+        "update_period_div": 6,
+        "default_placements": [
+          {
+            "scene_no": 11,
+            "palette_index": 6
+          }
+        ],
+        "input_value_type": "zero_in_input_mode",
+        "getval_requests": [
+          31
+        ],
+        "vcan_formula": "reads Getval(31) when active on scene 11 else cached 0x0c829fcc; renderer 0x091fd648 formats %d or ****"
+      },
+      {
+        "internal_id": 30,
+        "external_id": 31,
+        "name": "Drivers Notes date/time header",
+        "retrieve_case_va": "0x091e56a4",
+        "live_draw_case_va": "0x091f0046",
+        "draw_func_va": "0x091fc4c8",
+        "update_period_div": 6,
+        "default_placements": [],
+        "input_value_type": "source_table_bypassed",
+        "getval_requests": [],
+        "vcan_formula": "falls through to 0x091e56a4; renderer 0x091fc4c8 formats %04d.%02d.%02d %s:%s-"
+      },
+      {
+        "internal_id": 31,
+        "external_id": 32,
+        "name": "Drivers Notes fuel/economy summary",
+        "retrieve_case_va": "0x091e56a4",
+        "live_draw_case_va": "0x091f0060",
+        "draw_func_va": "0x091fd998",
+        "update_period_div": 6,
+        "default_placements": [],
+        "input_value_type": "source_table_bypassed",
+        "getval_requests": [],
+        "vcan_formula": "falls through to 0x091e56a4; renderer 0x091fd998 uses getDistUnit + convertFuelUnit"
+      },
+      {
+        "internal_id": 32,
+        "external_id": 33,
+        "name": "Circuit mode",
+        "retrieve_case_va": "0x091e569e",
+        "live_draw_case_va": "0x091f00bc",
+        "draw_func_va": "0x091fdfa0",
+        "update_period_div": 3,
+        "default_placements": [],
+        "input_value_type": "source_table_bypassed",
+        "getval_requests": [],
+        "vcan_formula": "returns *(u32*)0x0a17087c unconditionally"
+      }
+    ]
+  },
+  "scales_and_units": {
+    "unit_updater_va": "0x091f3cc8",
+    "unit_updater_caller_pool_va": "0x091e2ff0",
+    "unit_updater_switch_bytes": [
+      58,
+      58,
+      6,
+      58,
+      58,
+      6
+    ],
+    "unit_updater_active_internal_ids": [
+      4,
+      7
+    ],
+    "temperature_conversion_identity_va": "0x091e8e8c",
+    "pressure_modes": {
+      "0": {
+        "name": "PSI",
+        "unit_string_id": "0x3ec3",
+        "unit_text": "psi",
+        "oil_scale": [
+          0.0,
+          120.0
+        ],
+        "boost_scale": [
+          -1500.0,
+          2000.0
+        ]
+      },
+      "1": {
+        "name": "KPA",
+        "unit_string_id": "0x206d",
+        "unit_text": "x100kPa",
+        "oil_scale": [
+          0.0,
+          800.0
+        ],
+        "boost_scale": [
+          -10000.0,
+          15000.0
+        ]
+      },
+      "2": {
+        "name": "BAR",
+        "unit_string_id": "0x32fe",
+        "unit_text": "bar",
+        "oil_scale": [
+          0.0,
+          800.0
+        ],
+        "boost_scale": [
+          -10000.0,
+          15000.0
+        ]
+      },
+      "3": {
+        "name": "KGF",
+        "unit_string_id": "0x32fd",
+        "unit_text": "kgf/cm²",
+        "oil_scale": [
+          0.0,
+          800.0
+        ],
+        "boost_scale": [
+          -10000.0,
+          15000.0
+        ]
+      }
+    },
+    "override_table_0x098d9230": [
+      {
+        "string_id": 2005,
+        "string_id_hex": "0x07d5",
+        "ptr_va": "0x098d9278",
+        "encoding_id": 4,
+        "raw_hex": "544d",
+        "latin1": "TM"
+      },
+      {
+        "string_id": 2006,
+        "string_id_hex": "0x07d6",
+        "ptr_va": "0x098d9274",
+        "encoding_id": 4,
+        "raw_hex": "ae",
+        "latin1": "®"
+      },
+      {
+        "string_id": 11360,
+        "string_id_hex": "0x2c60",
+        "ptr_va": "0x098d926c",
+        "encoding_id": 4,
+        "raw_hex": "6b67662f636db2",
+        "latin1": "kgf/cm²"
+      },
+      {
+        "string_id": 13053,
+        "string_id_hex": "0x32fd",
+        "ptr_va": "0x098d926c",
+        "encoding_id": 4,
+        "raw_hex": "6b67662f636db2",
+        "latin1": "kgf/cm²"
+      }
+    ],
+    "active_scales_count": 10,
+    "active_scales": [
+      {
+        "slot_index": 2,
+        "internal_id": 2,
+        "scale_min": 50.0,
+        "scale_max": 130.0,
+        "zone_a_min": 50.0,
+        "zone_a_max": 110.0,
+        "zone_b_min": 50.0,
+        "zone_b_max": 110.0,
+        "clip_min": -40.0,
+        "clip_max": 200.0
+      },
+      {
+        "slot_index": 3,
+        "internal_id": 3,
+        "scale_min": 70.0,
+        "scale_max": 150.0,
+        "zone_a_min": 70.0,
+        "zone_a_max": 130.0,
+        "zone_b_min": 70.0,
+        "zone_b_max": 135.0,
+        "clip_min": -50.0,
+        "clip_max": 200.0
+      },
+      {
+        "slot_index": 4,
+        "internal_id": 4,
+        "scale_min": 0.0,
+        "scale_max": 800.0,
+        "zone_a_min": 0.0,
+        "zone_a_max": 800.0,
+        "zone_b_min": 0.0,
+        "zone_b_max": 800.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "slot_index": 5,
+        "internal_id": 5,
+        "scale_min": 0.0,
+        "scale_max": 3300.0,
+        "zone_a_min": 0.0,
+        "zone_a_max": 2800.0,
+        "zone_b_min": 300.0,
+        "zone_b_max": 3300.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "slot_index": 6,
+        "internal_id": 6,
+        "scale_min": 40.0,
+        "scale_max": 160.0,
+        "zone_a_min": 40.0,
+        "zone_a_max": 140.0,
+        "zone_b_min": 40.0,
+        "zone_b_max": 150.0,
+        "clip_min": -40.0,
+        "clip_max": 200.0
+      },
+      {
+        "slot_index": 7,
+        "internal_id": 7,
+        "scale_min": -10000.0,
+        "scale_max": 15000.0,
+        "zone_a_min": -10000.0,
+        "zone_a_max": 15000.0,
+        "zone_b_min": -10000.0,
+        "zone_b_max": 15000.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "slot_index": 9,
+        "internal_id": 9,
+        "scale_min": 0.0,
+        "scale_max": 100.0,
+        "zone_a_min": 0.0,
+        "zone_a_max": 100.0,
+        "zone_b_min": 0.0,
+        "zone_b_max": 100.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "slot_index": 11,
+        "internal_id": 11,
+        "scale_min": 0.0,
+        "scale_max": 76.0,
+        "zone_a_min": 0.0,
+        "zone_a_max": 76.0,
+        "zone_b_min": 0.0,
+        "zone_b_max": 76.0,
+        "clip_min": 0.0,
+        "clip_max": 999.0
+      },
+      {
+        "slot_index": 13,
+        "internal_id": 13,
+        "scale_min": 0.0,
+        "scale_max": 4611.0,
+        "zone_a_min": 0.0,
+        "zone_a_max": 4611.0,
+        "zone_b_min": 0.0,
+        "zone_b_max": 4611.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "slot_index": 22,
+        "internal_id": 22,
+        "scale_min": 0.0,
+        "scale_max": 80.0,
+        "zone_a_min": 0.0,
+        "zone_a_max": 80.0,
+        "zone_b_min": 0.0,
+        "zone_b_max": 80.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      }
+    ],
+    "variant_scales": [
+      {
+        "index": 0,
+        "unit_code": 0,
+        "unit_name": "PSI",
+        "internal_id": 4,
+        "scale_min": 0.0,
+        "scale_max": 120.0,
+        "zone_a_min": 0.0,
+        "zone_a_max": 120.0,
+        "zone_b_min": 0.0,
+        "zone_b_max": 120.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "index": 1,
+        "unit_code": 0,
+        "unit_name": "PSI",
+        "internal_id": 7,
+        "scale_min": -1500.0,
+        "scale_max": 2000.0,
+        "zone_a_min": -1500.0,
+        "zone_a_max": 2000.0,
+        "zone_b_min": -1500.0,
+        "zone_b_max": 2000.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "index": 2,
+        "unit_code": 1,
+        "unit_name": "KPA",
+        "internal_id": 4,
+        "scale_min": 0.0,
+        "scale_max": 800.0,
+        "zone_a_min": 0.0,
+        "zone_a_max": 800.0,
+        "zone_b_min": 0.0,
+        "zone_b_max": 800.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "index": 3,
+        "unit_code": 1,
+        "unit_name": "KPA",
+        "internal_id": 7,
+        "scale_min": -10000.0,
+        "scale_max": 15000.0,
+        "zone_a_min": -10000.0,
+        "zone_a_max": 15000.0,
+        "zone_b_min": -10000.0,
+        "zone_b_max": 15000.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "index": 4,
+        "unit_code": 2,
+        "unit_name": "BAR",
+        "internal_id": 4,
+        "scale_min": 0.0,
+        "scale_max": 800.0,
+        "zone_a_min": 0.0,
+        "zone_a_max": 800.0,
+        "zone_b_min": 0.0,
+        "zone_b_max": 800.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "index": 5,
+        "unit_code": 2,
+        "unit_name": "BAR",
+        "internal_id": 7,
+        "scale_min": -10000.0,
+        "scale_max": 15000.0,
+        "zone_a_min": -10000.0,
+        "zone_a_max": 15000.0,
+        "zone_b_min": -10000.0,
+        "zone_b_max": 15000.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "index": 6,
+        "unit_code": 3,
+        "unit_name": "KGF",
+        "internal_id": 4,
+        "scale_min": 0.0,
+        "scale_max": 800.0,
+        "zone_a_min": 0.0,
+        "zone_a_max": 800.0,
+        "zone_b_min": 0.0,
+        "zone_b_max": 800.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "index": 7,
+        "unit_code": 3,
+        "unit_name": "KGF",
+        "internal_id": 7,
+        "scale_min": -10000.0,
+        "scale_max": 15000.0,
+        "zone_a_min": -10000.0,
+        "zone_a_max": 15000.0,
+        "zone_b_min": -10000.0,
+        "zone_b_max": 15000.0,
+        "clip_min": 0.0,
+        "clip_max": 0.0
+      },
+      {
+        "index": 8,
+        "unit_code": 16,
+        "unit_name": "IMPERIAL_F",
+        "internal_id": 2,
+        "scale_min": 120.0,
+        "scale_max": 270.0,
+        "zone_a_min": 120.0,
+        "zone_a_max": 230.0,
+        "zone_b_min": 120.0,
+        "zone_b_max": 230.0,
+        "clip_min": -40.0,
+        "clip_max": 390.0
+      },
+      {
+        "index": 9,
+        "unit_code": 16,
+        "unit_name": "IMPERIAL_F",
+        "internal_id": 3,
+        "scale_min": 150.0,
+        "scale_max": 300.0,
+        "zone_a_min": 150.0,
+        "zone_a_max": 260.0,
+        "zone_b_min": 150.0,
+        "zone_b_max": 275.0,
+        "clip_min": -50.0,
+        "clip_max": 390.0
+      },
+      {
+        "index": 10,
+        "unit_code": 16,
+        "unit_name": "IMPERIAL_F",
+        "internal_id": 6,
+        "scale_min": 120.0,
+        "scale_max": 320.0,
+        "zone_a_min": 120.0,
+        "zone_a_max": 280.0,
+        "zone_b_min": 120.0,
+        "zone_b_max": 300.0,
+        "clip_min": -40.0,
+        "clip_max": 390.0
+      },
+      {
+        "index": 11,
+        "unit_code": 32,
+        "unit_name": "METRIC_C",
+        "internal_id": 2,
+        "scale_min": 50.0,
+        "scale_max": 130.0,
+        "zone_a_min": 50.0,
+        "zone_a_max": 110.0,
+        "zone_b_min": 50.0,
+        "zone_b_max": 110.0,
+        "clip_min": -40.0,
+        "clip_max": 200.0
+      },
+      {
+        "index": 12,
+        "unit_code": 32,
+        "unit_name": "METRIC_C",
+        "internal_id": 3,
+        "scale_min": 70.0,
+        "scale_max": 150.0,
+        "zone_a_min": 70.0,
+        "zone_a_max": 130.0,
+        "zone_b_min": 70.0,
+        "zone_b_max": 135.0,
+        "clip_min": -50.0,
+        "clip_max": 200.0
+      },
+      {
+        "index": 13,
+        "unit_code": 32,
+        "unit_name": "METRIC_C",
+        "internal_id": 6,
+        "scale_min": 40.0,
+        "scale_max": 160.0,
+        "zone_a_min": 40.0,
+        "zone_a_max": 140.0,
+        "zone_b_min": 40.0,
+        "zone_b_max": 150.0,
+        "clip_min": -40.0,
+        "clip_max": 200.0
+      }
+    ],
+    "active_resources": [
+      {
+        "index": 0,
+        "internal_id": 2,
+        "layout_subtype": 0,
+        "tick_labels": [
+          "50",
+          "70",
+          "90",
+          "110",
+          "130"
+        ],
+        "title": {
+          "string_id": 8273,
+          "string_id_hex": "0x2051",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "WATER TEMP",
+          "raw_hex": "57415445522054454d50"
+        },
+        "unit_label": {
+          "string_id": 204,
+          "string_id_hex": "0x00cc",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "℃",
+          "raw_hex": "a1ee"
+        }
+      },
+      {
+        "index": 1,
+        "internal_id": 3,
+        "layout_subtype": 0,
+        "tick_labels": [
+          "70",
+          "90",
+          "110",
+          "130",
+          "150"
+        ],
+        "title": {
+          "string_id": 8274,
+          "string_id_hex": "0x2052",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "ENG OIL TEMP",
+          "raw_hex": "454e47204f494c2054454d50"
+        },
+        "unit_label": {
+          "string_id": 204,
+          "string_id_hex": "0x00cc",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "℃",
+          "raw_hex": "a1ee"
+        }
+      },
+      {
+        "index": 2,
+        "internal_id": 4,
+        "layout_subtype": 0,
+        "tick_labels": [
+          "0",
+          "2",
+          "4",
+          "6",
+          "8"
+        ],
+        "title": {
+          "string_id": 8275,
+          "string_id_hex": "0x2053",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "ENG OIL PRES",
+          "raw_hex": "454e47204f494c2050524553"
+        },
+        "unit_label": {
+          "string_id": 8301,
+          "string_id_hex": "0x206d",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "x100kPa",
+          "raw_hex": "783130306b5061"
+        }
+      },
+      {
+        "index": 3,
+        "internal_id": 6,
+        "layout_subtype": 2,
+        "tick_labels": [
+          "40",
+          "60",
+          "80",
+          "100",
+          "120",
+          "140",
+          "160"
+        ],
+        "title": {
+          "string_id": 8276,
+          "string_id_hex": "0x2054",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "TM OIL TEMP",
+          "raw_hex": "544d204f494c2054454d50"
+        },
+        "unit_label": {
+          "string_id": 204,
+          "string_id_hex": "0x00cc",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "℃",
+          "raw_hex": "a1ee"
+        }
+      },
+      {
+        "index": 4,
+        "internal_id": 9,
+        "layout_subtype": 1,
+        "tick_labels": [
+          "0",
+          "20",
+          "40",
+          "60",
+          "80",
+          "100"
+        ],
+        "title": {
+          "string_id": 8319,
+          "string_id_hex": "0x207f",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "ACCEL",
+          "raw_hex": "414343454c"
+        },
+        "unit_label": {
+          "string_id": 8310,
+          "string_id_hex": "0x2076",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "%",
+          "raw_hex": "25"
+        }
+      },
+      {
+        "index": 5,
+        "internal_id": 13,
+        "layout_subtype": 1,
+        "tick_labels": [
+          "Lo",
+          "Hi"
+        ],
+        "title": {
+          "string_id": 8309,
+          "string_id_hex": "0x2075",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "FUEL FLOW",
+          "raw_hex": "4655454c20464c4f57"
+        },
+        "unit_label": null
+      },
+      {
+        "index": 6,
+        "internal_id": 22,
+        "layout_subtype": 1,
+        "tick_labels": [
+          "0",
+          "20",
+          "40",
+          "60",
+          "80",
+          "100"
+        ],
+        "title": {
+          "string_id": 8321,
+          "string_id_hex": "0x2081",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "BRAKE",
+          "raw_hex": "4252414b45"
+        },
+        "unit_label": {
+          "string_id": 8310,
+          "string_id_hex": "0x2076",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "%",
+          "raw_hex": "25"
+        }
+      },
+      {
+        "index": 7,
+        "internal_id": 7,
+        "layout_subtype": 4,
+        "tick_labels": [
+          "-1",
+          "-0.5",
+          "0",
+          "0.5",
+          "1",
+          "+1.5"
+        ],
+        "title": {
+          "string_id": 8288,
+          "string_id_hex": "0x2060",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "BOOST",
+          "raw_hex": "424f4f5354"
+        },
+        "unit_label": {
+          "string_id": 8301,
+          "string_id_hex": "0x206d",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "x100kPa",
+          "raw_hex": "783130306b5061"
+        }
+      },
+      {
+        "index": 8,
+        "internal_id": 5,
+        "layout_subtype": 1,
+        "tick_labels": [
+          "Lo",
+          "Hi"
+        ],
+        "title": {
+          "string_id": 8277,
+          "string_id_hex": "0x2055",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "TM OIL PRES",
+          "raw_hex": "544d204f494c2050524553"
+        },
+        "unit_label": null
+      },
+      {
+        "index": 9,
+        "internal_id": 11,
+        "layout_subtype": 1,
+        "tick_labels": [
+          "E",
+          "F"
+        ],
+        "title": {
+          "string_id": 8290,
+          "string_id_hex": "0x2062",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "FUEL/RANGE",
+          "raw_hex": "4655454c2f52414e4745"
+        },
+        "unit_label": null
+      }
+    ],
+    "variant_resources": [
+      {
+        "index": 0,
+        "unit_code": 0,
+        "unit_name": "PSI",
+        "internal_id": 4,
+        "layout_subtype": 2,
+        "tick_labels": [
+          "0",
+          "20",
+          "40",
+          "60",
+          "80",
+          "100",
+          "120"
+        ],
+        "title": {
+          "string_id": 8275,
+          "string_id_hex": "0x2053",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "ENG OIL PRES",
+          "raw_hex": "454e47204f494c2050524553"
+        },
+        "unit_label": {
+          "string_id": 16067,
+          "string_id_hex": "0x3ec3",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "psi",
+          "raw_hex": "707369"
+        }
+      },
+      {
+        "index": 1,
+        "unit_code": 0,
+        "unit_name": "PSI",
+        "internal_id": 7,
+        "layout_subtype": 5,
+        "tick_labels": [
+          "-15",
+          "-10",
+          "-5",
+          "0",
+          "+10",
+          "+20"
+        ],
+        "title": {
+          "string_id": 8288,
+          "string_id_hex": "0x2060",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "BOOST",
+          "raw_hex": "424f4f5354"
+        },
+        "unit_label": {
+          "string_id": 16067,
+          "string_id_hex": "0x3ec3",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "psi",
+          "raw_hex": "707369"
+        }
+      },
+      {
+        "index": 2,
+        "unit_code": 1,
+        "unit_name": "KPA",
+        "internal_id": 4,
+        "layout_subtype": 0,
+        "tick_labels": [
+          "0",
+          "2",
+          "4",
+          "6",
+          "8"
+        ],
+        "title": {
+          "string_id": 8275,
+          "string_id_hex": "0x2053",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "ENG OIL PRES",
+          "raw_hex": "454e47204f494c2050524553"
+        },
+        "unit_label": {
+          "string_id": 8301,
+          "string_id_hex": "0x206d",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "x100kPa",
+          "raw_hex": "783130306b5061"
+        }
+      },
+      {
+        "index": 3,
+        "unit_code": 1,
+        "unit_name": "KPA",
+        "internal_id": 7,
+        "layout_subtype": 4,
+        "tick_labels": [
+          "-1",
+          "-0.5",
+          "0",
+          "0.5",
+          "1",
+          "+1.5"
+        ],
+        "title": {
+          "string_id": 8288,
+          "string_id_hex": "0x2060",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "BOOST",
+          "raw_hex": "424f4f5354"
+        },
+        "unit_label": {
+          "string_id": 8301,
+          "string_id_hex": "0x206d",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "x100kPa",
+          "raw_hex": "783130306b5061"
+        }
+      },
+      {
+        "index": 4,
+        "unit_code": 2,
+        "unit_name": "BAR",
+        "internal_id": 4,
+        "layout_subtype": 0,
+        "tick_labels": [
+          "0",
+          "2",
+          "4",
+          "6",
+          "8"
+        ],
+        "title": {
+          "string_id": 8275,
+          "string_id_hex": "0x2053",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "ENG OIL PRES",
+          "raw_hex": "454e47204f494c2050524553"
+        },
+        "unit_label": {
+          "string_id": 13054,
+          "string_id_hex": "0x32fe",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "bar",
+          "raw_hex": "626172"
+        }
+      },
+      {
+        "index": 5,
+        "unit_code": 2,
+        "unit_name": "BAR",
+        "internal_id": 7,
+        "layout_subtype": 4,
+        "tick_labels": [
+          "-1",
+          "-0.5",
+          "0",
+          "0.5",
+          "1",
+          "+1.5"
+        ],
+        "title": {
+          "string_id": 8288,
+          "string_id_hex": "0x2060",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "BOOST",
+          "raw_hex": "424f4f5354"
+        },
+        "unit_label": {
+          "string_id": 13054,
+          "string_id_hex": "0x32fe",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "bar",
+          "raw_hex": "626172"
+        }
+      },
+      {
+        "index": 6,
+        "unit_code": 3,
+        "unit_name": "KGF",
+        "internal_id": 4,
+        "layout_subtype": 0,
+        "tick_labels": [
+          "0",
+          "2",
+          "4",
+          "6",
+          "8"
+        ],
+        "title": {
+          "string_id": 8275,
+          "string_id_hex": "0x2053",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "ENG OIL PRES",
+          "raw_hex": "454e47204f494c2050524553"
+        },
+        "unit_label": {
+          "string_id": 13053,
+          "string_id_hex": "0x32fd",
+          "source": "override_table_0x098d9230",
+          "encoding_id": 4,
+          "text": "kgf/cm²",
+          "raw_hex": "6b67662f636db2"
+        }
+      },
+      {
+        "index": 7,
+        "unit_code": 3,
+        "unit_name": "KGF",
+        "internal_id": 7,
+        "layout_subtype": 4,
+        "tick_labels": [
+          "-1",
+          "-0.5",
+          "0",
+          "0.5",
+          "1",
+          "+1.5"
+        ],
+        "title": {
+          "string_id": 8288,
+          "string_id_hex": "0x2060",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "BOOST",
+          "raw_hex": "424f4f5354"
+        },
+        "unit_label": {
+          "string_id": 13053,
+          "string_id_hex": "0x32fd",
+          "source": "override_table_0x098d9230",
+          "encoding_id": 4,
+          "text": "kgf/cm²",
+          "raw_hex": "6b67662f636db2"
+        }
+      },
+      {
+        "index": 8,
+        "unit_code": 16,
+        "unit_name": "IMPERIAL_F",
+        "internal_id": 2,
+        "layout_subtype": 3,
+        "tick_labels": [
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270"
+        ],
+        "title": {
+          "string_id": 8273,
+          "string_id_hex": "0x2051",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "WATER TEMP",
+          "raw_hex": "57415445522054454d50"
+        },
+        "unit_label": {
+          "string_id": 205,
+          "string_id_hex": "0x00cd",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "℃",
+          "raw_hex": "a1ee"
+        }
+      },
+      {
+        "index": 9,
+        "unit_code": 16,
+        "unit_name": "IMPERIAL_F",
+        "internal_id": 3,
+        "layout_subtype": 3,
+        "tick_labels": [
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300"
+        ],
+        "title": {
+          "string_id": 8274,
+          "string_id_hex": "0x2052",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "ENG OIL TEMP",
+          "raw_hex": "454e47204f494c2054454d50"
+        },
+        "unit_label": {
+          "string_id": 205,
+          "string_id_hex": "0x00cd",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "℃",
+          "raw_hex": "a1ee"
+        }
+      },
+      {
+        "index": 10,
+        "unit_code": 16,
+        "unit_name": "IMPERIAL_F",
+        "internal_id": 6,
+        "layout_subtype": 1,
+        "tick_labels": [
+          "120",
+          "160",
+          "200",
+          "240",
+          "280",
+          "320"
+        ],
+        "title": {
+          "string_id": 8276,
+          "string_id_hex": "0x2054",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "TM OIL TEMP",
+          "raw_hex": "544d204f494c2054454d50"
+        },
+        "unit_label": {
+          "string_id": 205,
+          "string_id_hex": "0x00cd",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "℃",
+          "raw_hex": "a1ee"
+        }
+      },
+      {
+        "index": 11,
+        "unit_code": 32,
+        "unit_name": "METRIC_C",
+        "internal_id": 2,
+        "layout_subtype": 0,
+        "tick_labels": [
+          "50",
+          "70",
+          "90",
+          "110",
+          "130"
+        ],
+        "title": {
+          "string_id": 8273,
+          "string_id_hex": "0x2051",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "WATER TEMP",
+          "raw_hex": "57415445522054454d50"
+        },
+        "unit_label": {
+          "string_id": 204,
+          "string_id_hex": "0x00cc",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "℃",
+          "raw_hex": "a1ee"
+        }
+      },
+      {
+        "index": 12,
+        "unit_code": 32,
+        "unit_name": "METRIC_C",
+        "internal_id": 3,
+        "layout_subtype": 0,
+        "tick_labels": [
+          "70",
+          "90",
+          "110",
+          "130",
+          "150"
+        ],
+        "title": {
+          "string_id": 8274,
+          "string_id_hex": "0x2052",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "ENG OIL TEMP",
+          "raw_hex": "454e47204f494c2054454d50"
+        },
+        "unit_label": {
+          "string_id": 204,
+          "string_id_hex": "0x00cc",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "℃",
+          "raw_hex": "a1ee"
+        }
+      },
+      {
+        "index": 13,
+        "unit_code": 32,
+        "unit_name": "METRIC_C",
+        "internal_id": 6,
+        "layout_subtype": 2,
+        "tick_labels": [
+          "40",
+          "60",
+          "80",
+          "100",
+          "120",
+          "140",
+          "160"
+        ],
+        "title": {
+          "string_id": 8276,
+          "string_id_hex": "0x2054",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "TM OIL TEMP",
+          "raw_hex": "544d204f494c2054454d50"
+        },
+        "unit_label": {
+          "string_id": 204,
+          "string_id_hex": "0x00cc",
+          "source": "ui_string_table_0x09fe6a60",
+          "encoding_id": 2,
+          "text": "℃",
+          "raw_hex": "a1ee"
+        }
+      }
+    ]
+  },
+  "gear_and_speed_renderers": {
+    "rcl_path": "X2J/SKIN/IMAGE/COLOR0/CLUSTER1.RCL",
+    "rcl_sha256": "65f908df24171de02a1cdc9065ec0d1feb6346996f2dfc5fd9b7e22eb8c067a7",
+    "gear_renderer_va": "0x091f574c",
+    "gear_icon_table_va": "0x0a1737ac",
+    "gear_range_code_mapping": [
+      {
+        "raw_codes": [
+          1
+        ],
+        "table_index": 6,
+        "digit_icon": "0x00f10027",
+        "digit_label": "P",
+        "mode_badge": null
+      },
+      {
+        "raw_codes": [
+          2
+        ],
+        "table_index": 7,
+        "digit_icon": "0x00f10028",
+        "digit_label": "R",
+        "mode_badge": null
+      },
+      {
+        "raw_codes": [
+          3
+        ],
+        "table_index": 8,
+        "digit_icon": "0x00f10026",
+        "digit_label": "N",
+        "mode_badge": null
+      },
+      {
+        "raw_codes": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "table_index": "0..5",
+        "digit_icon": "0x00f1001d..0x00f10022",
+        "digit_label": "1..6",
+        "mode_badge": null
+      },
+      {
+        "raw_codes": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "table_index": "0..5",
+        "digit_icon": "0x00f1001d..0x00f10022",
+        "digit_label": "1..6",
+        "mode_badge": "M (0x00f10025)"
+      },
+      {
+        "raw_codes": [
+          22,
+          23
+        ],
+        "table_index": 99,
+        "digit_icon": null,
+        "digit_label": null,
+        "mode_badge": "M (0x00f10025)"
+      },
+      {
+        "raw_codes": [
+          24,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "table_index": "0..5",
+        "digit_icon": "0x00f1001d..0x00f10022",
+        "digit_label": "1..6",
+        "mode_badge": "A (0x00f10024)"
+      },
+      {
+        "raw_codes": [
+          0,
+          4,
+          5,
+          6,
+          7
+        ],
+        "table_index": 99,
+        "digit_icon": null,
+        "digit_label": null,
+        "mode_badge": null
+      },
+      {
+        "raw_codes": [
+          14,
+          15,
+          30,
+          31
+        ],
+        "table_index": null,
+        "digit_icon": null,
+        "digit_label": "rejected_in_getval_51",
+        "mode_badge": null
+      }
+    ],
+    "rcl_section_15_icons": [
+      {
+        "resource_id": "0x00f1001d",
+        "rcl_section": 15,
+        "rcl_record": 29,
+        "label": "1",
+        "description": "7-segment digit 1 (76x88)",
+        "width": 76,
+        "height": 88,
+        "size_bytes": 401,
+        "sha256": "8c71c55e2dfee1059620718b75f3debcee4ba3b292228a43618d47e5f6b61a0e"
+      },
+      {
+        "resource_id": "0x00f1001e",
+        "rcl_section": 15,
+        "rcl_record": 30,
+        "label": "2",
+        "description": "7-segment digit 2 (76x88)",
+        "width": 76,
+        "height": 88,
+        "size_bytes": 654,
+        "sha256": "6355629f8cc9089fd3d86fc9fc6346fab15f8b0126e9a07e83935794bc26ab01"
+      },
+      {
+        "resource_id": "0x00f1001f",
+        "rcl_section": 15,
+        "rcl_record": 31,
+        "label": "3",
+        "description": "7-segment digit 3 (76x88)",
+        "width": 76,
+        "height": 88,
+        "size_bytes": 643,
+        "sha256": "3add19f10ada93b4bbb98d566182097895ca1c356adf3421027c1d17dfadbe20"
+      },
+      {
+        "resource_id": "0x00f10020",
+        "rcl_section": 15,
+        "rcl_record": 32,
+        "label": "4",
+        "description": "7-segment digit 4 (76x88)",
+        "width": 76,
+        "height": 88,
+        "size_bytes": 671,
+        "sha256": "abe276c45e2c87ef33af77ab6d80cbef335aba2b99e47cff8074df9eeff2bc6f"
+      },
+      {
+        "resource_id": "0x00f10021",
+        "rcl_section": 15,
+        "rcl_record": 33,
+        "label": "5",
+        "description": "7-segment digit 5 (76x88)",
+        "width": 76,
+        "height": 88,
+        "size_bytes": 702,
+        "sha256": "7f0ce79cae30f2da5305e20f34ebe4f6976db6f39f5a7c9c9995271b8d8c0cdb"
+      },
+      {
+        "resource_id": "0x00f10022",
+        "rcl_section": 15,
+        "rcl_record": 34,
+        "label": "6",
+        "description": "7-segment digit 6 (76x88)",
+        "width": 76,
+        "height": 88,
+        "size_bytes": 770,
+        "sha256": "2ce1ae406ea85711945836f0ae368c1d49d4452ec580101b4dadbd379316d156"
+      },
+      {
+        "resource_id": "0x00f10023",
+        "rcl_section": 15,
+        "rcl_record": 35,
+        "label": "8_bg",
+        "description": "7-segment inactive background mask (76x88)",
+        "width": 76,
+        "height": 88,
+        "size_bytes": 1057,
+        "sha256": "19a941aecaedaf2170daa44bd6ccd43d525f7eb84e39678fc62ac9b41d7b8a6f"
+      },
+      {
+        "resource_id": "0x00f10024",
+        "rcl_section": 15,
+        "rcl_record": 36,
+        "label": "A",
+        "description": "Auto-mode inverted badge (36x36, raw range 24..29)",
+        "width": 36,
+        "height": 36,
+        "size_bytes": 413,
+        "sha256": "3ff27b4bbf189724f11e8f36a495b01ee95b75a7554c9817da30dea2c2ef3fac"
+      },
+      {
+        "resource_id": "0x00f10025",
+        "rcl_section": 15,
+        "rcl_record": 37,
+        "label": "M",
+        "description": "Manual-mode badge (36x36, raw range 16..23)",
+        "width": 36,
+        "height": 36,
+        "size_bytes": 353,
+        "sha256": "bf7cc5e2447f4002cbeb0a92227ea57d2f6e04f480320c852c3306e23e6fb68c"
+      },
+      {
+        "resource_id": "0x00f10026",
+        "rcl_section": 15,
+        "rcl_record": 38,
+        "label": "N",
+        "description": "7-segment letter N (76x88, raw range 3)",
+        "width": 76,
+        "height": 88,
+        "size_bytes": 868,
+        "sha256": "320867ab4bfd7abb65b9aeb788cbe8c39d88f7612fef88b372087ff0c57e088d"
+      },
+      {
+        "resource_id": "0x00f10027",
+        "rcl_section": 15,
+        "rcl_record": 39,
+        "label": "P",
+        "description": "7-segment letter P (76x88, raw range 1)",
+        "width": 76,
+        "height": 88,
+        "size_bytes": 693,
+        "sha256": "a9562b5fe8d1fd3d9a4ea04f16d9dd7819c50c67194eb683357fb7bb9a968268"
+      },
+      {
+        "resource_id": "0x00f10028",
+        "rcl_section": 15,
+        "rcl_record": 40,
+        "label": "R",
+        "description": "7-segment letter R (76x88, raw range 2)",
+        "width": 76,
+        "height": 88,
+        "size_bytes": 888,
+        "sha256": "28428ec97c744ff96bc02d75e3c2433c05792fff16ad19ad5aecb65eb7d8a9e4"
+      }
+    ],
+    "speed_renderer": {
+      "va": "0x091f591c",
+      "max_kmh": 340,
+      "max_mph": 215,
+      "valid_format": "%d",
+      "invalid_text": "***",
+      "std_gauge_invalid_text": "***"
+    }
+  },
+  "can_loss_and_status": {
+    "scpu_diag_protocol": {
+      "command_byte": "0x64",
+      "handler_va": "0x0885b62c",
+      "translator_va": "0x0885b764",
+      "event_code": "0x0400",
+      "tx_diag_codes": [
+        "0x30",
+        "0x31",
+        "0x32"
+      ],
+      "rx_diag_codes": {
+        "0x33": "RX normal / OK (HDLMFD_Vcan_Callback stores 0x33 without error; getters accept)",
+        "0x34": "RX diagnostic error / timeout from Sub-CPU (HDLMFD_Vcan_Callback logs error and stores 0x34; getters return 3 -> loss)",
+        "0x35": "RX diagnostic error from Sub-CPU (HDLMFD_Vcan_Callback logs error and stores 0x35; getters return 3 -> loss)"
+      },
+      "timeout_authority": "Per-ID CAN reception timeouts are detected in the Sub-CPU (VCAN_SUB) and reported to SH-4 APP.BIN via command 0x64 diagnostic codes 0x33/0x34/0x35; APP.BIN does not run a separate per-CAN-ID timeout timer in HDLMFD."
+    },
+    "hdlmfd_status_codes": {
+      "1": "Fresh valid sample (current)",
+      "2": "Previous valid sample (dual-slot history)",
+      "3": "Initial / not yet received (rejected by Getval: status > 2 -> -1)",
+      "4": "CAN frame loss / SCPU status != 0x33 (rejected by Getval: status > 2 -> -1)",
+      "6": "IGN OFF via HDLMFD_OBJ_CarInfoSet == 2 (rejected by Getval: status > 2 -> -1)"
+    },
+    "special_clamps": {
+      "ign_off_carinfo_value": 2,
+      "ign_off_behavior": "Sets status=6 for all 12 frames and derived fuel fields, runs all 12 resets, and clamps oil/TM/boost caches to 0x19/0/0x65",
+      "engine_rpm_zero_behavior": "When 0x180 EngineRPM == 0, 0x09201db8 forces eg_oil_press=0x19, tm_oil_press=0, boost_press=0x65 regardless of raw 0x59a/0x2d5 bytes"
+    },
+    "ring_overrun_policy": "Drop-oldest: when (tail - next_head == 2) or (next_head - tail == capacity - 2), tail advances by 1 modulo capacity",
+    "widget_flag_bits": {
+      "0x0001": "Invalid / no-data (ORed by 0x091e3158 and 0x091e38dc whenever MFD_HMI_retrieveMetric != 0 -> '***' on gauges/speed, hidden gear/wheels)",
+      "0x0010": "ASCD active (Getval 0x37 != 0, from 0x551)",
+      "0x0100": "ABS in regulation (Getval 0x36 != 0, from 0x354)",
+      "0x1000": "VDC/ESP active (Getval 0x35 in 4..6, from 0x354)"
+    },
+    "getval_raw_range_guards": {
+      "req_01_EngineRPM": [
+        0,
+        65534
+      ],
+      "req_02_MeanEffectiveTorque": [
+        0,
+        4094
+      ],
+      "req_03_EngineCoolantTemp": [
+        0,
+        254
+      ],
+      "req_04_ENG_OIL_TEMP": [
+        0,
+        255
+      ],
+      "req_05_ENG_OIL_PRESSURE": [
+        0,
+        255
+      ],
+      "req_06_BOOST_pressure": [
+        0,
+        254
+      ],
+      "req_07_Trans_oil_Temp": [
+        0,
+        255
+      ],
+      "req_08_Trans_oil_Press": [
+        0,
+        63
+      ],
+      "req_09_PSS_02_BrakePress": [
+        0,
+        254
+      ],
+      "req_11_RawSensor_Accel": [
+        0,
+        1000
+      ],
+      "req_12_Display_Speed": [
+        0,
+        65534
+      ],
+      "req_13_VehicleSpeed_CLUSTER": [
+        0,
+        65534
+      ],
+      "req_14_METER_TrqDstriRation": [
+        0,
+        200
+      ],
+      "req_15_LONG_ACC_02": [
+        48,
+        4048
+      ],
+      "req_16_TRANS_ACC_02": [
+        48,
+        4048
+      ],
+      "req_17_SteeringAngle_s16": [
+        -7560,
+        7560
+      ],
+      "req_18_YawRate02": [
+        48,
+        4048
+      ],
+      "req_20_FuelConsumptionFine": [
+        0,
+        65535
+      ],
+      "req_25_FuelGauge": [
+        0,
+        760
+      ],
+      "req_26_DistanceToEmpty": [
+        0,
+        65534
+      ]
+    },
+    "frames": [
+      {
+        "can_id": "0x180",
+        "name": "TrqCtrl_RN1",
+        "ring_capacity": 200,
+        "status_setter_va": "0x09202b80",
+        "reset_helper_va": "0x09202890",
+        "status_offsets_hex": [
+          "0x01",
+          "0x02",
+          "0x03",
+          "0x04",
+          "0x05",
+          "0x06"
+        ],
+        "reset_values": {
+          "+0x02": 0,
+          "+0x04": 0,
+          "+0x06": 0,
+          "+0x08": 0,
+          "+0x0a": 800,
+          "+0x0c": 800
+        },
+        "note": "Torque raw reset 0x320 (800 -> 0.0 Nm); RPM==0 clamps oil/TM/boost pressure to 0x19/0/0x65"
+      },
+      {
+        "can_id": "0x2de",
+        "name": "METMSG1",
+        "ring_capacity": 200,
+        "status_setter_va": "0x09202bac",
+        "reset_helper_va": "0x092028c0",
+        "status_offsets_hex": [
+          "0x09",
+          "0x0a"
+        ],
+        "reset_values": {
+          "+0x12": 0,
+          "+0x14": 0
+        },
+        "note": "DistanceToEmpty dual-slot reset to 0"
+      },
+      {
+        "can_id": "0x280",
+        "name": "BscInfo1",
+        "ring_capacity": 100,
+        "status_setter_va": "0x09202bc8",
+        "reset_helper_va": "0x092028dc",
+        "status_offsets_hex": [
+          "0x16",
+          "0x21",
+          "0x4a"
+        ],
+        "reset_values": {
+          "+0x2c": 0,
+          "+0x42": 0,
+          "+0x4c": 0,
+          "+0x50": 0,
+          "+0x54": 0
+        },
+        "note": "Loss also marks derived fuel statuses +0x25..+0x28 as 4 and clears fuel floats +0x4c/+0x50/+0x54"
+      },
+      {
+        "can_id": "0x292",
+        "name": "VclDynam02",
+        "ring_capacity": 100,
+        "status_setter_va": "0x09202be8",
+        "reset_helper_va": "0x092028f8",
+        "status_offsets_hex": [
+          "0x11",
+          "0x1a",
+          "0x1b",
+          "0x1c"
+        ],
+        "reset_values": {
+          "+0x22": 0,
+          "+0x34": 2048,
+          "+0x36": 2048,
+          "+0x38": 2048
+        },
+        "note": "G-force and yaw-rate raw reset 0x800 (2048 -> 0.0 G / 0.0 deg/s); brake pressure reset 0"
+      },
+      {
+        "can_id": "0x355",
+        "name": "BscInfo2",
+        "ring_capacity": 50,
+        "status_setter_va": "0x09202c0c",
+        "reset_helper_va": "0x09202920",
+        "status_offsets_hex": [
+          "0x18"
+        ],
+        "reset_values": {
+          "+0x30": 0
+        },
+        "note": "MarketInformation / unit_info reset to 0"
+      },
+      {
+        "can_id": "0x551",
+        "name": "ECM_GenStat",
+        "ring_capacity": 20,
+        "status_setter_va": "0x09202c20",
+        "reset_helper_va": "0x09202934",
+        "status_offsets_hex": [
+          "0x0c",
+          "0x1f"
+        ],
+        "reset_values": {
+          "+0x18": 0,
+          "+0x3e": 0
+        },
+        "note": "Coolant (100ms) and ASCD reset to 0"
+      },
+      {
+        "can_id": "0x580",
+        "name": "ECM_to_ITM",
+        "ring_capacity": 20,
+        "status_setter_va": "0x09202c3c",
+        "reset_helper_va": "0x09202950",
+        "status_offsets_hex": [
+          "0x22"
+        ],
+        "reset_values": {
+          "+0x44": 0,
+          "+0x4c": 0,
+          "+0x50": 0,
+          "+0x54": 0
+        },
+        "note": "Loss also marks derived fuel statuses +0x25..+0x28 as 4 and clears fuel floats +0x4c/+0x50/+0x54"
+      },
+      {
+        "can_id": "0x59a",
+        "name": "METER_MFData1",
+        "ring_capacity": 20,
+        "status_setter_va": "0x09202c50",
+        "reset_helper_va": "0x09202964",
+        "status_offsets_hex": [
+          "0x0d",
+          "0x0e",
+          "0x0f",
+          "0x10",
+          "0x17"
+        ],
+        "reset_values": {
+          "+0x1a": 0,
+          "+0x1c": 25,
+          "+0x1e": 0,
+          "+0x20": 0,
+          "+0x2e": 0
+        },
+        "note": "Oil pressure raw reset 0x19 (25 -> -0.001825 ~= 0); shadow cache 0x0a17667c/7e reset to 0x19/0"
+      },
+      {
+        "can_id": "0x002",
+        "name": "LWSOUT",
+        "ring_capacity": 200,
+        "status_setter_va": "0x09202c78",
+        "reset_helper_va": "0x09202994",
+        "status_offsets_hex": [
+          "0x07",
+          "0x08"
+        ],
+        "reset_values": {
+          "+0x0e": 0,
+          "+0x10": 0
+        },
+        "note": "SteeringAngle dual-slot reset to 0"
+      },
+      {
+        "can_id": "0x2d5",
+        "name": "CLST_MFFastData1",
+        "ring_capacity": 100,
+        "status_setter_va": "0x09202c94",
+        "reset_helper_va": "0x092029b0",
+        "status_offsets_hex": [
+          "0x0b",
+          "0x13",
+          "0x14",
+          "0x15",
+          "0x19",
+          "0x20"
+        ],
+        "reset_values": {
+          "+0x16": 0,
+          "+0x26": 101,
+          "+0x28": 0,
+          "+0x2a": 0,
+          "+0x32": 0,
+          "+0x40": 0
+        },
+        "note": "Boost raw reset 0x65 (101 -> 0.0 relative); shadow cache 0x0a176680 reset to 0x65"
+      },
+      {
+        "can_id": "0x354",
+        "name": "Brake_GenData",
+        "ring_capacity": 50,
+        "status_setter_va": "0x09202cc0",
+        "reset_helper_va": "0x092029e0",
+        "status_offsets_hex": [
+          "0x1d",
+          "0x1e"
+        ],
+        "reset_values": {
+          "+0x3a": 1,
+          "+0x3c": 0
+        },
+        "note": "ESPStateLamp resets to 1 (not in 4..6 VDC-active range); ABSinRegulation resets to 0"
+      },
+      {
+        "can_id": "0x5c5",
+        "name": "CLST_GenStat",
+        "ring_capacity": 20,
+        "status_setter_va": "0x09202cdc",
+        "reset_helper_va": "0x09202a00",
+        "status_offsets_hex": [
+          "0x23"
+        ],
+        "reset_values": {
+          "+0x46": 0
+        },
+        "note": "FuelLow_84 resets to 0"
+      }
+    ]
+  }
+}

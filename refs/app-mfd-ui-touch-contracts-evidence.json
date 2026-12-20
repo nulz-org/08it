@@ -1,0 +1,503 @@
+{
+  "app_sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+  "app_size_bytes": 35443668,
+  "code_patch_extensibility_blueprint": {
+    "concentrated_function_cluster": [
+      "0x091e3158 (MFD_HMI_paletteInitHandler)",
+      "0x091e38dc (MFD_HMI_periodicUpdateHandler)",
+      "0x091e44b8 (MFD_HMI_retrieveMetric)",
+      "0x091e5730 (MFD_sceneTableInit)",
+      "0x091e58d8 (MFD_HMI_setSourceOverride)",
+      "0x091e5904 (MFD_sceneTableSave)",
+      "0x091e5b08 (MFD_sceneRangeCheck)",
+      "0x091e5b58 (MFD_customPaletteAccessor)",
+      "0x091e6f00 (MFD_customPaletteHelper)",
+      "0x091e6f98 (MFD_HMI_getContentUpdatePeriod)",
+      "0x091e7040 (MFD_mtrinfoRestore)",
+      "0x091efd9c (MFD_HMI_drawSwitch)",
+      "0x09218e2c (MTRINFO_124B_sizeGuard)"
+    ],
+    "recommended_persistence_for_extended_layouts": "/x/V36MFD/ (outside /USER/MFD and /MFD deleted by CLEAR_ALL 0x11da)",
+    "table_literal_references": {
+      "custom_palette_ram_4x7": {
+        "aligned_literal_ref_count": 9,
+        "ref_addresses": [
+          "0x091e356c",
+          "0x091e434c",
+          "0x091e5848",
+          "0x091e5a58",
+          "0x091e5a94",
+          "0x091e5b54",
+          "0x091e5bd4",
+          "0x091e6f84",
+          "0x091e70cc"
+        ],
+        "table_va": "0x0c821dfc"
+      },
+      "input_value_33x3": {
+        "aligned_literal_ref_count": 10,
+        "ref_addresses": [
+          "0x091e464c",
+          "0x091e47e8",
+          "0x091e4a54",
+          "0x091e4c78",
+          "0x091e4ee4",
+          "0x091e5110",
+          "0x091e5364",
+          "0x091e5580",
+          "0x091e5700",
+          "0x091e5900"
+        ],
+        "table_va": "0x0a1709e0"
+      },
+      "poll_divider_33x2": {
+        "aligned_literal_ref_count": 1,
+        "ref_addresses": [
+          "0x091e6fcc"
+        ],
+        "table_va": "0x0a170b6c"
+      },
+      "scene_table_11x8": {
+        "aligned_literal_ref_count": 2,
+        "ref_addresses": [
+          "0x091e584c",
+          "0x091e5a54"
+        ],
+        "table_va": "0x0a170880"
+      }
+    }
+  },
+  "custom_paint_table": {
+    "entries": [
+      {
+        "callback_va": "0x091ef5d0",
+        "index": 0,
+        "slot_address": "0x09990d28"
+      },
+      {
+        "callback_va": "0x091f99c8",
+        "index": 1,
+        "slot_address": "0x09990d2c"
+      },
+      {
+        "callback_va": "0x091f8f50",
+        "index": 2,
+        "slot_address": "0x09990d30"
+      },
+      {
+        "callback_va": "0x091f8fac",
+        "index": 3,
+        "slot_address": "0x09990d34"
+      },
+      {
+        "callback_va": "0x091f910c",
+        "index": 4,
+        "slot_address": "0x09990d38"
+      },
+      {
+        "callback_va": "0x091ef698",
+        "index": 5,
+        "slot_address": "0x09990d3c"
+      },
+      {
+        "callback_va": "0x091ef830",
+        "index": 6,
+        "slot_address": "0x09990d40"
+      },
+      {
+        "callback_va": "0x091efcc0",
+        "index": 7,
+        "slot_address": "0x09990d44"
+      },
+      {
+        "callback_va": "0x091f01e0",
+        "index": 8,
+        "slot_address": "0x09990d48"
+      },
+      {
+        "callback_va": "0x091f92e0",
+        "index": 9,
+        "slot_address": "0x09990d4c"
+      },
+      {
+        "callback_va": "0x091f98a8",
+        "index": 10,
+        "slot_address": "0x09990d50"
+      },
+      {
+        "callback_va": "0x091f0300",
+        "index": 11,
+        "slot_address": "0x09990d54"
+      },
+      {
+        "callback_va": "0x091f7a08",
+        "index": 12,
+        "slot_address": "0x09990d58"
+      },
+      {
+        "callback_va": "0x091f7b50",
+        "index": 13,
+        "slot_address": "0x09990d5c"
+      },
+      {
+        "callback_va": "0x091f7bc8",
+        "index": 14,
+        "slot_address": "0x09990d60"
+      },
+      {
+        "callback_va": "0x091f7c38",
+        "index": 15,
+        "slot_address": "0x09990d64"
+      },
+      {
+        "callback_va": "0x091f8440",
+        "index": 16,
+        "slot_address": "0x09990d68"
+      }
+    ],
+    "entry_count": 17,
+    "signature": "void paint(void *gc, short x, short y)",
+    "table_va": "0x09990d28"
+  },
+  "custom_vq_control_screen_architecture": {
+    "level_1_hms_menu_control": {
+      "capabilities": [
+        "Touch + rotary dial multi-item menu via hms_menu_setItems (0x08a85c60)",
+        "Per-row ON/OFF checkmarks via 0x08ac7ce8 and dynamic text via 0x08adc39c + 0x091e90f4",
+        "Direct 0x6FF CRC-16 CAN TX via MGR_Can_write (0x08b3ec38) from task context"
+      ],
+      "hook_points": [
+        "0x09f01228 (MFD_ID_SHEET_MULTI_METER_FOOTER_MENU open -> 0x091ef11c)",
+        "0x09f01240 (hms_menu item select event 0x80 -> 0x091ef20c)"
+      ],
+      "target_vq_controls": [
+        "Telemetry START / STOP / AUTOSTART (0x6FF opcodes 0x01/0x02/0x03)",
+        "Dynamic Watch preset select / WATCH_CLEAR (0x6FF opcodes 0x10/0x11/0x12)",
+        "Future ECU 0x6FF opcodes: Map Switching 1..5, Launch Control RPM +/-, Rotational Idle ON/OFF"
+      ]
+    },
+    "level_2_full_custom_canvas": {
+      "hook_points": [
+        "0x09990d28..0x09990d68 (17-entry custom paint table: void paint(gc, x, y))",
+        "0x09f01330..0x09f01374 (Nismo/SelfCheck sheet hms_cbitable click/show/exit hooks)"
+      ],
+      "primitives": [
+        "GDI_setRgbColor (0x0800cdcc)",
+        "GDI_setFgBgColor (0x091f9e3c)",
+        "GDI_fillRect (0x08014bdc)",
+        "GDI_setFontSize (0x0800a0ec)",
+        "hms_string_fromCstr (0x08adc39c) + MFD_drawString (0x091fa8e8) + hms_string_destroy (0x08adc478)",
+        "MFD_drawImage (0x091f9ce0)",
+        "MFD_drawCanvasItems (0x091f9f7c)"
+      ]
+    }
+  },
+  "declarative_canvas_caller_count": 32,
+  "display_geometry": {
+    "height_px": 480,
+    "packed_literal_va": "0x091ef668",
+    "packed_literal_value": "0x01df0320",
+    "width_px": 800
+  },
+  "interactive_cbitables": {
+    "event_codes": {
+      "0x00000001": "widget_init_or_show",
+      "0x00000004": "sheet_open_or_widget_exit",
+      "0x00000080": "hms_menu_item_selected",
+      "0x00400000": "button_press_or_focus",
+      "0x00800000": "button_click_activate_touch_or_dial",
+      "0x80000003": "sheet_close_destroy"
+    },
+    "footer_menu_cbitable": [
+      {
+        "callback_va": "0x091ef11c",
+        "entry_va": "0x09f01220",
+        "event_code": "0x00000004",
+        "widget_id_ptr": "0x09990f24"
+      },
+      {
+        "callback_va": "0x091e8144",
+        "entry_va": "0x09f0122c",
+        "event_code": "0x80000003",
+        "widget_id_ptr": "0x09990f24"
+      },
+      {
+        "callback_va": "0x091ef20c",
+        "entry_va": "0x09f01238",
+        "event_code": "0x00000080",
+        "widget_id_ptr": "0x09990ef0"
+      }
+    ],
+    "footer_menu_item_descriptor_va": "0x0a171f50",
+    "footer_menu_item_stride_bytes": 32,
+    "nismo_mode_cbitable": [
+      {
+        "callback_va": "0x091ef374",
+        "entry_va": "0x09f01330",
+        "event_code": "0x00000004",
+        "widget_id_ptr": "0x09990f3c"
+      },
+      {
+        "callback_va": "0x091e8144",
+        "entry_va": "0x09f0133c",
+        "event_code": "0x80000003",
+        "widget_id_ptr": "0x09990f3c"
+      },
+      {
+        "callback_va": "0x091ef430",
+        "entry_va": "0x09f01348",
+        "event_code": "0x00000001",
+        "widget_id_ptr": "0x09990edc"
+      },
+      {
+        "callback_va": "0x091ef430",
+        "entry_va": "0x09f01354",
+        "event_code": "0x00000004",
+        "widget_id_ptr": "0x09990edc"
+      },
+      {
+        "callback_va": "0x091ef430",
+        "entry_va": "0x09f01360",
+        "event_code": "0x00400000",
+        "widget_id_ptr": "0x09990edc"
+      },
+      {
+        "callback_va": "0x091ef430",
+        "entry_va": "0x09f0136c",
+        "event_code": "0x00800000",
+        "widget_id_ptr": "0x09990edc"
+      }
+    ],
+    "record_layout": "{ u32 widget_id_ptr, u32 event_code, u32 callback_fn }",
+    "record_size_bytes": 12
+  },
+  "mfd_sheets": {
+    "count": 19,
+    "sheets": [
+      {
+        "address": "0x09990afe",
+        "name": "MFD_ID_SHEET_MULTI_METER"
+      },
+      {
+        "address": "0x09990b17",
+        "name": "MFD_ID_SHEET_MULTI_METER_HEADER"
+      },
+      {
+        "address": "0x09990b37",
+        "name": "MFD_ID_SHEET_MULTI_METER_FOOTER"
+      },
+      {
+        "address": "0x09990b57",
+        "name": "MFD_ID_SHEET_MULTI_METER_PALETTE"
+      },
+      {
+        "address": "0x09990b78",
+        "name": "MFD_ID_SHEET_MULTI_METER_DIALOG"
+      },
+      {
+        "address": "0x09990b98",
+        "name": "MFD_ID_SHEET_FULLSCREEN_CTRL"
+      },
+      {
+        "address": "0x09990bb5",
+        "name": "MFD_ID_SHEET_HEADER_MULTIFUNCTION_TOP"
+      },
+      {
+        "address": "0x09990bdb",
+        "name": "MFD_ID_SHEET_HEADER_MULTIFUNCTION"
+      },
+      {
+        "address": "0x09990bfd",
+        "name": "MFD_ID_SHEET_MULTI_METER_MENU"
+      },
+      {
+        "address": "0x09990c1b",
+        "name": "MFD_ID_SHEET_LOG_MENU"
+      },
+      {
+        "address": "0x09990c31",
+        "name": "MFD_ID_SHEET_LOG_FILE"
+      },
+      {
+        "address": "0x09990c47",
+        "name": "MFD_ID_SHEET_LOG_DETAIL"
+      },
+      {
+        "address": "0x09990c5f",
+        "name": "MFD_ID_SHEET_MULTI_METER_FOOTER_MENU"
+      },
+      {
+        "address": "0x09990c84",
+        "name": "MFD_ID_SHEET_MFD_SELFCHK1"
+      },
+      {
+        "address": "0x09990c9e",
+        "name": "MFD_ID_SHEET_HEADER_MFD_SELFCHK"
+      },
+      {
+        "address": "0x09990cbe",
+        "name": "MFD_ID_SHEET_MFD_SELFCHK2"
+      },
+      {
+        "address": "0x09990cd8",
+        "name": "MFD_ID_SHEET_MFD_SELFCHK3"
+      },
+      {
+        "address": "0x09990cf2",
+        "name": "MFD_ID_SHEET_MFD_SELFCHK4"
+      },
+      {
+        "address": "0x09990d0c",
+        "name": "MFD_ID_SHEET_MFD_NISMO_MODE"
+      }
+    ]
+  },
+  "reviewed_functions": [
+    {
+      "address": "0x091ef120",
+      "file_offset": "0x011ed120",
+      "name": "MFD_FooterMenu_open",
+      "role": "Opens MFD_ID_SHEET_MULTI_METER_FOOTER_MENU, populates hms_menu via 0x08a85c60(menu, items, count), sets checked state via 0x08ac7ce8, focuses sheet via 0x08a9c760",
+      "sha256": "118d16d7791298b7b32cf5867b33811a5c4b296db39279ca3b53bf6033574183",
+      "size_bytes": 162
+    },
+    {
+      "address": "0x091ef210",
+      "file_offset": "0x011ed210",
+      "name": "MFD_FooterMenu_onSelect",
+      "role": "Handles menu item click (event 0x80): queries clicked index (0x08ac7724), maps to item cmd_id (0x08ac8c30), updates state (0x08ac7ce8), redraws item (0x08abc3e8)",
+      "sha256": "6698f6102859057917d8db85d714fe943772a687a3cced5c06789ffa452ae47e",
+      "size_bytes": 102
+    },
+    {
+      "address": "0x091ef430",
+      "file_offset": "0x011ed430",
+      "name": "MFD_Nismo_toggleHandler",
+      "role": "Handles touch/dial click (event 0x800000), creates dynamic hms_string from C-string (0x08adc39c), updates button text (0x091e90f4), frees string (0x08adc478), invalidates widget (0x08a9a59c)",
+      "sha256": "6b053478d4847bfaa194a3ec6af3f388933ddedd3d3722a35cb869ebc458a0de",
+      "size_bytes": 186
+    },
+    {
+      "address": "0x091ef5d0",
+      "file_offset": "0x011ed5d0",
+      "name": "MFD_CustomPaint_background800x480",
+      "role": "Entry 0 of 17-entry custom paint table (0x09990d28): void(gc, x, y); clears 800x480 canvas (0x01df0320) via GDI_setColor (0x0800cdcc) + GDI_fillRect (0x08014bdc) or draws resource via 0x091f9ce0",
+      "sha256": "d0aff0c5ba0a636616dd0641d189b156b63cdb51e2402a770ecc6d8efe78ac34",
+      "size_bytes": 152
+    },
+    {
+      "address": "0x091f9d08",
+      "file_offset": "0x011f7d08",
+      "name": "MFD_drawImageResource",
+      "role": "Draws an RCL/PNG resource ID onto gc at (x, y) with optional background fill and tint",
+      "sha256": "49d04e5f14afa9923f07661287e4cebdf5d42a5e8fb91c7ff0691192ffc7150d",
+      "size_bytes": 250
+    },
+    {
+      "address": "0x091f9f7c",
+      "file_offset": "0x011f7f7c",
+      "name": "MFD_drawCanvasItems",
+      "role": "Declarative MFD canvas renderer (32 callers): iterates 36-byte (0x24) item descriptors supporting type 1 = image (0x091f9ce0), type 2 = RGB filled rect (0x091f9e3c + 0x08014bdc), type 3 = FDL Font text (0x0800a0ec + 0x08adc248 + 0x091fa8e8)",
+      "sha256": "7ce3a8e5a276d81ce0d9d9b184477b312820bfcf657511718b31d1ae8988a5c8",
+      "size_bytes": 406
+    }
+  ],
+  "schema_version": 1,
+  "verified_ui_and_gdi_primitives": {
+    "GDI_fillRect": {
+      "literal_va": "0x091ef694",
+      "role": "Fills rectangle (x0, y0, x1, y1) on gc",
+      "target_va": "0x08014bdc"
+    },
+    "GDI_setFgBgColor": {
+      "literal_va": "0x091fa118",
+      "role": "Sets foreground/background RGB color pair on gc",
+      "target_va": "0x091f9e3c"
+    },
+    "GDI_setFontSize": {
+      "literal_va": "0x091fa120",
+      "role": "Sets FDL Font pixel width/height on gc",
+      "target_va": "0x0800a0ec"
+    },
+    "GDI_setRgbColor": {
+      "literal_va": "0x091ef66c",
+      "role": "Sets RGB color on graphics context gc",
+      "target_va": "0x0800cdcc"
+    },
+    "MFD_drawImage": {
+      "literal_va": "0x091fa114",
+      "role": "Draws built-in RCL/PNG image resource onto gc",
+      "target_va": "0x091f9ce0"
+    },
+    "MFD_drawString": {
+      "literal_va": "0x091fa128",
+      "role": "Draws proportional anti-aliased FDL Font hms_string onto gc",
+      "target_va": "0x091fa8e8"
+    },
+    "hms_findWidget": {
+      "literal_va": "0x091ef1cc",
+      "role": "Looks up widget handle by sheet and widget ID",
+      "target_va": "0x08a9a618"
+    },
+    "hms_getActiveScreen": {
+      "literal_va": "0x091ef1c4",
+      "role": "Returns active hms root screen handle",
+      "target_va": "0x08aaaa18"
+    },
+    "hms_invalidateWidget": {
+      "literal_va": "0x091ef1d4",
+      "role": "Schedules widget redraw",
+      "target_va": "0x08a9a59c"
+    },
+    "hms_menu_getItemCmdId": {
+      "literal_va": "0x091ef27c",
+      "role": "Maps hms_menu item index to descriptor cmd_id",
+      "target_va": "0x08ac8c30"
+    },
+    "hms_menu_getSelectedIndex": {
+      "literal_va": "0x091ef278",
+      "role": "Returns clicked/selected hms_menu item index (or -1)",
+      "target_va": "0x08ac7724"
+    },
+    "hms_menu_redrawItem": {
+      "literal_va": "0x091ef204",
+      "role": "Redraws a single hms_menu item row",
+      "target_va": "0x08abc3e8"
+    },
+    "hms_menu_setItemState": {
+      "literal_va": "0x091ef1f8",
+      "role": "Sets ON/OFF toggle state of menu item by index",
+      "target_va": "0x08ac7ce8"
+    },
+    "hms_menu_setItems": {
+      "literal_va": "0x091ef1f0",
+      "role": "Binds descriptor array + item count to an interactive hms_menu",
+      "target_va": "0x08a85c60"
+    },
+    "hms_sheet_focus": {
+      "literal_va": "0x091ef208",
+      "role": "Brings sheet to front / activates focus",
+      "target_va": "0x08a9c760"
+    },
+    "hms_string_destroy": {
+      "literal_va": "0x091ef524",
+      "role": "Frees an allocated hms_string",
+      "target_va": "0x08adc478"
+    },
+    "hms_string_fromCstr": {
+      "literal_va": "0x091ef514",
+      "role": "Creates dynamic hms_string from arbitrary runtime C-string + encoding (0x09fe6958)",
+      "target_va": "0x08adc39c"
+    },
+    "hms_string_fromId": {
+      "literal_va": "0x091fa124",
+      "role": "Creates hms_string from built-in string table ID",
+      "target_va": "0x08adc248"
+    },
+    "hms_widget_setText": {
+      "literal_va": "0x091ef520",
+      "role": "Sets dynamic text on an hms button/label widget",
+      "target_va": "0x091e90f4"
+    }
+  }
+}

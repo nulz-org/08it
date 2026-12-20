@@ -1,0 +1,249 @@
+{
+  "crc32_verification_contract": {
+    "function_address": "0x0905d4e0",
+    "sample_64k_call": "call 0x0905d4e0,0x00000000,0xa0000000,0x00010000"
+  },
+  "display_console_lock_contract": {
+    "display_handler": "0x0820c75c",
+    "lock_co_literal_address": "0x0820c934",
+    "lock_co_target": "0x0820b010",
+    "note": "`d` acquires recursive console lock co(0x1e) before printing rows and releases cf() before returning to xanavi>.",
+    "unlock_cf_literal_address": "0x0820c974",
+    "unlock_cf_target": "0x0820b09c"
+  },
+  "input": {
+    "app_path": "work/hdd1-root/X2J/APP/APP.BIN",
+    "app_sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+    "app_size_bytes": 35443668,
+    "command_registry_sha256": "d9ecc788014256e1adb45ff53babd7c66586282b768e93c9b4c0a69a4816fb30"
+  },
+  "mem_show_contract": {
+    "mem_part_show_target": "0x09342d40",
+    "mem_sys_part_id_ptr": "0x0a1cd3a8",
+    "ms_handler": "0x09342d20"
+  },
+  "nor_flash_dump_plans": [
+    {
+      "chunk_bytes": 4096,
+      "chunk_count": 128,
+      "chunk_words_u32": 1024,
+      "crc32_verification_calls": 8,
+      "end_address": "0xa0400000",
+      "estimated_ascii_per_chunk_bytes": 18208,
+      "estimated_seconds_at_200kbps": 11.7,
+      "estimated_seconds_at_50kbps": 46.6,
+      "estimated_total_ascii_bytes": 2331008,
+      "fits_maximum_response_bytes": true,
+      "name": "x2j_prom_blocks_0_8",
+      "sector_bytes": 65536,
+      "size_bytes": 524288,
+      "start_address": "0xa0380000"
+    },
+    {
+      "chunk_bytes": 4096,
+      "chunk_count": 384,
+      "chunk_words_u32": 1024,
+      "crc32_verification_calls": 24,
+      "end_address": "0xa0180000",
+      "estimated_ascii_per_chunk_bytes": 18208,
+      "estimated_seconds_at_200kbps": 35.0,
+      "estimated_seconds_at_50kbps": 139.9,
+      "estimated_total_ascii_bytes": 6993024,
+      "fits_maximum_response_bytes": true,
+      "name": "x2j_bot_trampoline_and_bank0",
+      "sector_bytes": 65536,
+      "size_bytes": 1572864,
+      "start_address": "0xa0000000"
+    },
+    {
+      "chunk_bytes": 4096,
+      "chunk_count": 1024,
+      "chunk_words_u32": 1024,
+      "crc32_verification_calls": 64,
+      "end_address": "0xa0400000",
+      "estimated_ascii_per_chunk_bytes": 18208,
+      "estimated_seconds_at_200kbps": 93.2,
+      "estimated_seconds_at_50kbps": 373.0,
+      "estimated_total_ascii_bytes": 18648064,
+      "fits_maximum_response_bytes": true,
+      "name": "x2j_nor_flash_full_4mib",
+      "sector_bytes": 65536,
+      "size_bytes": 4194304,
+      "start_address": "0xa0000000"
+    }
+  ],
+  "read_only_telemetry_suite": [
+    {
+      "command": "ver",
+      "description": "BOT flash and APP HDD version metadata",
+      "wire_bytes": 4
+    },
+    {
+      "command": "verall 0",
+      "description": "All peripheral/subsystem firmware versions (read-only action 0)",
+      "wire_bytes": 9
+    },
+    {
+      "command": "ms 0",
+      "description": "Live VxWorks memSysPartId summary headroom",
+      "wire_bytes": 5
+    },
+    {
+      "command": "proms",
+      "description": "Status and mirror table of PROM blocks 0..8",
+      "wire_bytes": 6
+    },
+    {
+      "command": "switch 2",
+      "description": "Active center-switch unit_id",
+      "wire_bytes": 9
+    },
+    {
+      "command": "xrcnf",
+      "description": "Factory configuration and VehicleType decode",
+      "wire_bytes": 6
+    },
+    {
+      "command": "sys 2 1 1 1",
+      "description": "SYS_CNF_read DefaultTable DataId 1 (VehicleType)",
+      "wire_bytes": 12
+    },
+    {
+      "command": "sys 2 1 2 1",
+      "description": "SYS_CNF_read ConfigTable DataId 1 (VehicleType)",
+      "wire_bytes": 12
+    },
+    {
+      "command": "sys 2 4 1",
+      "description": "SYS_CNF_autoSelRead DataId 1 (effective VehicleType)",
+      "wire_bytes": 10
+    },
+    {
+      "command": "sys 2 3 1",
+      "description": "SYS_CNF_allRead DefaultTable",
+      "wire_bytes": 10
+    },
+    {
+      "command": "sys 2 3 2",
+      "description": "SYS_CNF_allRead ConfigTable",
+      "wire_bytes": 10
+    },
+    {
+      "command": "sys 2 6",
+      "description": "SYS_CNF_autoSelAllRead effective table",
+      "wire_bytes": 8
+    },
+    {
+      "command": "d 0xb80f0022,1,2",
+      "description": "Raw 16-bit hardware strap register 0xb80f0022",
+      "wire_bytes": 17
+    },
+    {
+      "command": "d 0x09f74810,1,4",
+      "description": "Latched APP boot mode (1..8)",
+      "wire_bytes": 17
+    },
+    {
+      "command": "d 0x0a01ead4,1,4",
+      "description": "Live MGR_CAN allocated handle count",
+      "wire_bytes": 17
+    },
+    {
+      "command": "d 0xa00110dc,1,4",
+      "description": "Installed BOT Bank0 family bytes at 0xa00110dc",
+      "wire_bytes": 17
+    },
+    {
+      "command": "d 0xa0181000,1,4",
+      "description": "Installed BOT Bank1/OPNG CMPL marker at 0xa0181000",
+      "wire_bytes": 17
+    }
+  ],
+  "schema_version": 1,
+  "usb_cdc_host_adapter_contract": {
+    "host_tty_mode": "POSIX raw mode (CLOCAL | CREAD, VMIN=0, VTIME=0)",
+    "pid": "0x0083",
+    "supported_sessions": [
+      "ResponsePacedMfdpSession",
+      "ResponsePacedMfm1Session",
+      "BenchReadOnlyCollector",
+      "BenchFlashDumper"
+    ],
+    "target_tty_options": "0x7f (OPT_TERMINAL: echo ON, CR<->LF ON, canonical line mode ON)",
+    "vid": "0x04a4"
+  },
+  "verified_bench_handlers": [
+    {
+      "handler_address": "0x0820df64",
+      "index": 8,
+      "name": "proms",
+      "role": "Show 9 PROM block status and mirror map"
+    },
+    {
+      "handler_address": "0x082bfec8",
+      "index": 13,
+      "name": "ver",
+      "role": "Show BOT (flash) and APP (HDD) version headers"
+    },
+    {
+      "handler_address": "0x0820c5cc",
+      "index": 36,
+      "name": "m",
+      "role": "Interactive memory write (used only by MFDP/MFM1 sessions)"
+    },
+    {
+      "handler_address": "0x0820c75c",
+      "index": 37,
+      "name": "d",
+      "role": "Memory display wrapped by co(0x1e)/cf() console lock"
+    },
+    {
+      "handler_address": "0x09342d20",
+      "index": 38,
+      "name": "ms",
+      "role": "VxWorks memPartShow(*memSysPartId, type)"
+    },
+    {
+      "handler_address": "0x082bfde8",
+      "index": 69,
+      "name": "call",
+      "role": "Indirect call (used for read-only CRC-32 and module events)"
+    },
+    {
+      "handler_address": "0x082c0100",
+      "index": 128,
+      "name": "sys",
+      "role": "SYS_CNF table read/inspect"
+    },
+    {
+      "handler_address": "0x0914e900",
+      "index": 175,
+      "name": "switch",
+      "role": "Center-switch unit_id read (`switch 2`)"
+    },
+    {
+      "handler_address": "0x082cd3cc",
+      "index": 211,
+      "name": "verall",
+      "role": "Show all subsystem versions (`verall 0`, read-only)"
+    },
+    {
+      "handler_address": "0x084f7ea8",
+      "index": 215,
+      "name": "xrcnf",
+      "role": "Decode factory/vehicle configuration table"
+    },
+    {
+      "handler_address": "0x08b3ef14",
+      "index": 241,
+      "name": "mgrcan",
+      "role": "MGR_CAN status and bus filter inspection"
+    },
+    {
+      "handler_address": "0x0831fc18",
+      "index": 243,
+      "name": "mgrvcan",
+      "role": "MGR_VCAN config/status inspection"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+# Project-scoped Memgraph MAGE and Lab stack for the 08IT semantic projection.
+name: nulz08it-memgraph
+
+services:
+  memgraph:
+    image: memgraph/memgraph-mage:3.11.0
+    container_name: nulz08it-memgraph-mage
+    user: root
+    ports:
+      - "127.0.0.1:7688:7687"
+      - "127.0.0.1:7445:7444"
+    command:
+      - "--storage-snapshot-interval-sec=300"
+      - "--storage-snapshot-on-exit=true"
+      - "--storage-snapshot-retention-count=3"
+      - "--storage-wal-enabled=true"
+      - "--data-recovery-on-startup=true"
+      - "--schema-info-enabled=true"
+      - "--log-level=WARNING"
+    volumes:
+      - ./data/lib:/var/lib/memgraph
+      - ./data/log:/var/log/memgraph
+    restart: unless-stopped
+
+  lab:
+    image: memgraph/lab:3.11.0
+    container_name: nulz08it-memgraph-lab
+    ports:
+      - "127.0.0.1:3101:3000"
+    depends_on:
+      - memgraph
+    environment:
+      - QUICK_CONNECT_MG_HOST=memgraph
+      - QUICK_CONNECT_MG_PORT=7687
+    restart: unless-stopped

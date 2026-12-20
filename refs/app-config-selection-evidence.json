@@ -1,0 +1,563 @@
+{
+  "schema_version": 1,
+  "input": {
+    "path": "X2J/APP/APP.BIN",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "mapping_base_address": "0x08002000",
+  "cnftbl_files": [
+    {
+      "id": "n2din",
+      "path": "X2J/CNFTBL/CONF08_N2DIN.BIN",
+      "size_bytes": 2000,
+      "sha256": "e37aa2f4dee28316870873fb36da2fb9c9b42c05ac99c02815ddfb059f64fa2c",
+      "header_hex": "434f4e4630385f4e3244494e31312020",
+      "header_ascii": "CONF08_N2DIN11",
+      "selector_condition": "(NaviType_Const & 0x07) == 0"
+    },
+    {
+      "id": "w2dinm",
+      "path": "X2J/CNFTBL/CONF08_W2DINM.BIN",
+      "size_bytes": 2000,
+      "sha256": "ca291494f055b9f14f0b09d955c5517cee9b4d9120d3727a982c23721a4de4c8",
+      "header_hex": "434f4e4630385f573244494e4d5f3600",
+      "header_ascii": "CONF08_W2DINM_6",
+      "selector_condition": "(NaviType_Const & 0x07) == 1 and (NaviType_Const & 0x18) == 0x10"
+    },
+    {
+      "id": "w2dind",
+      "path": "X2J/CNFTBL/CONF08_W2DIND.BIN",
+      "size_bytes": 2000,
+      "sha256": "ae186223e4024af5674ff9b573b61e3a4a24c99ea20f99eb7d5d398c2611318f",
+      "header_hex": "434f4e4630385f573244494e44313400",
+      "header_ascii": "CONF08_W2DIND14",
+      "selector_condition": "(NaviType_Const & 0x07) == 1 and (NaviType_Const & 0x18) != 0x10"
+    },
+    {
+      "id": "m3h",
+      "path": "X2J/CNFTBL/CONF08_M3H.BIN",
+      "size_bytes": 2000,
+      "sha256": "11766cae3f3711cb0e9114b438740435aca63e821df7af24ba67e1250374e5a4",
+      "header_hex": "434f4e4630385f4d33485f3600000000",
+      "header_ascii": "CONF08_M3H_6",
+      "selector_condition": "(NaviType_Const & 0x07) == 2"
+    },
+    {
+      "id": "premium",
+      "path": "X2J/CNFTBL/CONF08_PREMIUM.BIN",
+      "size_bytes": 2000,
+      "sha256": "075c6b2cc50980cfe5118b18848618380a7616b797dfede1ab125650f892f74a",
+      "header_hex": "434f4e4630385f505245494d554d5f36",
+      "header_ascii": "CONF08_PREIMUM_6",
+      "selector_condition": "(NaviType_Const & 0x07) == 3"
+    }
+  ],
+  "cnftbl_selector": {
+    "function": {
+      "address": "0x08d7e99e",
+      "file_offset": "0x00d7c99e",
+      "size_bytes": 398,
+      "sha256": "129dd1fd894d8d5e6bcbb9bbefabbc514649fbaa39a7c1e8eb289483c88f7e94"
+    },
+    "source": {
+      "data_id": "0x003e",
+      "source_api": {
+        "address": "0x082cdbbc",
+        "selector_call": {
+          "instruction_address": "0x08d7e9b8",
+          "instruction_file_offset": "0x00d7c9b8",
+          "opcode": "0xd163",
+          "destination_register": "r1",
+          "literal_address": "0x08d7eb48",
+          "literal_file_offset": "0x00d7cb48",
+          "value": "0x082cdbbc"
+        },
+        "root_getter_call": {
+          "instruction_address": "0x0821153e",
+          "instruction_file_offset": "0x0020f53e",
+          "opcode": "0xd10b",
+          "destination_register": "r1",
+          "literal_address": "0x0821156c",
+          "literal_file_offset": "0x0020f56c",
+          "value": "0x082cdbbc"
+        }
+      },
+      "identified_by": {
+        "ascii": "##### root_getNaviType_Const SYS_InfoRead ReadError #####\n",
+        "address": "0x093a6558",
+        "file_offset": "0x013a4558"
+      },
+      "selector_value_source": "32-bit value at SYS_InfoRead output offset 4",
+      "root_getter_contract": "root_getNaviType_Const returns only bits 0..2; the CNFTBL selector retains the full value so that bits 3..4 can choose the W2DIN variant.",
+      "semantic_boundary": "The embedded name is NaviType_Const. It is not the SYS_CNF Vehicle-body shape item."
+    },
+    "family_mask": "0x07",
+    "accepted_family_values": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rejected_family_values": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "jump_table": {
+      "address": "0x08d7e9dc",
+      "file_offset": "0x00d7c9dc",
+      "size_bytes": 4,
+      "sha256": "2955b40e743c352d83689479c3d551e522b6750c01f143de446217c9a2f1c769"
+    },
+    "jump_targets": [
+      "0x08d7e9e0",
+      "0x08d7e9ec",
+      "0x08d7ea0e",
+      "0x08d7ea1a"
+    ],
+    "w2din_variant_mask": "0x18",
+    "w2dinm_variant_value": "0x10",
+    "path_assembly": {
+      "format": {
+        "ascii": "%s%s%s%c",
+        "address": "0x09c5610c",
+        "file_offset": "0x01c5410c"
+      },
+      "device_prefix": {
+        "ascii": "/dev1/",
+        "address": "0x09c56118",
+        "file_offset": "0x01c54118"
+      },
+      "platform_component": {
+        "ascii": "X2J",
+        "address": "0x09c56120",
+        "file_offset": "0x01c54120"
+      }
+    },
+    "variants": [
+      {
+        "id": "n2din",
+        "condition": "(NaviType_Const & 0x07) == 0",
+        "family_branch_target": "0x08d7e9e0",
+        "path_block_address": "0x08d7e9e0",
+        "relative_path": {
+          "ascii": "/CNFTBL/CONF08_N2DIN.BIN",
+          "address": "0x09c56124",
+          "file_offset": "0x01c54124"
+        },
+        "assembled_path": "/dev1/X2J/CNFTBL/CONF08_N2DIN.BIN"
+      },
+      {
+        "id": "w2dinm",
+        "condition": "(NaviType_Const & 0x07) == 1 and (NaviType_Const & 0x18) == 0x10",
+        "family_branch_target": "0x08d7e9ec",
+        "path_block_address": "0x08d7e9f6",
+        "relative_path": {
+          "ascii": "/CNFTBL/CONF08_W2DINM.BIN",
+          "address": "0x09c56140",
+          "file_offset": "0x01c54140"
+        },
+        "assembled_path": "/dev1/X2J/CNFTBL/CONF08_W2DINM.BIN"
+      },
+      {
+        "id": "w2dind",
+        "condition": "(NaviType_Const & 0x07) == 1 and (NaviType_Const & 0x18) != 0x10",
+        "family_branch_target": "0x08d7e9ec",
+        "path_block_address": "0x08d7ea02",
+        "relative_path": {
+          "ascii": "/CNFTBL/CONF08_W2DIND.BIN",
+          "address": "0x09c5615c",
+          "file_offset": "0x01c5415c"
+        },
+        "assembled_path": "/dev1/X2J/CNFTBL/CONF08_W2DIND.BIN"
+      },
+      {
+        "id": "m3h",
+        "condition": "(NaviType_Const & 0x07) == 2",
+        "family_branch_target": "0x08d7ea0e",
+        "path_block_address": "0x08d7ea0e",
+        "relative_path": {
+          "ascii": "/CNFTBL/CONF08_M3H.BIN",
+          "address": "0x09c56178",
+          "file_offset": "0x01c54178"
+        },
+        "assembled_path": "/dev1/X2J/CNFTBL/CONF08_M3H.BIN"
+      },
+      {
+        "id": "premium",
+        "condition": "(NaviType_Const & 0x07) == 3",
+        "family_branch_target": "0x08d7ea1a",
+        "path_block_address": "0x08d7ea1a",
+        "relative_path": {
+          "ascii": "/CNFTBL/CONF08_PREMIUM.BIN",
+          "address": "0x09c56190",
+          "file_offset": "0x01c54190"
+        },
+        "assembled_path": "/dev1/X2J/CNFTBL/CONF08_PREMIUM.BIN"
+      }
+    ]
+  },
+  "factory_override": {
+    "configuration_side_global": {
+      "instruction_address": "0x08d7ea32",
+      "instruction_file_offset": "0x00d7ca32",
+      "opcode": "0xd14f",
+      "destination_register": "r1",
+      "literal_address": "0x08d7eb70",
+      "literal_file_offset": "0x00d7cb70",
+      "value": "0x0a06826c"
+    },
+    "factory_mode_global": {
+      "instruction_address": "0x08d7ea44",
+      "instruction_file_offset": "0x00d7ca44",
+      "opcode": "0xd14d",
+      "destination_register": "r1",
+      "literal_address": "0x08d7eb7c",
+      "literal_file_offset": "0x00d7cb7c",
+      "value": "0x0a068270"
+    },
+    "condition": "configuration side == 1, factory mode == 2, and (NaviType_Const & 0x07) <= 3",
+    "replacement_path": {
+      "ascii": "/CNFTBL/FAC_DEBUG.BIN",
+      "address": "0x09c561c8",
+      "file_offset": "0x01c541c8"
+    },
+    "assembled_path": "/dev1/X2J/CNFTBL/FAC_DEBUG.BIN",
+    "diagnostics": [
+      {
+        "ascii": "### FACTORY CONFIGURATION\n",
+        "address": "0x09c561ac",
+        "file_offset": "0x01c541ac"
+      },
+      {
+        "ascii": "STRUCT TYPE ERROR(2) \n",
+        "address": "0x09c561e0",
+        "file_offset": "0x01c541e0"
+      },
+      {
+        "ascii": "### OPEN FAC_DEBUG.BIN\n",
+        "address": "0x09c561f8",
+        "file_offset": "0x01c541f8"
+      }
+    ],
+    "self_check_modes": [
+      {
+        "argument": 1,
+        "mode_value": 1,
+        "side_value": 0,
+        "mode_global_load": {
+          "instruction_address": "0x08d7f250",
+          "instruction_file_offset": "0x00d7d250",
+          "opcode": "0xd27c",
+          "destination_register": "r2",
+          "literal_address": "0x08d7f444",
+          "literal_file_offset": "0x00d7d444",
+          "value": "0x0a068270"
+        },
+        "side_global_load": {
+          "instruction_address": "0x08d7f256",
+          "instruction_file_offset": "0x00d7d256",
+          "opcode": "0xd27c",
+          "destination_register": "r2",
+          "literal_address": "0x08d7f448",
+          "literal_file_offset": "0x00d7d448",
+          "value": "0x0a06826c"
+        },
+        "diagnostics": [
+          {
+            "ascii": "\n### DEFAULT CONFIGURATION\n",
+            "address": "0x09c563c4",
+            "file_offset": "0x01c543c4"
+          },
+          {
+            "ascii": "### configuration side = SYS_CNF_SIDE_DEFAULT\n",
+            "address": "0x09c563e0",
+            "file_offset": "0x01c543e0"
+          }
+        ],
+        "help": {
+          "ascii": "### self 0 4 1 : DEFAULT CONFIG:(read CONF08_xxx.BIN)\n",
+          "address": "0x09c56478",
+          "file_offset": "0x01c54478"
+        }
+      },
+      {
+        "argument": 2,
+        "mode_value": 2,
+        "side_value": 1,
+        "mode_global_load": {
+          "instruction_address": "0x08d7f26c",
+          "instruction_file_offset": "0x00d7d26c",
+          "opcode": "0xd275",
+          "destination_register": "r2",
+          "literal_address": "0x08d7f444",
+          "literal_file_offset": "0x00d7d444",
+          "value": "0x0a068270"
+        },
+        "side_global_load": {
+          "instruction_address": "0x08d7f272",
+          "instruction_file_offset": "0x00d7d272",
+          "opcode": "0xd275",
+          "destination_register": "r2",
+          "literal_address": "0x08d7f448",
+          "literal_file_offset": "0x00d7d448",
+          "value": "0x0a06826c"
+        },
+        "diagnostics": [
+          {
+            "ascii": "\n### FACTORY CONFIGURATION\n",
+            "address": "0x09c56410",
+            "file_offset": "0x01c54410"
+          },
+          {
+            "ascii": "### configuration side = SYS_CNF_SIDE_CONFIG\n",
+            "address": "0x09c5642c",
+            "file_offset": "0x01c5442c"
+          }
+        ],
+        "help": {
+          "ascii": "### self 0 4 2 : FACTORY CONFIG:(read FAC_DEBUG.BIN)\n",
+          "address": "0x09c564b0",
+          "file_offset": "0x01c544b0"
+        }
+      }
+    ],
+    "execution_boundary": "The self-check modes change runtime configuration state and were not executed. They are not part of the read-only baseline procedure.",
+    "file_present_in_verified_hdd1": false,
+    "file_declared_in_exact_manifest": false
+  },
+  "loader_contract": {
+    "open_argument": {
+      "instruction_address": "0x08d7ea82",
+      "instruction_file_offset": "0x00d7ca82",
+      "opcode": "0x965b",
+      "destination_register": "r6",
+      "literal_address": "0x08d7eb3c",
+      "literal_file_offset": "0x00d7cb3c",
+      "value": "0x0309"
+    },
+    "file_size_argument": {
+      "instruction_address": "0x08d7ea96",
+      "instruction_file_offset": "0x00d7ca96",
+      "opcode": "0x9452",
+      "destination_register": "r4",
+      "literal_address": "0x08d7eb3e",
+      "literal_file_offset": "0x00d7cb3e",
+      "value": "0x07d0"
+    },
+    "read_size_argument": {
+      "instruction_address": "0x08d7eaa4",
+      "instruction_file_offset": "0x00d7caa4",
+      "opcode": "0x964b",
+      "destination_register": "r6",
+      "literal_address": "0x08d7eb3e",
+      "literal_file_offset": "0x00d7cb3e",
+      "value": "0x07d0"
+    },
+    "transformed_buffer_argument": {
+      "instruction_address": "0x08d7eada",
+      "instruction_file_offset": "0x00d7cada",
+      "opcode": "0x9431",
+      "destination_register": "r4",
+      "literal_address": "0x08d7eb40",
+      "literal_file_offset": "0x00d7cb40",
+      "value": "0x07b6"
+    },
+    "validator": {
+      "instruction_address": "0x08d7eac6",
+      "instruction_file_offset": "0x00d7cac6",
+      "opcode": "0xd136",
+      "destination_register": "r1",
+      "literal_address": "0x08d7eba0",
+      "literal_file_offset": "0x00d7cba0",
+      "value": "0x08d7ee04"
+    },
+    "transformer": {
+      "instruction_address": "0x08d7eaee",
+      "instruction_file_offset": "0x00d7caee",
+      "opcode": "0xd12d",
+      "destination_register": "r1",
+      "literal_address": "0x08d7eba4",
+      "literal_file_offset": "0x00d7cba4",
+      "value": "0x08d7ee30"
+    },
+    "table_loader": {
+      "instruction_address": "0x08d7eb0e",
+      "instruction_file_offset": "0x00d7cb0e",
+      "opcode": "0xd226",
+      "destination_register": "r2",
+      "literal_address": "0x08d7eba8",
+      "literal_file_offset": "0x00d7cba8",
+      "value": "0x082c5824"
+    },
+    "table_loader_function": {
+      "address": "0x082c5824",
+      "file_offset": "0x002c3824",
+      "size_bytes": 188,
+      "sha256": "5953e8316e9da9046fce4bef6bb427345e81c3ef56613fd6def64261beaa9f13"
+    },
+    "target_side_source": "runtime global 0x0a06826c",
+    "raw_value_boundary": "The selected file is validated and transformed before table loading. Raw file offsets are therefore not interpreted as SYS_CNF item values."
+  },
+  "table_layout": {
+    "metadata_base": "0x09624fb0",
+    "item_count": 38,
+    "highest_data_id": 37,
+    "record_size_bytes": 12,
+    "validity_marker": {
+      "ascii": "CMPL",
+      "address": "0x096251e0",
+      "file_offset": "0x016231e0"
+    },
+    "tables": [
+      {
+        "id": 0,
+        "name": "DefaultTable",
+        "marker_address": "0x0a680168",
+        "busy_or_lock_global": "0x0a681128"
+      },
+      {
+        "id": 1,
+        "name": "ConfigTable",
+        "marker_address": "0x0a680944",
+        "busy_or_lock_global": "0x0a68112c"
+      }
+    ],
+    "vehicle_type_item": {
+      "data_id": 1,
+      "size_bytes": 2,
+      "default_table_address": "0x0a68018a",
+      "config_table_address": "0x0a680966"
+    }
+  },
+  "auto_select_read": {
+    "function": {
+      "address": "0x082c5330",
+      "file_offset": "0x002c3330",
+      "size_bytes": 170,
+      "sha256": "4b607de6b1a30be40d924d412e2f9d729ed15c467ed3b578fdf571f95269d77c"
+    },
+    "selection_order": [
+      "Validate the request against the shared SYS_CNF metadata.",
+      "Require a valid and available DefaultTable.",
+      "Prefer a valid and available ConfigTable.",
+      "Fall back to DefaultTable if ConfigTable is unavailable or its read fails."
+    ],
+    "zero_fill_behavior": "The output is zero-filled when the required DefaultTable is unavailable; a failed DefaultTable read is also followed by zero-fill.",
+    "effective_vehicle_type_source": "ConfigTable data ID 1 when valid and readable, otherwise DefaultTable data ID 1."
+  },
+  "read_only_console_paths": {
+    "help_contracts": [
+      {
+        "ascii": "      ActionCommand        = 'sys 2 1 Table DataId'\n",
+        "address": "0x096253cc",
+        "file_offset": "0x016233cc"
+      },
+      {
+        "ascii": "      ActionCommand        = 'sys 2 3 Table'\n",
+        "address": "0x09625548",
+        "file_offset": "0x01623548"
+      },
+      {
+        "ascii": "      ActionCommand        = 'sys 2 4 DataId'\n",
+        "address": "0x096255f0",
+        "file_offset": "0x016235f0"
+      },
+      {
+        "ascii": "      ActionCommand        = 'sys 2 6'\n",
+        "address": "0x0962577c",
+        "file_offset": "0x0162377c"
+      }
+    ],
+    "vehicle_type_help": {
+      "ascii": "       1  = Vehicle type\n",
+      "address": "0x09625b98",
+      "file_offset": "0x01623b98"
+    },
+    "handler_address": "0x082c65f8",
+    "switch_cases": [
+      {
+        "case": 1,
+        "entry_address": "0x082c662c",
+        "signed_displacement": 198,
+        "target": "0x082c66f2"
+      },
+      {
+        "case": 3,
+        "entry_address": "0x082c6630",
+        "signed_displacement": 904,
+        "target": "0x082c69b4"
+      },
+      {
+        "case": 4,
+        "entry_address": "0x082c6632",
+        "signed_displacement": 924,
+        "target": "0x082c69c8"
+      },
+      {
+        "case": 6,
+        "entry_address": "0x082c6636",
+        "signed_displacement": 1576,
+        "target": "0x082c6c54"
+      }
+    ],
+    "effective_vehicle_type_read": {
+      "command": "sys 2 4 1",
+      "case": 4,
+      "case_target": "0x082c69c8",
+      "call": {
+        "instruction_address": "0x082c6b80",
+        "instruction_file_offset": "0x002c4b80",
+        "opcode": "0xd12a",
+        "destination_register": "r1",
+        "literal_address": "0x082c6c2c",
+        "literal_file_offset": "0x002c4c2c",
+        "value": "0x082c5330"
+      },
+      "data_id": 1,
+      "buffer_stack_offset": 1976,
+      "output_format": {
+        "ascii": "Read Item = %x\n",
+        "address": "0x09625228",
+        "file_offset": "0x01623228"
+      }
+    },
+    "baseline_command_candidates": [
+      {
+        "command": "sys 2 1 0 1",
+        "purpose": "read DefaultTable Vehicle type"
+      },
+      {
+        "command": "sys 2 1 1 1",
+        "purpose": "read ConfigTable Vehicle type"
+      },
+      {
+        "command": "sys 2 3 0",
+        "purpose": "read all DefaultTable items"
+      },
+      {
+        "command": "sys 2 3 1",
+        "purpose": "read all ConfigTable items"
+      },
+      {
+        "command": "sys 2 4 1",
+        "purpose": "read the effective Vehicle type"
+      },
+      {
+        "command": "sys 2 6",
+        "purpose": "read all effective auto-selected items"
+      }
+    ],
+    "execution_boundary": "These are statically verified command candidates. No console session or hardware command was executed."
+  },
+  "interpretation_limits": [
+    "This report proves static behavior only for the exact APP and CNFTBL hashes.",
+    "NaviType_Const selects a normal CONF08 file; it is distinct from the SYS_CNF Vehicle-body shape item.",
+    "The normal CONF08 file feeds the DefaultTable path. The effective Vehicle type prefers a valid ConfigTable and falls back to DefaultTable.",
+    "The selected file is transformed before table loading, so raw file offsets are not assigned item semantics in this report.",
+    "Runtime table validity, current values, persistence, console access, and rollback remain unverified on hardware.",
+    "No configuration, storage medium, or target hardware was modified."
+  ]
+}

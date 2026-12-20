@@ -1,0 +1,614 @@
+{
+  "schema_version": 2,
+  "status": "assembled fixed-RAM SH-4 stage-1 fixture, software-equivalent reload model, and complete Ghidra p-code coverage; no target execution proof; not deployable",
+  "target": {
+    "app_sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+    "stage0_source_sha256": "0324c98f38df6bcb1e3d5ec06019d2f90cf9dfbd83fd03ba202c5716681c9de3",
+    "stage0_blob_sha256": "49b5e08f983bb7a191b53411f8d533da00b9b0ea5566ade3e971d5bb88d8818c",
+    "stage0_candidate_sha256": "3f087087e173c9beaeada267e126a15c2b2553a20191a262af9b617d70691d9d",
+    "stage1_buffer": "0x0eccdf90",
+    "stage1_entry": "0x0eccdf9c",
+    "stage1_callback": "0x0ecce440",
+    "stage1_source_sha256": "7d8bf71b0743729dcf99f0c4f76c4664a43ee0bd30784128ccf536094fdd2338",
+    "stage1_payload_sha256": "b2c68d2d77b2d5ada6e8ffe51381e0debd3bf921d97eae48ba08a666a1fb8ed7",
+    "stage1_container_maximum_file_bytes": 1407
+  },
+  "stage1_fixture": {
+    "source_path": "patches/app-mfd-stage1.s",
+    "source_sha256": "7d8bf71b0743729dcf99f0c4f76c4664a43ee0bd30784128ccf536094fdd2338",
+    "payload_size_bytes": 1394,
+    "payload_sha256": "b2c68d2d77b2d5ada6e8ffe51381e0debd3bf921d97eae48ba08a666a1fb8ed7",
+    "payload_crc32": "0xe609c636",
+    "payload_end_exclusive": "0x0ecce50e",
+    "container_size_bytes": 1406,
+    "container_sha256": "0f95ef0331c4acefd0737d125ab8204b2a472dd651ec64685254b0a7b1b9aace",
+    "entry": "0x0eccdf9c",
+    "callback": "0x0ecce440",
+    "service_template": "0x0ecce030",
+    "module_path_address": "0x0ecce090",
+    "assembler": {
+      "tool": "Ghidra 12.1.2 AssemblyBuffer",
+      "language": "SuperH4:LE:32:default",
+      "round_trip_decode": true,
+      "instruction_count": 601,
+      "data_bytes": 182,
+      "used_bytes": 1384,
+      "fill_pattern": "0900"
+    }
+  },
+  "control_block": {
+    "address": "0x0eccd510",
+    "size_bytes": 256,
+    "abi_version": "0x00010000",
+    "fields": [
+      {
+        "id": "marker",
+        "offset": "0x00",
+        "address": "0x0eccd510",
+        "size_bytes": 4,
+        "purpose": "stage-0 MFD1 control marker"
+      },
+      {
+        "id": "stage1_abi",
+        "offset": "0x04",
+        "address": "0x0eccd514",
+        "size_bytes": 4,
+        "purpose": "stage-1 control ABI version"
+      },
+      {
+        "id": "mfd_ready",
+        "offset": "0x08",
+        "address": "0x0eccd518",
+        "size_bytes": 4,
+        "purpose": "stage-0 MFD initialization commit"
+      },
+      {
+        "id": "stage1_entry",
+        "offset": "0x0c",
+        "address": "0x0eccd51c",
+        "size_bytes": 4,
+        "purpose": "stage-0 published fixed entry"
+      },
+      {
+        "id": "active_base",
+        "offset": "0x10",
+        "address": "0x0eccd520",
+        "size_bytes": 4,
+        "purpose": "active module publication word"
+      },
+      {
+        "id": "active_event",
+        "offset": "0x14",
+        "address": "0x0eccd524",
+        "size_bytes": 4,
+        "purpose": "active module event entry"
+      },
+      {
+        "id": "active_callback",
+        "offset": "0x18",
+        "address": "0x0eccd528",
+        "size_bytes": 4,
+        "purpose": "active module callback entry"
+      },
+      {
+        "id": "pending_base",
+        "offset": "0x1c",
+        "address": "0x0eccd52c",
+        "size_bytes": 4,
+        "purpose": "pending module commit word"
+      },
+      {
+        "id": "pending_event",
+        "offset": "0x20",
+        "address": "0x0eccd530",
+        "size_bytes": 4,
+        "purpose": "pending module event entry"
+      },
+      {
+        "id": "pending_callback",
+        "offset": "0x24",
+        "address": "0x0eccd534",
+        "size_bytes": 4,
+        "purpose": "pending callback entry"
+      },
+      {
+        "id": "active_size",
+        "offset": "0x28",
+        "address": "0x0eccd538",
+        "size_bytes": 4,
+        "purpose": "reserved diagnostic word, zero in target v1"
+      },
+      {
+        "id": "pending_size",
+        "offset": "0x2c",
+        "address": "0x0eccd53c",
+        "size_bytes": 4,
+        "purpose": "reserved diagnostic word, zero in target v1"
+      },
+      {
+        "id": "callback_inflight",
+        "offset": "0x30",
+        "address": "0x0eccd540",
+        "size_bytes": 4,
+        "purpose": "active callback lease count"
+      },
+      {
+        "id": "callback_blocked",
+        "offset": "0x34",
+        "address": "0x0eccd544",
+        "size_bytes": 4,
+        "purpose": "new module callbacks disabled"
+      },
+      {
+        "id": "active_generation",
+        "offset": "0x38",
+        "address": "0x0eccd548",
+        "size_bytes": 4,
+        "purpose": "committed active generation"
+      },
+      {
+        "id": "pending_generation",
+        "offset": "0x3c",
+        "address": "0x0eccd54c",
+        "size_bytes": 4,
+        "purpose": "candidate generation"
+      },
+      {
+        "id": "last_error",
+        "offset": "0x40",
+        "address": "0x0eccd550",
+        "size_bytes": 4,
+        "purpose": "reserved diagnostic word, zero in target v1"
+      },
+      {
+        "id": "load_count",
+        "offset": "0x44",
+        "address": "0x0eccd554",
+        "size_bytes": 4,
+        "purpose": "reserved diagnostic word, zero in target v1"
+      },
+      {
+        "id": "swap_count",
+        "offset": "0x48",
+        "address": "0x0eccd558",
+        "size_bytes": 4,
+        "purpose": "reserved diagnostic word, zero in target v1"
+      },
+      {
+        "id": "registered_count",
+        "offset": "0x4c",
+        "address": "0x0eccd55c",
+        "size_bytes": 4,
+        "purpose": "immutable boot CAN ID count"
+      },
+      {
+        "id": "service_table",
+        "offset": "0x50",
+        "address": "0x0eccd560",
+        "size_bytes": 96,
+        "purpose": "versioned module service table"
+      },
+      {
+        "id": "registered_ids",
+        "offset": "0xb0",
+        "address": "0x0eccd5c0",
+        "size_bytes": 34,
+        "purpose": "17 little-endian standard IDs"
+      },
+      {
+        "id": "registered_ids_padding",
+        "offset": "0xd2",
+        "address": "0x0eccd5e2",
+        "size_bytes": 2,
+        "purpose": "word-alignment padding"
+      },
+      {
+        "id": "registration_set_locked",
+        "offset": "0xd4",
+        "address": "0x0eccd5e4",
+        "size_bytes": 4,
+        "purpose": "CAN set immutable for boot"
+      },
+      {
+        "id": "registration_started_count",
+        "offset": "0xd8",
+        "address": "0x0eccd5e8",
+        "size_bytes": 4,
+        "purpose": "started manager handles"
+      },
+      {
+        "id": "reload_state",
+        "offset": "0xdc",
+        "address": "0x0eccd5ec",
+        "size_bytes": 4,
+        "purpose": "reserved diagnostic word, zero in target v1"
+      },
+      {
+        "id": "callback_drop_count",
+        "offset": "0xe0",
+        "address": "0x0eccd5f0",
+        "size_bytes": 4,
+        "purpose": "host-model drain counter, zero in target v1"
+      },
+      {
+        "id": "active_build_id",
+        "offset": "0xe4",
+        "address": "0x0eccd5f4",
+        "size_bytes": 4,
+        "purpose": "reserved diagnostic word, zero in target v1"
+      },
+      {
+        "id": "pending_build_id",
+        "offset": "0xe8",
+        "address": "0x0eccd5f8",
+        "size_bytes": 4,
+        "purpose": "reserved diagnostic word, zero in target v1"
+      },
+      {
+        "id": "reject_count",
+        "offset": "0xec",
+        "address": "0x0eccd5fc",
+        "size_bytes": 4,
+        "purpose": "host-model reject counter, zero in target v1"
+      },
+      {
+        "id": "last_file_size",
+        "offset": "0xf0",
+        "address": "0x0eccd600",
+        "size_bytes": 4,
+        "purpose": "reserved diagnostic word, zero in target v1"
+      },
+      {
+        "id": "reserved_f4",
+        "offset": "0xf4",
+        "address": "0x0eccd604",
+        "size_bytes": 4,
+        "purpose": "reserved zero"
+      },
+      {
+        "id": "reserved_f8",
+        "offset": "0xf8",
+        "address": "0x0eccd608",
+        "size_bytes": 4,
+        "purpose": "reserved zero"
+      },
+      {
+        "id": "reserved_fc",
+        "offset": "0xfc",
+        "address": "0x0eccd60c",
+        "size_bytes": 4,
+        "purpose": "reserved zero"
+      }
+    ],
+    "publication_words": {
+      "stage0_mfd_ready": "control +0x08, written last by MFD init",
+      "stage0_stage1_entry": "control +0x0c, written after MFD1 validation and the first stage-1 initialization call",
+      "pending_module": "control +0x1c, written last by USB context",
+      "active_module": "control +0x10, written last while callbacks are blocked"
+    }
+  },
+  "service_table": {
+    "offset": "0x50",
+    "address": "0x0eccd560",
+    "size_bytes": 96,
+    "magic": "MFS1",
+    "version": "0x00010000",
+    "abi_descriptor": "v36mfd-stage1-service-v1;control=ptr;malloc=u32->ptr;free=ptr->void;open=path,flags,mode->i32;read=fd,ptr,u32->i32;close=fd->i32;crc32=seed,ptr,u32->u32;cache=ptr,u32->i32;usb=void->i32-zero-ready;can-reg=request40-by-value->u32;can-start=u32->i32;can-read=u32,ptr->i32;can-clear=u32,u32->void;tick=void->u32;hmi=ptr;handles=ptr;mailboxes=ptr;shadow=ptr;request=ptr;snapshot=ptr;callback=ptr;r0=module,r1=services,r2=control,r4-r7=manager",
+    "abi_crc32": "0x67425613",
+    "entries": [
+      {
+        "id": "magic",
+        "offset": "0x00",
+        "address": "0x0eccd560",
+        "value": "0x3153464d",
+        "abi": "ASCII MFS1"
+      },
+      {
+        "id": "version",
+        "offset": "0x04",
+        "address": "0x0eccd564",
+        "value": "0x00010000",
+        "abi": "major.minor 1.0"
+      },
+      {
+        "id": "size",
+        "offset": "0x08",
+        "address": "0x0eccd568",
+        "value": "0x00000060",
+        "abi": "table bytes"
+      },
+      {
+        "id": "control",
+        "offset": "0x0c",
+        "address": "0x0eccd56c",
+        "value": "0x0eccd510",
+        "abi": "control pointer"
+      },
+      {
+        "id": "malloc",
+        "offset": "0x10",
+        "address": "0x0eccd570",
+        "value": "0x08209608",
+        "abi": "void *fn(uint32_t)"
+      },
+      {
+        "id": "free",
+        "offset": "0x14",
+        "address": "0x0eccd574",
+        "value": "0x082096bc",
+        "abi": "void fn(void *)"
+      },
+      {
+        "id": "open",
+        "offset": "0x18",
+        "address": "0x0eccd578",
+        "value": "0x0933f560",
+        "abi": "int fn(path,flags,mode)"
+      },
+      {
+        "id": "read",
+        "offset": "0x1c",
+        "address": "0x0eccd57c",
+        "value": "0x0933fa40",
+        "abi": "int fn(fd,buffer,count)"
+      },
+      {
+        "id": "close",
+        "offset": "0x20",
+        "address": "0x0eccd580",
+        "value": "0x0933f940",
+        "abi": "int fn(fd)"
+      },
+      {
+        "id": "crc32",
+        "offset": "0x24",
+        "address": "0x0eccd584",
+        "value": "0x0905d4e0",
+        "abi": "u32 fn(crc,buffer,length)"
+      },
+      {
+        "id": "cache_sync",
+        "offset": "0x28",
+        "address": "0x0eccd588",
+        "value": "0x092e2e40",
+        "abi": "int fn(address,length)"
+      },
+      {
+        "id": "usb_eligible",
+        "offset": "0x2c",
+        "address": "0x0eccd58c",
+        "value": "0x08f42cbc",
+        "abi": "int fn(void), zero is ready"
+      },
+      {
+        "id": "can_register",
+        "offset": "0x30",
+        "address": "0x0eccd590",
+        "value": "0x08b3e600",
+        "abi": "handle fn(40-byte request by value on caller stack)"
+      },
+      {
+        "id": "can_start",
+        "offset": "0x34",
+        "address": "0x0eccd594",
+        "value": "0x08b3ea24",
+        "abi": "int fn(handle)"
+      },
+      {
+        "id": "can_read",
+        "offset": "0x38",
+        "address": "0x0eccd598",
+        "value": "0x08b3eb90",
+        "abi": "int fn(handle,buffer)"
+      },
+      {
+        "id": "can_clear",
+        "offset": "0x3c",
+        "address": "0x0eccd59c",
+        "value": "0x092078f4",
+        "abi": "void fn(handle,can_id)"
+      },
+      {
+        "id": "raw_tick",
+        "offset": "0x40",
+        "address": "0x0eccd5a0",
+        "value": "0x09370340",
+        "abi": "u32 fn(void)"
+      },
+      {
+        "id": "hmi_sources",
+        "offset": "0x44",
+        "address": "0x0eccd5a4",
+        "value": "0x0a1709e0",
+        "abi": "33 x 12 bytes"
+      },
+      {
+        "id": "handles",
+        "offset": "0x48",
+        "address": "0x0eccd5a8",
+        "value": "0x0eccdf14",
+        "abi": "17 u32 handles"
+      },
+      {
+        "id": "mailboxes",
+        "offset": "0x4c",
+        "address": "0x0eccd5ac",
+        "value": "0x0eccdba0",
+        "abi": "17 x 40 bytes"
+      },
+      {
+        "id": "shadow",
+        "offset": "0x50",
+        "address": "0x0eccd5b0",
+        "value": "0x0eccde48",
+        "abi": "17 x 12 bytes"
+      },
+      {
+        "id": "request",
+        "offset": "0x54",
+        "address": "0x0eccd5b4",
+        "value": "0x0eccdf58",
+        "abi": "40 bytes"
+      },
+      {
+        "id": "snapshot",
+        "offset": "0x58",
+        "address": "0x0eccd5b8",
+        "value": "0x0eccdf80",
+        "abi": "16 bytes"
+      },
+      {
+        "id": "callback",
+        "offset": "0x5c",
+        "address": "0x0eccd5bc",
+        "value": "0x0ecce440",
+        "abi": "stable stage-1 callback entry"
+      }
+    ]
+  },
+  "dynamic_module": {
+    "path": "/x/MFDM",
+    "magic": "MFM1",
+    "format_version": 1,
+    "header_size_bytes": 64,
+    "allocation_size_bytes": 65536,
+    "maximum_file_size_bytes": 65535,
+    "maximum_can_ids": 17,
+    "can_set_lifecycle": "The first prepared candidate adopted by the worker locks a sorted standard-ID set for the boot. Later candidates must contain the exact same IDs.",
+    "entry_abi": {
+      "event": "r4=event, r5=module base, r6=service table, r7=control",
+      "callback": "r0=module base, r1=service table, r2=control; manager ABI r4=CAN generation, r5=CAN ID, r6=event, r7=status",
+      "events": {
+        "0": "prepare in USB context",
+        "1": "activate in worker context with callbacks blocked",
+        "2": "20 ms worker tick",
+        "3": "deactivate in worker context with callbacks blocked"
+      }
+    },
+    "header": [
+      {
+        "offset": "0x00",
+        "size_bytes": 4,
+        "field": "magic"
+      },
+      {
+        "offset": "0x04",
+        "size_bytes": 2,
+        "field": "format_version"
+      },
+      {
+        "offset": "0x06",
+        "size_bytes": 2,
+        "field": "header_size"
+      },
+      {
+        "offset": "0x08",
+        "size_bytes": 4,
+        "field": "total_size"
+      },
+      {
+        "offset": "0x0c",
+        "size_bytes": 4,
+        "field": "payload_crc32"
+      },
+      {
+        "offset": "0x10",
+        "size_bytes": 4,
+        "field": "service_version"
+      },
+      {
+        "offset": "0x14",
+        "size_bytes": 4,
+        "field": "service_abi_crc32"
+      },
+      {
+        "offset": "0x18",
+        "size_bytes": 4,
+        "field": "flags_zero"
+      },
+      {
+        "offset": "0x1c",
+        "size_bytes": 4,
+        "field": "event_entry_offset"
+      },
+      {
+        "offset": "0x20",
+        "size_bytes": 4,
+        "field": "callback_entry_offset"
+      },
+      {
+        "offset": "0x24",
+        "size_bytes": 4,
+        "field": "can_table_offset"
+      },
+      {
+        "offset": "0x28",
+        "size_bytes": 4,
+        "field": "can_table_crc32"
+      },
+      {
+        "offset": "0x2c",
+        "size_bytes": 2,
+        "field": "can_count"
+      },
+      {
+        "offset": "0x2e",
+        "size_bytes": 2,
+        "field": "reserved_zero"
+      },
+      {
+        "offset": "0x30",
+        "size_bytes": 4,
+        "field": "build_id"
+      },
+      {
+        "offset": "0x34",
+        "size_bytes": 12,
+        "field": "reserved_zero"
+      }
+    ]
+  },
+  "reload_protocol": {
+    "usb_owner": [
+      "reject when another candidate is pending",
+      "allocate one 65536-byte buffer",
+      "read at most 65535 file bytes with one oversize sentinel",
+      "close and recheck native USB eligibility",
+      "validate header, ABI, CRC-32, CAN set, and entry offsets",
+      "call prepare and publish pending base last"
+    ],
+    "worker_owner": [
+      "block new module callbacks",
+      "defer while an old callback lease is in flight",
+      "register the immutable CAN set once and retain every handle",
+      "retain a registered handle when CAN start must be retried",
+      "activate the candidate and deactivate the old module",
+      "publish active metadata and active base last",
+      "unblock callbacks and free the old allocation"
+    ],
+    "blocked_callback": "Map the CAN ID through the fixed registered-ID table, read and clear receive state through the retained handle, and do not enter module code."
+  },
+  "implementation_boundary": {
+    "established": [
+      "complete non-overlapping 256-byte control layout",
+      "versioned 96-byte stock-service table",
+      "canonical 64-byte dynamic-module header and parser",
+      "immutable boot CAN-ID set with retained manager handles",
+      "worker-owned transition and callback-lease host model",
+      "old allocation freed only after callback quiescence",
+      "1394-byte Ghidra-assembled SH-4 stage-1 payload",
+      "stable callback and manager request-by-value target implementation",
+      "stage-0 publication after the first stage-1 initialization call",
+      "complete Ghidra p-code instruction and conditional-outcome coverage"
+    ],
+    "unresolved": [
+      "target fixed-RAM execution proof",
+      "live CAN-manager capacity and partial-registration behavior",
+      "target atomicity and ordering of shared aligned words",
+      "stack, callback, worker, heap-headroom, and reload budgets",
+      "independent target execution of the separately checked MFDP module"
+    ],
+    "deployable": false,
+    "physical_media_modified": false
+  }
+}

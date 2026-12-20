@@ -1,0 +1,72 @@
+{
+  "full_en_overlay": {
+    "dictionary_path": "defs/option-a-jdm-en-translations.csv",
+    "dictionary_sha256": "b70641c63a5b5cfbc4acb792f8add21d69a4bfb34a180223a769157f3b522718",
+    "overlay_en_raw_bytes": 53242,
+    "overlay_jp_raw_bytes": 66567,
+    "overlay_prewrapped_multiline_strings": 0,
+    "overlay_raw_byte_delta": -13325,
+    "overlay_translated_slots": 3191,
+    "overlay_unique_strings": 2788,
+    "overlay_width_audit_at_24px": {
+      "count": 2788,
+      "gt_1_50x": 175,
+      "gt_2_00x": 56,
+      "le_1_00x": 1912,
+      "le_1_25x": 2423,
+      "le_1_50x": 2613,
+      "max_ratio": 3.75,
+      "median_ratio": 0.896,
+      "p90_ratio": 1.352,
+      "p95_ratio": 1.625
+    },
+    "pool_budget": {
+      "aligned4_headroom_bytes": 24982,
+      "aligned4_used_bytes": 155344,
+      "byte_packed_end_va": "0x098d0a47",
+      "byte_packed_headroom_bytes": 34791,
+      "byte_packed_used_bytes": 145535,
+      "persistent_embedded_code_va": "0x098d4700",
+      "pool_capacity_bytes": 180326,
+      "pool_end_va": "0x098d922e",
+      "pool_start_va": "0x098ad1c8",
+      "slack_before_embedded_code_bytes": 15545,
+      "unique_strings_total": 6721
+    },
+    "preserved_regional_unit_slots": 11,
+    "remaining_japanese_script_slots": 0,
+    "total_active_slots": 8815
+  },
+  "inputs": {
+    "x2ed_app_id": "x2e-app-x2ed2001",
+    "x2ed_app_sha256": "ec63f4eabb68559b68b0427edcd23f6100df901c5c0e74adeb37d48af63d7757",
+    "x2j_app_id": "x2j-app-x2j92044",
+    "x2j_app_sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "schema_version": 1,
+  "standalone_aligned4_patch": {
+    "changed_byte_count": 200123,
+    "output_sha256": "f4a6e63ae16af520a700f70f700ce7e6219e282a25491b7b77ccb8bf5236c1ac",
+    "pool_headroom_bytes": 24982,
+    "pool_used_bytes": 155344,
+    "trailing_checksum": {
+      "file_offset": "0x021cd3d0",
+      "stored_word": "0x13b17444",
+      "valid": true
+    },
+    "zero_code_bytes_modified": true
+  },
+  "standalone_byte_packed_patch": {
+    "changed_byte_count": 201123,
+    "output_sha256": "9a8e4c841213ac4b142e1fb56a8176591ecd147b0607be9e5e236a58e9a621ce",
+    "pool_headroom_bytes": 34791,
+    "pool_used_bytes": 145535,
+    "trailing_checksum": {
+      "file_offset": "0x021cd3d0",
+      "stored_word": "0xe380baab",
+      "valid": true
+    },
+    "zero_code_bytes_modified": true
+  },
+  "status": "verified full English Option A Compact + JDM/VR localization on owned X2J92044 APP.BIN (zero remaining Japanese kana/kanji slots in X2J_JP_TABLE_VA); offline static verification"
+}

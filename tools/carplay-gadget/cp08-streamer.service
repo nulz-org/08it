@@ -1,0 +1,19 @@
+[Unit]
+Description=CP08 v1 USB 2.0 HS Gadget Test Streamer for Nissan/Infiniti 08IT
+After=local-fs.target sys-kernel-config.mount
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/cp08-streamer
+ExecStartPre=/opt/cp08-streamer/setup_usb_gadget.sh prepare
+ExecStart=/opt/cp08-streamer/cp08_test_streamer --ffs /dev/ffs-cp08 --bind-udc auto --fps 30
+ExecStopPost=/opt/cp08-streamer/setup_usb_gadget.sh teardown
+KillSignal=SIGINT
+TimeoutStopSec=5
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

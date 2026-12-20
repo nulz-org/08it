@@ -1,0 +1,412 @@
+{
+  "schema_version": 1,
+  "status": "PASS: USB CDC-ACM descriptors, production console strap gates, Input Value lifetime, and PLD object-5 seam verified statically",
+  "inputs": {
+    "app": {
+      "path": "work/hdd1-root/X2J/APP/APP.BIN",
+      "size_bytes": 35443668,
+      "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+    },
+    "bot": {
+      "path": "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/BOT/BOT0001",
+      "size_bytes": 4127476,
+      "sha256": "3bf5e714e99d9abfd8d5a777ef7a726b4102e0a382e388a7cb3b487136e1bc1b"
+    }
+  },
+  "usb_cdc_and_hotswap": {
+    "device_descriptors": {
+      "full_speed": {
+        "address": "0x09f83e46",
+        "bcd_usb": "0x0110",
+        "device_class": "0x02",
+        "device_subclass": "0x00",
+        "device_protocol": "0x00",
+        "max_packet_size_ep0": 64,
+        "vendor_id": "0x04a4",
+        "product_id": "0x0083",
+        "bcd_device": "0x0100",
+        "i_manufacturer": 1,
+        "i_product": 2,
+        "i_serial_number": 0,
+        "num_configurations": 1
+      },
+      "high_speed": {
+        "address": "0x09f83e58",
+        "bcd_usb": "0x0200",
+        "device_class": "0x02",
+        "device_subclass": "0x00",
+        "device_protocol": "0x00",
+        "max_packet_size_ep0": 64,
+        "vendor_id": "0x04a4",
+        "product_id": "0x0083",
+        "bcd_device": "0x0100",
+        "i_manufacturer": 1,
+        "i_product": 2,
+        "i_serial_number": 0,
+        "num_configurations": 1
+      },
+      "device_qualifier_address": "0x09f83f66",
+      "other_speed_config_address": "0x09f83f72"
+    },
+    "configuration": {
+      "address": "0x09f83e6a",
+      "total_length_bytes": 67,
+      "num_interfaces": 2,
+      "configuration_value": 1,
+      "bm_attributes": "0xc0",
+      "self_powered": true,
+      "max_power_ma": 0
+    },
+    "interfaces": {
+      "control_cdc_acm": {
+        "address": "0x09f83e74",
+        "class_subclass_protocol": "0x02/0x02/0x01 (CDC ACM AT)",
+        "acm_bm_capabilities": "0x02 (LineCoding + ControlLineState + SerialState)",
+        "interrupt_endpoint": {
+          "address": "0x09f83e9a",
+          "endpoint_address": "0x83",
+          "direction": "IN",
+          "transfer_type": "interrupt",
+          "max_packet_size_bytes": 16,
+          "interval": 16
+        }
+      },
+      "data_cdc": {
+        "address": "0x09f83ea2",
+        "class_subclass_protocol": "0x0a/0x00/0x00 (CDC Data)",
+        "full_speed_endpoints": [
+          {
+            "address": "0x09f83eac",
+            "endpoint_address": "0x01",
+            "direction": "OUT",
+            "transfer_type": "bulk",
+            "max_packet_size_bytes": 64,
+            "interval": 0
+          },
+          {
+            "address": "0x09f83eb4",
+            "endpoint_address": "0x82",
+            "direction": "IN",
+            "transfer_type": "bulk",
+            "max_packet_size_bytes": 64,
+            "interval": 0
+          }
+        ],
+        "high_speed_endpoints": [
+          {
+            "address": "0x09f83ebc",
+            "endpoint_address": "0x01",
+            "direction": "OUT",
+            "transfer_type": "bulk",
+            "max_packet_size_bytes": 512,
+            "interval": 0
+          },
+          {
+            "address": "0x09f83ec4",
+            "endpoint_address": "0x82",
+            "direction": "IN",
+            "transfer_type": "bulk",
+            "max_packet_size_bytes": 512,
+            "interval": 0
+          }
+        ]
+      }
+    },
+    "strings": {
+      "lang_id": "0x0409",
+      "manufacturer": "Hitachi, Ltd.",
+      "product": "08IT Global Car Navigation System"
+    },
+    "tty_line_discipline": {
+      "device_path": "/tyCo/usb",
+      "open_handler": "0x084f0864",
+      "redirect_handler": "0x084f0778",
+      "ring_buffer_bytes": 2048,
+      "ioctl_command": "FIOSETOPTIONS (3)",
+      "ioctl_options_mask": "0x7f (OPT_TERMINAL: OPT_ECHO | OPT_CRMOD | OPT_TANDEM | OPT_7_BIT | OPT_MON_TRAP | OPT_ABORT | OPT_LINE)",
+      "cancels_prior_serial_read_via_fiocancel": true,
+      "cdc_tasks": [
+        {
+          "name": "tCdcEvtChk",
+          "entry": "0x084f0584",
+          "vxworks_priority": 160,
+          "stack_bytes": 5120
+        },
+        {
+          "name": "tCdcSigWatch",
+          "entry": "0x084f04f4",
+          "vxworks_priority": 161,
+          "stack_bytes": 2048
+        }
+      ]
+    },
+    "activation_entry_points": {
+      "debug_start_function": "0x084ef81c",
+      "all_u32_refs_in_app": [
+        "0x084ef988",
+        "0x089d9aa0",
+        "0x0914d564"
+      ],
+      "triggers": [
+        "USB stick with /x/UsbDebugStart.ivanaX (0x089d9920 -> 0x089da0a8 -> 0x084ef81c(2))",
+        "Physical secret button combo PUSHAUDIO x3 -> MAP x3 -> PUSHAUDIO x3 (0x0914d390 -> 0x084ef81c(2))",
+        "Console command usbrb 2 (0x084ef8c0 -> 0x084ef81c(2))"
+      ]
+    },
+    "same_boot_hotswap_verdict": {
+      "stage1_mfm1_mfdp_preserved_across_usb_to_cdc": true,
+      "reason": "Normal USB stick removal does not clear [0x0eccd510, 0x0ecce510) or OSM_Malloc allocations. Re-inserting a UsbDebugStart.ivanaX stick probes 0x089da0a8 before normal recognition (0x089d9e34), calls 0x084ef81c(2), and parks only the USB_Mgr task on semTake(-1); pressing PUSHAUDIO x3 -> MAP x3 -> PUSHAUDIO x3 enters 0x084ef81c(2) directly without a second stick. HDLMFD_Task (151), MGR_CAN SCIF ISR, stage1, active MFM1, and active MFDP keep running uninterrupted."
+    }
+  },
+  "production_console_gates": {
+    "hardware_strap_register": "0xb80f0022",
+    "strap_expression": "(~*(uint16_t *)0xb80f0022) & 0x38",
+    "serial_uart_disabled_straps": {
+      "masked_values": [
+        "0x00 (mode 1)",
+        "0x08 (mode 2)",
+        "0x28 (mode 6)"
+      ],
+      "app_function": "0x08004ac0",
+      "bot_function": "0x00013f60",
+      "actions": [
+        "ioGlobalStdSet(0, -1)",
+        "ioGlobalStdSet(1, -1)",
+        "ioGlobalStdSet(2, -1)",
+        "logFdSet(-1)",
+        "*(uint16_t *)0xff926008 = 0 (SH7770 SCIF6 SCSCR = 0)"
+      ],
+      "usrRoot_serial_defaults_before_disable": {
+        "device": "/tyCo/0",
+        "ring_buffer_bytes": 512,
+        "baud": 9600,
+        "ioctl_options": "0x7f (OPT_TERMINAL)"
+      }
+    },
+    "mmu_text_protection_strap": {
+      "app_sys_hw_init": "0x08003500",
+      "bot_sys_hw_init": "0x000128e0",
+      "sys_hw_init_312b_identical_between_app_and_bot": true,
+      "mmu_protect_flag": "0x0cb5dafc",
+      "enabled_only_for_dev_straps": [
+        "0x10 (mode 3)",
+        "0x18 (mode 4)",
+        "0x30 (mode 7)"
+      ],
+      "production_straps_0x00_0x08_write_0xffc00030": "0x000e0000",
+      "production_mmu_text_write_protection_enabled": false
+    },
+    "sys_shell_production_availability": {
+      "sys_shell_entry": "0x082c2100",
+      "vxworks_priority": 102,
+      "line_buffer_bytes": 80,
+      "prompt_selector_reg": "0xb8010006",
+      "skip_flag_address": "0x0cb5dc50",
+      "skip_flag_refs": [
+        "0x08004bbc",
+        "0x082118e0",
+        "0x085dfca0"
+      ],
+      "vxworks_tshell_init_address": "0x09350d80",
+      "vxworks_tshell_init_callers": 0,
+      "spawned_on_production_units": true,
+      "usb_cdc_bypasses_serial_strap_disable": true,
+      "mechanism": "Because VxWorks tShell (0x09350d80) has zero callers and 0x0cb5dc54 is zero, 0x0cb5dc50 stays 0 and SYS_shell is spawned at boot even when 0x08004ac0 disables SCIF6 (fd 0..2 = -1). Invoking 0x084ef81c(2) via /x/UsbDebugStart.ivanaX or PUSHAUDIO x3 -> MAP x3 -> PUSHAUDIO x3 redirects global fd 0..2 and logFd to /tyCo/usb, bringing the running SYS_shell (xanavi>) online without modifying NOR flash."
+    },
+    "command_handler_production_gates": {
+      "shell_dispatcher_0x082c1f52_has_mode_gate": false,
+      "mfd_0x091e1028_has_mode_gate": false,
+      "mfd_p1_5_input_value_available_when_console_attached": true,
+      "sys_0x082c0100_has_mode_gate": false,
+      "switch_0x0914e900_has_mode_gate": false,
+      "usbrb_0x084ef8c0_has_mode_gate": false,
+      "m_d_call_in_shared_254_entry_registry": true
+    }
+  },
+  "hmi_source_table_lifetime": {
+    "table_address": "0x0a1709e0",
+    "table_end_exclusive": "0x0a170b6c",
+    "slot_count": 33,
+    "entry_bytes": 12,
+    "total_bytes": 396,
+    "section": ".data (below data_end 0x0a1cf3d0)",
+    "initial_nonzero_words_in_app_bin": 0,
+    "exhaustive_aligned_u32_refs_in_span": {
+      "0x0a1709e0": [
+        "0x091e464c",
+        "0x091e47e8",
+        "0x091e4a54",
+        "0x091e4c78",
+        "0x091e4ee4",
+        "0x091e5110",
+        "0x091e5364",
+        "0x091e5580",
+        "0x091e5700",
+        "0x091e5900"
+      ],
+      "0x0a1709e4": [
+        "0x091e4680",
+        "0x091e5124"
+      ]
+    },
+    "sole_stock_reader": "0x091e44b8",
+    "sole_stock_writer": "0x091e58d8",
+    "sole_stock_writer_caller_refs": [
+      "0x091e157c"
+    ],
+    "sole_stock_writer_caller": "0x091e1028 (mfd 5 console command)",
+    "cleared_on_ign_off": false,
+    "cleared_on_page_or_sheet_switch": false,
+    "cleared_or_saved_by_mtrinfo_dat": false,
+    "lifetime_verdict": "RAM-only, whole-boot persistent with zero competing stock writers"
+  },
+  "pld_object5_usb_seam": {
+    "status": "static design seam verified; no binary patch emitted",
+    "pld_get_obj_id_address": "0x082e2444",
+    "source_classifier_address": "0x082d2458",
+    "three_required_patch_points": [
+      {
+        "part": 1,
+        "address": "0x082e2472",
+        "stock_word": "0xe901",
+        "stock_insn": "mov #1,r9 (legacy CF DataVol slot 1)",
+        "candidate_word": "0xe903",
+        "candidate_insn": "mov #3,r9 (native USB DataVol slot 3)"
+      },
+      {
+        "part": 2,
+        "address": "0x082d2458",
+        "stock_behavior": "accepts only object 6 (DVD -> 1) and object 1 (HDD switch); returns 0 for object 5",
+        "required_change": "accept object 5 and return the selected removable-media source class"
+      },
+      {
+        "part": 3,
+        "stock_behavior": "all 14 reviewed SYS_Load source transitions select only objects 1, 6, or sentinel 7",
+        "required_change": "add an explicit controlled transition selecting object 5"
+      }
+    ],
+    "stock_dvd_rollback_untouched": true,
+    "dvd_object_and_slot": {
+      "object": 6,
+      "data_vol_slot": 0
+    }
+  },
+  "verified_app_regions": [
+    {
+      "name": "app_sys_hw_init",
+      "address": "0x08003500",
+      "size_bytes": 312,
+      "sha256": "8caabff124c64253f4190fcfe79da66ccd9f26057f62f771d7428ed7f9e43658"
+    },
+    {
+      "name": "app_usr_app_init",
+      "address": "0x08004ac0",
+      "size_bytes": 210,
+      "sha256": "f2cd71e37483cadc39c3ea4373d83311cd62deac9f92e2dcf7d4f36fe4e9b6a6"
+    },
+    {
+      "name": "app_sys_shell",
+      "address": "0x082c2100",
+      "size_bytes": 200,
+      "sha256": "4dd3cee9a2a13b4ee01019f2900ebc5104bfc445c451972e018d7e930a8380b5"
+    },
+    {
+      "name": "app_sys_shell_dispatch",
+      "address": "0x082c1f52",
+      "size_bytes": 346,
+      "sha256": "8a5b5d819caeb97d5261dd5605c6d3872844dab2d6fdc3b933471c6f5421327d"
+    },
+    {
+      "name": "app_cmd_sys",
+      "address": "0x082c0100",
+      "size_bytes": 100,
+      "sha256": "ce8f41f64d0e0043eb36a738c7abad150776273a18eef93b289b376df9d32d95"
+    },
+    {
+      "name": "app_cmd_mfd",
+      "address": "0x091e1028",
+      "size_bytes": 2210,
+      "sha256": "1ba60d373e3aadc7b3b1a0592af4ac8e9ef64a600e20bc4a711ad1d426eec834"
+    },
+    {
+      "name": "app_cmd_usbrb",
+      "address": "0x084ef8c0",
+      "size_bytes": 174,
+      "sha256": "1519aa64a43ffac938707403583471ecfb03447b1306f7b90d34154f79f65bc6"
+    },
+    {
+      "name": "app_usb_debug_start",
+      "address": "0x084ef81c",
+      "size_bytes": 124,
+      "sha256": "f6e585b5e30931f747245febc8fd98a33067ea9953dd9978bba682e9e9f142c9"
+    },
+    {
+      "name": "app_usb_cdc_start_tasks",
+      "address": "0x084f065c",
+      "size_bytes": 164,
+      "sha256": "cda28bba38e4872dc30b302c1d11213b5ed527435b8144b15fe2fa906d852409"
+    },
+    {
+      "name": "app_usb_cdc_redirect_std",
+      "address": "0x084f0778",
+      "size_bytes": 168,
+      "sha256": "965cffc4a2cd481a4f0ab0b03819d397fc5cc8c1cd4644f78707f9bfd3d98469"
+    },
+    {
+      "name": "app_usb_cdc_open_tty",
+      "address": "0x084f0864",
+      "size_bytes": 152,
+      "sha256": "9d090f7e9fa87d054bcb798b4da4432ad9af9ca070512cd8e44137386ea2e75d"
+    },
+    {
+      "name": "app_usb_mgr_insert",
+      "address": "0x089d9920",
+      "size_bytes": 360,
+      "sha256": "fe944bb1d5f35b6554bb1f1354a5a91d1141ad84ba92a92d6f1a7e55214d4309"
+    },
+    {
+      "name": "app_usb_mgr_find_dbg_file",
+      "address": "0x089da0a8",
+      "size_bytes": 88,
+      "sha256": "a759b244124b967943961e4eb1c0272825d818ab37a222f0c29404991c6f59fe"
+    },
+    {
+      "name": "app_pld_get_obj_id",
+      "address": "0x082e2444",
+      "size_bytes": 118,
+      "sha256": "8e923a8c48aa8856c1ee3e760e2c1a5d18d6675ea956207c708a82cadcbdb122"
+    },
+    {
+      "name": "app_pld_source_classifier",
+      "address": "0x082d2458",
+      "size_bytes": 76,
+      "sha256": "e6d799b521a8f32496e93a37f1762cadcb7c359a6f40292b2224ddded96faf95"
+    },
+    {
+      "name": "app_usb_cdc_descriptors",
+      "address": "0x09f83e46",
+      "size_bytes": 898,
+      "sha256": "151c117138c45c11353243c8f5fdeab6af68073fea4332db318bcd27354de8ff"
+    },
+    {
+      "name": "app_hmi_source_table_data",
+      "address": "0x0a1709e0",
+      "size_bytes": 396,
+      "sha256": "58553b15fb3888e443e29fff5663675b8f70e37f0ea6c54076489d6ff04c1032"
+    }
+  ],
+  "verified_bot_regions": [
+    {
+      "name": "bot_sys_hw_init",
+      "address": "0x000128e0",
+      "size_bytes": 312,
+      "sha256": "8caabff124c64253f4190fcfe79da66ccd9f26057f62f771d7428ed7f9e43658"
+    },
+    {
+      "name": "bot_usr_app_init",
+      "address": "0x00013f60",
+      "size_bytes": 210,
+      "sha256": "2ad4ce58281a5b81ac3889775aea6658a9eefe72db8044dd568c19410c72db52"
+    }
+  ]
+}

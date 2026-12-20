@@ -1,0 +1,586 @@
+{
+  "schema_version": 6,
+  "input": {
+    "path": "X2J/APP/APP.BIN",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+    "mapping_base_address": "0x08002000"
+  },
+  "reviewed_regions": [
+    {
+      "id": "hdl_mfd_task",
+      "address": "0x09200c1c",
+      "file_offset": "0x011fec1c",
+      "size_bytes": 58,
+      "sha256": "5a3e155462a7990dc0d06ea94ba6d8543ad572631f7aab82fe1b5538d2831b8f"
+    },
+    {
+      "id": "hdl_mfd_init",
+      "address": "0x09200f58",
+      "file_offset": "0x011fef58",
+      "size_bytes": 132,
+      "sha256": "54ff1f42c9f03a0f76b5f67989bc2f5e5e65b5514f46b4eee0ac6a3dca97fadf"
+    },
+    {
+      "id": "mfd_timer_setup",
+      "address": "0x09201040",
+      "file_offset": "0x011ff040",
+      "size_bytes": 50,
+      "sha256": "18d35e79e7a7438d7d08a73ebb52cdc09246f945e5095689c44321e97d388a81"
+    },
+    {
+      "id": "hdl_mfd_task_dispatcher",
+      "address": "0x09200c70",
+      "file_offset": "0x011fec70",
+      "size_bytes": 410,
+      "sha256": "ee7a6d0ec9146744227497f40b43cebbf8bdae622ac0dc7b567f6cf83c80fd47"
+    },
+    {
+      "id": "mfd_timer_message_handler",
+      "address": "0x092010b4",
+      "file_offset": "0x011ff0b4",
+      "size_bytes": 160,
+      "sha256": "ff910485795127b78e525ec6ae11e2cdce3834ddb20e61b03d1dcdf57b3af3d0"
+    },
+    {
+      "id": "mfd_twenty_ms_fanout",
+      "address": "0x09201178",
+      "file_offset": "0x011ff178",
+      "size_bytes": 30,
+      "sha256": "d5cb73d872985d1b9fd84bde1ef40dd6a0e6dc180f41841ea6968dcea1b7a1d7"
+    },
+    {
+      "id": "native_update_wrapper",
+      "address": "0x09201da0",
+      "file_offset": "0x011ffda0",
+      "size_bytes": 20,
+      "sha256": "7ff65ec1eda61e2f354af99a78247753b353ea2e4f21d8dce094ef3e149d6deb"
+    },
+    {
+      "id": "native_update_entry",
+      "address": "0x092016a0",
+      "file_offset": "0x011ff6a0",
+      "size_bytes": 20,
+      "sha256": "7ff65ec1eda61e2f354af99a78247753b353ea2e4f21d8dce094ef3e149d6deb"
+    },
+    {
+      "id": "native_current_data_update",
+      "address": "0x09201db8",
+      "file_offset": "0x011ffdb8",
+      "size_bytes": 2312,
+      "sha256": "351767b977d100da526af981d4f45b2eba2cf841367a169310970ad37a91b74f"
+    },
+    {
+      "id": "sys_timer_set_msg",
+      "address": "0x082c39bc",
+      "file_offset": "0x002c19bc",
+      "size_bytes": 386,
+      "sha256": "90ea073c5da2680e2b1a2ec0ce684285f7b6ddc118988c2eb0cbd6c801e4e8ed"
+    },
+    {
+      "id": "raw_tick_getter",
+      "address": "0x09370340",
+      "file_offset": "0x0136e340",
+      "size_bytes": 14,
+      "sha256": "393f8047053513a0a55dd29e4eb0f4a5461026644a9ac521823c095334d8e913"
+    },
+    {
+      "id": "mfd_can_callback",
+      "address": "0x09207548",
+      "file_offset": "0x01205548",
+      "size_bytes": 764,
+      "sha256": "c35355e259a29d34f68bb83e8703f16b0c1f7895d4142047b8f209c64eb9e347"
+    },
+    {
+      "id": "mgr_can_read",
+      "address": "0x08b3eb90",
+      "file_offset": "0x00b3cb90",
+      "size_bytes": 132,
+      "sha256": "b4caab4b89c032509477ef278d5f2046dbc4ca2c2b962265f7d08a1f84e3ad8d"
+    },
+    {
+      "id": "hmi_source_setter",
+      "address": "0x091e58d8",
+      "file_offset": "0x011e38d8",
+      "size_bytes": 40,
+      "sha256": "c0af1bee73c34d105fa79f7787d6b09c88607969fa427f8fd35a5e0b38479d23"
+    },
+    {
+      "id": "hmi_scalar_input_path",
+      "address": "0x091e503c",
+      "file_offset": "0x011e303c",
+      "size_bytes": 10,
+      "sha256": "dd1e3721d66b549d74552e81acdc9ebb9078026532ee35c3b7771830f8d35a41"
+    },
+    {
+      "id": "hmi_reader_call_site_1",
+      "address": "0x091e33f8",
+      "file_offset": "0x011e13f8",
+      "size_bytes": 20,
+      "sha256": "03301af0c3f092cba85ade04dd44ae4d0e46c277585a6de61541c25b4d934bc6"
+    },
+    {
+      "id": "hmi_reader_call_site_2",
+      "address": "0x091e3a5e",
+      "file_offset": "0x011e1a5e",
+      "size_bytes": 16,
+      "sha256": "6725f08b050b18bb7dfd9b604faaf18982f5b9774e138a90d1f37a971c79ec6b"
+    },
+    {
+      "id": "hmi_reader_call_site_3",
+      "address": "0x091e4036",
+      "file_offset": "0x011e2036",
+      "size_bytes": 16,
+      "sha256": "3bcfdcadcab7eb568483224365d7211ccbc6fc64cbe488178bbed7de65fe3215"
+    }
+  ],
+  "verified_long_loads": [
+    {
+      "id": "task_init_wrapper",
+      "instruction_address": "0x09200c26",
+      "opcode": "0xd10c",
+      "literal_address": "0x09200c58",
+      "target": "0x09200f28"
+    },
+    {
+      "id": "task_queue_receive",
+      "instruction_address": "0x09200c3e",
+      "opcode": "0xd90a",
+      "literal_address": "0x09200c68",
+      "target": "0x08209e4c"
+    },
+    {
+      "id": "task_dispatcher",
+      "instruction_address": "0x09200c40",
+      "opcode": "0xd80a",
+      "literal_address": "0x09200c6c",
+      "target": "0x09200c70"
+    },
+    {
+      "id": "init_entry",
+      "instruction_address": "0x09200f2e",
+      "opcode": "0xd103",
+      "literal_address": "0x09200f3c",
+      "target": "0x09200f58"
+    },
+    {
+      "id": "init_hook_candidate",
+      "instruction_address": "0x09200f88",
+      "opcode": "0xd119",
+      "literal_address": "0x09200ff0",
+      "target": "0x09208148"
+    },
+    {
+      "id": "timer_setup_from_init",
+      "instruction_address": "0x09200fbe",
+      "opcode": "0xd115",
+      "literal_address": "0x09201014",
+      "target": "0x09201040"
+    },
+    {
+      "id": "timer_task_handle",
+      "instruction_address": "0x0920104a",
+      "opcode": "0xd10b",
+      "literal_address": "0x09201078",
+      "target": "0x0cbfed44"
+    },
+    {
+      "id": "sys_timer_set_msg",
+      "instruction_address": "0x0920104e",
+      "opcode": "0xd10b",
+      "literal_address": "0x0920107c",
+      "target": "0x082c39bc"
+    },
+    {
+      "id": "timer_subtype_fanout",
+      "instruction_address": "0x092010f8",
+      "opcode": "0xd119",
+      "literal_address": "0x09201160",
+      "target": "0x09201178"
+    },
+    {
+      "id": "worker_hook_candidate",
+      "instruction_address": "0x0920117c",
+      "opcode": "0xd106",
+      "literal_address": "0x09201198",
+      "target": "0x09201da0"
+    },
+    {
+      "id": "native_update_wrapper",
+      "instruction_address": "0x09201da4",
+      "opcode": "0xd103",
+      "literal_address": "0x09201db4",
+      "target": "0x092016a0"
+    },
+    {
+      "id": "native_update_entry",
+      "instruction_address": "0x092016a4",
+      "opcode": "0xd103",
+      "literal_address": "0x092016b4",
+      "target": "0x09201db8"
+    },
+    {
+      "id": "timer_raw_tick",
+      "instruction_address": "0x082c3a2c",
+      "opcode": "0xd156",
+      "literal_address": "0x082c3b88",
+      "target": "0x09370340"
+    },
+    {
+      "id": "raw_tick_global",
+      "instruction_address": "0x09370340",
+      "opcode": "0xd103",
+      "literal_address": "0x09370350",
+      "target": "0x0eccd0e0"
+    },
+    {
+      "id": "callback_mgr_can_read",
+      "instruction_address": "0x092077f0",
+      "opcode": "0xd13a",
+      "literal_address": "0x092078dc",
+      "target": "0x08b3eb90"
+    },
+    {
+      "id": "callback_payload_copy",
+      "instruction_address": "0x0920786c",
+      "opcode": "0xd11f",
+      "literal_address": "0x092078ec",
+      "target": "0x092073bc"
+    },
+    {
+      "id": "callback_raw_tick",
+      "instruction_address": "0x09207884",
+      "opcode": "0xd11a",
+      "literal_address": "0x092078f0",
+      "target": "0x09370340"
+    },
+    {
+      "id": "callback_clear_receive",
+      "instruction_address": "0x09207898",
+      "opcode": "0xd113",
+      "literal_address": "0x092078e8",
+      "target": "0x092078f4"
+    },
+    {
+      "id": "hmi_source_table",
+      "instruction_address": "0x091e58dc",
+      "opcode": "0xd308",
+      "literal_address": "0x091e5900",
+      "target": "0x0a1709e0"
+    },
+    {
+      "id": "hmi_scalar_value_table",
+      "instruction_address": "0x091e5040",
+      "opcode": "0xd138",
+      "literal_address": "0x091e5124",
+      "target": "0x0a1709e4"
+    },
+    {
+      "id": "hmi_reader_caller_1",
+      "instruction_address": "0x091e3404",
+      "opcode": "0xd15b",
+      "literal_address": "0x091e3574",
+      "target": "0x091e44b8"
+    },
+    {
+      "id": "hmi_reader_caller_2",
+      "instruction_address": "0x091e3a64",
+      "opcode": "0xd167",
+      "literal_address": "0x091e3c04",
+      "target": "0x091e44b8"
+    },
+    {
+      "id": "hmi_reader_caller_3",
+      "instruction_address": "0x091e403c",
+      "opcode": "0xd168",
+      "literal_address": "0x091e41e0",
+      "target": "0x091e44b8"
+    }
+  ],
+  "hook_candidates": [
+    {
+      "id": "descriptor_initialization",
+      "instruction_address": "0x09200f88",
+      "literal_address": "0x09200ff0",
+      "original_target": "0x09208148",
+      "expected_original_bytes": "48812009",
+      "patch_width_bytes": 4,
+      "wrapper_address": "0x082d9680",
+      "wrapper_source": "patches/app-mfd-bootstrap-wrappers.s",
+      "wrapper_contract": "A replacement literal may target a wrapper that calls the original HDLMFD_VcanInit first and then validates the descriptor table and registers its separate callbacks.",
+      "status": "hash-bound behavior-preserving wrapper fixture; extension is a no-op"
+    },
+    {
+      "id": "descriptor_worker",
+      "instruction_address": "0x0920117c",
+      "literal_address": "0x09201198",
+      "original_target": "0x09201da0",
+      "expected_original_bytes": "a01d2009",
+      "patch_width_bytes": 4,
+      "wrapper_address": "0x082d9700",
+      "wrapper_source": "patches/app-mfd-bootstrap-wrappers.s",
+      "wrapper_contract": "A replacement literal may target a wrapper that calls the original native update first and then consumes descriptor mailboxes, applies timeouts, and publishes scalar HMI values.",
+      "status": "hash-bound behavior-preserving wrapper fixture; extension is a no-op"
+    }
+  ],
+  "worker_lifecycle": {
+    "task_entry": "0x09200c1c",
+    "task_queue_receive": "0x08209e4c",
+    "timer": {
+      "setup_call": {
+        "equivalent_arguments": [
+          20,
+          2,
+          "*0x0cbfed44 (HDLMFD task handle)",
+          1
+        ],
+        "timer_function": "0x082c39bc"
+      },
+      "dispatch_record": {
+        "address": "0x09f03a68",
+        "message_id": "0x00a0",
+        "handler": "0x092010b4",
+        "subtype_offset": "0x0a",
+        "periodic_subtype": 1
+      },
+      "tick_conversion": {
+        "input_unit": "milliseconds",
+        "raw_tick_ms": 10,
+        "operation": "floor(milliseconds / 10)",
+        "twenty_ms_ticks": 2,
+        "magic_pointer_load": {
+          "id": "timer_divide_by_ten_magic_pointer",
+          "instruction_address": "0x082c3a62",
+          "opcode": "0xd04c",
+          "literal_address": "0x082c3b94",
+          "target": "0x09624dcc"
+        },
+        "magic_value_address": "0x09624dcc",
+        "magic_value": "0xcccccccd"
+      },
+      "opcode_checks": [
+        {
+          "description": "timer interval 20 ms",
+          "address": "0x09201050",
+          "opcode": "0xe414"
+        },
+        {
+          "description": "timer message type 2",
+          "address": "0x09201052",
+          "opcode": "0xe502"
+        },
+        {
+          "description": "timer message subtype 1",
+          "address": "0x09201056",
+          "opcode": "0xe701"
+        },
+        {
+          "description": "message subtype offset 0x0a",
+          "address": "0x092010c0",
+          "opcode": "0x740a"
+        },
+        {
+          "description": "timer unsigned multiply",
+          "address": "0x082c3a66",
+          "opcode": "0x3c05"
+        },
+        {
+          "description": "timer high-product read",
+          "address": "0x082c3a68",
+          "opcode": "0x010a"
+        },
+        {
+          "description": "timer quotient shift by two",
+          "address": "0x082c3a6a",
+          "opcode": "0x4109"
+        },
+        {
+          "description": "timer quotient shift by one",
+          "address": "0x082c3a6c",
+          "opcode": "0x4101"
+        }
+      ]
+    },
+    "twenty_ms_call_chain": [
+      "0x092010b4",
+      "0x09201178",
+      "0x09201da0",
+      "0x092016a0",
+      "0x09201db8"
+    ],
+    "execution_context": "The candidate worker wrapper runs in HDLMFD_Task after dequeueing the periodic 0x00a0/subtype-1 message, not in the CAN callback."
+  },
+  "timebase": {
+    "getter": "0x09370340",
+    "counter_global": "0x0eccd0e0",
+    "raw_tick_ms": 10,
+    "native_callback_timestamp_load": "0x09207884",
+    "timeout_conversion": "ceil(timeout_ms / 10) prevents early expiry",
+    "wrap_contract": "unsigned 32-bit subtraction with intervals below 2^31 ticks"
+  },
+  "callback_boundary": {
+    "event_checks": [
+      {
+        "description": "MFD callback status event",
+        "instruction_address": "0x092077d0",
+        "opcode": "0x9173",
+        "literal_address": "0x092078ba",
+        "value": "0x0400"
+      },
+      {
+        "description": "MFD callback receive event",
+        "instruction_address": "0x092077e8",
+        "opcode": "0x9168",
+        "literal_address": "0x092078bc",
+        "value": "0x0100"
+      }
+    ],
+    "native_commit_order": [
+      {
+        "operation": "MGR_CAN read",
+        "address": "0x092077f2"
+      },
+      {
+        "operation": "payload copy",
+        "address": "0x09207872"
+      },
+      {
+        "operation": "DLC store",
+        "address": "0x09207882"
+      },
+      {
+        "operation": "raw tick read",
+        "address": "0x09207886"
+      },
+      {
+        "operation": "timestamp store",
+        "address": "0x09207894"
+      },
+      {
+        "operation": "writer-index commit",
+        "address": "0x09207896"
+      },
+      {
+        "operation": "manager receive clear",
+        "address": "0x0920789c"
+      }
+    ],
+    "observed_contract": "The native callback copies payload and DLC, stores the same raw tick used by SYS_Timer_setMsg, commits the writer index last, and clears the manager receive state only after the ring entry is complete.",
+    "descriptor_callback_requirement": "Use a separate manager callback because the native callback recognizes only the twelve compiled identifiers. The descriptor callback copies a complete frame and raw tick but performs no decode.",
+    "mailbox_design": {
+      "type": "single-producer single-consumer double buffer per CAN ID",
+      "callback_commit": "Write payload, DLC, and tick to generation&1, then publish the unsigned 32-bit generation last.",
+      "worker_acceptance": "Read generation, copy generation&1, reread generation, and accept only when both generation reads match.",
+      "overrun": "latest complete frame wins; unconsumed replacement is counted"
+    }
+  },
+  "hmi_scalar_publication": {
+    "table_base": "0x0a1709e0",
+    "record_size_bytes": 12,
+    "mode_offset": 0,
+    "value0_offset": 4,
+    "scalar_external_ids": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      10,
+      11,
+      12,
+      14,
+      16,
+      17,
+      18,
+      19,
+      20,
+      22,
+      23
+    ],
+    "field_alignment_bytes": 4,
+    "all_mode_and_value0_fields_aligned": true,
+    "reader_call_sites": [
+      "0x091e3404",
+      "0x091e3a64",
+      "0x091e403c"
+    ],
+    "reader_context": "HMI retrieval has direct callers outside HDLMFD_Task, so task context alone does not serialize source-table access.",
+    "unsafe_compiled_setter": "The compiled setter stores mode first and stores values only after mode 2 is visible. It is not used by the recurring descriptor publisher.",
+    "scalar_protocol": {
+      "enable_or_update": "store aligned value0 first, then store mode 2 last",
+      "disable": "store mode 0; retain the last complete value0 word",
+      "reader_outcomes": "Under atomic aligned 32-bit loads and stores, a reader observes the previous route, the previous complete word, or the new complete word.",
+      "ownership": "Configured scalar slots are exclusively owned by the descriptor publisher while it is active."
+    },
+    "excluded": "Packed speed and gear pairs are excluded because independent value0 and value1 stores can expose a mixed pair."
+  },
+  "fixed_runtime_storage": {
+    "base_address": "0x0eccd510",
+    "end_address_exclusive": "0x0ecce510",
+    "size_bytes": 4096,
+    "descriptor_slot_addresses": [
+      "0x0eccd610",
+      "0x0eccd8d8"
+    ],
+    "descriptor_slot_size_bytes": 712,
+    "mailbox_address": "0x0eccdba0",
+    "mailbox_count": 17,
+    "mailbox_size_bytes": 40,
+    "shadow_state_address": "0x0eccde48",
+    "shadow_state_count": 17,
+    "shadow_state_size_bytes": 12,
+    "registration_handles_address": "0x0eccdf14",
+    "registration_handle_count": 17,
+    "stage1_core_address": "0x0eccdf90",
+    "stage1_core_capacity_bytes": 1408,
+    "stage1_maximum_file_bytes": 1407,
+    "evidence": "refs/app-mfd-ram-layout-evidence.json",
+    "reservation_fixture_sha256": "7eeba586335c402d6969698a77292cc346a5ba21c0963d01a981476bed630f40",
+    "ownership": "The fixed interval is removed from the kernel memory-pool boundary; the USB loader, descriptor callback, and MFD worker exclusively own their declared subranges."
+  },
+  "selected_stage0_relation": {
+    "evidence": "refs/app-mfd-ram-module-evidence.json",
+    "initialization_wrapper": "0x082d97ac",
+    "worker_wrapper": "0x082d96a8",
+    "usb_wrapper": "0x082d9680",
+    "stage1_path": "/x/MFD1",
+    "mfd_initialization_ready_offset": "0x00000008",
+    "usb_before_mfd_initialization": "reject without file input",
+    "candidate_output_sha256": "3f087087e173c9beaeada267e126a15c2b2553a20191a262af9b617d70691d9d",
+    "first_stage1_call_before_publication": true,
+    "stage1_evidence": "refs/app-mfd-stage1-evidence.json",
+    "stage1_payload_sha256": "b2c68d2d77b2d5ada6e8ffe51381e0debd3bf921d97eae48ba08a666a1fb8ed7",
+    "boundary": "This report independently verifies the original lifecycle seams and no-op baseline. The referenced report binds the selected stage-0 bytes."
+  },
+  "implementation_boundary": {
+    "established": [
+      "initialization literal candidate and original bytes",
+      "20 ms worker literal candidate and original bytes",
+      "exact wrapper addresses in the audited 384-byte NOP region",
+      "stock-call and return-preserving no-op wrapper fixture",
+      "HDLMFD_Task queue context",
+      "10 ms raw tick source shared with the native CAN callback",
+      "SPSC mailbox protocol",
+      "scalar-only HMI publication protocol",
+      "hash-bound fixed stage-1 control and service ABI",
+      "stable callback and worker-owned dynamic-module transition",
+      "separately hash-bound MFDP parameter module and p-code report"
+    ],
+    "unresolved": [
+      "live worst-case system-partition headroom after the 4096-byte reservation",
+      "live manager and lower-driver occupancy",
+      "target compiler ordering and aligned 32-bit atomicity validation",
+      "execution-time budget for the maximum descriptor table",
+      "independent SH-4 and hardware-equivalent tests for installed instructions"
+    ],
+    "app_modified": false
+  },
+  "interpretation_limits": [
+    "The two hook records target the assembled no-op baseline. The selected stage-0 wrappers dispatch the separately bound stage 1 and its separately checked dynamic MFDP parameter module. Target execution of the complete chain remains unverified.",
+    "Static task and callback control flow does not prove live scheduling latency, manager capacity, or physical CAN routing.",
+    "The lock-free protocols require a single callback producer, a single task consumer, compiler ordering, and atomic aligned 32-bit target access.",
+    "The generation check assumes fewer than 2^32 publications during one worker copy; a complete generation wrap in that interval is ambiguous.",
+    "No firmware, storage medium, CAN bus, or target hardware was modified."
+  ]
+}

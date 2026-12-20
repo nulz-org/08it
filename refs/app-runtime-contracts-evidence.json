@@ -1,0 +1,800 @@
+{
+  "schema_version": 1,
+  "inputs": {
+    "x2j_app": {
+      "id": "x2j-app-x2j92044",
+      "release": "X2J92044",
+      "size_bytes": 35443668,
+      "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+    },
+    "x2ed_app": {
+      "id": "x2e-app-x2ed2001",
+      "release": "X2ED2001",
+      "size_bytes": 33309140,
+      "sha256": "ec63f4eabb68559b68b0427edcd23f6100df901c5c0e74adeb37d48af63d7757"
+    }
+  },
+  "verified_regions": [
+    {
+      "id": "sram_validate_and_reset",
+      "address": "0x0820b190",
+      "file_offset": "0x00209190",
+      "size_bytes": 310,
+      "sha256": "773c1f31eb9a793b3b0816bfcf1de7ae35bc02ee34b2af852f9981662ef3085b"
+    },
+    {
+      "id": "sram_clear_flex_region",
+      "address": "0x0820b53c",
+      "file_offset": "0x0020953c",
+      "size_bytes": 18,
+      "sha256": "e3c506e0fd88260e5a1641394c2673ddf3dafef7a59451337dfd6334fb3ff6b3"
+    },
+    {
+      "id": "sram_clear_full_region",
+      "address": "0x0820b5a0",
+      "file_offset": "0x002095a0",
+      "size_bytes": 14,
+      "sha256": "7a093e25b7f1270425d8783f0ab29f427488c90bdafa8ae55c20a8757eb2d456"
+    },
+    {
+      "id": "hvac_adjust_driver_temp",
+      "address": "0x08c7db70",
+      "file_offset": "0x00c7bb70",
+      "size_bytes": 1440,
+      "sha256": "1bc67423fb665e6738ccc6035e55bdf1ab44449b4bc0d55319dc43c948ce7a4f"
+    },
+    {
+      "id": "hvac_adjust_passenger_temp",
+      "address": "0x08c7e1b8",
+      "file_offset": "0x00c7c1b8",
+      "size_bytes": 1424,
+      "sha256": "a70a8abbcba3e5ea10b4783a1b50aafdfb8724d0abae3a4bc912ac0ad00d8ca2"
+    },
+    {
+      "id": "hvac_hmi_ac_send_sw",
+      "address": "0x08c76858",
+      "file_offset": "0x00c74858",
+      "size_bytes": 450,
+      "sha256": "5123a211f780d70d8c06d344e24d33fc485e7d2480762f5a35465e141d22fbf7"
+    },
+    {
+      "id": "mgr_bt_module_present_predicate",
+      "address": "0x091d6ce8",
+      "file_offset": "0x011d4ce8",
+      "size_bytes": 182,
+      "sha256": "986236fe44bb39f216e36b3065cfd17eb9aacbe35320bbe5e23971783eafae6d"
+    },
+    {
+      "id": "sys_load_root_init",
+      "address": "0x082dc8e8",
+      "file_offset": "0x002da8e8",
+      "size_bytes": 24,
+      "sha256": "fb55c24a3bc88acd1fb5a5c9106b82df240b28da7eb9490c5a6423d97995c274"
+    },
+    {
+      "id": "pld_init_background_state_full",
+      "address": "0x082dc7f4",
+      "file_offset": "0x002da7f4",
+      "size_bytes": 124,
+      "sha256": "e4c2c226c64197ae268f92d7ba1a66ea98c4b31618710ddfe5572eebceb15176"
+    },
+    {
+      "id": "iom_stg_init",
+      "address": "0x0844e9c4",
+      "file_offset": "0x0044c9c4",
+      "size_bytes": 16,
+      "sha256": "e44bc752db0341e2394c04ee168ea3500c94d2b7ce97e3ed3b361dc7af9dbb39"
+    },
+    {
+      "id": "iom_stg_register_device",
+      "address": "0x0844e4b8",
+      "file_offset": "0x0044c4b8",
+      "size_bytes": 68,
+      "sha256": "d3fed5bde04a278db8a0146e3454993b9377fa144fbacd140b88f69336b7a19d"
+    },
+    {
+      "id": "iom_stg_lookup_device",
+      "address": "0x0844e568",
+      "file_offset": "0x0044c568",
+      "size_bytes": 46,
+      "sha256": "576c6c72c8d3271d324dcfc956dbae777dc6bc6f8f9302a214ed610ecd015398"
+    },
+    {
+      "id": "iom_hdd_register_stg_devices",
+      "address": "0x0843d94c",
+      "file_offset": "0x0043b94c",
+      "size_bytes": 18,
+      "sha256": "d9b43c91d6b6e58054ea19f744108f2db8802e8bddc33fb5cfee2964731112ed"
+    },
+    {
+      "id": "iom_hdd_register_stg_worker",
+      "address": "0x0843d9a8",
+      "file_offset": "0x0043b9a8",
+      "size_bytes": 260,
+      "sha256": "7216dabdbfd891c1cbb543f199a298d3d225312a87e854fe6077d66fee736356"
+    },
+    {
+      "id": "iom_dvd_register_stg_device",
+      "address": "0x0864b3d4",
+      "file_offset": "0x006493d4",
+      "size_bytes": 152,
+      "sha256": "f50e2df5ebda1a31ec5149aece1e18e60efbf259f4a06f12525beb3a31edc294"
+    },
+    {
+      "id": "usb_mgrfile_init_and_regist_stg",
+      "address": "0x089daf2c",
+      "file_offset": "0x009d8f2c",
+      "size_bytes": 44,
+      "sha256": "fa3574fdd09565a69f8b79520f0f0df88302c0fbaef96a1055237c3af4e130a5"
+    },
+    {
+      "id": "usb_mgrfile_regist_stg",
+      "address": "0x089daf58",
+      "file_offset": "0x009d8f58",
+      "size_bytes": 232,
+      "sha256": "999fae4cbf13687981583828569146bc7a4e35362a5d07064b7f2084f670c6b0"
+    },
+    {
+      "id": "usb_mgrfile_get_mount_prefix",
+      "address": "0x089db040",
+      "file_offset": "0x009d9040",
+      "size_bytes": 16,
+      "sha256": "d86f455d009954180ee16e196daaf089f956443b00d4e4bf24374df3135fd726"
+    },
+    {
+      "id": "mfd_file_open_temp_by_desc",
+      "address": "0x09218570",
+      "file_offset": "0x01216570",
+      "size_bytes": 180,
+      "sha256": "8abaf8bb73b167f6fbfa5049873d44b5e8e5b85b8456e503b6f278617bcf8ea9"
+    },
+    {
+      "id": "mfd_file_rotate_trace_log",
+      "address": "0x0921a6f4",
+      "file_offset": "0x012186f4",
+      "size_bytes": 332,
+      "sha256": "a6133db3081dc6abdb478c1136f2d8eadfd800ed4440a7f4c0e3020a5dea9ef1"
+    }
+  ],
+  "sram_layout_and_reset_contract": {
+    "validator_va": "0x0820b190",
+    "open_sentinel_magic": "0x4f50454e",
+    "open_sentinel_primary_va": "0xb5fe0000",
+    "open_sentinel_mirror_va": "0xb5ffefe4",
+    "schema_tag_x2j": "X2J02-00",
+    "schema_tag_x2ed": "X2J03-00",
+    "schema_tag_length_bytes": 8,
+    "schema_tag_primary_va": "0xb5fe0004",
+    "schema_tag_mirror_va": "0xb5ffefe8",
+    "minor_reset": {
+      "trigger": "Only bytes 6..7 of the 8-byte schema tag differ (e.g. X2J02-00 vs X2J02-01)",
+      "helper_va": "0x0820b53c",
+      "clear_start_va": "0xb5fe42e0",
+      "clear_size_bytes": 109824,
+      "preserves_fixed_region_below": "0xb5fe42e0",
+      "preserved_fixed_entry_names": [
+        "MMI_UNIT",
+        "MMI_UNIT2",
+        "OBJ_ODOMETER",
+        "OBJ_CARPOS",
+        "OBJ_CARPOSROAD",
+        "OBJ_TELSET",
+        "OBJ_CARINFO",
+        "IMU1",
+        "IMU2",
+        "OBJ_SETTING2",
+        "OBJ_AVOIDAREA",
+        "SDL_UNIT",
+        "MMI_ADJ",
+        "OBJ_AVOIDAREA2",
+        "OBJ_SETTING"
+      ]
+    },
+    "major_reset": {
+      "trigger": "Bytes 0..5 differ (X2J02- vs X2J03-) or both OPEN sentinels invalid",
+      "helper_va": "0x0820b5a0",
+      "clear_start_va": "0xb5fe0000",
+      "clear_size_bytes": 131056,
+      "preserved_tail_bytes_at_end": 16
+    },
+    "x2j_directory_va": "0x093a4428",
+    "x2j_entry_count": 63,
+    "x2j_fixed_entry_count": 15,
+    "x2j_flex_entry_count": 47,
+    "x2j_tail_entry_count": 1,
+    "x2ed_directory_va": "0x090e3808",
+    "x2ed_entry_count": 62,
+    "entries_only_in_x2j": [
+      "EMS"
+    ],
+    "entries_only_in_x2ed": [],
+    "fixed_struct_size_growth_x2j_to_x2ed": [
+      {
+        "name": "OBJ_AVOIDAREA",
+        "id": 12,
+        "x2j_size_bytes": 656,
+        "x2ed_size_bytes": 1024,
+        "delta_bytes": 368
+      },
+      {
+        "name": "OBJ_AVOIDAREA2",
+        "id": 15,
+        "x2j_size_bytes": 656,
+        "x2ed_size_bytes": 1024,
+        "delta_bytes": 368
+      },
+      {
+        "name": "OBJ_SETTING",
+        "id": 17,
+        "x2j_size_bytes": 2000,
+        "x2ed_size_bytes": 2600,
+        "delta_bytes": 600
+      },
+      {
+        "name": "OBJ_SETTING2",
+        "id": 11,
+        "x2j_size_bytes": 2000,
+        "x2ed_size_bytes": 2600,
+        "delta_bytes": 600
+      }
+    ],
+    "total_fixed_growth_bytes": 1936,
+    "flex_area_top_x2j": "0xb5fe42e0",
+    "flex_area_top_x2ed": "0xb5fe4a70",
+    "shifted_entry_count": 45,
+    "sys_cnf_config_table_stored_in_sram": false,
+    "x2j_entries": [
+      {
+        "id": 1,
+        "name": "MMI_UNIT",
+        "sram_va": "0xb5fe0150",
+        "size_bytes": 448
+      },
+      {
+        "id": 2,
+        "name": "MMI_UNIT2",
+        "sram_va": "0xb5fe0310",
+        "size_bytes": 416
+      },
+      {
+        "id": 3,
+        "name": "OBJ_ODOMETER",
+        "sram_va": "0xb5fe04b0",
+        "size_bytes": 16
+      },
+      {
+        "id": 4,
+        "name": "OBJ_CARPOS",
+        "sram_va": "0xb5fe04c0",
+        "size_bytes": 48
+      },
+      {
+        "id": 5,
+        "name": "OBJ_CARPOSROAD",
+        "sram_va": "0xb5fe04f0",
+        "size_bytes": 208
+      },
+      {
+        "id": 7,
+        "name": "OBJ_TELSET",
+        "sram_va": "0xb5fe0600",
+        "size_bytes": 8000
+      },
+      {
+        "id": 6,
+        "name": "OBJ_CARINFO",
+        "sram_va": "0xb5fe05c0",
+        "size_bytes": 64
+      },
+      {
+        "id": 9,
+        "name": "IMU1",
+        "sram_va": "0xb5fe2540",
+        "size_bytes": 592
+      },
+      {
+        "id": 10,
+        "name": "IMU2",
+        "sram_va": "0xb5fe2790",
+        "size_bytes": 592
+      },
+      {
+        "id": 11,
+        "name": "OBJ_SETTING2",
+        "sram_va": "0xb5fe29e0",
+        "size_bytes": 2000
+      },
+      {
+        "id": 12,
+        "name": "OBJ_AVOIDAREA",
+        "sram_va": "0xb5fe31b0",
+        "size_bytes": 656
+      },
+      {
+        "id": 13,
+        "name": "SDL_UNIT",
+        "sram_va": "0xb5fe3440",
+        "size_bytes": 1024
+      },
+      {
+        "id": 14,
+        "name": "MMI_ADJ",
+        "sram_va": "0xb5fe3840",
+        "size_bytes": 64
+      },
+      {
+        "id": 15,
+        "name": "OBJ_AVOIDAREA2",
+        "sram_va": "0xb5fe3880",
+        "size_bytes": 656
+      },
+      {
+        "id": 17,
+        "name": "OBJ_SETTING",
+        "sram_va": "0xb5fe3b10",
+        "size_bytes": 2000
+      },
+      {
+        "id": 20,
+        "name": "FLEX_AREA_TOP",
+        "sram_va": "0xb5fe42e0",
+        "size_bytes": 0
+      },
+      {
+        "id": 21,
+        "name": "MMI_APL",
+        "sram_va": "0xb5fe42e0",
+        "size_bytes": 256
+      },
+      {
+        "id": 22,
+        "name": "LOC_SFGS",
+        "sram_va": "0xb5fe43e0",
+        "size_bytes": 64
+      },
+      {
+        "id": 23,
+        "name": "LOC_A",
+        "sram_va": "0xb5fe4420",
+        "size_bytes": 9392
+      },
+      {
+        "id": 24,
+        "name": "LOC_LM",
+        "sram_va": "0xb5fe68d0",
+        "size_bytes": 4000
+      },
+      {
+        "id": 25,
+        "name": "LOC_MAP",
+        "sram_va": "0xb5fe7870",
+        "size_bytes": 704
+      },
+      {
+        "id": 26,
+        "name": "LOC_SF",
+        "sram_va": "0xb5fe7b30",
+        "size_bytes": 96
+      },
+      {
+        "id": 27,
+        "name": "OBJ_UNITINFO",
+        "sram_va": "0xb5fe7b90",
+        "size_bytes": 32
+      },
+      {
+        "id": 28,
+        "name": "MMI_APL2",
+        "sram_va": "0xb5fe7bb0",
+        "size_bytes": 256
+      },
+      {
+        "id": 29,
+        "name": "HDLMAP",
+        "sram_va": "0xb5fe7cb0",
+        "size_bytes": 7968
+      },
+      {
+        "id": 30,
+        "name": "MMI_VMENU",
+        "sram_va": "0xb5fe9bd0",
+        "size_bytes": 320
+      },
+      {
+        "id": 31,
+        "name": "LOC_SFGYR",
+        "sram_va": "0xb5fe9d10",
+        "size_bytes": 512
+      },
+      {
+        "id": 32,
+        "name": "OBJ_ROUTEPNT",
+        "sram_va": "0xb5fe9f10",
+        "size_bytes": 0
+      },
+      {
+        "id": 33,
+        "name": "LOC_SFDIR",
+        "sram_va": "0xb5fe9f10",
+        "size_bytes": 64
+      },
+      {
+        "id": 34,
+        "name": "LOC_USR",
+        "sram_va": "0xb5fe9f50",
+        "size_bytes": 96
+      },
+      {
+        "id": 35,
+        "name": "LOC_LMPLS",
+        "sram_va": "0xb5fe9fb0",
+        "size_bytes": 400
+      },
+      {
+        "id": 36,
+        "name": "LOC_SFPRM",
+        "sram_va": "0xb5fea140",
+        "size_bytes": 2880
+      },
+      {
+        "id": 37,
+        "name": "HDL_VICS",
+        "sram_va": "0xb5feac80",
+        "size_bytes": 512
+      },
+      {
+        "id": 38,
+        "name": "RTC",
+        "sram_va": "0xb5feae80",
+        "size_bytes": 16
+      },
+      {
+        "id": 39,
+        "name": "TOL",
+        "sram_va": "0xb5feae90",
+        "size_bytes": 176
+      },
+      {
+        "id": 40,
+        "name": "HWN",
+        "sram_va": "0xb5feaf40",
+        "size_bytes": 48
+      },
+      {
+        "id": 41,
+        "name": "OBJ_TIME",
+        "sram_va": "0xb5feaf70",
+        "size_bytes": 1632
+      },
+      {
+        "id": 42,
+        "name": "LOC_SFBUF",
+        "sram_va": "0xb5feb5d0",
+        "size_bytes": 288
+      },
+      {
+        "id": 43,
+        "name": "IOM_HDD",
+        "sram_va": "0xb5feb6f0",
+        "size_bytes": 256
+      },
+      {
+        "id": 44,
+        "name": "PROBE",
+        "sram_va": "0xb5feb7f0",
+        "size_bytes": 256
+      },
+      {
+        "id": 45,
+        "name": "OBJ_MAPINFO",
+        "sram_va": "0xb5feb8f0",
+        "size_bytes": 1024
+      },
+      {
+        "id": 46,
+        "name": "LOC_LM_LRNSLP",
+        "sram_va": "0xb5febcf0",
+        "size_bytes": 5840
+      },
+      {
+        "id": 47,
+        "name": "DSP_MGR_ERR",
+        "sram_va": "0xb5fed3c0",
+        "size_bytes": 256
+      },
+      {
+        "id": 48,
+        "name": "ESTAB",
+        "sram_va": "0xb5fed4c0",
+        "size_bytes": 96
+      },
+      {
+        "id": 49,
+        "name": "BLUETOOTH",
+        "sram_va": "0xb5fed520",
+        "size_bytes": 1536
+      },
+      {
+        "id": 50,
+        "name": "LOC_MGR_BTST",
+        "sram_va": "0xb5fedb20",
+        "size_bytes": 480
+      },
+      {
+        "id": 51,
+        "name": "IOM_AUX",
+        "sram_va": "0xb5fedd00",
+        "size_bytes": 256
+      },
+      {
+        "id": 52,
+        "name": "IOM_DVD",
+        "sram_va": "0xb5fede00",
+        "size_bytes": 256
+      },
+      {
+        "id": 53,
+        "name": "IOM_DISC",
+        "sram_va": "0xb5fedf00",
+        "size_bytes": 256
+      },
+      {
+        "id": 54,
+        "name": "IOM_MEC",
+        "sram_va": "0xb5fee000",
+        "size_bytes": 256
+      },
+      {
+        "id": 55,
+        "name": "MMI_CAMERA",
+        "sram_va": "0xb5fee100",
+        "size_bytes": 400
+      },
+      {
+        "id": 56,
+        "name": "ACL",
+        "sram_va": "0xb5fee290",
+        "size_bytes": 768
+      },
+      {
+        "id": 57,
+        "name": "USB",
+        "sram_va": "0xb5fee590",
+        "size_bytes": 128
+      },
+      {
+        "id": 58,
+        "name": "IMG_VIEW",
+        "sram_va": "0xb5fee610",
+        "size_bytes": 16
+      },
+      {
+        "id": 59,
+        "name": "TOL2",
+        "sram_va": "0xb5fee620",
+        "size_bytes": 336
+      },
+      {
+        "id": 60,
+        "name": "EMS",
+        "sram_va": "0xb5fee770",
+        "size_bytes": 256
+      },
+      {
+        "id": 70,
+        "name": "DBG",
+        "sram_va": "0xb5ff6000",
+        "size_bytes": 4032
+      },
+      {
+        "id": 71,
+        "name": "T_NAM",
+        "sram_va": "0xb5ff6fc0",
+        "size_bytes": 864
+      },
+      {
+        "id": 72,
+        "name": "SYSTEM",
+        "sram_va": "0xb5ff7320",
+        "size_bytes": 1024
+      },
+      {
+        "id": 73,
+        "name": "SYS_ERR1",
+        "sram_va": "0xb5ff7720",
+        "size_bytes": 19248
+      },
+      {
+        "id": 74,
+        "name": "SYS_ERR2",
+        "sram_va": "0xb5ffc250",
+        "size_bytes": 9920
+      },
+      {
+        "id": 75,
+        "name": "IOM",
+        "sram_va": "0xb5ffe910",
+        "size_bytes": 512
+      },
+      {
+        "id": 76,
+        "name": "OSE_EXCINFO",
+        "sram_va": "0xb5ffefe0",
+        "size_bytes": 4112
+      }
+    ]
+  },
+  "hvac_vehicle_type_consumers": {
+    "subsystem": "HVAC_HMI_Ac",
+    "hvac_send_sw_va": "0x08c76858",
+    "hvac_send_sw_log_tag": "@HVAC HMI_Ac_sendSw: Call proctype = %d@\n",
+    "consumers": [
+      {
+        "id": "driver_hvac_temp_control",
+        "function_va": "0x08c7db70",
+        "call_va": "0x08c7dec2",
+        "callee_va": "0x082c5330",
+        "sys_cnf_data_id": 1,
+        "read_size_bytes": 2,
+        "add_offset_u16": "0x9ebf",
+        "matched_vehicle_types": [
+          "0x6141",
+          "0x6142"
+        ],
+        "matches_0x5245": false
+      },
+      {
+        "id": "passenger_hvac_temp_control",
+        "function_va": "0x08c7e1b8",
+        "call_va": "0x08c7e50e",
+        "callee_va": "0x082c5330",
+        "sys_cnf_data_id": 1,
+        "read_size_bytes": 2,
+        "add_offset_u16": "0x9ebf",
+        "matched_vehicle_types": [
+          "0x6141",
+          "0x6142"
+        ],
+        "matches_0x5245": false
+      }
+    ],
+    "affects_gtr_0x5245": false
+  },
+  "tlog_iom_stg_binding": {
+    "iom_stg_device_table_ram_va": "0x0d2f6d78",
+    "iom_stg_max_devices": 10,
+    "iom_stg_entry_stride_bytes": 100,
+    "iom_stg_register_device_va": "0x0844e4b8",
+    "complete_register_device_literal_refs": [
+      "0x0843daa4",
+      "0x0864b468",
+      "0x089db034"
+    ],
+    "registered_devices": [
+      {
+        "dev_no": 1,
+        "dev_name": "/dev1",
+        "registrar_va": "0x0843d9a8",
+        "medium": "HDD"
+      },
+      {
+        "dev_no": 2,
+        "dev_name": "/dev2",
+        "registrar_va": "0x0843d9a8",
+        "medium": "HDD"
+      },
+      {
+        "dev_no": 3,
+        "dev_name": "/dev3",
+        "registrar_va": "0x0843d9a8",
+        "medium": "HDD"
+      },
+      {
+        "dev_no": 4,
+        "dev_name": "/dev4",
+        "registrar_va": "0x0843d9a8",
+        "medium": "HDD"
+      },
+      {
+        "dev_no": 6,
+        "dev_name": "/CDROM1",
+        "registrar_va": "0x0864b3d4",
+        "medium": "DVD"
+      },
+      {
+        "dev_no": 7,
+        "dev_name": "/x",
+        "registrar_va": "0x089daf58",
+        "dev_name_helper_va": "0x089db040",
+        "open_file_handler_va": "0x089db3ac",
+        "open_file_symbol": "USB_MgrFile_openFile",
+        "registrar_log_string": "ERROR: USB_MgrFile_registStg: rc=%d",
+        "medium": "Native USB mass storage (DataVol slot 3)"
+      }
+    ],
+    "legacy_cf_dev_no_5_registered": false,
+    "mfd_file_descriptors": [
+      {
+        "record_index": 0,
+        "record_va": "0x09f0cd24",
+        "iom_stg_dev_no": 7,
+        "fd_slot_index": 0,
+        "root_path": "/MFD/TLOG",
+        "temp_filename": "TLOGTEMP.dat",
+        "temp_path": "/MFD/TLOG/TLOGTEMP.dat",
+        "prefix": "TLOG"
+      },
+      {
+        "record_index": 1,
+        "record_va": "0x09f0cd48",
+        "iom_stg_dev_no": 7,
+        "fd_slot_index": 0,
+        "root_path": "/MFD/TLOG",
+        "temp_filename": "TLOGTEMP.dat",
+        "temp_path": "/MFD/TLOG/TLOGTEMP.dat",
+        "prefix": "TLOG"
+      },
+      {
+        "record_index": 2,
+        "record_va": "0x09f0cd6c",
+        "iom_stg_dev_no": 7,
+        "fd_slot_index": 0,
+        "root_path": "/MFD/TLOG",
+        "temp_filename": "TLOGTEMP.dat",
+        "temp_path": "/MFD/TLOG/TLOGTEMP.dat",
+        "prefix": "TLOG"
+      },
+      {
+        "record_index": 3,
+        "record_va": "0x09f0cd90",
+        "iom_stg_dev_no": 4,
+        "fd_slot_index": 1,
+        "root_path": "/USER/MFD/TIME",
+        "temp_filename": "TIMETEMP.dat",
+        "temp_path": "/USER/MFD/TIME/TIMETEMP.dat",
+        "prefix": "TIME"
+      }
+    ],
+    "tlog_dev_no": 7,
+    "tlog_resolved_prefix": "/x",
+    "tlog_resolved_full_root": "/x/MFD/TLOG",
+    "tlog_uses_native_usb_datavol_slot_3": true,
+    "ordinary_time_dev_no": 4,
+    "ordinary_time_resolved_full_root": "/dev4/USER/MFD/TIME"
+  },
+  "mgr_bt_and_dvd_registration": {
+    "mgr_bt_predicate": {
+      "function_va": "0x091d6ce8",
+      "sys_info_read_va": "0x082cdbbc",
+      "sys_info_data_id": "0x3e",
+      "parameter_name": "NaviType_Const",
+      "skip_condition": "NaviType_Const < 2 (0 = N2DIN, 1 = W2DIN*)",
+      "enable_condition": "NaviType_Const >= 2 (2 = M3H, 3 = PREMIUM) or SYS_InfoRead failure (fail-open)",
+      "non_low_log_euc_jp": "LOW以外",
+      "error_fallback_log": "There is no other way.<Module Start Check ON>",
+      "callers": [
+        "0x091d6dc4",
+        "0x091d7048"
+      ]
+    },
+    "dvd_record_0_registration": {
+      "root_caller_va": "0x08211638",
+      "sys_load_root_init_va": "0x082dc8e8",
+      "pld_init_background_state_va": "0x082dc7f4",
+      "query_helper_va": "0x082ddaa0",
+      "register_callee_va": "0x082dda28",
+      "record_index": 0,
+      "control_block_global_va": "0x0cbfecc4",
+      "control_block_owner": "IOM display/mechanism task (shared with IOM_Dsp_ejectDisc)",
+      "complete_pld_register_bg_literal_refs": [
+        "0x082d1074",
+        "0x082dc86c"
+      ],
+      "unconditionally_registered_at_startup": true
+    }
+  },
+  "safety": {
+    "source_images_modified": false,
+    "hardware_accessed": false
+  }
+}

@@ -1,0 +1,846 @@
+{
+  "schema_version": 1,
+  "status": "verified pure-data Option A English localization patch and disjoint Option A + stage-0 + 4 KiB RAM reservation composite on X2J92044 APP.BIN; no target hardware execution proof; not approved for deployment",
+  "inputs": {
+    "target_x2j_app": {
+      "id": "x2j-app-x2j92044",
+      "size_bytes": 35443668,
+      "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+    },
+    "source_x2ed_app": {
+      "id": "x2e-app-x2ed2001",
+      "size_bytes": 33309140,
+      "sha256": "ec63f4eabb68559b68b0427edcd23f6100df901c5c0e74adeb37d48af63d7757"
+    },
+    "stage0_blob": {
+      "source_evidence": "refs/app-mfd-ram-module-evidence.json",
+      "size_bytes": 384,
+      "sha256": "49b5e08f983bb7a191b53411f8d533da00b9b0ea5566ade3e971d5bb88d8818c"
+    }
+  },
+  "slot_alignment_and_safety": {
+    "breakpoint_first_shift_plus1_slot": 7849,
+    "summary": {
+      "total_active_x2j_slots": 8815,
+      "translated_total": 5332,
+      "translated_exact_index_matched": 5293,
+      "translated_verified_null_index": 39,
+      "preserved_regional_metric_units": 11,
+      "excluded_misaligned_vr_null_slots": 287,
+      "excluded_vr_printf_mismatches_prevented": 30,
+      "kept_unmatched_jp_slots": 3185,
+      "non_ascii_euc_jp_mapped_slots": 12,
+      "non_ascii_mapped_slot_ids": [
+        198,
+        204,
+        6802,
+        8426,
+        9975,
+        12694,
+        13072,
+        15889,
+        16002,
+        16093,
+        16528,
+        16811
+      ],
+      "translated_printf_mismatches": 0,
+      "translated_control_char_anomalies": 0,
+      "translated_missing_fdl_glyphs": 0
+    },
+    "preserved_regional_units": [
+      {
+        "slot": 205,
+        "slot_hex": "0x00cd",
+        "index_code": "Gk5",
+        "preserved_x2j_text": "℃",
+        "rejected_x2ed_text": "°F"
+      },
+      {
+        "slot": 8260,
+        "slot_hex": "0x2044",
+        "index_code": "D7n",
+        "preserved_x2j_text": "km/l",
+        "rejected_x2ed_text": "-"
+      },
+      {
+        "slot": 8261,
+        "slot_hex": "0x2045",
+        "index_code": "D7o",
+        "preserved_x2j_text": "-",
+        "rejected_x2ed_text": "l/100km"
+      },
+      {
+        "slot": 8271,
+        "slot_hex": "0x204f",
+        "index_code": "D7y",
+        "preserved_x2j_text": "-",
+        "rejected_x2ed_text": "MPH"
+      },
+      {
+        "slot": 8301,
+        "slot_hex": "0x206d",
+        "index_code": "D8s",
+        "preserved_x2j_text": "x100kPa",
+        "rejected_x2ed_text": "psi"
+      },
+      {
+        "slot": 8314,
+        "slot_hex": "0x207a",
+        "index_code": "D95",
+        "preserved_x2j_text": "MPa",
+        "rejected_x2ed_text": "psi"
+      },
+      {
+        "slot": 9430,
+        "slot_hex": "0x24d6",
+        "index_code": "Dmc",
+        "preserved_x2j_text": "km/l",
+        "rejected_x2ed_text": "-"
+      },
+      {
+        "slot": 9431,
+        "slot_hex": "0x24d7",
+        "index_code": "Dmd",
+        "preserved_x2j_text": "-",
+        "rejected_x2ed_text": "l/100km"
+      },
+      {
+        "slot": 16138,
+        "slot_hex": "0x3f0a",
+        "index_code": "G5x",
+        "preserved_x2j_text": "x100kPa",
+        "rejected_x2ed_text": "psi"
+      },
+      {
+        "slot": 16170,
+        "slot_hex": "0x3f2a",
+        "index_code": "G6t",
+        "preserved_x2j_text": "MPa",
+        "rejected_x2ed_text": "psi"
+      },
+      {
+        "slot": 16521,
+        "slot_hex": "0x4089",
+        "index_code": "Ga8",
+        "preserved_x2j_text": "-",
+        "rejected_x2ed_text": "MPH"
+      }
+    ],
+    "excluded_misaligned_vr_window": {
+      "slot_min": 17241,
+      "slot_max": 18202,
+      "slot_min_hex": "0x4359",
+      "slot_max_hex": "0x471a",
+      "count": 287,
+      "printf_specifier_mismatches_prevented": 30
+    },
+    "verified_null_index_slots": [
+      6091,
+      6516,
+      11128,
+      11133,
+      11134,
+      11140,
+      11141,
+      11143,
+      11145,
+      11146,
+      11149,
+      11151,
+      11156,
+      11157,
+      11166,
+      11834,
+      11837,
+      11838,
+      11839,
+      11842,
+      11843,
+      11845,
+      11858,
+      11861,
+      13304,
+      13305,
+      13306,
+      13307,
+      13308,
+      13309,
+      13310,
+      13311,
+      13312,
+      13313,
+      18398,
+      18403,
+      18419,
+      18428,
+      18437
+    ]
+  },
+  "word_wrap_runtime_audit": {
+    "verified_regions": [
+      {
+        "id": "hmi_is_word_wrap_codec",
+        "va": "0x08adce70",
+        "file_offset": "0x00adae70",
+        "size_bytes": 24,
+        "sha256": "6b77e3b8b4e6b7d4df291c487527a32eae9c7ee58eee44c2a29946281d85e8ec"
+      },
+      {
+        "id": "hmi_find_word_boundary",
+        "va": "0x08adcb00",
+        "file_offset": "0x00adab00",
+        "size_bytes": 98,
+        "sha256": "c36d66b5098706b78e7b6dd1435108605f48c583525ff69cd2ad9f1c1c554d67"
+      },
+      {
+        "id": "hmi_find_word_boundary_iso",
+        "va": "0x08adcbec",
+        "file_offset": "0x00adabec",
+        "size_bytes": 272,
+        "sha256": "5b6b2776245a363e5c1db88079af4c33d470f4bf99b3b6f274e7313e89dd683b"
+      },
+      {
+        "id": "hmi_find_word_boundary_mb",
+        "va": "0x08adcd1c",
+        "file_offset": "0x00adad1c",
+        "size_bytes": 306,
+        "sha256": "25ada50ae764cc8b0f355d2a51e5872b098c23ad2dad1ff7cbd7292f95e4d5ba"
+      },
+      {
+        "id": "hmi_word_wrap_char_len",
+        "va": "0x08adcb74",
+        "file_offset": "0x00adab74",
+        "size_bytes": 114,
+        "sha256": "f32a2ac782346b4f6179ad22d4e9a013a05cd2c382c71ebc6ae003476dd4df01"
+      },
+      {
+        "id": "hmi_is_break_delim",
+        "va": "0x08adca74",
+        "file_offset": "0x00adaa74",
+        "size_bytes": 76,
+        "sha256": "6627a00a5cae692bd7f4aef561b518985e92b723647159b1d13b9504f0b03e57"
+      },
+      {
+        "id": "hmi_is_no_break_before",
+        "va": "0x08adcac0",
+        "file_offset": "0x00adaac0",
+        "size_bytes": 42,
+        "sha256": "1bb801bdb9f20d06338472aa62937e6bbd65e5a6d1ada681922a11334d4c5f66"
+      },
+      {
+        "id": "hmi_is_open_paren",
+        "va": "0x08adcaea",
+        "file_offset": "0x00adaaea",
+        "size_bytes": 22,
+        "sha256": "d2f77795c589c9e778bb3bd06b51bed62f0590a844d447bb9fd026485f6948ed"
+      }
+    ],
+    "predicate_va": "0x08adce70",
+    "predicate_original_20b_hex": "e62ff36e03d1103429011360e36f0b00f66e0900",
+    "predicate_accepted_codec": "0x80ff0003",
+    "char_len_helper_va": "0x08adcb74",
+    "char_len_latin1_literal": "0x80ff0003",
+    "char_len_invalid_utf8_return": 255,
+    "standalone_predicate_patch_safe_for_euc_jp": false,
+    "hazard_summary": "0x08adcb74 treats any codec != 0x80ff0003 (Latin-1) as UTF-8: for kept-Japanese EUC-JP strings (0x80ff0002), lead bytes 0x8e..0xc1 return error length 255 (aborting the line scan) and lead bytes 0xe0..0xef return length 3 instead of 2 (desynchronizing 0x08adcd1c onto a trail byte and risking mid-character splits). Pre-wrapping multi-line English strings with CR (0x0d) at ASCII spaces avoids modifying executable code and is 100% safe for both English and kept-Japanese strings.",
+    "selected_mitigation": "pure_data_word_boundary_cr_prewrap"
+  },
+  "prewrap_cr_policy": {
+    "policy": "For every translated slot whose stock X2J92044 JP original has jp_lines >= 2 and whose proportional @24px max line width exceeds jp_max_px, wrap each CR-delimited paragraph at ASCII space (0x20 -> 0x0d) to budget jp_max_px. Single-line JP slots (jp_lines == 1) are never given extra CR breaks so single-line UI labels and scrolling strips cannot clip vertically.",
+    "total_prewrapped_slots": 242,
+    "fewer_cr_slots_closed": 224,
+    "already_multiline_wide_slots_closed": 18,
+    "net_raw_byte_delta": -163,
+    "top_10_largest_width_reductions": [
+      {
+        "slot": 10615,
+        "slot_hex": "0x2977",
+        "index_code": "P0o",
+        "jp_lines": 6,
+        "en_lines_before": 1,
+        "en_lines_after": 6,
+        "jp_max_px_24": 467,
+        "en_max_px_before": 2528,
+        "en_max_px_after": 463
+      },
+      {
+        "slot": 14440,
+        "slot_hex": "0x3868",
+        "index_code": "Fj6",
+        "jp_lines": 6,
+        "en_lines_before": 1,
+        "en_lines_after": 8,
+        "jp_max_px_24": 342,
+        "en_max_px_before": 2323,
+        "en_max_px_after": 324
+      },
+      {
+        "slot": 14436,
+        "slot_hex": "0x3864",
+        "index_code": "Fj2",
+        "jp_lines": 3,
+        "en_lines_before": 1,
+        "en_lines_after": 8,
+        "jp_max_px_24": 326,
+        "en_max_px_before": 2263,
+        "en_max_px_after": 310
+      },
+      {
+        "slot": 14467,
+        "slot_hex": "0x3883",
+        "index_code": "Mda",
+        "jp_lines": 2,
+        "en_lines_before": 1,
+        "en_lines_after": 7,
+        "jp_max_px_24": 339,
+        "en_max_px_before": 1920,
+        "en_max_px_after": 327
+      },
+      {
+        "slot": 14484,
+        "slot_hex": "0x3894",
+        "index_code": "Mfo",
+        "jp_lines": 2,
+        "en_lines_before": 1,
+        "en_lines_after": 7,
+        "jp_max_px_24": 339,
+        "en_max_px_before": 1920,
+        "en_max_px_after": 327
+      },
+      {
+        "slot": 9922,
+        "slot_hex": "0x26c2",
+        "index_code": "N41",
+        "jp_lines": 5,
+        "en_lines_before": 1,
+        "en_lines_after": 5,
+        "jp_max_px_24": 445,
+        "en_max_px_before": 2008,
+        "en_max_px_after": 443
+      },
+      {
+        "slot": 7146,
+        "slot_hex": "0x1bea",
+        "index_code": "Gkr",
+        "jp_lines": 4,
+        "en_lines_before": 3,
+        "en_lines_after": 8,
+        "jp_max_px_24": 381,
+        "en_max_px_before": 1803,
+        "en_max_px_after": 366
+      },
+      {
+        "slot": 7860,
+        "slot_hex": "0x1eb4",
+        "index_code": "D2l",
+        "jp_lines": 4,
+        "en_lines_before": 3,
+        "en_lines_after": 8,
+        "jp_max_px_24": 381,
+        "en_max_px_before": 1803,
+        "en_max_px_after": 366
+      },
+      {
+        "slot": 7861,
+        "slot_hex": "0x1eb5",
+        "index_code": "D2m",
+        "jp_lines": 4,
+        "en_lines_before": 3,
+        "en_lines_after": 8,
+        "jp_max_px_24": 381,
+        "en_max_px_before": 1803,
+        "en_max_px_after": 366
+      },
+      {
+        "slot": 7862,
+        "slot_hex": "0x1eb6",
+        "index_code": "D2n",
+        "jp_lines": 4,
+        "en_lines_before": 3,
+        "en_lines_after": 8,
+        "jp_max_px_24": 381,
+        "en_max_px_before": 1803,
+        "en_max_px_after": 366
+      }
+    ]
+  },
+  "width_audit_at_24px": {
+    "before_prewrap": {
+      "count": 5332,
+      "le_1_00x": 2381,
+      "le_1_25x": 3489,
+      "le_1_50x": 4380,
+      "gt_1_50x": 952,
+      "gt_2_00x": 355,
+      "median_ratio": 1.058,
+      "p90_ratio": 1.782,
+      "p95_ratio": 2.135,
+      "max_ratio": 10.483
+    },
+    "after_prewrap": {
+      "count": 5332,
+      "le_1_00x": 2623,
+      "le_1_25x": 3702,
+      "le_1_50x": 4567,
+      "gt_1_50x": 765,
+      "gt_2_00x": 235,
+      "median_ratio": 1.012,
+      "p90_ratio": 1.641,
+      "p95_ratio": 1.955,
+      "max_ratio": 10.483
+    },
+    "remaining_gt_2_00x_breakdown": {
+      "total": 235,
+      "jp_single_line": 235,
+      "jp_multi_line_unwrappable_token": 0,
+      "wider_than_600px_auto_wrapped_dialogs": 11,
+      "top_15_by_px_width": [
+        {
+          "slot": 14542,
+          "slot_hex": "0x38ce",
+          "index_code": "Nne",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 295,
+          "en_max_px_24": 1713,
+          "prop_ratio": 5.807,
+          "x2j_preview": "設定した目的地を消去します",
+          "option_a_preview": "Delete current route.  If you delete the route, destination "
+        },
+        {
+          "slot": 14956,
+          "slot_hex": "0x3a6c",
+          "index_code": "Fkv",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 431,
+          "en_max_px_24": 1233,
+          "prop_ratio": 2.861,
+          "x2j_preview": "ルートが消去されますが、よろしいですか?",
+          "option_a_preview": "Route cancellation.  To make changes to current route, go to"
+        },
+        {
+          "slot": 5589,
+          "slot_hex": "0x15d5",
+          "index_code": "Mnc",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 445,
+          "en_max_px_24": 1184,
+          "prop_ratio": 2.661,
+          "x2j_preview": "登録するBluetooth機器は携帯電話ですか?",
+          "option_a_preview": "Is the Bluetooth device you are trying to pair a mobile phon"
+        },
+        {
+          "slot": 8587,
+          "slot_hex": "0x218b",
+          "index_code": "Dd9",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 322,
+          "en_max_px_24": 1057,
+          "prop_ratio": 3.283,
+          "x2j_preview": "USBメモリを抜かないでください",
+          "option_a_preview": "Please do not change the ignition position or eject the USB "
+        },
+        {
+          "slot": 14998,
+          "slot_hex": "0x3a96",
+          "index_code": "Pyn",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 489,
+          "en_max_px_24": 982,
+          "prop_ratio": 2.008,
+          "x2j_preview": "指定されたサービスに該当する施設がありません",
+          "option_a_preview": "No facility corresponding to the defined service, performing"
+        },
+        {
+          "slot": 10537,
+          "slot_hex": "0x2929",
+          "index_code": "M7s",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 447,
+          "en_max_px_24": 938,
+          "prop_ratio": 2.098,
+          "x2j_preview": "既に、*が入っています。#へ変更しますか?",
+          "option_a_preview": "There is already * year map version.  Do you want to update "
+        },
+        {
+          "slot": 14972,
+          "slot_hex": "0x3a7c",
+          "index_code": "Flb",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 442,
+          "en_max_px_24": 894,
+          "prop_ratio": 2.023,
+          "x2j_preview": "該当件数が多い為、近隣地域で検索します",
+          "option_a_preview": "As there are too many facilities, only search for facilities"
+        },
+        {
+          "slot": 1133,
+          "slot_hex": "0x046d",
+          "index_code": "Ag6",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 337,
+          "en_max_px_24": 881,
+          "prop_ratio": 2.614,
+          "x2j_preview": "画像は停車中にお楽しみください",
+          "option_a_preview": "The video will resume when the vehicle is stopped and the pa"
+        },
+        {
+          "slot": 13385,
+          "slot_hex": "0x3449",
+          "index_code": "F7k",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 342,
+          "en_max_px_24": 699,
+          "prop_ratio": 2.044,
+          "x2j_preview": "経由地を設定すると登録できます",
+          "option_a_preview": "Route must include at least one waypoint and final destinati"
+        },
+        {
+          "slot": 13364,
+          "slot_hex": "0x3434",
+          "index_code": "F6z",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 269,
+          "en_max_px_24": 691,
+          "prop_ratio": 2.569,
+          "x2j_preview": "該当する情報がありません",
+          "option_a_preview": "Sorry.  The route can not be calculated for that phone numbe"
+        },
+        {
+          "slot": 11837,
+          "slot_hex": "0x2e3d",
+          "index_code": null,
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 258,
+          "en_max_px_24": 629,
+          "prop_ratio": 2.438,
+          "x2j_preview": "MOD機能を動作させます",
+          "option_a_preview": "Activate/Deactivate MOD in Around View Monitor mode"
+        },
+        {
+          "slot": 7027,
+          "slot_hex": "0x1b73",
+          "index_code": "P1z",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 252,
+          "en_max_px_24": 568,
+          "prop_ratio": 2.254,
+          "x2j_preview": "後席ﾘﾓｺﾝ初期ｼｰｹﾝｽ異常",
+          "option_a_preview": "Rear remote controller sequence initialisation error"
+        },
+        {
+          "slot": 2800,
+          "slot_hex": "0x0af0",
+          "index_code": "P5d",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 180,
+          "en_max_px_24": 567,
+          "prop_ratio": 3.15,
+          "x2j_preview": "操作ができません",
+          "option_a_preview": "Impossible to edit a playlist which is being played."
+        },
+        {
+          "slot": 6898,
+          "slot_hex": "0x1af2",
+          "index_code": "Ov8",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 264,
+          "en_max_px_24": 533,
+          "prop_ratio": 2.019,
+          "x2j_preview": "前席ﾃﾞｨｽﾌﾟﾚｲ開閉ﾒｶ異常",
+          "option_a_preview": "Opening/shutting front display mechanism error"
+        },
+        {
+          "slot": 5663,
+          "slot_hex": "0x161f",
+          "index_code": "N2n",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 239,
+          "en_max_px_24": 529,
+          "prop_ratio": 2.213,
+          "x2j_preview": "自動ダウンロード中です",
+          "option_a_preview": "Starting automatic download of the phonebook."
+        }
+      ]
+    },
+    "mfd_window_0x1fd0_0x2080": {
+      "translated_slot_count": 51,
+      "preserved_regional_unit_count": 5,
+      "slots_gt_1_50x": [
+        {
+          "slot": 8147,
+          "slot_hex": "0x1fd3",
+          "index_code": "H86",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 48,
+          "en_max_px_24": 89,
+          "prop_ratio": 1.854,
+          "x2j_text": "設定",
+          "option_a_text": "Settings"
+        },
+        {
+          "slot": 8148,
+          "slot_hex": "0x1fd4",
+          "index_code": "H88",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 139,
+          "en_max_px_24": 223,
+          "prop_ratio": 1.604,
+          "x2j_text": "詳細ログ出力",
+          "option_a_text": "Detailed Log Output"
+        },
+        {
+          "slot": 8204,
+          "slot_hex": "0x200c",
+          "index_code": "D7j",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 104,
+          "en_max_px_24": 186,
+          "prop_ratio": 1.788,
+          "x2j_text": "PRESET 1",
+          "option_a_text": "CUSTOM VIEW 1"
+        },
+        {
+          "slot": 8205,
+          "slot_hex": "0x200d",
+          "index_code": "D7k",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 104,
+          "en_max_px_24": 186,
+          "prop_ratio": 1.788,
+          "x2j_text": "PRESET 2",
+          "option_a_text": "CUSTOM VIEW 2"
+        },
+        {
+          "slot": 8206,
+          "slot_hex": "0x200e",
+          "index_code": "O5s",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 104,
+          "en_max_px_24": 186,
+          "prop_ratio": 1.788,
+          "x2j_text": "PRESET 3",
+          "option_a_text": "CUSTOM VIEW 3"
+        },
+        {
+          "slot": 8207,
+          "slot_hex": "0x200f",
+          "index_code": "O5t",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 104,
+          "en_max_px_24": 186,
+          "prop_ratio": 1.788,
+          "x2j_text": "PRESET 4",
+          "option_a_text": "CUSTOM VIEW 4"
+        },
+        {
+          "slot": 8272,
+          "slot_hex": "0x2050",
+          "index_code": "D7z",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 333,
+          "en_max_px_24": 538,
+          "prop_ratio": 1.616,
+          "x2j_text": "ダイヤルで画面が切り替わります",
+          "option_a_text": "Please rotate the dial to change the screen view."
+        },
+        {
+          "slot": 8282,
+          "slot_hex": "0x205a",
+          "index_code": "D89",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 113,
+          "en_max_px_24": 172,
+          "prop_ratio": 1.522,
+          "x2j_text": "DISTANCE",
+          "option_a_text": "TRIP DISTANCE"
+        },
+        {
+          "slot": 8319,
+          "slot_hex": "0x207f",
+          "index_code": "D9a",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 72,
+          "en_max_px_24": 151,
+          "prop_ratio": 2.097,
+          "x2j_text": "ACCEL",
+          "option_a_text": "ACCEL PEDAL"
+        }
+      ],
+      "slots_gt_2_00x": [
+        {
+          "slot": 8319,
+          "slot_hex": "0x207f",
+          "index_code": "D9a",
+          "jp_lines": 1,
+          "en_lines": 1,
+          "jp_max_px_24": 72,
+          "en_max_px_24": 151,
+          "prop_ratio": 2.097,
+          "x2j_text": "ACCEL",
+          "option_a_text": "ACCEL PEDAL"
+        }
+      ]
+    }
+  },
+  "standalone_option_a_patch": {
+    "size_bytes": 35443668,
+    "input_sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+    "output_sha256": "a02e9120daeb1bc4d360939043bb820b3c59ca0e83a1d26dff96bec591dbe400",
+    "changed_byte_count": 198916,
+    "unique_repacked_strings": 6993,
+    "pool_capacity_bytes": 180326,
+    "pool_used_bytes": 172280,
+    "pool_headroom_bytes": 8046,
+    "pointer_table_entries_updated": 8815,
+    "trailing_checksum": {
+      "file_offset": "0x021cd3d0",
+      "stored_word": "0x73bf6732",
+      "valid": true
+    },
+    "spans": [
+      {
+        "id": "option_a_jp_string_pool",
+        "address": "0x098ad1c8",
+        "end_address_exclusive": "0x098d922e",
+        "file_offset": "0x018ab1c8",
+        "size_bytes": 180326,
+        "used_bytes": 172280,
+        "headroom_bytes": 8046
+      },
+      {
+        "id": "option_a_jp_pointer_table",
+        "address": "0x09fe6a60",
+        "end_address_exclusive": "0x09fff4b0",
+        "file_offset": "0x01fe4a60",
+        "size_bytes": 100944,
+        "entries_updated": 8815
+      },
+      {
+        "id": "trailing_checksum",
+        "address": "0x0a1cf3d0",
+        "end_address_exclusive": "0x0a1cf3d4",
+        "file_offset": "0x021cd3d0",
+        "size_bytes": 4,
+        "stored_word": "0x73bf6732"
+      }
+    ],
+    "zero_code_bytes_modified": true,
+    "zero_bytes_changed_outside_declared_spans": true
+  },
+  "composite_option_a_plus_stage0_patch": {
+    "input_stock_sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+    "stage0_only_sha256": "3f087087e173c9beaeada267e126a15c2b2553a20191a262af9b617d70691d9d",
+    "stage0_blob_sha256": "49b5e08f983bb7a191b53411f8d533da00b9b0ea5566ade3e971d5bb88d8818c",
+    "composite_sha256": "adb1975b63436aeeff5126fdda79a3fdebd32b5ca8ae9749aee3b470e783cb0f",
+    "size_bytes": 35443668,
+    "changed_byte_count_vs_stock": 199281,
+    "commutative_order_verified": true,
+    "non_checksum_spans_strictly_disjoint": true,
+    "option_a_non_checksum_span_count": 2,
+    "stage0_non_checksum_span_count": 7,
+    "minimum_separation": {
+      "option_a_span": "option_a_jp_pointer_table",
+      "stage0_span": "pool_boundary",
+      "gap_bytes": 530708
+    },
+    "trailing_checksum": {
+      "file_offset": "0x021cd3d0",
+      "stored_word": "0x296907e3",
+      "valid": true
+    },
+    "all_spans_ordered": [
+      {
+        "id": "pool_boundary",
+        "address": "0x08002024",
+        "file_offset": "0x00000024",
+        "size_bytes": 4
+      },
+      {
+        "id": "pool_boundary",
+        "address": "0x080022d8",
+        "file_offset": "0x000002d8",
+        "size_bytes": 4
+      },
+      {
+        "id": "stage0_code_cave",
+        "address": "0x082d9680",
+        "file_offset": "0x002d7680",
+        "size_bytes": 384
+      },
+      {
+        "id": "usb_warning_publication_literal",
+        "address": "0x089d9acc",
+        "file_offset": "0x009d7acc",
+        "size_bytes": 4
+      },
+      {
+        "id": "descriptor_initialization_literal",
+        "address": "0x09200ff0",
+        "file_offset": "0x011feff0",
+        "size_bytes": 4
+      },
+      {
+        "id": "descriptor_worker_literal",
+        "address": "0x09201198",
+        "file_offset": "0x011ff198",
+        "size_bytes": 4
+      },
+      {
+        "id": "option_a_jp_string_pool",
+        "address": "0x098ad1c8",
+        "file_offset": "0x018ab1c8",
+        "size_bytes": 180326
+      },
+      {
+        "id": "pool_boundary",
+        "address": "0x09f65148",
+        "file_offset": "0x01f63148",
+        "size_bytes": 4
+      },
+      {
+        "id": "option_a_jp_pointer_table",
+        "address": "0x09fe6a60",
+        "file_offset": "0x01fe4a60",
+        "size_bytes": 100944
+      },
+      {
+        "id": "trailing_checksum",
+        "address": "0x0a1cf3d0",
+        "file_offset": "0x021cd3d0",
+        "size_bytes": 4
+      }
+    ],
+    "zero_bytes_changed_outside_declared_spans": true
+  },
+  "safety": {
+    "deployable": false,
+    "source_images_modified": false,
+    "emitted_to_disk_by_default": false,
+    "physical_media_modified": false
+  }
+}

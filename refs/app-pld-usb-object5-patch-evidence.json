@@ -1,0 +1,101 @@
+{
+  "disjoint_from_option_a_and_stage0": true,
+  "exhaustive_sys_load_audit": {
+    "dvd_only_completion_safety": {
+      "controlled_trigger": "Invoke setObj(5) (0x082d1d94) explicitly; stock 14 SYS_Load auto-transitions remain untouched so ordinary USB sticks never auto-flash.",
+      "safe_eject_handler": "0x082d3534 (calls IOM_Dsp_ejectDisc 0x0848b1fc only when getObj()==6)",
+      "state14_media_handler": "0x082d3788 (calls eject 0x0848b1fc and reboot 0x082be0e4 only when getObj()==6)",
+      "usb_update_completion_behavior": "Does not touch DVD drive or auto-reboot loop while USB stick remains inserted; operator reboots via IGN cycle or usbrb 0."
+    },
+    "get_obj_ref_count": 24,
+    "get_obj_va": "0x082d1d80",
+    "set_obj_call_sites": [
+      "0x082d1cfc",
+      "0x082d2398",
+      "0x082d241c",
+      "0x082d3ac0",
+      "0x082d3c20",
+      "0x082d3cac"
+    ],
+    "set_obj_ref_count": 6,
+    "set_obj_va": "0x082d1d94"
+  },
+  "min_gap_bytes_from_composite_spans": 29200,
+  "patch": {
+    "deployable": false,
+    "input_sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+    "output_sha256": "e0cb610fd59499555e04707459d8b593bf63b3b31dfd8e2c0d74bc5a30837a9b",
+    "spans": [
+      {
+        "address": "0x082d0378",
+        "description": "Redirect param_2==1 OBJ_DriveInfo_getObjID call from CF slot 1 to USB slot 3 (keeps param_2==0 DVD slot 0 intact)",
+        "file_offset": "0x002ce378",
+        "function": "SYS_Load_getDriveObjId",
+        "id": "sys_load_get_drive_obj_id_slot3",
+        "original_hex": "01e5",
+        "patched_hex": "03e5",
+        "size_bytes": 2
+      },
+      {
+        "address": "0x082d2466",
+        "description": "Accept object 5 (USB) as removable-source class 1 alongside object 6 (DVD); preserve object 1 (HDD) and 0 fallback",
+        "file_offset": "0x002d0466",
+        "function": "SYS_Load_classifySource",
+        "id": "sys_load_classify_source_accept_obj5",
+        "original_hex": "06881d8d06e116301b8d",
+        "patched_hex": "06881d8905881b890900",
+        "size_bytes": 10
+      },
+      {
+        "address": "0x082e2472",
+        "description": "Redirect object 5 in PLD_getOBJid from CF DataVol slot 1 to USB DataVol slot 3 (keeps object 6 DVD slot 0 and object 1 HDD slot 2 intact)",
+        "file_offset": "0x002e0472",
+        "function": "PLD_getOBJid",
+        "id": "pld_get_obj_id_slot3",
+        "original_hex": "01e9",
+        "patched_hex": "03e9",
+        "size_bytes": 2
+      }
+    ],
+    "total_bytes_changed_including_checksum": 13,
+    "total_code_bytes_modified": 14,
+    "trailing_checksum": {
+      "prefix_end_around_sum": "0xa58ee3fd",
+      "size_bytes": 35443668,
+      "stored_trailing_word": "0x5a711c03",
+      "valid_as_complete_descriptor_region": true,
+      "validation_value": "0x00000000"
+    }
+  },
+  "qemu_verification": {
+    "all_cases_passed": true,
+    "cpu": "sh7751r",
+    "qemu_version": "QEMU emulator version 11.1.1",
+    "results": {
+      "pld_get_obj_id": {
+        "dvd_obj6_slot0": "0x55000000",
+        "hdd_obj1_slot2": "0x55000002",
+        "invalid_obj7": "0x00000000",
+        "usb_obj5_slot3": "0x55000003"
+      },
+      "sys_load_classify_source": {
+        "dvd_obj6": 1,
+        "hdd_obj1_mode0": 0,
+        "hdd_obj1_mode11": 3,
+        "hdd_obj1_mode6": 2,
+        "invalid_obj0": 0,
+        "invalid_obj4": 0,
+        "invalid_obj99": 0,
+        "sentinel_obj7": 0,
+        "usb_obj5": 1
+      },
+      "sys_load_get_drive_obj_id": {
+        "dvd_param0_handle": "0x55000000",
+        "invalid_param2_return": "0xffffffff",
+        "usb_param1_handle": "0x55000003"
+      }
+    }
+  },
+  "schema_version": 1,
+  "status": "verified surgical 14-byte PLD object-5 -> USB slot-3 patch on X2J92044 APP.BIN with live QEMU SH7751R verification of all three patched functions and intact DVD object-6 rollback; not approved for deployment"
+}

@@ -1,0 +1,2277 @@
+{
+  "schema_version": 1,
+  "input": {
+    "path": "X2J/APP/APP.BIN",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "mapping_base_address": "0x08002000",
+  "vcan_initialization": {
+    "function": {
+      "address": "0x09208148",
+      "file_offset": "0x01206148",
+      "size_bytes": 342,
+      "sha256": "bfe3db4ac3b24558cecbbe5ef2d3d2196c4d68122e92ce0dd9e8e954b3d1701c"
+    },
+    "registration_helper": {
+      "address": "0x092082f4",
+      "file_offset": "0x012062f4",
+      "size_bytes": 134,
+      "sha256": "93d4b9a56c4beb92ec307da8deb8c4f7b0edf53cc97b86a710465d553f8d5e13"
+    },
+    "registration_count": 12,
+    "decoded_signal_count": 44
+  },
+  "buffer_contract": {
+    "frame_copy_function": {
+      "address": "0x092073bc",
+      "file_offset": "0x012053bc",
+      "size_bytes": 28,
+      "sha256": "39ec0b9a45424d8a03d780839002331290e5c41972f368d355799fb1c97c5a0c"
+    },
+    "length_semantics": "The reader returns a byte count and the shared copy function copies exactly that many bytes into a previously cleared eight-byte buffer.",
+    "getter_return_codes": {
+      "0": "no unread ring record",
+      "1": "frame decoded",
+      "2": "received length below the getter guard",
+      "3": "ring metadata status differs from 0x33",
+      "4": "null output pointer"
+    },
+    "accepted_truncated_frame_ids": [
+      "0x580",
+      "0x002",
+      "0x5c5"
+    ],
+    "truncation_effect": "Accepted missing tail bytes are decoded as zero, not read beyond the cleared local buffer."
+  },
+  "frames": [
+    {
+      "id": "trq_ctrl_rn1",
+      "diagnostic_name": "ECM_TorqueControl_RN1",
+      "can_id": "0x180",
+      "registration": {
+        "can_id_load": {
+          "instruction_address": "0x09208158",
+          "opcode": "0x99a1",
+          "source": "word literal",
+          "literal_address": "0x0920829e",
+          "value": "0x180"
+        },
+        "subscription_type": "0x31",
+        "buffer_load": {
+          "instruction_address": "0x0920815a",
+          "opcode": "0xd657",
+          "literal_address": "0x092082b8",
+          "value": "0x0c9d075c"
+        },
+        "helper_load": {
+          "instruction_address": "0x0920815c",
+          "opcode": "0xd157",
+          "literal_address": "0x092082bc",
+          "value": "0x092082f4"
+        },
+        "call_address": "0x09208160",
+        "type_opcode": "0xe531"
+      },
+      "getter": {
+        "address": "0x0920493c",
+        "file_offset": "0x0120293c",
+        "size_bytes": 622,
+        "sha256": "aeedaa358f62bfcb992bba5b061cdab269a2d25b988c88ac7f5c7a0d0ac2c2ea"
+      },
+      "reader": {
+        "address": "0x09207950",
+        "file_offset": "0x01205950",
+        "size_bytes": 126,
+        "sha256": "be587317575c5114f7d4d3f389fa5d7107e334c31ede46b8b620a941961e3a76"
+      },
+      "identified_by": {
+        "ascii": "VcanInfoGet_TrqCtrl_RN1 ERROR[HDLMFD_VCANINFO_ELSE]\n",
+        "address": "0x09f0635c",
+        "file_offset": "0x01f0435c"
+      },
+      "semantic_strings": [
+        {
+          "ascii": "EngineRPM[0x%x]MeanEffectiveTorque[0x%x]RawSensor[0x%x]\n",
+          "address": "0x09f06408",
+          "file_offset": "0x01f04408"
+        }
+      ],
+      "length_contract": {
+        "accepted_minimum_bytes": 7,
+        "maximum_referenced_byte_index": 6,
+        "required_bytes_for_all_references": 7,
+        "guard_covers_all_references": true,
+        "short_tail_behavior": "The local eight-byte payload buffer is cleared before the reader copies exactly the received length. Missing accepted tail bytes therefore decode as zero."
+      },
+      "signals": [
+        {
+          "id": "engine_rpm",
+          "diagnostic_name": "EngineRPM",
+          "category": "numeric",
+          "raw": {
+            "bits": 16,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 0,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 8
+              },
+              {
+                "byte_index": 1,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.125 + 0",
+            "scale_float32_hex": "0x3e000000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "rpm",
+            "unit_evidence": "inferred from signal name"
+          },
+          "current_data_bindings": [
+            {
+              "field": "eg_rpm[0]",
+              "offset": "0x06",
+              "request_id": null,
+              "role": "previous sample"
+            },
+            {
+              "field": "eg_rpm[1]",
+              "offset": "0x08",
+              "request_id": 1,
+              "role": "current sample"
+            }
+          ]
+        },
+        {
+          "id": "mean_effective_torque",
+          "diagnostic_name": "MeanEffectiveTorque",
+          "category": "numeric",
+          "raw": {
+            "bits": 12,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 2,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 4
+              },
+              {
+                "byte_index": 3,
+                "mask": "0xf0",
+                "source_lsb": 4,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.5 + -400",
+            "scale_float32_hex": "0x3f000000",
+            "offset_float32_hex": "0xc3c80000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "eg_trq[0]",
+              "offset": "0x0a",
+              "request_id": null,
+              "role": "previous sample"
+            },
+            {
+              "field": "eg_trq[1]",
+              "offset": "0x0c",
+              "request_id": 2,
+              "role": "current sample"
+            }
+          ]
+        },
+        {
+          "id": "raw_sensor",
+          "diagnostic_name": "RawSensor",
+          "category": "numeric",
+          "raw": {
+            "bits": 10,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 5,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 2
+              },
+              {
+                "byte_index": 6,
+                "mask": "0xc0",
+                "source_lsb": 6,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.125 + 0",
+            "scale_float32_hex": "0x3e000000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "open_accele_pedal[0]",
+              "offset": "0x02",
+              "request_id": null,
+              "role": "previous sample"
+            },
+            {
+              "field": "open_accele_pedal[1]",
+              "offset": "0x04",
+              "request_id": 11,
+              "role": "current sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metmsg1",
+      "diagnostic_name": "METMSG1",
+      "can_id": "0x2de",
+      "registration": {
+        "can_id_load": {
+          "instruction_address": "0x09208172",
+          "opcode": "0x9995",
+          "source": "word literal",
+          "literal_address": "0x092082a0",
+          "value": "0x2de"
+        },
+        "subscription_type": "0x31",
+        "buffer_load": {
+          "instruction_address": "0x09208174",
+          "opcode": "0xd654",
+          "literal_address": "0x092082c8",
+          "value": "0x0c9d13ec"
+        },
+        "helper_load": {
+          "instruction_address": "0x09208176",
+          "opcode": "0xd151",
+          "literal_address": "0x092082bc",
+          "value": "0x092082f4"
+        },
+        "call_address": "0x0920817a",
+        "type_opcode": "0xe531"
+      },
+      "getter": {
+        "address": "0x09204c20",
+        "file_offset": "0x01202c20",
+        "size_bytes": 476,
+        "sha256": "1cda5f20e9a74b50db58c5e58c255e49dbfbcf6dee9ee4ff28f499418929b7db"
+      },
+      "reader": {
+        "address": "0x092079dc",
+        "file_offset": "0x012059dc",
+        "size_bytes": 126,
+        "sha256": "be587317575c5114f7d4d3f389fa5d7107e334c31ede46b8b620a941961e3a76"
+      },
+      "identified_by": {
+        "ascii": "VcanInfoGet_METMSG1 ERROR[HDLMFD_VCANINFO_ELSE]\n",
+        "address": "0x09f06484",
+        "file_offset": "0x01f04484"
+      },
+      "semantic_strings": [
+        {
+          "ascii": "DistanceToEmpty[0x%x]\n",
+          "address": "0x09f06524",
+          "file_offset": "0x01f04524"
+        }
+      ],
+      "length_contract": {
+        "accepted_minimum_bytes": 8,
+        "maximum_referenced_byte_index": 7,
+        "required_bytes_for_all_references": 8,
+        "guard_covers_all_references": true,
+        "short_tail_behavior": "The local eight-byte payload buffer is cleared before the reader copies exactly the received length. Missing accepted tail bytes therefore decode as zero."
+      },
+      "signals": [
+        {
+          "id": "distance_to_empty",
+          "diagnostic_name": "DistanceToEmpty",
+          "category": "numeric",
+          "raw": {
+            "bits": 16,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 6,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 8
+              },
+              {
+                "byte_index": 7,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.1 + 0",
+            "scale_float32_hex": "0x3dcccccd",
+            "offset_float32_hex": "0x00000000",
+            "unit": "destination-dependent distance unit",
+            "unit_evidence": "inferred"
+          },
+          "current_data_bindings": [
+            {
+              "field": "running_range[0]",
+              "offset": "0x12",
+              "request_id": null,
+              "role": "previous sample"
+            },
+            {
+              "field": "running_range[1]",
+              "offset": "0x14",
+              "request_id": 26,
+              "role": "current sample"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bsc_info1",
+      "diagnostic_name": "CLUSTER_BasicInfo_1",
+      "can_id": "0x280",
+      "registration": {
+        "can_id_load": {
+          "instruction_address": "0x0920818c",
+          "opcode": "0x9989",
+          "source": "word literal",
+          "literal_address": "0x092082a2",
+          "value": "0x280"
+        },
+        "subscription_type": "0x30",
+        "buffer_load": {
+          "instruction_address": "0x0920818e",
+          "opcode": "0xd64f",
+          "literal_address": "0x092082cc",
+          "value": "0x0c9d1a3c"
+        },
+        "helper_load": {
+          "instruction_address": "0x09208190",
+          "opcode": "0xd14a",
+          "literal_address": "0x092082bc",
+          "value": "0x092082f4"
+        },
+        "call_address": "0x09208194",
+        "type_opcode": "0xe530"
+      },
+      "getter": {
+        "address": "0x09204e60",
+        "file_offset": "0x01202e60",
+        "size_bytes": 522,
+        "sha256": "4e27119edbf1044f9d8e155a26c4887f050fdb66d4a7bac6991ef0e15c8013d0"
+      },
+      "reader": {
+        "address": "0x09207a68",
+        "file_offset": "0x01205a68",
+        "size_bytes": 126,
+        "sha256": "cd957bc3b4f1d758fb41a2cf4f3fbfac9fa7c1ad48f8caaeea8381798ab2a2f9"
+      },
+      "identified_by": {
+        "ascii": "VcanInfoGet_BscInfo1 ERROR[HDLMFD_VCANINFO_ELSE]\n",
+        "address": "0x09f06554",
+        "file_offset": "0x01f04554"
+      },
+      "semantic_strings": [
+        {
+          "ascii": "FuelGauge[0x%x]VehicleSpeed_CLUSTER_cpy[0x%x]\n",
+          "address": "0x09f065f8",
+          "file_offset": "0x01f045f8"
+        }
+      ],
+      "length_contract": {
+        "accepted_minimum_bytes": 6,
+        "maximum_referenced_byte_index": 5,
+        "required_bytes_for_all_references": 6,
+        "guard_covers_all_references": true,
+        "short_tail_behavior": "The local eight-byte payload buffer is cleared before the reader copies exactly the received length. Missing accepted tail bytes therefore decode as zero."
+      },
+      "signals": [
+        {
+          "id": "fuel_gauge_cluster",
+          "diagnostic_name": "FuelGauge",
+          "category": "numeric",
+          "raw": {
+            "bits": 10,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 1,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              },
+              {
+                "byte_index": 2,
+                "mask": "0xc0",
+                "source_lsb": 6,
+                "destination_lsb": 8
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "fuel_gauge_meter",
+              "offset": "0x42",
+              "request_id": null,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "vehicle_speed_cluster_copy",
+          "diagnostic_name": "VehicleSpeed_CLUSTER_cpy",
+          "category": "numeric",
+          "raw": {
+            "bits": 16,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 4,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 8
+              },
+              {
+                "byte_index": 5,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.01 + 0",
+            "scale_float32_hex": "0x3c23d70a",
+            "offset_float32_hex": "0x00000000",
+            "unit": "native vehicle-speed unit",
+            "unit_evidence": "inferred"
+          },
+          "current_data_bindings": [
+            {
+              "field": "vcl_speed",
+              "offset": "0x2c",
+              "request_id": 13,
+              "role": "direct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vcl_dynam02",
+      "diagnostic_name": "VehicleDynamic02",
+      "can_id": "0x292",
+      "registration": {
+        "can_id_load": {
+          "instruction_address": "0x092081a6",
+          "opcode": "0x997d",
+          "source": "word literal",
+          "literal_address": "0x092082a4",
+          "value": "0x292"
+        },
+        "subscription_type": "0x31",
+        "buffer_load": {
+          "instruction_address": "0x092081a8",
+          "opcode": "0xd649",
+          "literal_address": "0x092082d0",
+          "value": "0x0c9d208c"
+        },
+        "helper_load": {
+          "instruction_address": "0x092081aa",
+          "opcode": "0xd144",
+          "literal_address": "0x092082bc",
+          "value": "0x092082f4"
+        },
+        "call_address": "0x092081ae",
+        "type_opcode": "0xe531"
+      },
+      "getter": {
+        "address": "0x092050cc",
+        "file_offset": "0x012030cc",
+        "size_bytes": 664,
+        "sha256": "f2ad1445293e49856feed28d4889136a884cdac30cd0640d2a65488e03ea4e20"
+      },
+      "reader": {
+        "address": "0x09207af0",
+        "file_offset": "0x01205af0",
+        "size_bytes": 126,
+        "sha256": "cd957bc3b4f1d758fb41a2cf4f3fbfac9fa7c1ad48f8caaeea8381798ab2a2f9"
+      },
+      "identified_by": {
+        "ascii": "VcanInfoGet_VclDynam02 ERROR[HDLMFD_VCANINFO_ELSE]\n",
+        "address": "0x09f0665c",
+        "file_offset": "0x01f0465c"
+      },
+      "semantic_strings": [
+        {
+          "ascii": "LONG_ACC_02[0x%x]TRANS_ACC_02[0x%x]YawRate02[0x%x]PSS_02[0x%x]\n",
+          "address": "0x09f066fc",
+          "file_offset": "0x01f046fc"
+        }
+      ],
+      "length_contract": {
+        "accepted_minimum_bytes": 7,
+        "maximum_referenced_byte_index": 6,
+        "required_bytes_for_all_references": 7,
+        "guard_covers_all_references": true,
+        "short_tail_behavior": "The local eight-byte payload buffer is cleared before the reader copies exactly the received length. Missing accepted tail bytes therefore decode as zero."
+      },
+      "signals": [
+        {
+          "id": "long_acc_02",
+          "diagnostic_name": "LONG_ACC_02",
+          "category": "numeric",
+          "raw": {
+            "bits": 12,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 0,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 4
+              },
+              {
+                "byte_index": 1,
+                "mask": "0xf0",
+                "source_lsb": 4,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.001 + -2.048",
+            "scale_float32_hex": "0x3a83126f",
+            "offset_float32_hex": "0xc003126f",
+            "unit": "g",
+            "unit_evidence": "inferred from signal name"
+          },
+          "current_data_bindings": [
+            {
+              "field": "g_force_accele",
+              "offset": "0x34",
+              "request_id": 15,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "trans_acc_02",
+          "diagnostic_name": "TRANS_ACC_02",
+          "category": "numeric",
+          "raw": {
+            "bits": 12,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 1,
+                "mask": "0x0f",
+                "source_lsb": 0,
+                "destination_lsb": 8
+              },
+              {
+                "byte_index": 2,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.001 + -2.048",
+            "scale_float32_hex": "0x3a83126f",
+            "offset_float32_hex": "0xc003126f",
+            "unit": "g",
+            "unit_evidence": "inferred from signal name"
+          },
+          "current_data_bindings": [
+            {
+              "field": "g_force_corner",
+              "offset": "0x36",
+              "request_id": 16,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "yaw_rate_02",
+          "diagnostic_name": "YawRate02",
+          "category": "numeric",
+          "raw": {
+            "bits": 12,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 3,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 4
+              },
+              {
+                "byte_index": 4,
+                "mask": "0xf0",
+                "source_lsb": 4,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.1 + -204.8",
+            "scale_float32_hex": "0x3dcccccd",
+            "offset_float32_hex": "0xc34ccccd",
+            "unit": "angular-rate unit unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "yaw_rate",
+              "offset": "0x38",
+              "request_id": 18,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "pss_02",
+          "diagnostic_name": "PSS_02",
+          "category": "numeric",
+          "raw": {
+            "bits": 8,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 6,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "bk_fluid_press",
+              "offset": "0x22",
+              "request_id": 9,
+              "role": "direct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bsc_info2",
+      "diagnostic_name": "CLUSTER_BasicInfo_2",
+      "can_id": "0x355",
+      "registration": {
+        "can_id_load": {
+          "instruction_address": "0x092081c0",
+          "opcode": "0x9971",
+          "source": "word literal",
+          "literal_address": "0x092082a6",
+          "value": "0x355"
+        },
+        "subscription_type": "0x31",
+        "buffer_load": {
+          "instruction_address": "0x092081c2",
+          "opcode": "0xd644",
+          "literal_address": "0x092082d4",
+          "value": "0x0c9d23bc"
+        },
+        "helper_load": {
+          "instruction_address": "0x092081c4",
+          "opcode": "0xd13d",
+          "literal_address": "0x092082bc",
+          "value": "0x092082f4"
+        },
+        "call_address": "0x092081c8",
+        "type_opcode": "0xe531"
+      },
+      "getter": {
+        "address": "0x092053e0",
+        "file_offset": "0x012033e0",
+        "size_bytes": 440,
+        "sha256": "80c6e6b47a9ef1b48aaf265bbc42614dc0d728517c81ee6e8f52612ddaf76c91"
+      },
+      "reader": {
+        "address": "0x09207b7c",
+        "file_offset": "0x01205b7c",
+        "size_bytes": 122,
+        "sha256": "32ed602b496e8a5a661154b20a8b90dc629f13a3ff687fd10869a2d6181d9301"
+      },
+      "identified_by": {
+        "ascii": "VcanInfoGet_BscInfo2 ERROR[HDLMFD_VCANINFO_ELSE]\n",
+        "address": "0x09f06784",
+        "file_offset": "0x01f04784"
+      },
+      "semantic_strings": [
+        {
+          "ascii": "MarketInformation[0x%x]\n",
+          "address": "0x09f06828",
+          "file_offset": "0x01f04828"
+        }
+      ],
+      "length_contract": {
+        "accepted_minimum_bytes": 7,
+        "maximum_referenced_byte_index": 6,
+        "required_bytes_for_all_references": 7,
+        "guard_covers_all_references": true,
+        "short_tail_behavior": "The local eight-byte payload buffer is cleared before the reader copies exactly the received length. Missing accepted tail bytes therefore decode as zero."
+      },
+      "signals": [
+        {
+          "id": "market_information",
+          "diagnostic_name": "MarketInformation",
+          "category": "enum",
+          "raw": {
+            "bits": 8,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 6,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "unit_info",
+              "offset": "0x30",
+              "request_id": null,
+              "role": "direct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ecm_genstat",
+      "diagnostic_name": "ECM_GeneralStatus",
+      "can_id": "0x551",
+      "registration": {
+        "can_id_load": {
+          "instruction_address": "0x092081da",
+          "opcode": "0x9965",
+          "source": "word literal",
+          "literal_address": "0x092082a8",
+          "value": "0x551"
+        },
+        "subscription_type": "0x31",
+        "buffer_load": {
+          "instruction_address": "0x092081dc",
+          "opcode": "0xd63e",
+          "literal_address": "0x092082d8",
+          "value": "0x0c9d250c"
+        },
+        "helper_load": {
+          "instruction_address": "0x092081de",
+          "opcode": "0xd137",
+          "literal_address": "0x092082bc",
+          "value": "0x092082f4"
+        },
+        "call_address": "0x092081e2",
+        "type_opcode": "0xe531"
+      },
+      "getter": {
+        "address": "0x092055d0",
+        "file_offset": "0x012035d0",
+        "size_bytes": 548,
+        "sha256": "724df8d353bd9a77d363d2f313c9d786ee4a222a87a8e5dda31d9bac5e4000c1"
+      },
+      "reader": {
+        "address": "0x09207c00",
+        "file_offset": "0x01205c00",
+        "size_bytes": 126,
+        "sha256": "67974f734ed2793f6f942a6ac72e5559d70f99124ceab2a9a273f7015b02746c"
+      },
+      "identified_by": {
+        "ascii": "VcanInfoGet_ECM_GenStat ERROR[HDLMFD_VCANINFO_ELSE]\n",
+        "address": "0x09f0685c",
+        "file_offset": "0x01f0485c"
+      },
+      "semantic_strings": [
+        {
+          "ascii": "EngineCoolantTemp[0x%x]RequestedSpeed[0x%x]\n",
+          "address": "0x09f06908",
+          "file_offset": "0x01f04908"
+        },
+        {
+          "ascii": "EngineStatusCpy[0x%x]ASCD[0x%x]\n",
+          "address": "0x09f06938",
+          "file_offset": "0x01f04938"
+        }
+      ],
+      "length_contract": {
+        "accepted_minimum_bytes": 6,
+        "maximum_referenced_byte_index": 5,
+        "required_bytes_for_all_references": 6,
+        "guard_covers_all_references": true,
+        "short_tail_behavior": "The local eight-byte payload buffer is cleared before the reader copies exactly the received length. Missing accepted tail bytes therefore decode as zero."
+      },
+      "signals": [
+        {
+          "id": "engine_coolant_temp_ecm",
+          "diagnostic_name": "EngineCoolantTemp",
+          "category": "numeric",
+          "raw": {
+            "bits": 8,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 0,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + -40",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0xc2200000",
+            "unit": "deg C",
+            "unit_evidence": "inferred"
+          },
+          "current_data_bindings": [
+            {
+              "field": "eg_coolant_temp_100",
+              "offset": "0x18",
+              "request_id": null,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "requested_speed",
+          "diagnostic_name": "RequestedSpeed",
+          "category": "numeric",
+          "raw": {
+            "bits": 8,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 4,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        },
+        {
+          "id": "engine_status_copy",
+          "diagnostic_name": "EngineStatusCpy",
+          "category": "enum",
+          "raw": {
+            "bits": 2,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 5,
+                "mask": "0x03",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        },
+        {
+          "id": "ascd",
+          "diagnostic_name": "ASCD",
+          "category": "enum",
+          "raw": {
+            "bits": 3,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 5,
+                "mask": "0x70",
+                "source_lsb": 4,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "actv_ascd",
+              "offset": "0x3e",
+              "request_id": null,
+              "role": "direct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ecm_to_itm",
+      "diagnostic_name": "ECM_to_ITM",
+      "can_id": "0x580",
+      "registration": {
+        "can_id_load": {
+          "instruction_address": "0x092081f4",
+          "opcode": "0x9959",
+          "source": "word literal",
+          "literal_address": "0x092082aa",
+          "value": "0x580"
+        },
+        "subscription_type": "0x30",
+        "buffer_load": {
+          "instruction_address": "0x092081f6",
+          "opcode": "0xd639",
+          "literal_address": "0x092082dc",
+          "value": "0x0c9d265c"
+        },
+        "helper_load": {
+          "instruction_address": "0x092081f8",
+          "opcode": "0xd130",
+          "literal_address": "0x092082bc",
+          "value": "0x092082f4"
+        },
+        "call_address": "0x092081fc",
+        "type_opcode": "0xe530"
+      },
+      "getter": {
+        "address": "0x0920585c",
+        "file_offset": "0x0120385c",
+        "size_bytes": 494,
+        "sha256": "cb1647d6df9a323eda8fcd02c8992e716212fac7553123f30a3a8cc151a4c3d7"
+      },
+      "reader": {
+        "address": "0x09207c88",
+        "file_offset": "0x01205c88",
+        "size_bytes": 126,
+        "sha256": "67974f734ed2793f6f942a6ac72e5559d70f99124ceab2a9a273f7015b02746c"
+      },
+      "identified_by": {
+        "ascii": "VcanInfoGet_ECM_to_ITM ERROR[HDLMFD_VCANINFO_ELSE]\n",
+        "address": "0x09f069ac",
+        "file_offset": "0x01f049ac"
+      },
+      "semantic_strings": [
+        {
+          "ascii": "FuelConsumptionFine[0x%x]EngineType[0x%x]\n",
+          "address": "0x09f06a4c",
+          "file_offset": "0x01f04a4c"
+        }
+      ],
+      "length_contract": {
+        "accepted_minimum_bytes": 2,
+        "maximum_referenced_byte_index": 2,
+        "required_bytes_for_all_references": 3,
+        "guard_covers_all_references": false,
+        "short_tail_behavior": "The local eight-byte payload buffer is cleared before the reader copies exactly the received length. Missing accepted tail bytes therefore decode as zero."
+      },
+      "signals": [
+        {
+          "id": "fuel_consumption_fine",
+          "diagnostic_name": "FuelConsumptionFine",
+          "category": "numeric",
+          "raw": {
+            "bits": 16,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 0,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 8
+              },
+              {
+                "byte_index": 1,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.3125 + 0",
+            "scale_float32_hex": "0x3ea00000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "fuel_consump_fine",
+              "offset": "0x44",
+              "request_id": 20,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "engine_type",
+          "diagnostic_name": "EngineType",
+          "category": "enum",
+          "raw": {
+            "bits": 2,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 2,
+                "mask": "0x03",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        }
+      ]
+    },
+    {
+      "id": "meter_mfdata1",
+      "diagnostic_name": "METER_MultiFunctionData1",
+      "can_id": "0x59a",
+      "registration": {
+        "can_id_load": {
+          "instruction_address": "0x0920820e",
+          "opcode": "0x994d",
+          "source": "word literal",
+          "literal_address": "0x092082ac",
+          "value": "0x59a"
+        },
+        "subscription_type": "0x31",
+        "buffer_load": {
+          "instruction_address": "0x09208210",
+          "opcode": "0xd633",
+          "literal_address": "0x092082e0",
+          "value": "0x0c9d27ac"
+        },
+        "helper_load": {
+          "instruction_address": "0x09208212",
+          "opcode": "0xd12a",
+          "literal_address": "0x092082bc",
+          "value": "0x092082f4"
+        },
+        "call_address": "0x09208216",
+        "type_opcode": "0xe531"
+      },
+      "getter": {
+        "address": "0x09205aac",
+        "file_offset": "0x01203aac",
+        "size_bytes": 678,
+        "sha256": "311ba2ccd8420fe0ab60d79ab643196482f3f8d366488f3a7e858313394e5580"
+      },
+      "reader": {
+        "address": "0x09207d10",
+        "file_offset": "0x01205d10",
+        "size_bytes": 126,
+        "sha256": "67974f734ed2793f6f942a6ac72e5559d70f99124ceab2a9a273f7015b02746c"
+      },
+      "identified_by": {
+        "ascii": "VcanInfoGet_METER_MFData1 ERROR[HDLMFD_VCANINFO_ELSE]\n",
+        "address": "0x09f06aa4",
+        "file_offset": "0x01f04aa4"
+      },
+      "semantic_strings": [
+        {
+          "ascii": "ENG_OIL_TEMP[0x%x]ENG_OIL_PRESSURE[0x%x]\n",
+          "address": "0x09f06b50",
+          "file_offset": "0x01f04b50"
+        },
+        {
+          "ascii": "Trans_oil_Press[0x%x]Trans_oil_Temp[0x%x]\n",
+          "address": "0x09f06b7c",
+          "file_offset": "0x01f04b7c"
+        },
+        {
+          "ascii": "Display_Speed[0x%x]\n",
+          "address": "0x09f06ba8",
+          "file_offset": "0x01f04ba8"
+        }
+      ],
+      "length_contract": {
+        "accepted_minimum_bytes": 7,
+        "maximum_referenced_byte_index": 6,
+        "required_bytes_for_all_references": 7,
+        "guard_covers_all_references": true,
+        "short_tail_behavior": "The local eight-byte payload buffer is cleared before the reader copies exactly the received length. Missing accepted tail bytes therefore decode as zero."
+      },
+      "signals": [
+        {
+          "id": "engine_oil_temp",
+          "diagnostic_name": "ENG_OIL_TEMP",
+          "category": "numeric",
+          "raw": {
+            "bits": 8,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 0,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + -50",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0xc2480000",
+            "unit": "deg C",
+            "unit_evidence": "inferred"
+          },
+          "current_data_bindings": [
+            {
+              "field": "eg_oil_temp",
+              "offset": "0x1a",
+              "request_id": 4,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "engine_oil_pressure",
+          "diagnostic_name": "ENG_OIL_PRESSURE",
+          "category": "numeric",
+          "raw": {
+            "bits": 8,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 1,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.003847 + -0.098",
+            "scale_float32_hex": "0x3b7c1df3",
+            "offset_float32_hex": "0xbdc8b439",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "eg_oil_press",
+              "offset": "0x1c",
+              "request_id": 5,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "trans_oil_pressure",
+          "diagnostic_name": "Trans_oil_Press",
+          "category": "numeric",
+          "raw": {
+            "bits": 6,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 2,
+                "mask": "0xfc",
+                "source_lsb": 2,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.1 + 0",
+            "scale_float32_hex": "0x3dcccccd",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "tm_oil_press",
+              "offset": "0x20",
+              "request_id": 8,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "trans_oil_temp",
+          "diagnostic_name": "Trans_oil_Temp",
+          "category": "numeric",
+          "raw": {
+            "bits": 8,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 3,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + -40",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0xc2200000",
+            "unit": "deg C",
+            "unit_evidence": "inferred"
+          },
+          "current_data_bindings": [
+            {
+              "field": "tm_oil_temp",
+              "offset": "0x1e",
+              "request_id": 7,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "display_speed",
+          "diagnostic_name": "Display_Speed",
+          "category": "numeric",
+          "raw": {
+            "bits": 16,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 5,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 8
+              },
+              {
+                "byte_index": 6,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.01 + 0",
+            "scale_float32_hex": "0x3c23d70a",
+            "offset_float32_hex": "0x00000000",
+            "unit": "native vehicle-speed unit",
+            "unit_evidence": "inferred"
+          },
+          "current_data_bindings": [
+            {
+              "field": "vcl_speed_index",
+              "offset": "0x2e",
+              "request_id": 12,
+              "role": "direct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lwsout",
+      "diagnostic_name": "LWSOUT",
+      "can_id": "0x002",
+      "registration": {
+        "can_id_load": {
+          "instruction_address": "0x0920822c",
+          "opcode": "0xe402",
+          "source": "immediate",
+          "value": "0x002"
+        },
+        "subscription_type": "0x31",
+        "buffer_load": {
+          "instruction_address": "0x09208228",
+          "opcode": "0xd62e",
+          "literal_address": "0x092082e4",
+          "value": "0x0c9d343c"
+        },
+        "helper_load": {
+          "instruction_address": "0x0920822a",
+          "opcode": "0xd124",
+          "literal_address": "0x092082bc",
+          "value": "0x092082f4"
+        },
+        "call_address": "0x0920822e",
+        "type_opcode": "0xe531"
+      },
+      "getter": {
+        "address": "0x09205dd8",
+        "file_offset": "0x01203dd8",
+        "size_bytes": 818,
+        "sha256": "0fdcb6e8f2e802c5131eb48bcbef44177ba0e2a20a301e39078c4cf26d5140e1"
+      },
+      "reader": {
+        "address": "0x09207d98",
+        "file_offset": "0x01205d98",
+        "size_bytes": 126,
+        "sha256": "be587317575c5114f7d4d3f389fa5d7107e334c31ede46b8b620a941961e3a76"
+      },
+      "identified_by": {
+        "ascii": "VcanInfoGet_LWSOUT ERROR[HDLMFD_VCANINFO_ELSE]\n",
+        "address": "0x09f06c34",
+        "file_offset": "0x01f04c34"
+      },
+      "semantic_strings": [
+        {
+          "ascii": "SteeringAngle[0x%x]SteeringAngleVelocity[0x%x]\n",
+          "address": "0x09f06cc8",
+          "file_offset": "0x01f04cc8"
+        },
+        {
+          "ascii": "Testbit[%d][%d][%d][%d][%d][%d][%d][%d]\n",
+          "address": "0x09f06cf8",
+          "file_offset": "0x01f04cf8"
+        },
+        {
+          "ascii": "CheckSumofthisID[%d]MessageCounter[%d]\n",
+          "address": "0x09f06d24",
+          "file_offset": "0x01f04d24"
+        }
+      ],
+      "length_contract": {
+        "accepted_minimum_bytes": 2,
+        "maximum_referenced_byte_index": 4,
+        "required_bytes_for_all_references": 5,
+        "guard_covers_all_references": false,
+        "short_tail_behavior": "The local eight-byte payload buffer is cleared before the reader copies exactly the received length. Missing accepted tail bytes therefore decode as zero."
+      },
+      "signals": [
+        {
+          "id": "steering_angle",
+          "diagnostic_name": "SteeringAngle",
+          "category": "numeric",
+          "raw": {
+            "bits": 16,
+            "signed": true,
+            "segments": [
+              {
+                "byte_index": 0,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              },
+              {
+                "byte_index": 1,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 8
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.1 + 0",
+            "scale_float32_hex": "0x3dcccccd",
+            "offset_float32_hex": "0x00000000",
+            "unit": "deg",
+            "unit_evidence": "inferred"
+          },
+          "current_data_bindings": [
+            {
+              "field": "rudder_strg[0]",
+              "offset": "0x0e",
+              "request_id": null,
+              "role": "previous sample"
+            },
+            {
+              "field": "rudder_strg[1]",
+              "offset": "0x10",
+              "request_id": 17,
+              "role": "current sample"
+            }
+          ]
+        },
+        {
+          "id": "steering_angle_velocity",
+          "diagnostic_name": "SteeringAngleVelocity",
+          "category": "numeric",
+          "raw": {
+            "bits": 8,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 2,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 4 + 0",
+            "scale_float32_hex": "0x40800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "deg/s",
+            "unit_evidence": "inferred"
+          },
+          "current_data_bindings": []
+        },
+        {
+          "id": "testbit5",
+          "diagnostic_name": "Testbit5",
+          "category": "flag",
+          "raw": {
+            "bits": 1,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 3,
+                "mask": "0x80",
+                "source_lsb": 7,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        },
+        {
+          "id": "testbit4",
+          "diagnostic_name": "Testbit4",
+          "category": "flag",
+          "raw": {
+            "bits": 1,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 3,
+                "mask": "0x40",
+                "source_lsb": 6,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        },
+        {
+          "id": "testbit3",
+          "diagnostic_name": "Testbit3",
+          "category": "flag",
+          "raw": {
+            "bits": 1,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 3,
+                "mask": "0x20",
+                "source_lsb": 5,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        },
+        {
+          "id": "testbit2",
+          "diagnostic_name": "Testbit2",
+          "category": "flag",
+          "raw": {
+            "bits": 1,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 3,
+                "mask": "0x10",
+                "source_lsb": 4,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        },
+        {
+          "id": "testbit1",
+          "diagnostic_name": "Testbit1",
+          "category": "flag",
+          "raw": {
+            "bits": 1,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 3,
+                "mask": "0x08",
+                "source_lsb": 3,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        },
+        {
+          "id": "initial_set_flag",
+          "diagnostic_name": "InitialSetFlag",
+          "category": "flag",
+          "raw": {
+            "bits": 1,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 3,
+                "mask": "0x04",
+                "source_lsb": 2,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        },
+        {
+          "id": "calibration_flag",
+          "diagnostic_name": "CaribrationFlag",
+          "category": "flag",
+          "raw": {
+            "bits": 1,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 3,
+                "mask": "0x02",
+                "source_lsb": 1,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        },
+        {
+          "id": "steering_sensor_fail_flag",
+          "diagnostic_name": "SteeringSensorFailFlag",
+          "category": "flag",
+          "raw": {
+            "bits": 1,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 3,
+                "mask": "0x01",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        },
+        {
+          "id": "checksum",
+          "diagnostic_name": "CheckSumofthisID",
+          "category": "integrity",
+          "raw": {
+            "bits": 4,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 4,
+                "mask": "0xf0",
+                "source_lsb": 4,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        },
+        {
+          "id": "message_counter",
+          "diagnostic_name": "MessageCounter",
+          "category": "counter",
+          "raw": {
+            "bits": 4,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 4,
+                "mask": "0x0f",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        }
+      ]
+    },
+    {
+      "id": "clst_mffastdata1",
+      "diagnostic_name": "CLUSTER_MultiFunctionFastData1",
+      "can_id": "0x2d5",
+      "registration": {
+        "can_id_load": {
+          "instruction_address": "0x09208240",
+          "opcode": "0x9935",
+          "source": "word literal",
+          "literal_address": "0x092082ae",
+          "value": "0x2d5"
+        },
+        "subscription_type": "0x31",
+        "buffer_load": {
+          "instruction_address": "0x09208242",
+          "opcode": "0xd629",
+          "literal_address": "0x092082e8",
+          "value": "0x0c9d3a8c"
+        },
+        "helper_load": {
+          "instruction_address": "0x09208244",
+          "opcode": "0xd11d",
+          "literal_address": "0x092082bc",
+          "value": "0x092082f4"
+        },
+        "call_address": "0x09208248",
+        "type_opcode": "0xe531"
+      },
+      "getter": {
+        "address": "0x0920619c",
+        "file_offset": "0x0120419c",
+        "size_bytes": 650,
+        "sha256": "241e7f8dcd45019455da83f834df858e91d89e4d933e68729de4f20115e77f59"
+      },
+      "reader": {
+        "address": "0x09207e24",
+        "file_offset": "0x01205e24",
+        "size_bytes": 126,
+        "sha256": "cd957bc3b4f1d758fb41a2cf4f3fbfac9fa7c1ad48f8caaeea8381798ab2a2f9"
+      },
+      "identified_by": {
+        "ascii": "VcanInfoGet_CLST_MFFastData1 ERROR[HDLMFD_VCANINFO_ELSE]\n",
+        "address": "0x09f06d80",
+        "file_offset": "0x01f04d80"
+      },
+      "semantic_strings": [
+        {
+          "ascii": "BOOST_pressure[0x%x]ATCVT_RangeIndication[0x%x]GearShift[0x%x]\n",
+          "address": "0x09f06e38",
+          "file_offset": "0x01f04e38"
+        },
+        {
+          "ascii": "METER_TrqDstriRation[0x%x]FuelGauge[0x%x]EngineCoolantTemp[0x%x]\n",
+          "address": "0x09f06e78",
+          "file_offset": "0x01f04e78"
+        }
+      ],
+      "length_contract": {
+        "accepted_minimum_bytes": 7,
+        "maximum_referenced_byte_index": 6,
+        "required_bytes_for_all_references": 7,
+        "guard_covers_all_references": true,
+        "short_tail_behavior": "The local eight-byte payload buffer is cleared before the reader copies exactly the received length. Missing accepted tail bytes therefore decode as zero."
+      },
+      "signals": [
+        {
+          "id": "boost_pressure",
+          "diagnostic_name": "BOOST_pressure",
+          "category": "numeric",
+          "raw": {
+            "bits": 8,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 0,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "boost_press",
+              "offset": "0x26",
+              "request_id": 6,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "range_indication",
+          "diagnostic_name": "ATCVT_RangeIndication",
+          "category": "enum",
+          "raw": {
+            "bits": 5,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 2,
+                "mask": "0x3e",
+                "source_lsb": 1,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "gear_pos",
+              "offset": "0x28",
+              "request_id": null,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "gear_shift_refused",
+          "diagnostic_name": "RGB_GearShiftRefused",
+          "category": "flag",
+          "raw": {
+            "bits": 1,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 2,
+                "mask": "0x01",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "gear_shift",
+              "offset": "0x2a",
+              "request_id": null,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "torque_distribution_ratio",
+          "diagnostic_name": "METER_TrqDstriRation",
+          "category": "numeric",
+          "raw": {
+            "bits": 8,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 3,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 0.5 + 0",
+            "scale_float32_hex": "0x3f000000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "percent",
+            "unit_evidence": "inferred"
+          },
+          "current_data_bindings": [
+            {
+              "field": "frt_trq_ratio",
+              "offset": "0x32",
+              "request_id": 14,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "fuel_gauge_mfd",
+          "diagnostic_name": "FuelGauge",
+          "category": "numeric",
+          "raw": {
+            "bits": 10,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 4,
+                "mask": "0x03",
+                "source_lsb": 0,
+                "destination_lsb": 8
+              },
+              {
+                "byte_index": 5,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "fuel_gauge",
+              "offset": "0x40",
+              "request_id": 25,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "engine_coolant_temp_cluster",
+          "diagnostic_name": "EngineCoolantTemp",
+          "category": "numeric",
+          "raw": {
+            "bits": 8,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 6,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + -40",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0xc2200000",
+            "unit": "deg C",
+            "unit_evidence": "inferred"
+          },
+          "current_data_bindings": [
+            {
+              "field": "eg_coolant_temp_20",
+              "offset": "0x16",
+              "request_id": 3,
+              "role": "direct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brake_gendata",
+      "diagnostic_name": "Brake_GeneralData",
+      "can_id": "0x354",
+      "registration": {
+        "can_id_load": {
+          "instruction_address": "0x0920825a",
+          "opcode": "0x9929",
+          "source": "word literal",
+          "literal_address": "0x092082b0",
+          "value": "0x354"
+        },
+        "subscription_type": "0x31",
+        "buffer_load": {
+          "instruction_address": "0x0920825c",
+          "opcode": "0xd623",
+          "literal_address": "0x092082ec",
+          "value": "0x0c9d3dbc"
+        },
+        "helper_load": {
+          "instruction_address": "0x0920825e",
+          "opcode": "0xd117",
+          "literal_address": "0x092082bc",
+          "value": "0x092082f4"
+        },
+        "call_address": "0x09208262",
+        "type_opcode": "0xe531"
+      },
+      "getter": {
+        "address": "0x09206494",
+        "file_offset": "0x01204494",
+        "size_bytes": 486,
+        "sha256": "42a76cf7190251b3f9185fac2b46e1b269b0ea3b9d77406e89d276d27eaf4121"
+      },
+      "reader": {
+        "address": "0x09207eac",
+        "file_offset": "0x01205eac",
+        "size_bytes": 126,
+        "sha256": "919b377b522e5731e95882a6429a4d634f19f753673708dbfde4c1d4b4bae04d"
+      },
+      "identified_by": {
+        "ascii": "VcanInfoGet_Brake_GenData ERROR[HDLMFD_VCANINFO_ELSE]\n",
+        "address": "0x09f06f44",
+        "file_offset": "0x01f04f44"
+      },
+      "semantic_strings": [
+        {
+          "ascii": "ESPStateLamp[0x%x]ABSinRegulation[0x%x]\n",
+          "address": "0x09f06ff0",
+          "file_offset": "0x01f04ff0"
+        }
+      ],
+      "length_contract": {
+        "accepted_minimum_bytes": 7,
+        "maximum_referenced_byte_index": 2,
+        "required_bytes_for_all_references": 3,
+        "guard_covers_all_references": true,
+        "short_tail_behavior": "The local eight-byte payload buffer is cleared before the reader copies exactly the received length. Missing accepted tail bytes therefore decode as zero."
+      },
+      "signals": [
+        {
+          "id": "esp_state_lamp",
+          "diagnostic_name": "ESPStateLamp",
+          "category": "enum",
+          "raw": {
+            "bits": 3,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 0,
+                "mask": "0xe0",
+                "source_lsb": 5,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "actv_vdc",
+              "offset": "0x3a",
+              "request_id": null,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "abs_in_regulation",
+          "diagnostic_name": "ABSinRegulation",
+          "category": "flag",
+          "raw": {
+            "bits": 1,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 2,
+                "mask": "0x40",
+                "source_lsb": 6,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "actv_abs",
+              "offset": "0x3c",
+              "request_id": null,
+              "role": "direct"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clst_genstat",
+      "diagnostic_name": "CLUSTER_GeneralStatus",
+      "can_id": "0x5c5",
+      "registration": {
+        "can_id_load": {
+          "instruction_address": "0x09208274",
+          "opcode": "0x991d",
+          "source": "word literal",
+          "literal_address": "0x092082b2",
+          "value": "0x5c5"
+        },
+        "subscription_type": "0x31",
+        "buffer_load": {
+          "instruction_address": "0x09208276",
+          "opcode": "0xd61e",
+          "literal_address": "0x092082f0",
+          "value": "0x0c9d3f0c"
+        },
+        "helper_load": {
+          "instruction_address": "0x09208278",
+          "opcode": "0xd110",
+          "literal_address": "0x092082bc",
+          "value": "0x092082f4"
+        },
+        "call_address": "0x0920827c",
+        "type_opcode": "0xe531"
+      },
+      "getter": {
+        "address": "0x092066d4",
+        "file_offset": "0x012046d4",
+        "size_bytes": 488,
+        "sha256": "ee5a148e6c7e98314dcae7db5614a590b1e08c2d77b058a062ce1580bcfd257e"
+      },
+      "reader": {
+        "address": "0x09207f34",
+        "file_offset": "0x01205f34",
+        "size_bytes": 126,
+        "sha256": "67974f734ed2793f6f942a6ac72e5559d70f99124ceab2a9a273f7015b02746c"
+      },
+      "identified_by": {
+        "ascii": "VcanInfoGet_CLST_GenStat ERROR[HDLMFD_VCANINFO_ELSE]\n",
+        "address": "0x09f07044",
+        "file_offset": "0x01f05044"
+      },
+      "semantic_strings": [
+        {
+          "ascii": "FuelLow_84[0x%x]DistanceTotalizer_84[0x%x]\n",
+          "address": "0x09f070f0",
+          "file_offset": "0x01f050f0"
+        }
+      ],
+      "length_contract": {
+        "accepted_minimum_bytes": 1,
+        "maximum_referenced_byte_index": 3,
+        "required_bytes_for_all_references": 4,
+        "guard_covers_all_references": false,
+        "short_tail_behavior": "The local eight-byte payload buffer is cleared before the reader copies exactly the received length. Missing accepted tail bytes therefore decode as zero."
+      },
+      "signals": [
+        {
+          "id": "fuel_low_84",
+          "diagnostic_name": "FuelLow_84",
+          "category": "flag",
+          "raw": {
+            "bits": 1,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 0,
+                "mask": "0x20",
+                "source_lsb": 5,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": [
+            {
+              "field": "fuel_propelled",
+              "offset": "0x46",
+              "request_id": null,
+              "role": "direct"
+            }
+          ]
+        },
+        {
+          "id": "distance_totalizer_84",
+          "diagnostic_name": "DistanceTotalizer_84",
+          "category": "numeric",
+          "raw": {
+            "bits": 24,
+            "signed": false,
+            "segments": [
+              {
+                "byte_index": 1,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 16
+              },
+              {
+                "byte_index": 2,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 8
+              },
+              {
+                "byte_index": 3,
+                "mask": "0xff",
+                "source_lsb": 0,
+                "destination_lsb": 0
+              }
+            ]
+          },
+          "engineering_conversion": {
+            "formula": "raw * 1 + 0",
+            "scale_float32_hex": "0x3f800000",
+            "offset_float32_hex": "0x00000000",
+            "unit": "unresolved",
+            "unit_evidence": "unresolved"
+          },
+          "current_data_bindings": []
+        }
+      ]
+    }
+  ],
+  "current_data_path": {
+    "base_address": "0x0ec45cb4",
+    "status_base_address": "0x0ec44b0c",
+    "update_function": {
+      "address": "0x09201db8",
+      "file_offset": "0x011ffdb8",
+      "size_bytes": 2312,
+      "sha256": "351767b977d100da526af981d4f45b2eba2cf841367a169310970ad37a91b74f"
+    },
+    "getval_dispatch": {
+      "address": "0x0920ed04",
+      "file_offset": "0x0120cd04",
+      "size_bytes": 138,
+      "sha256": "5237e4742b9eb636b57ca2baa5a117b8e2af7d1aa55b125b2350704ae4515c99"
+    },
+    "getval_numeric_switch_region": {
+      "address": "0x0920f8e0",
+      "file_offset": "0x0120d8e0",
+      "size_bytes": 1648,
+      "sha256": "b6bdab9a2b7115a266121c70a72e8e626283aed18dede5a73b21ac2dd6946915"
+    },
+    "bound_signal_count": 29,
+    "direct_numeric_request_signal_count": 20,
+    "binding_scope": "Bindings list direct writes performed by the 20 ms MFD update path. A null request ID means that no request in the verified numeric HDLMFD_Getval cases 1 through 31 directly selects that field."
+  },
+  "interpretation_limits": [
+    "This report proves static behavior for one exact APP.BIN hash.",
+    "Diagnostic conversions prove the compiled arithmetic but do not by themselves prove physical units; inferred units are marked.",
+    "NoticeType and manager behavior are reported separately by the CAN manager verifier. Physical SCPU bus mapping, source ECU topology, transmit periods, and timeout thresholds remain unresolved.",
+    "The report does not prove that an R35 signal is present or compatible on the owned V36 bus.",
+    "No CAN frame was transmitted and no firmware, configuration, storage medium, or target hardware was modified."
+  ]
+}

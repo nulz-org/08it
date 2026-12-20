@@ -1,0 +1,34 @@
+name: Verify
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Offline checks and fast tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv and Python 3.11
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.11"
+
+      - name: Sync locked environment
+        run: uv sync --frozen
+
+      - name: Run static and single-source checks
+        run: make check
+
+      - name: Run fast offline test suite
+        run: make test-fast

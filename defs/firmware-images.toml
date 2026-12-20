@@ -1,0 +1,249 @@
+schema_version = 1
+
+[[image]]
+id = "x2j-app-x2j92044"
+family = "X2J"
+component = "APP"
+release = "X2J92044"
+role = "executable"
+local_path = "work/hdd1-root/X2J/APP/APP.BIN"
+size_bytes = 35443668
+sha256 = "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+byte_order = "little-endian"
+runtime_base = 0x08002000
+processor = "SuperH4:LE:32:default"
+compiler_spec = "default"
+ghidra_project = "v36mfd-app"
+ghidra_program = "APP.BIN"
+ghidra_export = "work/ghidra-exports/graph/x2j-app-x2j92044"
+definitions = "defs/x2j-app-x2j92044"
+
+[[image]]
+id = "x1e-app-x1eh2001"
+family = "X1E"
+component = "APP"
+release = "X1EH2001"
+role = "executable"
+local_path = "work/firmware-candidates/nissan-loading-root/ZZPROG/X1E/APP/APP0001"
+size_bytes = 33309140
+sha256 = "abb78f6bf7bb682c69bc56a05e8a6b78aea352881f1ccd9c9050b8a94e1ae42d"
+byte_order = "little-endian"
+runtime_base = 0x08002000
+processor = "SuperH4:LE:32:default"
+compiler_spec = "default"
+ghidra_project = "v36mfd-app-x1eh2001"
+ghidra_program = "APP0001"
+ghidra_export = "work/ghidra-exports/graph/x1e-app-x1eh2001"
+definitions = "defs/x1e-app-x1eh2001"
+
+[[image]]
+id = "x2e-app-x2ed2001"
+family = "X2E"
+component = "APP"
+release = "X2ED2001"
+role = "executable"
+local_path = "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/APP/APP0001"
+size_bytes = 33309140
+sha256 = "ec63f4eabb68559b68b0427edcd23f6100df901c5c0e74adeb37d48af63d7757"
+byte_order = "little-endian"
+runtime_base = 0x08002000
+processor = "SuperH4:LE:32:default"
+compiler_spec = "default"
+ghidra_project = "v36mfd-app-x2ed2001"
+ghidra_program = "APP0001"
+ghidra_export = "work/ghidra-exports/graph/x2e-app-x2ed2001"
+definitions = "defs/x2e-app-x2ed2001"
+
+[[image]]
+id = "x3e-app-x3e82004"
+family = "X3E"
+component = "APP"
+release = "X3E82004"
+role = "executable"
+local_path = "work/firmware-candidates/nissan-loading-root/ZZPROG/X3E/APP/APP0004"
+size_bytes = 33309140
+sha256 = "2828ed787b4c4d0cf6e6039fa6227a8b766e264a031645ebea0a095a26a6d3a1"
+byte_order = "little-endian"
+runtime_base = 0x08002000
+processor = "SuperH4:LE:32:default"
+compiler_spec = "default"
+ghidra_project = "v36mfd-app-x3e82004"
+ghidra_program = "APP0004"
+ghidra_export = "work/ghidra-exports/graph/x3e-app-x3e82004"
+definitions = "defs/x3e-app-x3e82004"
+
+[[image]]
+id = "x1e-app-x1eg2001"
+family = "X1E"
+component = "APP"
+release = "X1EG2001"
+role = "executable"
+local_path = "work/firmware-candidates/x2ec2001-root/ZZPROG/X1E/APP/APP0001"
+size_bytes = 33385700
+sha256 = "cad37644193ffdf53f682820a7335b4fdca212b8bd65d405265f55f6f71a687b"
+byte_order = "little-endian"
+runtime_base = 0x08002000
+processor = "SuperH4:LE:32:default"
+compiler_spec = "default"
+ghidra_project = "v36mfd-app-x1eg2001"
+ghidra_program = "APP0001"
+ghidra_export = "work/ghidra-exports/graph/x1e-app-x1eg2001"
+definitions = "defs/x1e-app-x1eg2001"
+
+[[image]]
+id = "x2e-app-x2ec2001"
+family = "X2E"
+component = "APP"
+release = "X2EC2001"
+role = "executable"
+local_path = "work/firmware-candidates/x2ec2001-root/ZZPROG/X2E/APP/APP0001"
+size_bytes = 33385700
+sha256 = "2caa3c1aedd3edafada004691e8563aaa5988dda7bdb0e56cfefd3bf75c289e5"
+byte_order = "little-endian"
+runtime_base = 0x08002000
+processor = "SuperH4:LE:32:default"
+compiler_spec = "default"
+ghidra_project = "v36mfd-app-x2ec2001"
+ghidra_program = "APP0001"
+ghidra_export = "work/ghidra-exports/graph/x2e-app-x2ec2001"
+definitions = "defs/x2e-app-x2ec2001"
+
+[[image]]
+id = "x3e-app-x3e52005"
+family = "X3E"
+component = "APP"
+release = "X3E52005"
+role = "executable"
+local_path = "work/firmware-candidates/x2ec2001-root/ZZPROG/X3E/APP/APP0005"
+size_bytes = 33385700
+sha256 = "2e7331bd7ee678f434c5fedf3da6af3061a89a4f34cacdb0083f0662c6786548"
+byte_order = "little-endian"
+runtime_base = 0x08002000
+processor = "SuperH4:LE:32:default"
+compiler_spec = "default"
+ghidra_project = "v36mfd-app-x3e52005"
+ghidra_program = "APP0005"
+ghidra_export = "work/ghidra-exports/graph/x3e-app-x3e52005"
+definitions = "defs/x3e-app-x3e52005"
+
+[[image]]
+id = "x1e-bot-x1eh0001"
+family = "X1E"
+component = "BOT"
+release = "X1EH0001"
+role = "data"
+local_path = "work/firmware-candidates/nissan-loading-root/ZZPROG/X1E/BOT/BOT0001"
+size_bytes = 4127476
+sha256 = "978f445cd5e3109484e58ebab682c410454be8c79d9e80206d45fd4be5c76116"
+byte_order = "little-endian"
+runtime_base = 0x00000000
+
+[[image]]
+id = "x2e-bot-x2ed0001"
+family = "X2E"
+component = "BOT"
+release = "X2ED0001"
+role = "executable"
+local_path = "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/BOT/BOT0001"
+size_bytes = 4127476
+sha256 = "3bf5e714e99d9abfd8d5a777ef7a726b4102e0a382e388a7cb3b487136e1bc1b"
+byte_order = "little-endian"
+runtime_base = 0x00000000
+processor = "SuperH4:LE:32:default"
+compiler_spec = "default"
+ghidra_project = "v36mfd-bot-x2ed0001"
+ghidra_program = "BOT0001"
+ghidra_export = "work/ghidra-exports/graph/x2e-bot-x2ed0001"
+definitions = "defs/x2e-bot-x2ed0001"
+
+[[image]]
+id = "x3e-bot-x3e80002"
+family = "X3E"
+component = "BOT"
+release = "X3E80002"
+role = "data"
+local_path = "work/firmware-candidates/nissan-loading-root/ZZPROG/X3E/BOT/BOT0002"
+size_bytes = 4127476
+sha256 = "151b3713cc40fbca010e9e6c03c1b539f1e0bf6e95dfccb0ca0fca36a8cc4fdb"
+byte_order = "little-endian"
+runtime_base = 0x00000000
+
+[[image]]
+id = "x1e-bot-x1eg0001"
+family = "X1E"
+component = "BOT"
+release = "X1EG0001"
+role = "data"
+local_path = "work/firmware-candidates/x2ec2001-root/ZZPROG/X1E/BOT/BOT0001"
+size_bytes = 4127188
+sha256 = "e6df0d772b4939ba8c6f957caf0b3a1f3acbdc038ae16b4a6142840d4d071883"
+byte_order = "little-endian"
+runtime_base = 0x00000000
+
+[[image]]
+id = "x2e-bot-x2ec0001"
+family = "X2E"
+component = "BOT"
+release = "X2EC0001"
+role = "data"
+local_path = "work/firmware-candidates/x2ec2001-root/ZZPROG/X2E/BOT/BOT0001"
+size_bytes = 4127188
+sha256 = "d63964f9c1a4b52664c43c812260530cc1b5df3d2b71b07a0f15b2fa35e2aa9f"
+byte_order = "little-endian"
+runtime_base = 0x00000000
+
+[[image]]
+id = "x3e-bot-x3e50002"
+family = "X3E"
+component = "BOT"
+release = "X3E50002"
+role = "data"
+local_path = "work/firmware-candidates/x2ec2001-root/ZZPROG/X3E/BOT/BOT0002"
+size_bytes = 4127188
+sha256 = "7f680e98463d9b10fc7d68c7dc1472d3146fdf50cc58906e57ee4925055d6aa9"
+byte_order = "little-endian"
+runtime_base = 0x00000000
+
+[[image]]
+id = "x2j-dsp-installed"
+family = "X2J"
+component = "DSP"
+release = "installed-owned-image"
+role = "data"
+local_path = "work/hdd1-root/X2J/DSP/DSP.BIN"
+size_bytes = 908724
+sha256 = "bef34bed04802992fb2350735fc3d66d426b0cf4b45b080cc7b84b1485456223"
+byte_order = "opaque"
+
+[[image]]
+id = "x2e-subcpu-vcan-v19"
+family = "X2E"
+component = "SUB_CPU"
+release = "19"
+role = "data"
+local_path = "work/firmware-candidates/x2ec2001-root/ZZPROG/X2E/ECU_UP/SUB_CPU/VCAN_SUB.BIN"
+size_bytes = 61556
+sha256 = "c4f105c2e428750828ebd595579782102a112fe06745b58f37df87fc746edc04"
+byte_order = "opaque"
+
+[[image]]
+id = "x2e-dvd-mec-v000243"
+family = "X2E"
+component = "DVD_MEC"
+release = "000243"
+role = "data"
+local_path = "work/firmware-candidates/x2ec2001-root/ZZPROG/X2E/ECU_UP/DVD_MEC/DVDMEC00.BIN"
+size_bytes = 4196468
+sha256 = "f3dd7b62f97963a3258857538763263e69468bb31a2cfd90e8764f83fd6f0288"
+byte_order = "opaque"
+
+[[image]]
+id = "x2e-btfw-e0450"
+family = "X2E"
+component = "BTFW"
+release = "E0450"
+role = "data"
+local_path = "work/firmware-candidates/x2ec2001-root/ZZPROG/X2E/ECU_UP/BTFW/BT_E0450"
+size_bytes = 949076
+sha256 = "4d04ef4d1cade1a618a99de4de619b949c880b05f584c56b53a4f58387822096"
+byte_order = "opaque"

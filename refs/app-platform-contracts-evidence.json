@@ -1,0 +1,1063 @@
+{
+  "schema_version": 1,
+  "inputs": {
+    "x2j-app-x2j92044": {
+      "size_bytes": 35443668,
+      "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6",
+      "base_va": "0x08002000"
+    },
+    "x2e-bot-x2ed0001": {
+      "size_bytes": 4127476,
+      "sha256": "3bf5e714e99d9abfd8d5a777ef7a726b4102e0a382e388a7cb3b487136e1bc1b"
+    }
+  },
+  "mgr_can_occupancy": {
+    "handle_capacity": 63,
+    "scpu_rx_group_capacity": 64,
+    "unregister_path_exists": false,
+    "handle_counter_va": "0x0a01ead4",
+    "handle_counter_all_le32_refs": [
+      {
+        "va": "0x08b3e59c",
+        "function": "MGR_Can_Init (0x08b3e53c)",
+        "access": "init to 1"
+      },
+      {
+        "va": "0x08b3e7e0",
+        "function": "MGR_Can_Regist (0x08b3e600)",
+        "access": "check < 0x40 and increment"
+      },
+      {
+        "va": "0x08b3e9ec",
+        "function": "MGR_Can_RegistDiag (0x08b3e820)",
+        "access": "check < 0x40 and increment"
+      }
+    ],
+    "table_base_va": "0x0c1d2498",
+    "table_all_le32_refs_within_mgr_can_only": {
+      "0x0c1d2498": [
+        "0x08b3e598",
+        "0x08b3e7f4",
+        "0x08b3ea00",
+        "0x08b3eddc",
+        "0x08b3f020",
+        "0x08b3f4b8"
+      ],
+      "0x0c1d24a0": [
+        "0x08b3ea8c",
+        "0x08b3eb80",
+        "0x08b3ec1c",
+        "0x08b3ecb8"
+      ],
+      "0x0c1d24a8": [
+        "0x08b3edf8",
+        "0x08b3f4e4"
+      ],
+      "0x0c1d24ac": [
+        "0x08b3edf0"
+      ],
+      "0x0c1d24b4": [
+        "0x08b3f4b4"
+      ]
+    },
+    "regist_api_total_le32_refs": 22,
+    "regist_diag_api_total_le32_refs": 2,
+    "subsystems": [
+      {
+        "subsystem": "SGNL_Mcan",
+        "caller_va": "0x0831b494",
+        "literal_vas": [
+          "0x0831b5b8"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "M-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x548",
+          "0x558"
+        ],
+        "handles_max": 2,
+        "handles_v36_gtr_non_hev": 2,
+        "gate": "(param_1 & 7) == 4 and guard == 0"
+      },
+      {
+        "subsystem": "IOM_SW",
+        "caller_va": "0x0833703c",
+        "literal_vas": [
+          "0x083370d8"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "M-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x58f"
+        ],
+        "handles_max": 1,
+        "handles_v36_gtr_non_hev": 1,
+        "gate": "unconditional steering/switch M-CAN init"
+      },
+      {
+        "subsystem": "IOM_SENSOR",
+        "caller_va": "0x0836139c",
+        "literal_vas": [
+          "0x08361418"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "M-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x548"
+        ],
+        "handles_max": 1,
+        "handles_v36_gtr_non_hev": 1,
+        "gate": "unindexed function; M-CAN speed/sensor init"
+      },
+      {
+        "subsystem": "LR_LaneRecog",
+        "caller_va": "0x08423b9c",
+        "literal_vas": [
+          "0x08423c48"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "V-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x5ea"
+        ],
+        "handles_max": 1,
+        "handles_v36_gtr_non_hev": 1,
+        "gate": "unindexed function; initialized on LR start"
+      },
+      {
+        "subsystem": "CRM_CarInfo",
+        "caller_va": "0x086156a8",
+        "literal_vas": [
+          "0x0861593c",
+          "0x08615938"
+        ],
+        "api": "MGR_CAN_Regist + MGR_CAN_RegistDiag (0x421)",
+        "bus": "V-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x180",
+          "0x280",
+          "0x35d",
+          "0x421",
+          "0x54a",
+          "0x551",
+          "0x580",
+          "0x5c5",
+          "0x625",
+          "0x354"
+        ],
+        "handles_max": 10,
+        "handles_v36_gtr_non_hev": 10,
+        "gate": "0x54a requires DataId 6 (Aircon) != 0; 0x580 skipped when HEV L53H flag != 0; 0x421 uses MGR_CAN_RegistDiag"
+      },
+      {
+        "subsystem": "HMI_AVM_Angle_RX",
+        "caller_va": "0x08c462d0",
+        "literal_vas": [
+          "0x08c46384"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "V-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x002"
+        ],
+        "handles_max": 1,
+        "handles_v36_gtr_non_hev": 0,
+        "gate": "AVM camera controller active (0x08c46d68)"
+      },
+      {
+        "subsystem": "HMI_AVM_Angle_TX_GW",
+        "caller_va": "0x08c4639c",
+        "literal_vas": [
+          "0x08c46418"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "M-CAN",
+        "direction": "TX",
+        "can_ids": [
+          "0x002"
+        ],
+        "handles_max": 1,
+        "handles_v36_gtr_non_hev": 0,
+        "gate": "called by 0x08c462d0 when AVM is active"
+      },
+      {
+        "subsystem": "HMI_AVM_Speed_RX",
+        "caller_va": "0x08c46524",
+        "literal_vas": [
+          "0x08c465f4"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "V-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x286"
+        ],
+        "handles_max": 1,
+        "handles_v36_gtr_non_hev": 0,
+        "gate": "unindexed function; AVM camera speed gateway"
+      },
+      {
+        "subsystem": "HMI_AVM_Speed_TX_GW",
+        "caller_va": "0x08c4660c",
+        "literal_vas": [
+          "0x08c46688"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "M-CAN",
+        "direction": "TX",
+        "can_ids": [
+          "0x286"
+        ],
+        "handles_max": 1,
+        "handles_v36_gtr_non_hev": 0,
+        "gate": "unindexed function; called by 0x08c46524 when AVM is active"
+      },
+      {
+        "subsystem": "HMI_Camera_SteeringGuide",
+        "caller_va": "0x08c504a8",
+        "literal_vas": [
+          "0x08c50544",
+          "0x08c5058c",
+          "0x08c505d0"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "V-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x002"
+        ],
+        "handles_max": 1,
+        "handles_v36_gtr_non_hev": 1,
+        "gate": "gated by predictive camera guide config (0x08c518d4); WARNING: helper pairs 0x08c50554/0x08c50598 re-call MGR_CAN_Regist without unregistering when toggling notice 0x32/0x30, leaking 1 handle per toggle"
+      },
+      {
+        "subsystem": "HVAC_HEV_OffRoad",
+        "caller_va": "0x08c7588c",
+        "literal_vas": [
+          "0x08c75a00",
+          "0x08c75b28"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "V-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x528",
+          "0x50d",
+          "0x1f9",
+          "0x5e1",
+          "0x245"
+        ],
+        "handles_max": 5,
+        "handles_v36_gtr_non_hev": 0,
+        "gate": "0x528 requires HEV (DataId 20=1 & DataId 11=0); 0x50d/0x1f9 require HEV driving type (DataId 21!=0); 0x5e1/0x245 require Off-road info (DataId 15!=0)"
+      },
+      {
+        "subsystem": "HMI_Vmenu_Roof",
+        "caller_va": "0x08f626c4",
+        "literal_vas": [
+          "0x08f627ec"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "V-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x56a"
+        ],
+        "handles_max": 1,
+        "handles_v36_gtr_non_hev": 0,
+        "gate": "convertible roof interlock (DataId 24)"
+      },
+      {
+        "subsystem": "HDLMFD_VcanInit",
+        "caller_va": "0x092082f4",
+        "literal_vas": [
+          "0x0920838c"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "V-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x002",
+          "0x180",
+          "0x280",
+          "0x292",
+          "0x2d5",
+          "0x2de",
+          "0x354",
+          "0x355",
+          "0x551",
+          "0x580",
+          "0x59a",
+          "0x5c5"
+        ],
+        "handles_max": 12,
+        "handles_v36_gtr_non_hev": 12,
+        "gate": "VehicleType == 0x5245 (four startup gates)"
+      },
+      {
+        "subsystem": "IPV_vcan",
+        "caller_va": "0x09238be4",
+        "literal_vas": [
+          "0x09238d18"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "V-CAN",
+        "direction": "RX+TX",
+        "can_ids": [
+          "0x2b3",
+          "0x355",
+          "0x5ea",
+          "0x544",
+          "0x5b4",
+          "0x5b5",
+          "0x5b6",
+          "0x5b7"
+        ],
+        "rx_ids": [
+          "0x2b3",
+          "0x355",
+          "0x5ea"
+        ],
+        "tx_ids": [
+          "0x544",
+          "0x5b4",
+          "0x5b5",
+          "0x5b6",
+          "0x5b7"
+        ],
+        "handles_max": 8,
+        "handles_v36_gtr_non_hev": 6,
+        "gate": "0x355 at IPV_mapinfo_initialize (0x092309ca); 0x5ea dynamically when 0x2b3 index-9 addon_flag==1 (0x092314d8); TX 0x544 + 0x5b4..0x5b7 in IPV_vcan_initSendDiagProc (0x09238ae0)"
+      },
+      {
+        "subsystem": "IPV_Eco",
+        "caller_va": "0x09239db4",
+        "literal_vas": [
+          "0x09239e80"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "V-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x580",
+          "0x421"
+        ],
+        "handles_max": 2,
+        "handles_v36_gtr_non_hev": 2,
+        "gate": "0x580 at IPV_Eco init (0x09239424); 0x421 dynamically on 0x580 flag (0x09239e90)"
+      },
+      {
+        "subsystem": "ITS_DsssCarinfo",
+        "caller_va": "0x0923dcb8",
+        "literal_vas": [
+          "0x0923e090"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "V-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x280",
+          "0x35d",
+          "0x180"
+        ],
+        "alt_mode1_ids": [
+          "0x280",
+          "0x2de",
+          "0x181"
+        ],
+        "handles_max": 3,
+        "handles_v36_gtr_non_hev": 3,
+        "gate": "mode 0 (0x280, 0x35d, 0x180) for non-0x1143 VehicleType; mode 1 (0x280, 0x2de, 0x181) for 0x1143"
+      },
+      {
+        "subsystem": "ITS_IsaCarInfo",
+        "caller_va": "0x09252fc8",
+        "literal_vas": [
+          "0x092531dc",
+          "0x0925337c"
+        ],
+        "api": "MGR_CAN_Regist",
+        "bus": "V-CAN",
+        "direction": "RX",
+        "can_ids": [
+          "0x280",
+          "0x35d",
+          "0x180"
+        ],
+        "alt_mode1_ids": [
+          "0x280",
+          "0x2de",
+          "0x181"
+        ],
+        "handles_max": 3,
+        "handles_v36_gtr_non_hev": 3,
+        "gate": "mode 0 (0x280, 0x35d, 0x180) for non-0x1143 VehicleType; mode 1 (0x280, 0x2de, 0x181) for 0x1143"
+      },
+      {
+        "subsystem": "MGR_CAN_ConsoleTest",
+        "caller_va": "0x08b3f19e",
+        "literal_vas": [
+          "0x08b3f200",
+          "0x08b3f45c"
+        ],
+        "api": "MGR_CAN_Regist + MGR_CAN_RegistDiag",
+        "bus": "CLI",
+        "direction": "CLI",
+        "can_ids": [],
+        "handles_max": 0,
+        "handles_v36_gtr_non_hev": 0,
+        "gate": "manual service-console test command only; 0 handles at boot"
+      }
+    ],
+    "budget_summary": {
+      "static_worst_case_handles_all_options": 54,
+      "static_worst_case_free_handles": 9,
+      "v36_with_0x5245_non_hev_no_avm_no_roof_handles_upper_bound": 42,
+      "v36_with_0x5245_free_handles_lower_bound": 21,
+      "unique_vcan_rx_ids_all_options_count": 25,
+      "unique_vcan_rx_ids_all_options": [
+        "0x002",
+        "0x180",
+        "0x1f9",
+        "0x245",
+        "0x280",
+        "0x286",
+        "0x292",
+        "0x2b3",
+        "0x2d5",
+        "0x2de",
+        "0x354",
+        "0x355",
+        "0x35d",
+        "0x421",
+        "0x50d",
+        "0x528",
+        "0x54a",
+        "0x551",
+        "0x56a",
+        "0x580",
+        "0x59a",
+        "0x5c5",
+        "0x5e1",
+        "0x5ea",
+        "0x625"
+      ],
+      "unique_vcan_rx_ids_v36_gtr_count": 18,
+      "unique_vcan_rx_ids_v36_gtr": [
+        "0x002",
+        "0x180",
+        "0x280",
+        "0x292",
+        "0x2b3",
+        "0x2d5",
+        "0x2de",
+        "0x354",
+        "0x355",
+        "0x35d",
+        "0x421",
+        "0x54a",
+        "0x551",
+        "0x580",
+        "0x59a",
+        "0x5c5",
+        "0x5ea",
+        "0x625"
+      ],
+      "scpu_free_rx_groups_all_options": 39,
+      "scpu_free_rx_groups_v36_gtr": 46,
+      "camera_guide_toggle_handle_leak_sites": [
+        "0x08c50554",
+        "0x08c50598"
+      ]
+    },
+    "evidence_anchors": {
+      "mgr_can_regist": {
+        "va": "0x08b3e600",
+        "file_offset": "0x00b3c600",
+        "size_bytes": 436,
+        "sha256": "d634126c8fe6afe960bc57043b0732810643b7341bb1bdf14ae7b7737347527a"
+      },
+      "mgr_can_regist_diag": {
+        "va": "0x08b3e820",
+        "file_offset": "0x00b3c820",
+        "size_bytes": 416,
+        "sha256": "1d3a4602a0b5b8972d550ca64f138c89b719195cebe662706b80b8caafdc923a"
+      },
+      "crm_can_table": {
+        "va": "0x09734570",
+        "file_offset": "0x01732570",
+        "size_bytes": 400,
+        "sha256": "defd612f107d1110f1415f9fdd2c1adfb5a5af780bab1344797703faa055709f"
+      }
+    }
+  },
+  "sys_cnf_and_prom_persistence": {
+    "prom_flash_base_va": "0xa0380000",
+    "prom_ram_work_base_va": "0x0cb6de4c",
+    "prom_table_app_va": "0x093a55d4",
+    "prom_table_bot_offset": "0x00111238",
+    "prom_table_app_bot_byte_identical": true,
+    "prom_table_sha256": "fb54fdd4bb4071b49c206996fe15a470a0e0688714ae6c5657bfc2cf3272049c",
+    "prom_header_format": {
+      "header_size_bytes": 16,
+      "offset_0x00_magic": "CMPL (0x434d504c)",
+      "offset_0x04_version": "0x00003401",
+      "offset_0x08_checksum_fn": "0x0820d774 (end-around-carry 32-bit sum over payload)",
+      "offset_0x0c_used_size": "u32 payload byte length"
+    },
+    "mirror_table_va": "0x09f67724",
+    "mirror_table_words": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "blocks": [
+      {
+        "block_id": 0,
+        "nor_flash_va": "0xa0380000",
+        "prom_offset": "0x000000",
+        "ram_work_va": "0x0cb6de4c",
+        "ram_offset": "0x000000",
+        "size_bytes": 131056,
+        "is_mirror_of": null,
+        "mirrored_by": 1,
+        "owner": "SYS_ctrl SRAM backup primary",
+        "notes": "Mirrored by Block #1 (0x09f67724={0,1}); backs up 0xb5fe0000..0xb5fffff0 via 0x082cc8b8/0x082cc9f0 and OSM_prom task 0x0820e36e"
+      },
+      {
+        "block_id": 1,
+        "nor_flash_va": "0xa03a0000",
+        "prom_offset": "0x020000",
+        "ram_work_va": "0x0cb6de4c",
+        "ram_offset": "0x000000",
+        "size_bytes": 131056,
+        "is_mirror_of": 0,
+        "mirrored_by": null,
+        "owner": "SYS_ctrl SRAM backup mirror",
+        "notes": "Mirror of Block #0; skipped by OSM_PromInit (0x0820d7bc) via isMirror (0x0820e0a4)"
+      },
+      {
+        "block_id": 2,
+        "nor_flash_va": "0xa03f4000",
+        "prom_offset": "0x074000",
+        "ram_work_va": "0x0cbade4c",
+        "ram_offset": "0x040000",
+        "size_bytes": 8176,
+        "is_mirror_of": null,
+        "mirrored_by": null,
+        "owner": "SYS_CNF DefaultTable",
+        "notes": "Internal 2x 0x0ff0-byte mirrors ('CNF 04.03.00' header + 0x082bcda0 checksum); read by 0x082c5ec8, written via 0x082c55b4/0x082c562c"
+      },
+      {
+        "block_id": 3,
+        "nor_flash_va": "0xa03f6000",
+        "prom_offset": "0x076000",
+        "ram_work_va": "0x0cbafe4c",
+        "ram_offset": "0x042000",
+        "size_bytes": 8176,
+        "is_mirror_of": null,
+        "mirrored_by": null,
+        "owner": "SYS_CNF ConfigTable",
+        "notes": "Internal 2x 0x0ff0-byte mirrors ('CNF 04.03.00' header + 0x082bcda0 checksum); exact NOR Flash sector written by sys 2 7 / sys 2 9"
+      },
+      {
+        "block_id": 4,
+        "nor_flash_va": "0xa03f8000",
+        "prom_offset": "0x078000",
+        "ram_work_va": "0x0cbb1e4c",
+        "ram_offset": "0x044000",
+        "size_bytes": 32,
+        "is_mirror_of": null,
+        "mirrored_by": null,
+        "owner": "Reserved / unused in APP.BIN",
+        "notes": "32-byte sector; no direct APP.BIN caller (OBJ_BackUpInfo FLASH backend supports type=2 generically, none of the 14 registered objects uses type=2)"
+      },
+      {
+        "block_id": 5,
+        "nor_flash_va": "0xa03fa000",
+        "prom_offset": "0x07a000",
+        "ram_work_va": "0x0cbb1e7c",
+        "ram_offset": "0x044030",
+        "size_bytes": 32,
+        "is_mirror_of": null,
+        "mirrored_by": null,
+        "owner": "Reserved / unused in APP.BIN",
+        "notes": "32-byte sector; no direct APP.BIN caller"
+      },
+      {
+        "block_id": 6,
+        "nor_flash_va": "0xa03fc000",
+        "prom_offset": "0x07c000",
+        "ram_work_va": "0x0cbb1eac",
+        "ram_offset": "0x044060",
+        "size_bytes": 8176,
+        "is_mirror_of": null,
+        "mirrored_by": null,
+        "owner": "SETUP_INFO",
+        "notes": "Read by 0x082cee20, written by 0x082ceed2 ('ERROR: OSM_PromWrite SETUP_INFO')"
+      },
+      {
+        "block_id": 7,
+        "nor_flash_va": "0xa03fe000",
+        "prom_offset": "0x07e000",
+        "ram_work_va": "0x0cbb3eac",
+        "ram_offset": "0x046060",
+        "size_bytes": 8176,
+        "is_mirror_of": null,
+        "mirrored_by": null,
+        "owner": "SETUP_INFO2",
+        "notes": "Read by 0x082cee20, written by 0x082ceed2 ('ERROR: OSM_PromWrite SETUP_INFO2') and cleared by sys_init_FlashClear (0x082bf546)"
+      },
+      {
+        "block_id": 8,
+        "nor_flash_va": "0xa03f2000",
+        "prom_offset": "0x072000",
+        "ram_work_va": "0x0cbb5eac",
+        "ram_offset": "0x048060",
+        "size_bytes": 688,
+        "is_mirror_of": null,
+        "mirrored_by": null,
+        "owner": "DNK / ACL_SecureData",
+        "notes": "688-byte device security/ICV block; read by 0x086a682c & 0x084fa65a/0x084fa6d8, written by 0x0869fd58 & DNK console command 0x084fa106"
+      }
+    ],
+    "prom_api_le32_refs": {
+      "OSM_prom_readAddr_0x0820d980": [
+        "0x082bf6ac",
+        "0x082c5fe4",
+        "0x082cc91c",
+        "0x082cee88",
+        "0x083679a0",
+        "0x084fa6ac",
+        "0x084fa720",
+        "0x0869fd58",
+        "0x086a68fc"
+      ],
+      "OSM_prom_write_0x0820da34": [
+        "0x082bf5a4",
+        "0x082bf6c4",
+        "0x082c5624",
+        "0x082c571c",
+        "0x082c70e0",
+        "0x082cca1c",
+        "0x082cf138",
+        "0x082cf5f4",
+        "0x083676e4",
+        "0x084fa134",
+        "0x0869fd60"
+      ],
+      "OSM_prom_erase_0x0820d9dc": [
+        "0x0820e5f4",
+        "0x082bf6bc",
+        "0x08367b28",
+        "0x084fa138"
+      ]
+    },
+    "sys_cnf_write_persistence": {
+      "is_persistent_across_power_cycle": true,
+      "physical_target_default_table": "NOR Flash PROM Block 2 (0xa03f4000, 0x1fe0 B = 2x 0x0ff0 mirrors)",
+      "physical_target_config_table": "NOR Flash PROM Block 3 (0xa03f6000, 0x1fe0 B = 2x 0x0ff0 mirrors)",
+      "ram_effect_timing": "Immediate in-RAM update of ConfigTable (0x0a680944) inside SYS_CNF_write (0x082c5754); boot-only VehicleType gates (secondary_app_entry, HDLMFD_RootInit, IOM_Sns_filterInit) apply on next reboot",
+      "flash_write_pipeline": [
+        "sys 2 7 / sys 2 9 (0x082c65f8 / 0x082c6eb0) -> SYS_CNF_write (0x082c5754)",
+        "SYS_CNF_write validates bounds via 0x082c4fac, copies item into RAM table (0x0a680168 or 0x0a680944), posts async msg 0x7f/1 via 0x082c5560 to *0x0cbfed24",
+        "SYS_CNF writer task (0x082c6240) -> 0x082c55b4 -> 0x082c4a04 serializes both 0x0ff0-byte mirrors ('CNF 04.03.00' + 0x082bcda0 checksum) into PROM RAM buffer (0x0cbade4c / 0x0cbafe4c)",
+        "0x082c55b4 calls OSM_prom_write(table_id + 2, 0x1fe0) (0x0820da34) -> posts msg type=4 to OSM_prom task (*0x0cbfedd0)",
+        "OSM_prom task erases and programs NOR Flash sector 0xa03f4000 (Block 2) or 0xa03f6000 (Block 3) with 16-byte CMPL/0x3401 header"
+      ],
+      "console_commands": {
+        "sys_2_7": {
+          "label": "SYS_CNF_write (With Default Copy Function)",
+          "handler_va": "0x082c65f8 (case 7)",
+          "behavior": "If table==1 and ConfigTable lacks CMPL validity magic (0x082c5928(1)==0) while DefaultTable is valid (0x082c5928(0)==1), copies entire DefaultTable into ConfigTable via 0x082c5208 + 0x082c5824 before writing the target DataId. Safer than sys 2 9 if ConfigTable is uninitialized."
+        },
+        "sys_2_9": {
+          "label": "SYS_CNF_write (Normal Function)",
+          "handler_va": "0x082c6eb0 (case 9)",
+          "behavior": "Calls SYS_CNF_write (0x082c5754) directly without DefaultTable->ConfigTable copy guard. Safe only when ConfigTable is already valid (CMPL magic present at 0x0a680944)."
+        },
+        "sys_2_8": {
+          "label": "SYS_CNF_allWrite",
+          "handler_va": "0x082c65f8 (case 8)",
+          "behavior": "Debug fill command: memset(buf, byte_val, 0x07b6) and writes entire table via 0x082c5824. Never use on target hardware."
+        },
+        "sys_2_99": {
+          "label": "TableElase",
+          "handler_va": "0x082c65f8 (case 99)",
+          "behavior": "Zeroes 0x1fe0 bytes of PROM RAM buffer and calls OSM_prom_write(2 or 3, 0x1fe0), erasing the entire DefaultTable or ConfigTable NOR Flash sector. Never use for rollback."
+        }
+      },
+      "reversible_procedure": [
+        "Read-only baseline before any write: sys 2 1 0 1, sys 2 1 1 1, sys 2 4 1, sys 2 3 0, sys 2 3 1, and proms.",
+        "Write VehicleType=0x5245 via sys 2 7 1 1 0x5245 (or sys 2 9 1 1 0x5245 if ConfigTable is already confirmed valid).",
+        "Wait for asynchronous SYS_CNF + OSM_prom flash commit to complete, verify via sys 2 1 1 1 and sys 2 4 1, then reboot.",
+        "Rollback: restore the exact saved 2-byte VehicleType via sys 2 9 1 1 <saved_hex>, verify via sys 2 1 1 1 and sys 2 4 1, then reboot."
+      ]
+    },
+    "evidence_anchors": {
+      "osm_prom_init": {
+        "va": "0x0820d7bc",
+        "file_offset": "0x0020b7bc",
+        "size_bytes": 326,
+        "sha256": "daae474ef64b770c7efe53ef63a6f737771148d01693a8e3ac731a1a01219881"
+      },
+      "osm_prom_read_addr": {
+        "va": "0x0820d980",
+        "file_offset": "0x0020b980",
+        "size_bytes": 80,
+        "sha256": "b997b6c5d60f0fbf766742f135fdaee03a4ced0f4486d117bf050a4969ea75c0"
+      },
+      "osm_prom_write": {
+        "va": "0x0820da34",
+        "file_offset": "0x0020ba34",
+        "size_bytes": 104,
+        "sha256": "a70ca0574c4b454af01c02262ac5db1b7c8e1ae6a1cf3ab97e0e4b2cf32019a0"
+      },
+      "sys_cnf_write": {
+        "va": "0x082c5754",
+        "file_offset": "0x002c3754",
+        "size_bytes": 168,
+        "sha256": "e38e900c2dba49cefb2cb21d85cd318b9f23eee0d4f40a3cf9b9738097968c1c"
+      },
+      "sys_cnf_task": {
+        "va": "0x082c6240",
+        "file_offset": "0x002c4240",
+        "size_bytes": 186,
+        "sha256": "9573e73a0eaafe4a1fa541bd6a6092d05aa43c7827c7877cd7a6299175564e15"
+      },
+      "sys_cnf_serialize": {
+        "va": "0x082c4a04",
+        "file_offset": "0x002c2a04",
+        "size_bytes": 794,
+        "sha256": "0dbe42eb65fe2434b53e7f20742d33d9edcba5c22852496e0ddf3e17842cc1e3"
+      }
+    }
+  },
+  "vehicle_type_tails": {
+    "vehicle_type_formatter": {
+      "switch_range": [
+        "0x084f846e",
+        "0x084f8750"
+      ],
+      "total_matched_values": 26,
+      "r35_gtr_proof": {
+        "vehicle_type": "0x5245",
+        "derivation": "mov.w @(0x084f864c),r1 (=0x5248 'UpperEnd') -> add #-3,r1 at 0x084f8556 -> 0x5245 -> bra 0x084f86ac -> mov.l @(0x084f8a50),r4 (=0x096c8a04 'D52E')",
+        "label": "D52E"
+      },
+      "entries": [
+        {
+          "vehicle_type": "0x1143",
+          "bcd_platform": "11",
+          "ascii_suffix": "C",
+          "branch_block_va": "0x084f85c2",
+          "string_va": "0x096c8998",
+          "label": "X11C"
+        },
+        {
+          "vehicle_type": "0x1144",
+          "bcd_platform": "11",
+          "ascii_suffix": "D",
+          "branch_block_va": "0x084f85ce",
+          "string_va": "0x096c89a0",
+          "label": "X11D"
+        },
+        {
+          "vehicle_type": "0x114b",
+          "bcd_platform": "11",
+          "ascii_suffix": "K",
+          "branch_block_va": "0x084f85da",
+          "string_va": "0x096c89a8",
+          "label": "X11K"
+        },
+        {
+          "vehicle_type": "0x1242",
+          "bcd_platform": "12",
+          "ascii_suffix": "B",
+          "branch_block_va": "0x084f8730",
+          "string_va": "0x096c8a6c",
+          "label": "X12B"
+        },
+        {
+          "vehicle_type": "0x1243",
+          "bcd_platform": "12",
+          "ascii_suffix": "C",
+          "branch_block_va": "0x084f873c",
+          "string_va": "0x096c8a74",
+          "label": "X12C"
+        },
+        {
+          "vehicle_type": "0x1244",
+          "bcd_platform": "12",
+          "ascii_suffix": "D",
+          "branch_block_va": "0x084f8748",
+          "string_va": "0x096c8a7c",
+          "label": "X12D"
+        },
+        {
+          "vehicle_type": "0x3242",
+          "bcd_platform": "32",
+          "ascii_suffix": "B",
+          "branch_block_va": "0x084f85e6",
+          "string_va": "0x096c89b0",
+          "label": "J32B"
+        },
+        {
+          "vehicle_type": "0x3245",
+          "bcd_platform": "32",
+          "ascii_suffix": "E",
+          "branch_block_va": "0x084f85f2",
+          "string_va": "0x096c89b8",
+          "label": "P32E"
+        },
+        {
+          "vehicle_type": "0x324a",
+          "bcd_platform": "32",
+          "ascii_suffix": "J",
+          "branch_block_va": "0x084f85fe",
+          "string_va": "0x096c89c0",
+          "label": "J32J"
+        },
+        {
+          "vehicle_type": "0x324c",
+          "bcd_platform": "32",
+          "ascii_suffix": "L",
+          "branch_block_va": "0x084f860a",
+          "string_va": "0x096c89c8",
+          "label": "P32L"
+        },
+        {
+          "vehicle_type": "0x3251",
+          "bcd_platform": "32",
+          "ascii_suffix": "Q",
+          "branch_block_va": "0x084f8724",
+          "string_va": "0x096c8a64",
+          "label": "[J32J]"
+        },
+        {
+          "vehicle_type": "0x4243",
+          "bcd_platform": "42",
+          "ascii_suffix": "C",
+          "branch_block_va": "0x084f8622",
+          "string_va": "0x096c89dc",
+          "label": "L42C"
+        },
+        {
+          "vehicle_type": "0x4244",
+          "bcd_platform": "42",
+          "ascii_suffix": "D",
+          "branch_block_va": "0x084f862e",
+          "string_va": "0x096c89e4",
+          "label": "P42D,E42D"
+        },
+        {
+          "vehicle_type": "0x4246",
+          "bcd_platform": "42",
+          "ascii_suffix": "F",
+          "branch_block_va": "0x084f8694",
+          "string_va": "0x096c89f0",
+          "label": "L42F"
+        },
+        {
+          "vehicle_type": "0x4248",
+          "bcd_platform": "42",
+          "ascii_suffix": "H",
+          "branch_block_va": "0x084f86a0",
+          "string_va": "0x096c89f8",
+          "label": "J42H,R42H"
+        },
+        {
+          "vehicle_type": "0x424a",
+          "bcd_platform": "42",
+          "ascii_suffix": "J",
+          "branch_block_va": "0x084f8616",
+          "string_va": "0x096c89d0",
+          "label": "L42A,D42A"
+        },
+        {
+          "vehicle_type": "0x5245",
+          "bcd_platform": "52",
+          "ascii_suffix": "E",
+          "branch_block_va": "0x084f86ac",
+          "string_va": "0x096c8a04",
+          "label": "D52E"
+        },
+        {
+          "vehicle_type": "0x5248",
+          "bcd_platform": "52",
+          "ascii_suffix": "H",
+          "branch_block_va": "0x084f8718",
+          "string_va": "0x096c8a58",
+          "label": "UpperEnd"
+        },
+        {
+          "vehicle_type": "0x5341",
+          "bcd_platform": "53",
+          "ascii_suffix": "A",
+          "branch_block_va": "0x084f86b8",
+          "string_va": "0x096c8a0c",
+          "label": "L53A,D53A,E53A"
+        },
+        {
+          "vehicle_type": "0x5342",
+          "bcd_platform": "53",
+          "ascii_suffix": "B",
+          "branch_block_va": "0x084f86c4",
+          "string_va": "0x096c8a1c",
+          "label": "P53B"
+        },
+        {
+          "vehicle_type": "0x5343",
+          "bcd_platform": "53",
+          "ascii_suffix": "C",
+          "branch_block_va": "0x084f86d0",
+          "string_va": "0x096c8a24",
+          "label": "P53C"
+        },
+        {
+          "vehicle_type": "0x5344",
+          "bcd_platform": "53",
+          "ascii_suffix": "D",
+          "branch_block_va": "0x084f86dc",
+          "string_va": "0x096c8a2c",
+          "label": "C53D,E53D"
+        },
+        {
+          "vehicle_type": "0x5345",
+          "bcd_platform": "53",
+          "ascii_suffix": "E",
+          "branch_block_va": "0x084f86e8",
+          "string_va": "0x096c8a38",
+          "label": "L53E"
+        },
+        {
+          "vehicle_type": "0x6141",
+          "bcd_platform": "61",
+          "ascii_suffix": "A",
+          "branch_block_va": "0x084f86f4",
+          "string_va": "0x096c8a40",
+          "label": "X61A"
+        },
+        {
+          "vehicle_type": "0x6142",
+          "bcd_platform": "61",
+          "ascii_suffix": "B",
+          "branch_block_va": "0x084f8700",
+          "string_va": "0x096c8a48",
+          "label": "X61B"
+        },
+        {
+          "vehicle_type": "0x6147",
+          "bcd_platform": "61",
+          "ascii_suffix": "G",
+          "branch_block_va": "0x084f870c",
+          "string_va": "0x096c8a50",
+          "label": "X61G"
+        }
+      ],
+      "evidence_anchor": {
+        "va": "0x084f846e",
+        "file_offset": "0x004f646e",
+        "size_bytes": 746,
+        "sha256": "bbe6c2e08102ccefd4e0a019678777ee50e2ba76ec5ecaf9e8d1f82264f22bc6"
+      }
+    },
+    "hidden_info_kind7_sheet": {
+      "resource_global_va": "0x099d5b58",
+      "resource_id": "0x01a011d3",
+      "info_record_kind": 7,
+      "filter_site_va": "0x08ee4950",
+      "predicate_va": "0x08a841f0",
+      "polarity": "SHOWS INFO kind 7 when (VehicleType == 0x5245 and HevType == 0) is true (r8 &= -1); HIDES when false (r8 &= 0)",
+      "visible_title": {
+        "string_id": "0x21ba",
+        "string_id_dec": 8634,
+        "index_key": "B2z",
+        "text_jp": "エコスコア",
+        "text_va": "0x098c21f4"
+      },
+      "score_suffix": "/ 100",
+      "handler_va": "0x0928ed74",
+      "update_timer_handler_va": "0x0928ee78",
+      "history_button_handler_va": "0x0928f078",
+      "history_sheet": {
+        "resource_global_va": "0x099d5b50",
+        "resource_id": "0x01a011d1",
+        "handler_va": "0x0928ce14",
+        "parent_title": {
+          "string_id": "0x21b5",
+          "string_id_dec": 8629,
+          "index_key": "Ddr",
+          "text_jp": "情報",
+          "text_va": "0x098d0acc"
+        },
+        "visible_title": {
+          "string_id": "0x21c3",
+          "string_id_dec": 8643,
+          "index_key": "B5b",
+          "text_jp": "エコスコア履歴",
+          "text_va": "0x098c2198"
+        }
+      },
+      "evidence_anchors": {
+        "sheet_handler": {
+          "va": "0x0928ed74",
+          "file_offset": "0x0128cd74",
+          "size_bytes": 194,
+          "sha256": "95d91c51a1fb252e3ff3d78ebf5d90a7902275e8a0fa9d1d2f8be01ea1adc9f0"
+        },
+        "history_handler": {
+          "va": "0x0928ce14",
+          "file_offset": "0x0128ae14",
+          "size_bytes": 120,
+          "sha256": "affb09e92c8615e9250af4d664d6765101629676d33068709249e69707c10961"
+        },
+        "info_filter_site": {
+          "va": "0x08ee4946",
+          "file_offset": "0x00ee2946",
+          "size_bytes": 26,
+          "sha256": "e25f4caedba396490b408ea16cbec7dda882988c518a32b3082d8349db400067"
+        }
+      }
+    },
+    "iom_sns_filter_pls": {
+      "init_va": "0x08361584",
+      "filter_pls_va": "0x0836171c",
+      "timer_cancel_va": "0x083617e8",
+      "timer_set_va": "0x08361840",
+      "ign_reader_va": "0x083616a8",
+      "physical_signal": "Hardware vehicle speed pulse count (SPD pulse forwarded to navigation dead-reckoning sensor manager 'msg->A/sns' via 0x0835b87e)",
+      "filter_logic": "When enable flag *(u16*)0x09f7cd0a == 1 and either the 1000 ms (0x03e8) post-IGN-transition timer (0x09f7cd0c) is active or IOM_Sns_ReadSignalIgn (0x083616a8) reports IGN-OFF (0), a non-zero pulse count is decremented by 1 (add #-1, r8 at 0x0836179e) and the timer is canceled.",
+      "timer_arm_trigger": "IGN status bit 0x0100 transition at 0x0835fc6c..0x0835fc7c calls IOM_Sns_filterTimerSet (0x08361840).",
+      "bypass_condition": "NaviType_Const == 3 (M3H/PREMIUM) with HevType == 1 OR VehicleType in {0x5245 (D52E), 0x5231, 0x5232} sets *(u16*)0x09f7cd0a = 0, passing raw speed pulses unmodified.",
+      "v36_activation_impact": "Low-risk side effect: switching a non-HEV V36 (0x5341) with Navi family 3 to 0x5245 only stops subtracting 1 spurious hardware speed pulse during an IGN-OFF/ON transient; normal driving speed pulses and CAN/MFD metrics are unaffected.",
+      "evidence_anchors": {
+        "filter_init": {
+          "va": "0x08361584",
+          "file_offset": "0x0035f584",
+          "size_bytes": 256,
+          "sha256": "2574c55a205e6bb167d5b075d133371c184f5e66cca50791b75d9c74538d4f6a"
+        },
+        "filter_pls": {
+          "va": "0x0836171c",
+          "file_offset": "0x0035f71c",
+          "size_bytes": 156,
+          "sha256": "381bdb0fbf156d41fdd5d39981f3f92a6c7ca3a18be277617f9f99723d8a9344"
+        },
+        "filter_timer_set": {
+          "va": "0x08361840",
+          "file_offset": "0x0035f840",
+          "size_bytes": 108,
+          "sha256": "919b8ead6a60e7fa17c3290a8ee256006f8c3092f1c8cdba44d35f4e18c07f1b"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Nulz - 08it">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E232D"/>
+      <stop offset="100%" stop-color="#0B0D11"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tile)" stroke="#343C4A" stroke-width="2.5"/>
+  <!-- Outer subtle dial track (r=46 around 64,64) -->
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#222833" stroke-width="6"/>
+  <!-- Swept dial arc (144 deg -> -42 deg) -->
+  <path d="M 26.8 91.0 A 46 46 0 1 1 98.2 33.2" fill="none" stroke="#E8EDF5" stroke-width="6" stroke-linecap="round"/>
+  <!-- Amber peak marker on r=46 (-30 deg) -->
+  <circle cx="103.8" cy="41.0" r="3.6" fill="#F59E0B"/>
+  <!-- Crimson redline zone (-16 deg -> +36 deg) -->
+  <path d="M 108.2 51.3 A 46 46 0 0 1 101.2 91.0" fill="none" stroke="#E03131" stroke-width="6" stroke-linecap="round"/>
+  <!-- Geometric N monogram -->
+  <path d="M 46 82 V 44 H 54.5 L 73.5 69.5 V 44 H 82 V 82 H 73.5 L 54.5 56.5 V 82 Z" fill="#F4F6FA"/>
+  <!-- Crimson baseline accent -->
+  <rect x="46" y="93" width="36" height="4.5" rx="2.25" fill="#E03131"/>
+</svg>

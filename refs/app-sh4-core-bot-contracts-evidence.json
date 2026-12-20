@@ -1,0 +1,682 @@
+{
+  "schema_version": 1,
+  "inputs": {
+    "app": {
+      "path": "X2J/APP/APP.BIN",
+      "size_bytes": 35443668,
+      "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+    },
+    "bot": {
+      "path": "ZZPROG/X2E/BOT/BOT0001",
+      "size_bytes": 4127476,
+      "sha256": "3bf5e714e99d9abfd8d5a777ef7a726b4102e0a382e388a7cb3b487136e1bc1b"
+    },
+    "stage1_source_sha256": "7d8bf71b0743729dcf99f0c4f76c4664a43ee0bd30784128ccf536094fdd2338",
+    "mfm1_source_sha256": "df8e4956e59ed57de2c34302b6cd7283345e81054f9d2047bddde58f8be02de8"
+  },
+  "verified_app_regions": [
+    {
+      "id": "cache_ccr_write_p2",
+      "address": "0x092e1b60",
+      "size_bytes": 48,
+      "sha256": "62dba7cc4dd39323c176973999b797a5e64b1353102fe3dfe2cb36df78a9dc05"
+    },
+    {
+      "id": "cache_ccr_read",
+      "address": "0x092e1b90",
+      "size_bytes": 12,
+      "sha256": "99eac91bfaf03e75cf0bba8065d349491a0a119122ccca8ccadb794a21fe5e58"
+    },
+    {
+      "id": "cache_dc_flush_ocbwb",
+      "address": "0x092e1f20",
+      "size_bytes": 26,
+      "sha256": "d55edf564be380768348ef5942a3456555f2cba75f71c1cf952177b36973468c"
+    },
+    {
+      "id": "cache_dc_inval_ocbi",
+      "address": "0x092e1f40",
+      "size_bytes": 26,
+      "sha256": "92bba50cd9aec870295799e9b147d7f7f0f8ecf25f9c1742fb12db71a60a4037"
+    },
+    {
+      "id": "cache_pipe_flush_synco",
+      "address": "0x092e1fa0",
+      "size_bytes": 6,
+      "sha256": "fffc3be34165b81f5545d6f49e08be413edcfc4c97b81618fd583daaa8f2457d"
+    },
+    {
+      "id": "cache_sh7750_lib_init",
+      "address": "0x092e1fc0",
+      "size_bytes": 534,
+      "sha256": "3d6d19c315790f6c974fd933e13b17ec32d539b349e906d64d80dd11458adec5"
+    },
+    {
+      "id": "cache_sh7750_flush",
+      "address": "0x092e2560",
+      "size_bytes": 374,
+      "sha256": "aea653a14e52ac3e6bfa0bee5868b77c14013cad55ae563bd23b550d6ed6272c"
+    },
+    {
+      "id": "cache_sh7750_invalidate",
+      "address": "0x092e2ac0",
+      "size_bytes": 608,
+      "sha256": "7b960572ca7d502bccfcafc1856dd7f45c9971e2a15f8220e5c3c228abb3ec54"
+    },
+    {
+      "id": "cache_text_update",
+      "address": "0x092e2e40",
+      "size_bytes": 64,
+      "sha256": "f2e18ce36b4bbfa2745a8ddc8cad801c7146730e17fac7967aff3ea5ca9d4efb"
+    },
+    {
+      "id": "osm_task_create",
+      "address": "0x082099dc",
+      "size_bytes": 216,
+      "sha256": "5766dabd622da7ec7719a3ee267d295160b3afee1a7332aadd88fff757095ce9"
+    },
+    {
+      "id": "int_connect_wrapper",
+      "address": "0x0820b900",
+      "size_bytes": 104,
+      "sha256": "7fae514321016f47f6ad5094a0a8e573f1f5cdc7f8d3c068cc108019a91d6e96"
+    },
+    {
+      "id": "int_context",
+      "address": "0x0933f500",
+      "size_bytes": 18,
+      "sha256": "4e4a63e25eab34509028594672dd1fb151684f082e8badeb0379d97a2c02c21f"
+    },
+    {
+      "id": "pdic_scif_connect_handler",
+      "address": "0x082fefa6",
+      "size_bytes": 38,
+      "sha256": "a312cbefb4123892f22c36cf980a324fdd688af8a31dc3bc2482bd117c3be4b9"
+    },
+    {
+      "id": "pdic_scif_isr",
+      "address": "0x082ffe04",
+      "size_bytes": 96,
+      "sha256": "9e9e04cc003347b5ed63cc3f1ae1a8bad7d80256e0fae91d2fcea23576752ae7"
+    },
+    {
+      "id": "pdic_scif_rx_isr_handler",
+      "address": "0x083012d6",
+      "size_bytes": 704,
+      "sha256": "e6884a01ea634f37043eed6601c53774032583f163feeb5b42cb8babe825c2f0"
+    },
+    {
+      "id": "gdic_uartn_create",
+      "address": "0x0830b81a",
+      "size_bytes": 288,
+      "sha256": "1965ebe875b7f4d2ad1734302e703316a1332c6359758b0c6f1ce1a44401cf99"
+    },
+    {
+      "id": "gdic_uartn_rx_dispatch",
+      "address": "0x0830c1cc",
+      "size_bytes": 236,
+      "sha256": "e1d47068f18422f0056c0a69fafcc63db454c2e11cebb821e5eb57a8a9f65016"
+    },
+    {
+      "id": "gdic_uartn_bcc_notify",
+      "address": "0x0830c8ec",
+      "size_bytes": 168,
+      "sha256": "6a06b89dd38328d63f0bc964df13530b344f53dd7d8ff6b490afdc32de8eeb5a"
+    },
+    {
+      "id": "gdic_scpu_rx_dispatch",
+      "address": "0x0885a868",
+      "size_bytes": 290,
+      "sha256": "ae0b1ba80108eeb01c17056637340d96de4f6b1fad2a58b0fa01c7633fe66481"
+    },
+    {
+      "id": "gdic_scpu_data_recv",
+      "address": "0x0885b186",
+      "size_bytes": 250,
+      "sha256": "04dfad1c3cdc1a9c18c96272b98e78f57c9d48143b80b36e10671ffff58111ed"
+    },
+    {
+      "id": "mgr_mcan_callback",
+      "address": "0x08b3ecc4",
+      "size_bytes": 274,
+      "sha256": "85b730ce6b88c610f9340a09d472a49e2d6d8a2bf3e3f015d36c2a04008721e4"
+    },
+    {
+      "id": "mgr_can_lock",
+      "address": "0x08b3eecc",
+      "size_bytes": 36,
+      "sha256": "6e52a6f1c6989ed815d3251dbbcd0bc61ad05fee0ad14c229e5c2a9b341207c4"
+    },
+    {
+      "id": "mgr_can_unlock",
+      "address": "0x08b3eef0",
+      "size_bytes": 36,
+      "sha256": "a0d6a980bd0f9b571ef889f63f91475522f67fbe993adc254d00aced07a8f9bc"
+    },
+    {
+      "id": "crc32_table_helper",
+      "address": "0x0905d4e0",
+      "size_bytes": 86,
+      "sha256": "73b6c8355e154604637bea7b6846ae6b1952ff7cf2fec4217b96ba15b0b10232"
+    },
+    {
+      "id": "zzattrib_probe_a",
+      "address": "0x082d2740",
+      "size_bytes": 72,
+      "sha256": "37195cef7d0fcdd31c6c1c06b34331940caefbf67e7999c70eee9bbde61800d6"
+    },
+    {
+      "id": "zzattrib_reader_a",
+      "address": "0x082d28ec",
+      "size_bytes": 128,
+      "sha256": "cbdce78d715fac01866b212bb06fe2244ea96503eb0522578423d1ae5094d5ad"
+    },
+    {
+      "id": "zzattrib_probe_b",
+      "address": "0x082d3d08",
+      "size_bytes": 72,
+      "sha256": "1cfcc0c14fd3f016512f1626cc4ea7980a60cb85738b41837782e1538b78bb67"
+    },
+    {
+      "id": "zzattrib_reader_b",
+      "address": "0x082d3e98",
+      "size_bytes": 128,
+      "sha256": "a0b1be616e41fbcc335d4f03fa92df1466e84337856ce16f2211a6587dc0c570"
+    },
+    {
+      "id": "pld_magic_mkdir_prep",
+      "address": "0x082dba04",
+      "size_bytes": 96,
+      "sha256": "6c2b1a409a2b8e136268633dd7bdeab8b35aed971c3fa29a6bc51cde9939b6a2"
+    },
+    {
+      "id": "pld_mkdir_wrapper",
+      "address": "0x082e13a0",
+      "size_bytes": 158,
+      "sha256": "342fcb81fd5d538bf32a8680abe130d3113f0321b958401ed4e2231cd30d92f4"
+    },
+    {
+      "id": "pld_path_builder",
+      "address": "0x082dcd78",
+      "size_bytes": 2030,
+      "sha256": "de449b4dec4618510ec4eeaab1a21ce0646986de9bb13d139c22824c159cbb3e"
+    }
+  ],
+  "verified_bot_regions": [
+    {
+      "id": "bot_cache_teardown_p2",
+      "address": "0x00013ae0",
+      "size_bytes": 64,
+      "sha256": "9494b5fb9ef14786046f21c1ec5a8f4e2e397f04864c7d73b42bb35f2daea103"
+    },
+    {
+      "id": "bot_cache_teardown_trampoline",
+      "address": "0x00013b20",
+      "size_bytes": 32,
+      "sha256": "c579cad02c865180f9553a0f64e3e5259962560e141c171c019ff6645e103b88"
+    },
+    {
+      "id": "bot_checksum_verify",
+      "address": "0x0001c1bc",
+      "size_bytes": 116,
+      "sha256": "ed2871472b12395566fd44cba9005539b84c7ceb3fea9ce1ed71305f8332fbfc"
+    },
+    {
+      "id": "bot_checksum_loop",
+      "address": "0x0001c294",
+      "size_bytes": 46,
+      "sha256": "f1efdf5be775c73b4266905d1c4b31e556830ca8c973584e0759ba31ca97c710"
+    },
+    {
+      "id": "bot_app_handoff_jump",
+      "address": "0x000274a8",
+      "size_bytes": 148,
+      "sha256": "1792ccd9e0d75c0288640cfa65a28a78c53203a04231813e439266c4375d0bae"
+    },
+    {
+      "id": "bot_devsum_task",
+      "address": "0x000300ac",
+      "size_bytes": 216,
+      "sha256": "376a4dcaa2dd66da1ee2101689d3f9c3fc88f3489c12f35e36a1b5b7b1fa9fae"
+    },
+    {
+      "id": "bot_appli_bss_initial",
+      "address": "0x0003021c",
+      "size_bytes": 160,
+      "sha256": "6c97dce4b71288fcaff9abd6d67a827f1b8f9c228aa1ca7e63a892b30f2b0373"
+    },
+    {
+      "id": "bot_app_chunked_read",
+      "address": "0x00030444",
+      "size_bytes": 390,
+      "sha256": "a50a0a8d1c3551ecc806d5cc60a6a34afc752e73da927807d00f6d5d83c64755"
+    },
+    {
+      "id": "bot_select_load_app_check",
+      "address": "0x00032144",
+      "size_bytes": 74,
+      "sha256": "becafac08ef6cad90328eafd747c926919cf8d7d5f8458d450aed04cfcdb0294"
+    },
+    {
+      "id": "bot_app_fallback_selector",
+      "address": "0x000323f0",
+      "size_bytes": 322,
+      "sha256": "fcb98bc4cd7672f779e0f90cee282a9f6ac9325c1d11e7cdd9548928f89cf430"
+    },
+    {
+      "id": "bot_read_app_entry",
+      "address": "0x00032980",
+      "size_bytes": 20,
+      "sha256": "d157a8cc30e89a7633a9cb305b87b6a5104da4d18d680f2a943fd6bc04b97d19"
+    },
+    {
+      "id": "bot_mark_cmpl",
+      "address": "0x00032e8c",
+      "size_bytes": 22,
+      "sha256": "fbf63294f291cdc2ae667e8a68c9b6b70804dde3bfea07643b5cb0891e588109"
+    }
+  ],
+  "sh4_cache_coherence": {
+    "cache_lib_vtable": "0x0a1cd2dc",
+    "cache_lib_init_ptr_slot": "0x09f6503c",
+    "cache_lib_init": "0x092e1fc0",
+    "cache_text_update": "0x092e2e40",
+    "flush_rtn": "0x092e2560",
+    "invalidate_rtn": "0x092e2ac0",
+    "dc_flush_ocbwb_entry": "0x092e1f20",
+    "dc_inval_ocbi_entry": "0x092e1f40",
+    "pipe_flush_synco_entry": "0x092e1fa0",
+    "ccr_write_p2_entry": "0x092e1b60",
+    "ccr_write_nop_count": 8,
+    "p2_trampoline_conversion": "(addr & 0x1fffffff) | 0xa0000000",
+    "range_gate": {
+      "stage1_fixed_ram_p0": {
+        "address": "0x0eccdf9c",
+        "accepted": true
+      },
+      "heap_p0_start": {
+        "address": "0x0ecd0450",
+        "accepted": true
+      },
+      "heap_p1_start": {
+        "address": "0x8ecd0450",
+        "accepted": true
+      },
+      "uncached_p2_rejected": {
+        "address": "0xa8002000",
+        "accepted": false
+      }
+    },
+    "verdict": "cacheTextUpdate (0x092e2e40) executes ocbwb D-cache flush + synco write-buffer barrier followed by P2-uncached I-cache line/tag-array or CCR.ICI invalidation and accepts both fixed P0 RAM (0x0eccdf9c) and P0/P1 OSM_Malloc heap allocations."
+  },
+  "rtos_concurrency_and_tasks": {
+    "mgr_can_callback_context": "SH-4 SCIF hardware ISR (intContext() != 0, 8000-byte VxWorks interrupt stack)",
+    "isr_call_chain": [
+      "0x082fefa6 (PDIC_SCIF_connectHandler -> intConnect 0x0820b900)",
+      "0x082ffe04 (PDIC_SCIF hardware ISR)",
+      "0x083012d6 (PDIC_SCIF RX ISR handler)",
+      "0x0830bcd4 (GDIC_UARTN IOS_connectCbr callback)",
+      "0x0830c1cc -> 0x0830c8ec (GDIC_UARTN frame parser + BCC + ACK + callback)",
+      "0x08858b28 (GDIC_SCPU /SUBCPU IOS_CBREV_RCV callback)",
+      "0x0885a868 -> 0x0885b186 (GDIC_SCPU DATA_RECV_CMD 0x62/0x64)",
+      "0x08b3ecc4 (MGR_MCAN_Call_Back)",
+      "0x0ecce440 (stage1_can_callback -> MFM1 module_callback)"
+    ],
+    "osm_task_create_address": "0x082099dc",
+    "vxworks_priority_formula": "vx_priority = osm_priority + 100 (lower value preempts higher value)",
+    "boot_task_spawner_address": "0x08211638",
+    "boot_task_count": 114,
+    "key_tasks": [
+      {
+        "name": "SYS_shell",
+        "osm_priority": 2,
+        "vxworks_priority": 102,
+        "stack_size_bytes": 10000,
+        "entry_address": "0x082c2100",
+        "name_ptr_slot": "0x082118e8"
+      },
+      {
+        "name": "SYS_timer",
+        "osm_priority": 4,
+        "vxworks_priority": 104,
+        "stack_size_bytes": 5000,
+        "entry_address": "0x082c3c8c",
+        "name_ptr_slot": "0x08211900"
+      },
+      {
+        "name": "OSM_memmgr",
+        "osm_priority": 5,
+        "vxworks_priority": 105,
+        "stack_size_bytes": 3000,
+        "entry_address": "0x0820ec48",
+        "name_ptr_slot": "0x082118d8"
+      },
+      {
+        "name": "IOL_timer",
+        "osm_priority": 6,
+        "vxworks_priority": 106,
+        "stack_size_bytes": 5000,
+        "entry_address": "0x082fd070",
+        "name_ptr_slot": "0x0821190c"
+      },
+      {
+        "name": "SYS_ctrl",
+        "osm_priority": 7,
+        "vxworks_priority": 107,
+        "stack_size_bytes": 5000,
+        "entry_address": "0x082be05c",
+        "name_ptr_slot": "0x082118f4"
+      },
+      {
+        "name": "IOM_hddctrl",
+        "osm_priority": 9,
+        "vxworks_priority": 109,
+        "stack_size_bytes": 2000,
+        "entry_address": "0x0844e1e4",
+        "name_ptr_slot": "0x08211930"
+      },
+      {
+        "name": "IOM_dev",
+        "osm_priority": 10,
+        "vxworks_priority": 110,
+        "stack_size_bytes": 5000,
+        "entry_address": "0x082f7c98",
+        "name_ptr_slot": "0x0821193c"
+      },
+      {
+        "name": "MSCD_mgr",
+        "osm_priority": 26,
+        "vxworks_priority": 126,
+        "stack_size_bytes": 6000,
+        "entry_address": "0x089e3fa8",
+        "name_ptr_slot": "0x08212c8c"
+      },
+      {
+        "name": "PLD_Mgr",
+        "osm_priority": 39,
+        "vxworks_priority": 139,
+        "stack_size_bytes": 5000,
+        "entry_address": "0x082dc908",
+        "name_ptr_slot": "0x08212740"
+      },
+      {
+        "name": "HMI_input",
+        "osm_priority": 40,
+        "vxworks_priority": 140,
+        "stack_size_bytes": 8000,
+        "entry_address": "0x08aea148",
+        "name_ptr_slot": "0x08211c3c"
+      },
+      {
+        "name": "HDLMFD_Task",
+        "osm_priority": 51,
+        "vxworks_priority": 151,
+        "stack_size_bytes": 10000,
+        "entry_address": "0x09200c1c",
+        "name_ptr_slot": "0x08212c68"
+      },
+      {
+        "name": "HDLMFD_File",
+        "osm_priority": 64,
+        "vxworks_priority": 164,
+        "stack_size_bytes": 8000,
+        "entry_address": "0x09216510",
+        "name_ptr_slot": "0x08212c74"
+      },
+      {
+        "name": "HMI_menu",
+        "osm_priority": 104,
+        "vxworks_priority": 204,
+        "stack_size_bytes": 48000,
+        "entry_address": "0x08aecac8",
+        "name_ptr_slot": "0x08211c58"
+      },
+      {
+        "name": "EMS_mgr",
+        "osm_priority": 116,
+        "vxworks_priority": 216,
+        "stack_size_bytes": 12000,
+        "entry_address": "0x0928904c",
+        "name_ptr_slot": "0x08212ca8"
+      },
+      {
+        "name": "PLD_Exe",
+        "osm_priority": 138,
+        "vxworks_priority": 238,
+        "stack_size_bytes": 10240,
+        "entry_address": "0x082d9800",
+        "name_ptr_slot": "0x0821274c"
+      }
+    ],
+    "safety_audit": {
+      "stage1_can_callback_isr_safe": true,
+      "stage1_tas_b_deadlock_free": true,
+      "double_buffer_mailbox_single_core_sound": true,
+      "mfm1_v5_event7_preemption_guard": {
+        "severity": "resolved_in_mfm1_v5",
+        "preemptor_task": "SYS_shell (VxWorks prio 102)",
+        "preempted_task": "HDLMFD_Task (VxWorks prio 151)",
+        "location": "patches/app-mfd-parameter-module.s (module_console_adopt_candidate)",
+        "mechanism": "SYS_shell (prio 102) strictly preempts HDLMFD_Task (prio 151). MFM1 v4 unconditionally wrote callbacks_blocked=1 in event 7 and cleared it in module_console_adopt_unblock_reject on race failure. MFM1 v5 atomically claims callbacks_blocked via SH-4 tas.b @r1 and branches directly to module_console_adopt_reject if already nonzero, preserving stage1_worker's lock (verified in Ghidra and QEMU console-module-adopt-callback-blocked-race), and rejects G-force float32* pointer targets 0x0f..0x15 on-target."
+      }
+    }
+  },
+  "heap_and_image_header": {
+    "prm_tbl_top": {
+      "marker0": "0xffffffff",
+      "entry_point": "0x08002500",
+      "zero_word": "0x00000000",
+      "marker1": "0xffffffff",
+      "text_start": "0x08002000",
+      "text_end": "0x09f63f70",
+      "data_start": "0x09f63f70",
+      "data_end": "0x0a1cf3d0",
+      "bss_start": "0x0a1cf3d0",
+      "bss_end": "0x0eccd510"
+    },
+    "symbol_roles": {
+      "0x09f63f70": "text_end / data_start (verified by BOT0001 SYS_Fil_appliBssInitial 0x0003021c)",
+      "0x0a1cf3d0": "data_end / bss_start and trailing 4-byte APP checksum word (APP.BIN ends at 0x0a1cf3d4)",
+      "0x0eccd510": "bss_end / kernel pMemPoolStart (FREE_RAM_ADRS; also duplicated at 0x080022d8 and 0x09f65148)"
+    },
+    "mem_sys_part_control": "0x0cb5ccd4",
+    "sys_mem_top": "0x14f7c000",
+    "root_stack_bytes": 8000,
+    "interrupt_stack_bytes": 8000,
+    "stock_system_partition_start": "0x0eccf450",
+    "stock_system_partition_end": "0x14f7a0c0",
+    "stock_system_partition_bytes": 103459952,
+    "stock_system_partition_mib": 98.6671,
+    "reservation_bytes": 4096,
+    "reserved_system_partition_start": "0x0ecd0450",
+    "reserved_system_partition_bytes": 103455856,
+    "reservation_fraction_percent": 0.003959
+  },
+  "mfm1_cycle_budget": {
+    "assumptions": {
+      "nominal_clock_mhz": 400,
+      "nominal_cpi": 1.5,
+      "conservative_clock_mhz": 200,
+      "conservative_cpi": 2.0,
+      "crc32_0x0905d4e0_insns_per_byte": 10
+    },
+    "callback_isr_worst_case": {
+      "n12_safe_targets": {
+        "frames": 12,
+        "worst_case_instructions": 450,
+        "nominal_400mhz_1p5cpi_us": 1.69,
+        "conservative_200mhz_2p0cpi_us": 4.5
+      },
+      "n17_wire_ceiling": {
+        "frames": 17,
+        "worst_case_instructions": 545,
+        "nominal_400mhz_1p5cpi_us": 2.04,
+        "conservative_200mhz_2p0cpi_us": 5.45
+      }
+    },
+    "worker_20ms_worst_case": {
+      "n10_scalar_int32": {
+        "descriptors": 10,
+        "worst_case_instructions": 3706,
+        "nominal_400mhz_1p5cpi_us": 13.9,
+        "conservative_200mhz_2p0cpi_us": 37.06,
+        "conservative_percent_of_20ms_tick": 0.1853
+      },
+      "n12_safe_targets": {
+        "descriptors": 12,
+        "worst_case_instructions": 4436,
+        "nominal_400mhz_1p5cpi_us": 16.64,
+        "conservative_200mhz_2p0cpi_us": 44.36,
+        "conservative_percent_of_20ms_tick": 0.2218
+      },
+      "n17_wire_ceiling": {
+        "descriptors": 17,
+        "worst_case_instructions": 6261,
+        "nominal_400mhz_1p5cpi_us": 23.48,
+        "conservative_200mhz_2p0cpi_us": 62.61,
+        "conservative_percent_of_20ms_tick": 0.313
+      }
+    },
+    "validation_worst_case": {
+      "mfdp_708b_crc32": {
+        "size_bytes": 708,
+        "instructions": 7080,
+        "nominal_400mhz_1p5cpi_us": 26.55,
+        "conservative_200mhz_2p0cpi_us": 70.8
+      },
+      "mfm1_65536b_crc32": {
+        "size_bytes": 65536,
+        "instructions": 655360,
+        "nominal_400mhz_1p5cpi_us": 2457.6,
+        "conservative_200mhz_2p0cpi_us": 6553.6,
+        "execution_context": "USB / console adoption path, not 20 ms worker hot path"
+      }
+    }
+  },
+  "bot0001_app_loader_integrity": {
+    "bot_image_id": "x2e-bot-x2ed0001",
+    "bot_sha256": "3bf5e714e99d9abfd8d5a777ef7a726b4102e0a382e388a7cb3b487136e1bc1b",
+    "fallback_order": [
+      "APP.BIN",
+      "APP.TMP",
+      "APP.BAK"
+    ],
+    "fallback_selector": "0x000323f0",
+    "size_gate": {
+      "function": "0x00032144",
+      "range": "[0x00000080, 0x03ffe080]"
+    },
+    "header_gate": {
+      "function": "0x00030444",
+      "checks": [
+        "*(0x08002000) == 0xffffffff",
+        "*(0x08002004) in [0x08002000, 0x0bfe0000]",
+        "*(0x08002008) == 0x00000000",
+        "*(0x0800200c) == 0xffffffff"
+      ]
+    },
+    "bss_bounds_gate": {
+      "function": "0x0003021c",
+      "checks": [
+        "text_start (0x08002010) >= 0x08002000",
+        "text_end (0x08002014) <= data_start (0x08002018)",
+        "data_end (0x0800201c) <= bss_start (0x08002020)",
+        "bss_end (0x08002024) <= 0x14adffff (SDRAM_END)"
+      ],
+      "zeroed_range": "[bss_start + 4, bss_end)"
+    },
+    "checksum_gate": {
+      "task_function": "0x000300ac",
+      "verify_function": "0x0001c1bc",
+      "sum_loop": "0x0001c294",
+      "algorithm": "32-bit LE end-around-carry sum over [0x08002004, end - 4) + trailing u32 == 0"
+    },
+    "launch_handoff": {
+      "function": "0x000274a8",
+      "mark_cmpl": "0x00032e8c",
+      "read_entry_p2": "0x00032980",
+      "entry_source": "*(uint32_t *)0xa8002004 (= 0x08002500 on X2J92044)"
+    },
+    "cryptographic_signature_or_manifest": false,
+    "zzattrib_occurrences_in_bot": 0
+  },
+  "zzattrib_exhaustion": {
+    "string_address": "0x096299ac",
+    "string": "/ZZPROG/X2J/ZZATTRIB.DAT",
+    "total_aligned_literal_refs_in_app": 4,
+    "literal_ref_addresses": [
+      "0x082d278c",
+      "0x082d2970",
+      "0x082d3d54",
+      "0x082d3f1c"
+    ],
+    "consumers": [
+      {
+        "function": "0x082d2740",
+        "literal": "0x082d278c",
+        "role": "existence + size >= 8 probe"
+      },
+      {
+        "function": "0x082d28ec",
+        "literal": "0x082d2970",
+        "role": "reads ONLY *(uint16_t *)buf (bytes 0..1)"
+      },
+      {
+        "function": "0x082d3d08",
+        "literal": "0x082d3d54",
+        "role": "existence + size >= 8 probe"
+      },
+      {
+        "function": "0x082d3e98",
+        "literal": "0x082d3f1c",
+        "role": "checks size >= 8; passes constant (reads 0 payload bytes)"
+      }
+    ],
+    "bytes_2_to_7_consumers_in_app": 0
+  },
+  "mode_2_cross_family_tails": {
+    "mkdir_prep_function": "0x082dba04",
+    "mkdir_wrapper_function": "0x082e13a0",
+    "mkdir_wrapper_behavior": "If storage mode (0x082c01c4()) == 4 (HDD), builds path and calls 0x082c4264; returns -1 on any non-zero error (including EEXIST) after logging 'ERROR: can't create directory: %s '. Non-HDD mode delegates to 0x0844f634. Caller 0x082dba04 ignores all 4 return values (selectors 0x50, 0x0c, 0x0d, 0x0e).",
+    "path_builder_function": "0x082dcd78",
+    "total_selectors": 88,
+    "installed_family_selector_count": 4,
+    "installed_family_selectors": [
+      {
+        "selector": "0x52",
+        "template": "/{installed}/LANG"
+      },
+      {
+        "selector": "0x53",
+        "template": "/{installed}/LANG_TMP"
+      },
+      {
+        "selector": "0x55",
+        "template": "/{installed}/SKIN"
+      },
+      {
+        "selector": "0x56",
+        "template": "/{installed}/SKIN_TMP"
+      }
+    ],
+    "candidate_family_selector_count": 49,
+    "no_family_prefix_selector_count": 35,
+    "cnf_ecu_splash_routing": {
+      "cnftbl_selectors": [
+        "0x0a",
+        "0x10",
+        "0x2d"
+      ],
+      "cnftbl_family": "candidate (0x082de190 -> 0x0a683ad0)",
+      "ecu_up_selectors": [
+        "0x11..0x1d",
+        "0x23..0x2c"
+      ],
+      "ecu_up_family": "candidate (0x082de190 -> 0x0a683ad0)",
+      "splash_type_selector_0x20_instruction": "0x082dd472",
+      "splash_type_selector_0x20_literal": "0x082dd67c",
+      "splash_type_selector_0x20_family": "candidate (0x082de190 -> 0x0a683ad0)"
+    },
+    "installed_family_transition_point": "0x082ddf5c reads the 3-byte installed family directly from active NOR flash (0xa00110dc or 0xa01810dc), not HDD or SRAM. The installed family flips only when the mode-2 BOT stage flashes the candidate BOT into NOR flash, taking effect on the subsequent boot."
+  }
+}

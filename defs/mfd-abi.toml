@@ -1,0 +1,379 @@
+# Canonical Single Source of Truth for the 08IT Universal MFD Layer 2 ABI.
+# Validated automatically by `tools/single_source.py --check` (`make check`).
+#
+# All addresses are X2J92044 APP.BIN runtime VAs (image base 0x08002000).
+
+abi_version = 0x00020000
+
+[app_image]
+base_va = 0x08002000
+end_va = 0x0A1CF3D4
+bss_start_va = 0x0A1CF3D0
+bss_end_reserved_va = 0x0ECCE510
+ui_string_table_va = 0x09FE6A60
+palette_table_va = 0x0C821DFC
+editable_table_va = 0x0A171B32
+cur_scene_va = 0x0A171788
+restore_done_flag_va = 0x0A170CE8
+
+# ---------------------------------------------------------------------------
+# Proven-free static caves in X2J92044 APP.BIN (zero overlap with Full EN)
+# ---------------------------------------------------------------------------
+[caves.option_a_tail]
+start_va = 0x098D4700
+end_va = 0x098D922E
+description = "Aligned tail of Option A string pool after Full EN (0x098AD1C8..0x098D0AE0) + 15.4 KiB localization margin"
+
+[caves.index_str_pool]
+start_va = 0x098D92E0
+end_va = 0x098EA21C
+description = "Reclaimed debug INDEX (0x58) string pool (69,436 B; redirected via 0x098EA268/6C)"
+
+[caves.index_ptr_table]
+start_va = 0x09FFF4B0
+end_va = 0x0A017F0C
+description = "Reclaimed debug INDEX (0x58) pointer table (100,956 B; dedicated to static runtime BSS & MLG header)"
+
+[caves.vmenu_tts_tail]
+start_va = 0x0A09EB00
+end_va = 0x0A0FF260
+description = "Proven-free zero tail of VMENU TTS table 0x0A098064 entries 71..1099 (395,104 B = 385.84 KiB, 0 refs, 0 redirects)"
+
+# ---------------------------------------------------------------------------
+# Code & static payload slots (strictly contained in caves, non-overlapping)
+# ---------------------------------------------------------------------------
+[slots.autoload]
+cave = "option_a_tail"
+start_va = 0x098D4700
+size = 0x00000600  # 1,536 B
+min_headroom = 32
+kind = "code"
+
+[slots.mfd1]
+cave = "option_a_tail"
+start_va = 0x098D4D00
+size = 0x00000580  # 1,408 B
+min_headroom = 0
+kind = "code"
+
+[slots.default_cfg]
+cave = "index_str_pool"
+start_va = 0x098D9300
+size = 0x00002500  # 9,472 B
+min_headroom = 512
+kind = "data"
+
+[slots.toml_compiler]
+cave = "index_str_pool"
+start_va = 0x098DB800
+size = 0x00006800  # 26,624 B (26 KiB)
+min_headroom = 4096
+kind = "code"
+
+[slots.mfdm_embedded]
+cave = "vmenu_tts_tail"
+start_va = 0x0A09EC00
+size = 0x00010000  # 65,536 B (64 KiB, matches MFD1 OSM_Malloc(0x10000))
+min_headroom = 16384
+kind = "code"
+
+[slots.mfd_ui_code]
+cave = "vmenu_tts_tail"
+start_va = 0x0A0AEC00
+size = 0x00010000  # 65,536 B (64 KiB)
+min_headroom = 16384
+kind = "code"
+
+[slots.mfd_log_code]
+cave = "vmenu_tts_tail"
+start_va = 0x0A0BEC00
+size = 0x00010000  # 65,536 B (64 KiB)
+min_headroom = 16384
+kind = "code"
+
+[slots.ecu_ctrl_code]
+cave = "vmenu_tts_tail"
+start_va = 0x0A0CEC00
+size = 0x00010000  # 65,536 B (64 KiB)
+min_headroom = 16384
+kind = "code"
+
+[slots.mfd_mon_code]
+cave = "vmenu_tts_tail"
+start_va = 0x0A0DEC00
+size = 0x00010000  # 65,536 B (64 KiB)
+min_headroom = 16384
+kind = "code"
+
+# Reserved free tail in vmenu_tts_tail: 0x0A0EEC00..0x0A0FF260 (67,168 B = 65.6 KiB)
+
+# ---------------------------------------------------------------------------
+# Static Runtime BSS & MLG Header in index_ptr_table (0x09FFF4B0..0x0A017F0C)
+# Free BSS tail: 0x0A00C500..0x0A017F0C (47,628 B = 46.5 KiB)
+# ---------------------------------------------------------------------------
+[slots.mfd_log_mlg_hdr]
+cave = "index_ptr_table"
+start_va = 0x09FFF500
+size = 0x00001000  # 4,096 B (MLVLG v2 header blob, 3,940 B used)
+min_headroom = 128
+kind = "data"
+
+[slots.mfd_log_state]
+cave = "index_ptr_table"
+start_va = 0x0A000500
+size = 0x00001000  # 4,096 B (MLOG_STATE + 2 KiB USB copy buf @ +0x800)
+min_headroom = 0
+kind = "bss"
+
+[slots.mfd_log_buf_a]
+cave = "index_ptr_table"
+start_va = 0x0A001500
+size = 0x00004000  # 16,384 B (16 KiB MLG ping-pong buffer A)
+min_headroom = 0
+kind = "bss"
+
+[slots.mfd_log_buf_b]
+cave = "index_ptr_table"
+start_va = 0x0A005500
+size = 0x00004000  # 16,384 B (16 KiB MLG ping-pong buffer B)
+min_headroom = 0
+kind = "bss"
+
+[slots.mfd_ui_state]
+cave = "index_ptr_table"
+start_va = 0x0A009500
+size = 0x00002000  # 8,192 B (UI_STATE 2 KiB + BANK_STORE 3*640 B + BNK_IO_BUF 2 KiB + spare)
+min_headroom = 0
+kind = "bss"
+
+[slots.ecu_ctrl_state]
+cave = "index_ptr_table"
+start_va = 0x0A00B500
+size = 0x00001000  # 4,096 B (ECU_STATE 2 KiB + spare 2 KiB)
+min_headroom = 0
+kind = "bss"
+
+[slots.mfd_mon_state]
+cave = "index_ptr_table"
+start_va = 0x0A00C500
+size = 0x00002000  # 8,192 B (MON_STATE: peaks, warnings, 4x6 tables, A/B IO buf)
+min_headroom = 0
+kind = "bss"
+
+# Reserved free BSS tail in index_ptr_table: 0x0A00E500..0x0A017F0C (39,436 B = 38.5 KiB)
+
+# ---------------------------------------------------------------------------
+# Uniform 32-byte companion plugin header vtable ABI (v2.0)
+# ---------------------------------------------------------------------------
+[plugin_header]
+size = 0x20
+off_magic = 0x00
+off_abi_version = 0x04
+off_install = 0x08      # fn(r4=warm_flag) -> r0=0
+off_restore = 0x0C      # fn(r4=warm_flag) -> r0=0
+off_tick_20ms = 0x10    # fn(r4=now_tick, r5=MFS1) -> r0=0
+off_ctrl_cmd = 0x14     # fn(r4=cmd_id, r5=arg0, r6=arg1) -> r0=result
+off_state_va = 0x18
+off_reserved = 0x1C
+
+[plugins.mfd_ui]
+magic = 0x4955464D      # "MFUI"
+code_va = 0x0A0AEC00
+state_va = 0x0A009500
+install_order = 1
+
+[plugins.mfd_log]
+magic = 0x474C464D      # "MFLG"
+code_va = 0x0A0BEC00
+state_va = 0x0A000500
+install_order = 2
+
+[plugins.ecu_ctrl]
+magic = 0x43554345      # "ECUC"
+code_va = 0x0A0CEC00
+state_va = 0x0A00B500
+install_order = 3
+
+[plugins.mfd_mon]
+magic = 0x4E4F4D4D      # "MMON"
+code_va = 0x0A0DEC00
+state_va = 0x0A00C500
+install_order = 4
+
+# ---------------------------------------------------------------------------
+# Typed ctrl_cmd RPC opcodes (no direct cross-module private BSS pokes)
+# ---------------------------------------------------------------------------
+[ctrl_cmd.mfd_ui]
+get_bank_count = 1
+set_bank_count = 2
+get_active_bank = 3
+deferred_save = 4
+clear_bank_focus = 5
+
+[ctrl_cmd.mfd_log]
+get_accel_mode = 1
+set_accel_mode = 2
+reset_accel = 3
+get_usb_auto = 4
+set_usb_auto = 5
+request_sync = 6
+format_status = 7
+get_accel_hash = 8
+get_cfg_flags = 9
+set_cfg_flag = 10
+get_status_str_va = 11
+
+[ctrl_cmd.ecu_ctrl]
+get_enabled = 1
+set_enabled = 2
+
+[ctrl_cmd.mfd_mon]
+get_warnings = 1
+set_warnings = 2
+get_beep_mode = 3
+set_beep_mode = 4
+get_peak_mode = 5
+set_peak_mode = 6
+is_row_in_table = 7
+toggle_table_row = 8
+get_table_count = 9
+reset_peak = 10
+save_cfg = 11
+format_settings_strs = 12
+boot_load = 13
+peak_key_short = 14
+peak_key_hold = 15
+build_param_cfg = 16
+clear_peak_view = 17
+build_param_detail = 18
+
+# ---------------------------------------------------------------------------
+# Fixed RAM reserve [0x0ECCD510..0x0ECCE510)
+# ---------------------------------------------------------------------------
+[fixed_ram]
+control_base = 0x0ECCD510
+mfs1_base = 0x0ECCD560
+v6_rt_base = 0x0ECCD630
+v6_heap_buf_ptr = 0x0ECCD640
+v6_toml_override = 0x0ECCDAE8
+ring_last_shift_tick = 0x0ECCDAF8
+v6_undo_cnt = 0x0ECCDB0C
+v6_owner_base = 0x0ECCDB10
+v6_s2_flag = 0x0ECCDB14
+v6_ext_input_ptr = 0x0ECCDB18
+v6_heap_buf_sz = 0x0ECCDB1C
+v6_dial_fmt = 0x0ECCDB20
+mailboxes_base = 0x0ECCDBA0
+stage1_buf = 0x0ECCDF90
+stage1_entry = 0x0ECCDF9C
+
+# ---------------------------------------------------------------------------
+# MFDM heap_buf (0x6400 B) shared offsets & pb_state v2 ABI
+# ---------------------------------------------------------------------------
+[heap_buf]
+total_size = 0x6400
+ext_input_value = 0x4200
+pb_state = 0x4560
+ui_sids = 0x45A0
+view_meta = 0x4640
+dyn_graph = 0x4E40
+dyn_graph_last_tick = 0x4E4C
+eco_hist = 0x51A0
+eco_hist_last_tick = 0x51A8
+pb_ext_api = 0x5240
+perf_cache = 0x5380
+perf_dirty_all = 0x5384
+slot_view = 0x5D00
+page_layout_kind = 0x5D70
+hdd_loaded = 0x5D80
+custom_titles = 0x5DA0
+default_title_ptrs = 0x5EE0
+layout_io_buf = 0x6000
+kbd_in_buf = 0x62A0
+kbd_out_buf = 0x6300
+
+[pb_state]
+size = 0x40
+active = 0x00
+picker_stage = 0x04        # 0=closed, 1=Param, 2=Style, 3=Ctx
+chosen_cid = 0x08
+list_w = 0x0C
+is_big = 0x10
+sheet_p1 = 0x14
+disabled_mask = 0x18
+kbd_active = 0x1C
+kbd_scene = 0x20
+ext_save_cb = 0x24         # registered by MFD_UI
+ext_pkr_open_cb = 0x28     # registered by MFD_UI
+ext_pkr_params_fn = 0x2C   # published by MFDM (v6_pb_pkr_populate_step1)
+ext_active_bank = 0x30     # 0/1/2 published by MFD_UI
+bound_scene = 0x34         # 1..11 (owned by MFDM, standalone-safe)
+save_req_from_worker = 0x38 # 0/1 (deferred HDLMFD_Task -> HMI_menu save flag)
+abi_version = 0x3C         # 0x00020000
+
+[pb_ext_api]
+base_offset = 0x5240
+mfdm_save_mfdlay_fn = 0x00 # published by MFDM (v6_p2_sv_local; expects r9=heap_buf)
+mfdm_pkr_action_fn = 0x04  # published by MFDM (direct 0x102/0x103/0x104 entry)
+mfdlay_seq = 0x08          # monotonic u32 A/B sequence counter for MFDLAY.A/B
+mfdm_boot_load_fn = 0x0C   # published by MFDM (HMI_menu sync MFDLAY/page_defs loader)
+
+# ---------------------------------------------------------------------------
+# UI String ID (SID) Registry in 0x09FE6A60 (strictly unique, no collisions)
+# ---------------------------------------------------------------------------
+[ui_sids]
+log_hdd_enable = 0x5F01      # "HDD Data Log (50Hz)"         (owner: mfd_ui)
+log_auto_usb = 0x5F02        # "Auto Copy Logs to USB"       (owner: mfd_ui)
+log_accel_timer = 0x5F03     # "Accel Timer (0-100/100-200)" (owner: mfd_ui)
+ui_reset_accel = 0x5F04      # "Reset Accel Times"           (owner: mfd_ui)
+ecu_widgets_en = 0x5F05      # "ECU Control Widgets"         (owner: mfd_ui)
+log_status_dyn = 0x5F06      # Dynamic logger status         (owner: mfd_ui -> mfd_log)
+ui_bank_count = 0x5F07       # "Number of Banks: 1/2/3"      (owner: mfd_ui)
+ecu_name_map = 0x5F08        # "ECU: Engine Map"             (owner: ecu_ctrl)
+ecu_name_launch = 0x5F09     # "ECU: Launch Control"         (owner: ecu_ctrl)
+ecu_name_rotidle = 0x5F0A    # "ECU: Rotational Idle"        (owner: ecu_ctrl)
+ecu_name_telem = 0x5F0B      # "ECU: Telemetry"              (owner: ecu_ctrl)
+ecu_short_map = 0x5F0C       # "ENGINE MAP"                  (owner: ecu_ctrl)
+ecu_short_launch = 0x5F0D    # "LAUNCH CTRL"                 (owner: ecu_ctrl)
+ecu_short_rotidle = 0x5F0E   # "ROT. IDLE"                   (owner: ecu_ctrl)
+ecu_short_telem = 0x5F0F     # "ECU TELEMETRY"               (owner: ecu_ctrl)
+ui_auto_usb_ser = 0x5F10     # "Auto USB Serial"             (owner: mfd_ui)
+ui_hint_usb_ser = 0x5F11     # Help hint: Auto USB Serial    (owner: mfd_ui)
+ui_gtr_mfd_row = 0x5F12      # "GT-R MFD"                    (owner: mfd_ui)
+ui_gtr_mfd_brc = 0x5F13      # "Other > GT-R MFD"            (owner: mfd_ui)
+ui_hint_gtr_mfd = 0x5F14     # Help hint: GT-R MFD           (owner: mfd_ui)
+ui_hint_hdd_log = 0x5F15     # Help hint: HDD Data Log       (owner: mfd_ui)
+ui_hint_auto_usb = 0x5F16    # Help hint: Auto Copy USB      (owner: mfd_ui)
+ui_hint_accel = 0x5F17       # Help hint: Accel Timer        (owner: mfd_ui)
+ui_hint_ecu_en = 0x5F18      # Help hint: ECU Widgets        (owner: mfd_ui)
+ui_hint_status = 0x5F19      # Help hint: Status / Sync      (owner: mfd_ui)
+ui_pkr_ctx_hdr = 0x5F1A      # "Slot & Page Menu"            (owner: mfd_ui)
+ui_pkr_param_hdr = 0x5F1B    # "Select Parameter"            (owner: mfd_ui)
+ui_pkr_style_hdr = 0x5F1C    # "Select Display Style"        (owner: mfd_ui)
+ui_pkr_sel_gauge = 0x5F1D    # "Select Gauge"                (owner: mfd_ui)
+ui_hint_banks = 0x5F1E       # Help hint: Number of Banks    (owner: mfd_ui)
+mon_tbl1_name = 0x5F1F       # "Table 1: Engine Health"      (owner: mfd_mon)
+mon_tbl2_name = 0x5F20       # "Table 2: Fuel & Trims"       (owner: mfd_mon)
+mon_tbl3_name = 0x5F21       # "Table 3: Chassis & Drive"    (owner: mfd_mon)
+mon_tbl4_name = 0x5F22       # "Table 4: Custom Table"       (owner: mfd_mon)
+mon_tbl1_short = 0x5F23      # "TABLE 1"                     (owner: mfd_mon)
+mon_tbl2_short = 0x5F24      # "TABLE 2"                     (owner: mfd_mon)
+mon_tbl3_short = 0x5F25      # "TABLE 3"                     (owner: mfd_mon)
+mon_tbl4_short = 0x5F26      # "TABLE 4"                     (owner: mfd_mon)
+ui_pkr_edit_tbl = 0x5F27     # "Edit Table Rows"             (owner: mfd_ui)
+ui_pkr_rst_peak = 0x5F28     # "Reset Peak"                  (owner: mfd_ui)
+ui_mon_warnings = 0x5F29     # "Gauge Warnings"              (owner: mfd_ui)
+mon_beep_dyn = 0x5F2A        # "Warning Beep: OFF/Once/Rep"  (owner: mfd_mon)
+mon_peak_dyn = 0x5F2B        # "Peak Hold: OFF/Session/5s"   (owner: mfd_mon)
+ui_hint_warns = 0x5F2C       # Help hint: Gauge Warnings     (owner: mfd_ui)
+ui_hint_beep = 0x5F2D        # Help hint: Warning Beep       (owner: mfd_ui)
+ui_hint_peak = 0x5F2E        # Help hint: Peak Hold          (owner: mfd_ui)
+mon_tbl_ed_hdr = 0x5F2F      # "Edit Table Rows (N / 6)"     (owner: mfd_mon)
+ui_tbl_ed_hint = 0x5F30      # "Tap parameters for table"    (owner: mfd_ui)
+ui_mon_param_cfg = 0x5F31    # "Parameter Config"            (owner: mfd_mon)
+ui_hint_param_cfg = 0x5F32   # Help hint: Parameter Config   (owner: mfd_mon)
+ui_param_cfg_brc = 0x5F33    # "Parameter Config"            (owner: mfd_mon)
+ui_hint_param_ro = 0x5F34    # Help hint: Tap param details  (owner: mfd_mon)
+ui_param_det_brc = 0x5F35    # "Parameter Details"           (owner: mfd_mon)
+ui_hint_param_det = 0x5F36   # Help hint: Live MFDC details  (owner: mfd_mon)
+# Dynamic Parameter Config list slots 0x5F38..0x5F5B (36 entries) & Detail slots 0x5F5C..0x5F63 (8 entries) bound on demand by mfd_mon

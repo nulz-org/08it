@@ -1,0 +1,1540 @@
+{
+  "schema_version": 1,
+  "input": {
+    "path": "X2J/APP/APP.BIN",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "verified_regions": [
+    {
+      "id": "hmi_lap_and_travel_event_handler",
+      "address": "0x091e68ac",
+      "file_offset": "0x011e48ac",
+      "size_bytes": 786,
+      "sha256": "461107a06e237ba258b67ba39bc54d143385a5bb46da9e652137f665d9000552"
+    },
+    {
+      "id": "hmi_to_hdlmfd_message_sender",
+      "address": "0x091e84d4",
+      "file_offset": "0x011e64d4",
+      "size_bytes": 106,
+      "sha256": "632dbc087ba6ddfafa910001a11ad6b7b82f1a0be6ef9f4d6e3a554017515c36"
+    },
+    {
+      "id": "hmi_answer_dispatcher",
+      "address": "0x091e38dc",
+      "file_offset": "0x011e18dc",
+      "size_bytes": 2156,
+      "sha256": "c68cc77479086a141130b23de21efc28d795d30d7ea22ab63ae9868d47f047a6"
+    },
+    {
+      "id": "lap_and_travel_task_dispatch_records",
+      "address": "0x09f03a88",
+      "file_offset": "0x01f01a88",
+      "size_bytes": 48,
+      "sha256": "a0c7543698dcd91d03555e3341aead962dc847ffa40a735d5feaca875a961fcc"
+    },
+    {
+      "id": "lap_start_request_handler",
+      "address": "0x09212670",
+      "file_offset": "0x01210670",
+      "size_bytes": 512,
+      "sha256": "4bfa5c216a61f4ba708079b36a92647a25632c7aa02006ab65296b3b2eae6f26"
+    },
+    {
+      "id": "detailed_laplog_initializer",
+      "address": "0x0921078c",
+      "file_offset": "0x0120e78c",
+      "size_bytes": 94,
+      "sha256": "e6bec7d9b312195c391ad62f6aaad408b970e3d8f72528c4d11c7d9cc0d5dbb2"
+    },
+    {
+      "id": "current_status_encoder",
+      "address": "0x0920ee48",
+      "file_offset": "0x0120ce48",
+      "size_bytes": 372,
+      "sha256": "75bc71f8bfa89b23935a5ba926ef84d0976d0b348f3b696931f0c318df1e33c5"
+    },
+    {
+      "id": "hmi_lap_start_status_reducer",
+      "address": "0x091e6e38",
+      "file_offset": "0x011e4e38",
+      "size_bytes": 90,
+      "sha256": "ea740aba79b09d0848c4c5ff8b48f17506c2a5cbdc964f8e1f1ac6e45eef666c"
+    },
+    {
+      "id": "hmi_laplog_state_assembly",
+      "address": "0x091e5328",
+      "file_offset": "0x011e3328",
+      "size_bytes": 32,
+      "sha256": "4c10632b8314b0d096e532bd207f55fad6e4ac16f76e9a813a54c996727dcee8"
+    },
+    {
+      "id": "nismo_footer_runtime_handler",
+      "address": "0x091e22c4",
+      "file_offset": "0x011e02c4",
+      "size_bytes": 178,
+      "sha256": "b54f3d370bcdb6d8509d269bf35acabe1c0bfff245894fdfda38c006d725e303"
+    },
+    {
+      "id": "footer_menu_sheet_initializer",
+      "address": "0x091ef120",
+      "file_offset": "0x011ed120",
+      "size_bytes": 162,
+      "sha256": "118d16d7791298b7b32cf5867b33811a5c4b296db39279ca3b53bf6033574183"
+    },
+    {
+      "id": "laplog_switch_toggle",
+      "address": "0x091ef210",
+      "file_offset": "0x011ed210",
+      "size_bytes": 102,
+      "sha256": "6698f6102859057917d8db85d714fe943772a687a3cced5c06789ffa452ae47e"
+    },
+    {
+      "id": "control_activity_setter",
+      "address": "0x08a993ac",
+      "file_offset": "0x00a973ac",
+      "size_bytes": 130,
+      "sha256": "6dd0ee3e5b07a85b9799c05b093a4dd880850c89aa7c54acd4a000e26040cc40"
+    },
+    {
+      "id": "control_auto_sleep_setter",
+      "address": "0x08a9d01c",
+      "file_offset": "0x00a9b01c",
+      "size_bytes": 80,
+      "sha256": "9c960f992abc3f09dd43278cf6e3725cbbb55cc0c8d793805192415dc6fe1771"
+    },
+    {
+      "id": "control_property_copy_sequence",
+      "address": "0x08a959d4",
+      "file_offset": "0x00a939d4",
+      "size_bytes": 70,
+      "sha256": "a2d635f9ddcfec62e0c6e313b8b37a7509c3a3d9cb402a92e2e64aad2ae4d279"
+    },
+    {
+      "id": "mfd_file_descriptor_records",
+      "address": "0x09f0cd20",
+      "file_offset": "0x01f0ad20",
+      "size_bytes": 148,
+      "sha256": "ccf7b96d7a1dadc4ca13735e6eeae24ecc179356f1d48153be20b332e8ccedc1"
+    },
+    {
+      "id": "laplog_text_serializer",
+      "address": "0x09219f68",
+      "file_offset": "0x01217f68",
+      "size_bytes": 412,
+      "sha256": "ff1944072a0918de98642fcf33d30ef9aa19385d3bbddb2b182dc9af4a92c5ac"
+    }
+  ],
+  "message_sender": {
+    "entry": "0x091e84d4",
+    "size_bytes": 32,
+    "fields": [
+      {
+        "offset": "0x08",
+        "width": 2,
+        "source": "r4",
+        "name": "request_id"
+      },
+      {
+        "offset": "0x0a",
+        "width": 2,
+        "source": "r5",
+        "name": "operation"
+      },
+      {
+        "offset": "0x0c",
+        "width": 4,
+        "source": "r6",
+        "name": "data[0]"
+      },
+      {
+        "offset": "0x10",
+        "width": 4,
+        "source": "r7",
+        "name": "data[1]"
+      },
+      {
+        "offset": "0x14",
+        "width": 4,
+        "source": "stack argument 0",
+        "name": "data[2]"
+      },
+      {
+        "offset": "0x18",
+        "width": 4,
+        "source": "stack argument 1",
+        "name": "data[3]"
+      },
+      {
+        "offset": "0x1c",
+        "width": 4,
+        "source": "stack argument 2",
+        "name": "data[4]"
+      }
+    ],
+    "queue": {
+      "instruction_address": "0x091e851c",
+      "opcode": "0xd109",
+      "destination_register": "r1",
+      "literal_address": "0x091e8544",
+      "value": "0x0cbfed44"
+    },
+    "send_function": {
+      "instruction_address": "0x091e851e",
+      "opcode": "0xd20a",
+      "destination_register": "r2",
+      "literal_address": "0x091e8548",
+      "value": "0x08209d74"
+    }
+  },
+  "message_dispatch": [
+    {
+      "request_id": "0x1195",
+      "name": "LAP_START",
+      "dispatch_record_address": "0x09f03a88",
+      "handler": "0x09212670",
+      "answer_code": "0x00530001",
+      "answer_diagnostic": {
+        "ascii": "MSG_TYPE_HDLMFD_LAP_START_ANS ERROR!! \tCode = %d\n",
+        "address": "0x09efd730",
+        "file_offset": "0x01efb730"
+      }
+    },
+    {
+      "request_id": "0x1196",
+      "name": "LAP_MARK",
+      "dispatch_record_address": "0x09f03a90",
+      "handler": "0x092128e0",
+      "answer_code": "0x00530002",
+      "answer_diagnostic": {
+        "ascii": "MSG_TYPE_HDLMFD_LAP_MARK_ANS ERROR!! \tCode = %d\n",
+        "address": "0x09efd764",
+        "file_offset": "0x01efb764"
+      }
+    },
+    {
+      "request_id": "0x1197",
+      "name": "LAP_STOP",
+      "dispatch_record_address": "0x09f03a98",
+      "handler": "0x09212c2c",
+      "answer_code": "0x00530003",
+      "answer_diagnostic": {
+        "ascii": "MSG_TYPE_HDLMFD_LAP_STOP_ANS ERROR!! \tCode = %d\n",
+        "address": "0x09efd798",
+        "file_offset": "0x01efb798"
+      }
+    },
+    {
+      "request_id": "0x1198",
+      "name": "TRAVEL_START",
+      "dispatch_record_address": "0x09f03aa0",
+      "handler": "0x0921320c",
+      "answer_code": "0x00530004",
+      "answer_diagnostic": {
+        "ascii": "MSG_TYPE_HDLMFD_TRAVEL_START_ANS ERROR!! \tCode = %d\n",
+        "address": "0x09efd7cc",
+        "file_offset": "0x01efb7cc"
+      }
+    },
+    {
+      "request_id": "0x1199",
+      "name": "TRAVEL_MARK",
+      "dispatch_record_address": "0x09f03aa8",
+      "handler": "0x092133e4",
+      "answer_code": "0x00530005",
+      "answer_diagnostic": {
+        "ascii": "MSG_TYPE_HDLMFD_TRAVEL_MARK_ANS ERROR!! \tCode = %d\n",
+        "address": "0x09efd804",
+        "file_offset": "0x01efb804"
+      }
+    },
+    {
+      "request_id": "0x119a",
+      "name": "TRAVEL_STOP",
+      "dispatch_record_address": "0x09f03ab0",
+      "handler": "0x092137f8",
+      "answer_code": "0x00530006",
+      "answer_diagnostic": {
+        "ascii": "MSG_TYPE_HDLMFD_TRAVEL_STOP_ANS ERROR!! \tCode = %d\n",
+        "address": "0x09efd838",
+        "file_offset": "0x01efb838"
+      }
+    }
+  ],
+  "hmi_protocol": {
+    "request_loads": [
+      {
+        "context": "LAP_STOP",
+        "load": {
+          "instruction_address": "0x091e69b8",
+          "opcode": "0x9441",
+          "destination_register": "r4",
+          "literal_address": "0x091e6a3e",
+          "value": "0x1197"
+        }
+      },
+      {
+        "context": "TRAVEL_STOP",
+        "load": {
+          "instruction_address": "0x091e6a10",
+          "opcode": "0x9417",
+          "destination_register": "r4",
+          "literal_address": "0x091e6a42",
+          "value": "0x119a"
+        }
+      },
+      {
+        "context": "LAP_START enabled",
+        "load": {
+          "instruction_address": "0x091e6b10",
+          "opcode": "0x948b",
+          "destination_register": "r4",
+          "literal_address": "0x091e6c2a",
+          "value": "0x1195"
+        }
+      },
+      {
+        "context": "LAP_START normal",
+        "load": {
+          "instruction_address": "0x091e6b26",
+          "opcode": "0x9480",
+          "destination_register": "r4",
+          "literal_address": "0x091e6c2a",
+          "value": "0x1195"
+        }
+      },
+      {
+        "context": "TRAVEL_START",
+        "load": {
+          "instruction_address": "0x091e6b66",
+          "opcode": "0x9461",
+          "destination_register": "r4",
+          "literal_address": "0x091e6c2c",
+          "value": "0x1198"
+        }
+      },
+      {
+        "context": "LAP_MARK",
+        "load": {
+          "instruction_address": "0x091e6bd0",
+          "opcode": "0x942d",
+          "destination_register": "r4",
+          "literal_address": "0x091e6c2e",
+          "value": "0x1196"
+        }
+      },
+      {
+        "context": "TRAVEL_MARK",
+        "load": {
+          "instruction_address": "0x091e6c02",
+          "opcode": "0x9415",
+          "destination_register": "r4",
+          "literal_address": "0x091e6c30",
+          "value": "0x1199"
+        }
+      }
+    ],
+    "scene_values": {
+      "10": {
+        "direct_behavior": "emits LAP_START, LAP_MARK, and LAP_STOP requests",
+        "page_name": "Time Logger",
+        "page_name_evidence": "high-confidence inference"
+      },
+      "11": {
+        "direct_behavior": "emits TRAVEL_START, TRAVEL_MARK, and TRAVEL_STOP requests",
+        "page_name": "Drivers Notes",
+        "page_name_evidence": "direct compiled diagnostic"
+      }
+    },
+    "lap_start": {
+      "operation": 1,
+      "data_0": "32-bit event value loaded from the HMI event at offset 0x18",
+      "data_1": {
+        "value_when_enabled": 1,
+        "condition": "LapLogSw equals 1 and the reduced HMI status equals 0",
+        "value_otherwise": 0
+      },
+      "data_2_to_4": [
+        0,
+        0,
+        0
+      ],
+      "laplog_getter": {
+        "instruction_address": "0x091e6af4",
+        "opcode": "0xd15b",
+        "destination_register": "r1",
+        "literal_address": "0x091e6c64",
+        "value": "0x091e9148"
+      },
+      "status_structure_base": {
+        "instruction_address": "0x091e6afe",
+        "opcode": "0xd15a",
+        "destination_register": "r1",
+        "literal_address": "0x091e6c68",
+        "value": "0x0c8227e0"
+      },
+      "status_field_address": "0x0c822818"
+    },
+    "state_assembly": {
+      "status_reducer": {
+        "instruction_address": "0x091e5328",
+        "opcode": "0xd11e",
+        "destination_register": "r1",
+        "literal_address": "0x091e53a4",
+        "value": "0x091e6e38"
+      },
+      "state_base": {
+        "instruction_address": "0x091e532e",
+        "opcode": "0xd815",
+        "destination_register": "r8",
+        "literal_address": "0x091e5384",
+        "value": "0x0c8227a0"
+      },
+      "status_offset": "0x78",
+      "laplog_switch_offset": "0x7c"
+    },
+    "interpretation_limit": "The scene-10 name follows from its complete LAP request set, the adjacent directly named Drivers Notes scene, and compiled Time Logger strings. No single recovered symbol directly binds the numeric scene value 10 to that display name."
+  },
+  "lap_start_handler": {
+    "entry": "0x09212670",
+    "status_encoder": {
+      "instruction_address": "0x092126a2",
+      "opcode": "0xd144",
+      "destination_register": "r1",
+      "literal_address": "0x092127b4",
+      "value": "0x0920ee48"
+    },
+    "ordinary_lap_timer": {
+      "initializer": {
+        "instruction_address": "0x09212726",
+        "opcode": "0xd12a",
+        "destination_register": "r1",
+        "literal_address": "0x092127d0",
+        "value": "0x09210474"
+      },
+      "runs_before_detailed_log_decision": true
+    },
+    "detailed_log_gate": {
+      "message_field": "data[1] at message offset 0x10",
+      "required_value": 1,
+      "current_status_mask": "0x05f0",
+      "required_mask_result": 0,
+      "state": {
+        "instruction_address": "0x0921272c",
+        "opcode": "0xda29",
+        "destination_register": "r10",
+        "literal_address": "0x092127d4",
+        "value": "0x0c9e63e8"
+      },
+      "state_value_written": 1,
+      "initializer": {
+        "instruction_address": "0x0921275a",
+        "opcode": "0xd120",
+        "destination_register": "r1",
+        "literal_address": "0x092127dc",
+        "value": "0x0921078c"
+      }
+    },
+    "detailed_initializer": {
+      "entry": "0x0921078c",
+      "buffer": {
+        "instruction_address": "0x092107a0",
+        "opcode": "0xd414",
+        "destination_register": "r4",
+        "literal_address": "0x092107f4",
+        "value": "0x0ec46dc0"
+      },
+      "buffer_size": {
+        "instruction_address": "0x0921079c",
+        "opcode": "0xd513",
+        "destination_register": "r5",
+        "literal_address": "0x092107ec",
+        "value": "0x00021778"
+      },
+      "request_id": {
+        "instruction_address": "0x092107a8",
+        "opcode": "0x941f",
+        "destination_register": "r4",
+        "literal_address": "0x092107ea",
+        "value": "0x1195"
+      },
+      "file_setup": {
+        "instruction_address": "0x092107ae",
+        "opcode": "0xd113",
+        "destination_register": "r1",
+        "literal_address": "0x092107fc",
+        "value": "0x09211344"
+      },
+      "record_setup": {
+        "instruction_address": "0x092107b4",
+        "opcode": "0xd112",
+        "destination_register": "r1",
+        "literal_address": "0x09210800",
+        "value": "0x09210f58"
+      }
+    },
+    "conclusion": "LAP_START always initializes ordinary lap timing after its status checks. data[1] equals 1 requests the additional detailed LapLog path, which is accepted only when status mask 0x05f0 is clear."
+  },
+  "nismo_footer_and_resources": {
+    "catalogs": {
+      "button": [
+        {
+          "index": 0,
+          "identifier": "MFD_ID_BUTTON_HEADER_BTN1",
+          "identifier_address": "0x0998f1f9",
+          "resource_id_address": "0x09990e18",
+          "resource_id": "0x01702711"
+        },
+        {
+          "index": 1,
+          "identifier": "MFD_ID_BUTTON_HEADER_BTN2",
+          "identifier_address": "0x0998f213",
+          "resource_id_address": "0x09990e1c",
+          "resource_id": "0x01702712"
+        },
+        {
+          "index": 2,
+          "identifier": "MFD_ID_BUTTON_HEADER_BTN3",
+          "identifier_address": "0x0998f22d",
+          "resource_id_address": "0x09990e20",
+          "resource_id": "0x01702713"
+        },
+        {
+          "index": 3,
+          "identifier": "MFD_ID_BUTTON_HEADER_BTN4",
+          "identifier_address": "0x0998f247",
+          "resource_id_address": "0x09990e24",
+          "resource_id": "0x01702714"
+        },
+        {
+          "index": 4,
+          "identifier": "MFD_ID_BUTTON_HEADER_BTN5",
+          "identifier_address": "0x0998f261",
+          "resource_id_address": "0x09990e28",
+          "resource_id": "0x01702715"
+        },
+        {
+          "index": 5,
+          "identifier": "MFD_ID_BUTTON_HEADER_BTN6",
+          "identifier_address": "0x0998f27b",
+          "resource_id_address": "0x09990e2c",
+          "resource_id": "0x01702716"
+        },
+        {
+          "index": 6,
+          "identifier": "MFD_ID_BUTTON_HEADER_BTN7",
+          "identifier_address": "0x0998f295",
+          "resource_id_address": "0x09990e30",
+          "resource_id": "0x01702717"
+        },
+        {
+          "index": 7,
+          "identifier": "MFD_ID_BUTTON_HEADER_BTN8",
+          "identifier_address": "0x0998f2af",
+          "resource_id_address": "0x09990e34",
+          "resource_id": "0x01702718"
+        },
+        {
+          "index": 8,
+          "identifier": "MFD_ID_BUTTON_HEADER_BTN9",
+          "identifier_address": "0x0998f2c9",
+          "resource_id_address": "0x09990e38",
+          "resource_id": "0x01702719"
+        },
+        {
+          "index": 9,
+          "identifier": "MFD_ID_BUTTON_HEADER_BTN10",
+          "identifier_address": "0x0998f2e3",
+          "resource_id_address": "0x09990e3c",
+          "resource_id": "0x0170271a"
+        },
+        {
+          "index": 10,
+          "identifier": "MFD_ID_BUTTON_HEADER_BTN11",
+          "identifier_address": "0x0998f2fe",
+          "resource_id_address": "0x09990e40",
+          "resource_id": "0x0170271b"
+        },
+        {
+          "index": 11,
+          "identifier": "MFD_ID_BUTTON_FOOTER_PREV_BTN",
+          "identifier_address": "0x0998f319",
+          "resource_id_address": "0x09990e44",
+          "resource_id": "0x0170271c"
+        },
+        {
+          "index": 12,
+          "identifier": "MFD_ID_BUTTON_FOOTER_NEXT_BTN",
+          "identifier_address": "0x0998f337",
+          "resource_id_address": "0x09990e48",
+          "resource_id": "0x0170271d"
+        },
+        {
+          "index": 13,
+          "identifier": "MFD_ID_BUTTON_FOOTER_MENU_BTN",
+          "identifier_address": "0x0998f355",
+          "resource_id_address": "0x09990e4c",
+          "resource_id": "0x0170271e"
+        },
+        {
+          "index": 14,
+          "identifier": "MFD_ID_BUTTON_METER_FORE0",
+          "identifier_address": "0x0998f373",
+          "resource_id_address": "0x09990e50",
+          "resource_id": "0x0170271f"
+        },
+        {
+          "index": 15,
+          "identifier": "MFD_ID_BUTTON_METER_FORE1",
+          "identifier_address": "0x0998f38d",
+          "resource_id_address": "0x09990e54",
+          "resource_id": "0x01702720"
+        },
+        {
+          "index": 16,
+          "identifier": "MFD_ID_BUTTON_METER_FORE2",
+          "identifier_address": "0x0998f3a7",
+          "resource_id_address": "0x09990e58",
+          "resource_id": "0x01702721"
+        },
+        {
+          "index": 17,
+          "identifier": "MFD_ID_BUTTON_METER_FORE3",
+          "identifier_address": "0x0998f3c1",
+          "resource_id_address": "0x09990e5c",
+          "resource_id": "0x01702722"
+        },
+        {
+          "index": 18,
+          "identifier": "MFD_ID_BUTTON_METER_FORE4",
+          "identifier_address": "0x0998f3db",
+          "resource_id_address": "0x09990e60",
+          "resource_id": "0x01702723"
+        },
+        {
+          "index": 19,
+          "identifier": "MFD_ID_BUTTON_METER_FORE5",
+          "identifier_address": "0x0998f3f5",
+          "resource_id_address": "0x09990e64",
+          "resource_id": "0x01702724"
+        },
+        {
+          "index": 20,
+          "identifier": "MFD_ID_BUTTON_METER_FORE6",
+          "identifier_address": "0x0998f40f",
+          "resource_id_address": "0x09990e68",
+          "resource_id": "0x01702725"
+        },
+        {
+          "index": 21,
+          "identifier": "MFD_ID_BUTTON_SCROLL_UP_BTN",
+          "identifier_address": "0x0998f429",
+          "resource_id_address": "0x09990e6c",
+          "resource_id": "0x01702726"
+        },
+        {
+          "index": 22,
+          "identifier": "MFD_ID_BUTTON_SCROLL_DOWN_BTN",
+          "identifier_address": "0x0998f445",
+          "resource_id_address": "0x09990e70",
+          "resource_id": "0x01702727"
+        },
+        {
+          "index": 23,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_NEXTBUTTON",
+          "identifier_address": "0x0998f463",
+          "resource_id_address": "0x09990e74",
+          "resource_id": "0x01702728"
+        },
+        {
+          "index": 24,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON1",
+          "identifier_address": "0x0998f488",
+          "resource_id_address": "0x09990e78",
+          "resource_id": "0x01702729"
+        },
+        {
+          "index": 25,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON2",
+          "identifier_address": "0x0998f4aa",
+          "resource_id_address": "0x09990e7c",
+          "resource_id": "0x0170272a"
+        },
+        {
+          "index": 26,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON3",
+          "identifier_address": "0x0998f4cc",
+          "resource_id_address": "0x09990e80",
+          "resource_id": "0x0170272b"
+        },
+        {
+          "index": 27,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON4",
+          "identifier_address": "0x0998f4ee",
+          "resource_id_address": "0x09990e84",
+          "resource_id": "0x0170272c"
+        },
+        {
+          "index": 28,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON5",
+          "identifier_address": "0x0998f510",
+          "resource_id_address": "0x09990e88",
+          "resource_id": "0x0170272d"
+        },
+        {
+          "index": 29,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON6",
+          "identifier_address": "0x0998f532",
+          "resource_id_address": "0x09990e8c",
+          "resource_id": "0x0170272e"
+        },
+        {
+          "index": 30,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON7",
+          "identifier_address": "0x0998f554",
+          "resource_id_address": "0x09990e90",
+          "resource_id": "0x0170272f"
+        },
+        {
+          "index": 31,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON8",
+          "identifier_address": "0x0998f576",
+          "resource_id_address": "0x09990e94",
+          "resource_id": "0x01702730"
+        },
+        {
+          "index": 32,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON9",
+          "identifier_address": "0x0998f598",
+          "resource_id_address": "0x09990e98",
+          "resource_id": "0x01702731"
+        },
+        {
+          "index": 33,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON10",
+          "identifier_address": "0x0998f5ba",
+          "resource_id_address": "0x09990e9c",
+          "resource_id": "0x01702732"
+        },
+        {
+          "index": 34,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON11",
+          "identifier_address": "0x0998f5dd",
+          "resource_id_address": "0x09990ea0",
+          "resource_id": "0x01702733"
+        },
+        {
+          "index": 35,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON12",
+          "identifier_address": "0x0998f600",
+          "resource_id_address": "0x09990ea4",
+          "resource_id": "0x01702734"
+        },
+        {
+          "index": 36,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON13",
+          "identifier_address": "0x0998f623",
+          "resource_id_address": "0x09990ea8",
+          "resource_id": "0x01702735"
+        },
+        {
+          "index": 37,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON14",
+          "identifier_address": "0x0998f646",
+          "resource_id_address": "0x09990eac",
+          "resource_id": "0x01702736"
+        },
+        {
+          "index": 38,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON15",
+          "identifier_address": "0x0998f669",
+          "resource_id_address": "0x09990eb0",
+          "resource_id": "0x01702737"
+        },
+        {
+          "index": 39,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON16",
+          "identifier_address": "0x0998f68c",
+          "resource_id_address": "0x09990eb4",
+          "resource_id": "0x01702738"
+        },
+        {
+          "index": 40,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON17",
+          "identifier_address": "0x0998f6af",
+          "resource_id_address": "0x09990eb8",
+          "resource_id": "0x01702739"
+        },
+        {
+          "index": 41,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON18",
+          "identifier_address": "0x0998f6d2",
+          "resource_id_address": "0x09990ebc",
+          "resource_id": "0x0170273a"
+        },
+        {
+          "index": 42,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON19",
+          "identifier_address": "0x0998f6f5",
+          "resource_id_address": "0x09990ec0",
+          "resource_id": "0x0170273b"
+        },
+        {
+          "index": 43,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON20",
+          "identifier_address": "0x0998f718",
+          "resource_id_address": "0x09990ec4",
+          "resource_id": "0x0170273c"
+        },
+        {
+          "index": 44,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON21",
+          "identifier_address": "0x0998f73b",
+          "resource_id_address": "0x09990ec8",
+          "resource_id": "0x0170273d"
+        },
+        {
+          "index": 45,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON22",
+          "identifier_address": "0x0998f75e",
+          "resource_id_address": "0x09990ecc",
+          "resource_id": "0x0170273e"
+        },
+        {
+          "index": 46,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON23",
+          "identifier_address": "0x0998f781",
+          "resource_id_address": "0x09990ed0",
+          "resource_id": "0x0170273f"
+        },
+        {
+          "index": 47,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON24",
+          "identifier_address": "0x0998f7a4",
+          "resource_id_address": "0x09990ed4",
+          "resource_id": "0x01702740"
+        },
+        {
+          "index": 48,
+          "identifier": "MFD_ID_BUTTON_MFD_SELFCHK_BUTTON25",
+          "identifier_address": "0x0998f7c7",
+          "resource_id_address": "0x09990ed8",
+          "resource_id": "0x01702741"
+        },
+        {
+          "index": 49,
+          "identifier": "MFD_ID_BUTTON_MFD_NISMO_BUTTON1",
+          "identifier_address": "0x0998f7ea",
+          "resource_id_address": "0x09990edc",
+          "resource_id": "0x01702742"
+        }
+      ],
+      "menu": [
+        {
+          "index": 0,
+          "identifier": "MFD_ID_MENU_SELECT_MENU",
+          "identifier_address": "0x099901ec",
+          "resource_id_address": "0x09990ee0",
+          "resource_id": "0x01902711"
+        },
+        {
+          "index": 1,
+          "identifier": "MFD_ID_MENU_STANDARD_5LINE",
+          "identifier_address": "0x09990204",
+          "resource_id_address": "0x09990ee4",
+          "resource_id": "0x01902712"
+        },
+        {
+          "index": 2,
+          "identifier": "MFD_ID_MENU_LOGMENU",
+          "identifier_address": "0x0999021f",
+          "resource_id_address": "0x09990ee8",
+          "resource_id": "0x01902713"
+        },
+        {
+          "index": 3,
+          "identifier": "MFD_ID_MENU_LOGFILE",
+          "identifier_address": "0x09990233",
+          "resource_id_address": "0x09990eec",
+          "resource_id": "0x01902714"
+        },
+        {
+          "index": 4,
+          "identifier": "MFD_ID_MENU_FOOTER_MENU",
+          "identifier_address": "0x09990247",
+          "resource_id_address": "0x09990ef0",
+          "resource_id": "0x01902715"
+        }
+      ],
+      "sheet": [
+        {
+          "index": 0,
+          "identifier": "MFD_ID_SHEET_MULTI_METER",
+          "identifier_address": "0x09990afe",
+          "resource_id_address": "0x09990ef4",
+          "resource_id": "0x01a02711"
+        },
+        {
+          "index": 1,
+          "identifier": "MFD_ID_SHEET_MULTI_METER_HEADER",
+          "identifier_address": "0x09990b17",
+          "resource_id_address": "0x09990ef8",
+          "resource_id": "0x01a02712"
+        },
+        {
+          "index": 2,
+          "identifier": "MFD_ID_SHEET_MULTI_METER_FOOTER",
+          "identifier_address": "0x09990b37",
+          "resource_id_address": "0x09990efc",
+          "resource_id": "0x01a02713"
+        },
+        {
+          "index": 3,
+          "identifier": "MFD_ID_SHEET_MULTI_METER_PALETTE",
+          "identifier_address": "0x09990b57",
+          "resource_id_address": "0x09990f00",
+          "resource_id": "0x01a02714"
+        },
+        {
+          "index": 4,
+          "identifier": "MFD_ID_SHEET_MULTI_METER_DIALOG",
+          "identifier_address": "0x09990b78",
+          "resource_id_address": "0x09990f04",
+          "resource_id": "0x01a02715"
+        },
+        {
+          "index": 5,
+          "identifier": "MFD_ID_SHEET_FULLSCREEN_CTRL",
+          "identifier_address": "0x09990b98",
+          "resource_id_address": "0x09990f08",
+          "resource_id": "0x01a02716"
+        },
+        {
+          "index": 6,
+          "identifier": "MFD_ID_SHEET_HEADER_MULTIFUNCTION_TOP",
+          "identifier_address": "0x09990bb5",
+          "resource_id_address": "0x09990f0c",
+          "resource_id": "0x01a02717"
+        },
+        {
+          "index": 7,
+          "identifier": "MFD_ID_SHEET_HEADER_MULTIFUNCTION",
+          "identifier_address": "0x09990bdb",
+          "resource_id_address": "0x09990f10",
+          "resource_id": "0x01a02718"
+        },
+        {
+          "index": 8,
+          "identifier": "MFD_ID_SHEET_MULTI_METER_MENU",
+          "identifier_address": "0x09990bfd",
+          "resource_id_address": "0x09990f14",
+          "resource_id": "0x01a02719"
+        },
+        {
+          "index": 9,
+          "identifier": "MFD_ID_SHEET_LOG_MENU",
+          "identifier_address": "0x09990c1b",
+          "resource_id_address": "0x09990f18",
+          "resource_id": "0x01a0271a"
+        },
+        {
+          "index": 10,
+          "identifier": "MFD_ID_SHEET_LOG_FILE",
+          "identifier_address": "0x09990c31",
+          "resource_id_address": "0x09990f1c",
+          "resource_id": "0x01a0271b"
+        },
+        {
+          "index": 11,
+          "identifier": "MFD_ID_SHEET_LOG_DETAIL",
+          "identifier_address": "0x09990c47",
+          "resource_id_address": "0x09990f20",
+          "resource_id": "0x01a0271c"
+        },
+        {
+          "index": 12,
+          "identifier": "MFD_ID_SHEET_MULTI_METER_FOOTER_MENU",
+          "identifier_address": "0x09990c5f",
+          "resource_id_address": "0x09990f24",
+          "resource_id": "0x01a0271d"
+        },
+        {
+          "index": 13,
+          "identifier": "MFD_ID_SHEET_MFD_SELFCHK1",
+          "identifier_address": "0x09990c84",
+          "resource_id_address": "0x09990f28",
+          "resource_id": "0x01a0271e"
+        },
+        {
+          "index": 14,
+          "identifier": "MFD_ID_SHEET_HEADER_MFD_SELFCHK",
+          "identifier_address": "0x09990c9e",
+          "resource_id_address": "0x09990f2c",
+          "resource_id": "0x01a0271f"
+        },
+        {
+          "index": 15,
+          "identifier": "MFD_ID_SHEET_MFD_SELFCHK2",
+          "identifier_address": "0x09990cbe",
+          "resource_id_address": "0x09990f30",
+          "resource_id": "0x01a02720"
+        },
+        {
+          "index": 16,
+          "identifier": "MFD_ID_SHEET_MFD_SELFCHK3",
+          "identifier_address": "0x09990cd8",
+          "resource_id_address": "0x09990f34",
+          "resource_id": "0x01a02721"
+        },
+        {
+          "index": 17,
+          "identifier": "MFD_ID_SHEET_MFD_SELFCHK4",
+          "identifier_address": "0x09990cf2",
+          "resource_id_address": "0x09990f38",
+          "resource_id": "0x01a02722"
+        },
+        {
+          "index": 18,
+          "identifier": "MFD_ID_SHEET_MFD_NISMO_MODE",
+          "identifier_address": "0x09990d0c",
+          "resource_id_address": "0x09990f3c",
+          "resource_id": "0x01a02723"
+        }
+      ]
+    },
+    "selected_resources": {
+      "footer_menu_button": {
+        "index": 13,
+        "identifier": "MFD_ID_BUTTON_FOOTER_MENU_BTN",
+        "identifier_address": "0x0998f355",
+        "resource_id_address": "0x09990e4c",
+        "resource_id": "0x0170271e"
+      },
+      "nismo_button": {
+        "index": 49,
+        "identifier": "MFD_ID_BUTTON_MFD_NISMO_BUTTON1",
+        "identifier_address": "0x0998f7ea",
+        "resource_id_address": "0x09990edc",
+        "resource_id": "0x01702742"
+      },
+      "footer_menu": {
+        "index": 4,
+        "identifier": "MFD_ID_MENU_FOOTER_MENU",
+        "identifier_address": "0x09990247",
+        "resource_id_address": "0x09990ef0",
+        "resource_id": "0x01902715"
+      },
+      "multi_meter_sheet": {
+        "index": 0,
+        "identifier": "MFD_ID_SHEET_MULTI_METER",
+        "identifier_address": "0x09990afe",
+        "resource_id_address": "0x09990ef4",
+        "resource_id": "0x01a02711"
+      },
+      "footer_menu_sheet": {
+        "index": 12,
+        "identifier": "MFD_ID_SHEET_MULTI_METER_FOOTER_MENU",
+        "identifier_address": "0x09990c5f",
+        "resource_id_address": "0x09990f24",
+        "resource_id": "0x01a0271d"
+      },
+      "nismo_sheet": {
+        "index": 18,
+        "identifier": "MFD_ID_SHEET_MFD_NISMO_MODE",
+        "identifier_address": "0x09990d0c",
+        "resource_id_address": "0x09990f3c",
+        "resource_id": "0x01a02723"
+      }
+    },
+    "selected_globals": [
+      {
+        "address": "0x09990e4c",
+        "resource_id": "0x0170271e"
+      },
+      {
+        "address": "0x09990edc",
+        "resource_id": "0x01702742"
+      },
+      {
+        "address": "0x09990ef0",
+        "resource_id": "0x01902715"
+      },
+      {
+        "address": "0x09990ef4",
+        "resource_id": "0x01a02711"
+      },
+      {
+        "address": "0x09990f24",
+        "resource_id": "0x01a0271d"
+      },
+      {
+        "address": "0x09990f3c",
+        "resource_id": "0x01a02723"
+      }
+    ],
+    "callbacks": [
+      {
+        "address": "0x09efc824",
+        "object_global": "0x09990e4c",
+        "event": "0x00000004",
+        "handler": "0x091e22c4"
+      },
+      {
+        "address": "0x09efc830",
+        "object_global": "0x09990e4c",
+        "event": "0x00000400",
+        "handler": "0x091e22c4"
+      },
+      {
+        "address": "0x09efc83c",
+        "object_global": "0x09990e4c",
+        "event": "0x00008000",
+        "handler": "0x091e22c4"
+      },
+      {
+        "address": "0x09f01220",
+        "object_global": "0x09990f24",
+        "event": "0x00000004",
+        "handler": "0x091ef11c"
+      },
+      {
+        "address": "0x09f0122c",
+        "object_global": "0x09990f24",
+        "event": "0x80000003",
+        "handler": "0x091e8144"
+      },
+      {
+        "address": "0x09f01238",
+        "object_global": "0x09990ef0",
+        "event": "0x00000080",
+        "handler": "0x091ef20c"
+      }
+    ],
+    "property_identification": {
+      "property_strings": [
+        {
+          "ascii": "Layer",
+          "address": "0x0998c3a1",
+          "file_offset": "0x0198a3a1"
+        },
+        {
+          "ascii": "Activity",
+          "address": "0x0998c3a7",
+          "file_offset": "0x0198a3a7"
+        },
+        {
+          "ascii": "AutoSleepMode",
+          "address": "0x0998c3b0",
+          "file_offset": "0x0198a3b0"
+        },
+        {
+          "ascii": "Visibility",
+          "address": "0x0998c3be",
+          "file_offset": "0x0198a3be"
+        },
+        {
+          "ascii": "Transparency",
+          "address": "0x0998c3c9",
+          "file_offset": "0x0198a3c9"
+        }
+      ],
+      "copy_sequence": [
+        {
+          "property": "Layer",
+          "getter": {
+            "instruction_address": "0x08a959d4",
+            "opcode": "0xd1ba",
+            "destination_register": "r1",
+            "literal_address": "0x08a95cc0",
+            "value": "0x08acccc0"
+          },
+          "setter": {
+            "instruction_address": "0x08a959da",
+            "opcode": "0xd1ba",
+            "destination_register": "r1",
+            "literal_address": "0x08a95cc4",
+            "value": "0x08a995b0"
+          }
+        },
+        {
+          "property": "Activity",
+          "getter": {
+            "instruction_address": "0x08a959e2",
+            "opcode": "0xd1b9",
+            "destination_register": "r1",
+            "literal_address": "0x08a95cc8",
+            "value": "0x08acec38"
+          },
+          "setter": {
+            "instruction_address": "0x08a959e8",
+            "opcode": "0xd1b8",
+            "destination_register": "r1",
+            "literal_address": "0x08a95ccc",
+            "value": "0x08a993ac"
+          }
+        },
+        {
+          "property": "AutoSleepMode",
+          "getter": {
+            "instruction_address": "0x08a959f0",
+            "opcode": "0xd1b7",
+            "destination_register": "r1",
+            "literal_address": "0x08a95cd0",
+            "value": "0x08ace71c"
+          },
+          "setter": {
+            "instruction_address": "0x08a959f6",
+            "opcode": "0xd1b7",
+            "destination_register": "r1",
+            "literal_address": "0x08a95cd4",
+            "value": "0x08a9d01c"
+          }
+        },
+        {
+          "property": "Visibility",
+          "getter": {
+            "instruction_address": "0x08a959fe",
+            "opcode": "0xd1b6",
+            "destination_register": "r1",
+            "literal_address": "0x08a95cd8",
+            "value": "0x08ace7b8"
+          },
+          "setter": {
+            "instruction_address": "0x08a95a04",
+            "opcode": "0xd1b5",
+            "destination_register": "r1",
+            "literal_address": "0x08a95cdc",
+            "value": "0x08a9d080"
+          }
+        },
+        {
+          "property": "Transparency",
+          "getter": {
+            "instruction_address": "0x08a95a0c",
+            "opcode": "0xd1b4",
+            "destination_register": "r1",
+            "literal_address": "0x08a95ce0",
+            "value": "0x08acea30"
+          },
+          "setter": {
+            "instruction_address": "0x08a95a12",
+            "opcode": "0xd1b4",
+            "destination_register": "r1",
+            "literal_address": "0x08a95ce4",
+            "value": "0x08a9c760"
+          }
+        }
+      ],
+      "identified_operations": {
+        "0x08a993ac": "Activity setter",
+        "0x08a9d01c": "AutoSleepMode setter"
+      }
+    },
+    "footer_menu_initialization": {
+      "footer_button_global": {
+        "instruction_address": "0x091ef132",
+        "opcode": "0xd125",
+        "destination_register": "r1",
+        "literal_address": "0x091ef1c8",
+        "value": "0x09990e4c"
+      },
+      "activity_setter": {
+        "instruction_address": "0x091ef13e",
+        "opcode": "0xd124",
+        "destination_register": "r1",
+        "literal_address": "0x091ef1d0",
+        "value": "0x08a993ac"
+      },
+      "footer_menu_global": {
+        "instruction_address": "0x091ef15a",
+        "opcode": "0xd121",
+        "destination_register": "r1",
+        "literal_address": "0x091ef1e0",
+        "value": "0x09990ef0"
+      },
+      "laplog_switch_getter": {
+        "instruction_address": "0x091ef180",
+        "opcode": "0xd11c",
+        "destination_register": "r1",
+        "literal_address": "0x091ef1f4",
+        "value": "0x091e9148"
+      }
+    },
+    "nismo_runtime": {
+      "nismo_getter": {
+        "instruction_address": "0x091e22f8",
+        "opcode": "0xd120",
+        "destination_register": "r1",
+        "literal_address": "0x091e237c",
+        "value": "0x091e915c"
+      },
+      "required_current_sheet": {
+        "instruction_address": "0x091e2304",
+        "opcode": "0xd81e",
+        "destination_register": "r8",
+        "literal_address": "0x091e2380",
+        "value": "0x09990ef4"
+      },
+      "activity_setter": {
+        "instruction_address": "0x091e2320",
+        "opcode": "0xd11a",
+        "destination_register": "r1",
+        "literal_address": "0x091e238c",
+        "value": "0x08a993ac"
+      },
+      "auto_sleep_setter_first": {
+        "instruction_address": "0x091e2332",
+        "opcode": "0xd118",
+        "destination_register": "r1",
+        "literal_address": "0x091e2394",
+        "value": "0x08a9d01c"
+      },
+      "auto_sleep_setter_second": {
+        "instruction_address": "0x091e233c",
+        "opcode": "0xd115",
+        "destination_register": "r1",
+        "literal_address": "0x091e2394",
+        "value": "0x08a9d01c"
+      },
+      "required_nismo_value": 1,
+      "required_translated_scene": 10,
+      "effect": "sets Activity on MFD_ID_BUTTON_FOOTER_MENU_BTN and adjusts that button's AutoSleepMode according to the secondary scene state"
+    },
+    "visible_strings": [
+      {
+        "ascii": "USB LOGGING",
+        "address": "0x098c2c20",
+        "file_offset": "0x018c0c20"
+      },
+      {
+        "ascii": "NO USB",
+        "address": "0x098c2c2c",
+        "file_offset": "0x018c0c2c"
+      },
+      {
+        "ascii": "USB FULL",
+        "address": "0x098c2c34",
+        "file_offset": "0x018c0c34"
+      },
+      {
+        "ascii": "MARK",
+        "address": "0x098c2c40",
+        "file_offset": "0x018c0c40"
+      },
+      {
+        "ascii": "GEAR POSITION",
+        "address": "0x098c2ce4",
+        "file_offset": "0x018c0ce4"
+      },
+      {
+        "ascii": "DRIVERS NOTES",
+        "address": "0x098c2cf4",
+        "file_offset": "0x018c0cf4"
+      },
+      {
+        "ascii": "TIME LOGGER",
+        "address": "0x098c2d10",
+        "file_offset": "0x018c0d10"
+      }
+    ],
+    "conclusion": "Nismo mode enables the compiled footer-menu button on translated scene 10. The footer-menu sheet and menu are bound to the LapLogSw toggle, and the same UI resource set contains USB LOGGING status text.",
+    "interpretation_limit": "The static chain strongly identifies the user-facing feature as USB logging for Time Logger. The resource package does not expose a recovered symbol that directly binds the USB LOGGING string to the LapLogSw setter, so that final label-to-action relationship remains an inference pending runtime observation."
+  },
+  "file_contract": {
+    "strings": {
+      "lap_time_list": {
+        "ascii": "/USER/MFD/CTL/TIMELIST.dat",
+        "address": "0x09f0cfbc",
+        "file_offset": "0x01f0afbc"
+      },
+      "time_prefix": {
+        "ascii": "TIME",
+        "address": "0x09f0d104",
+        "file_offset": "0x01f0b104"
+      },
+      "time_temp": {
+        "ascii": "/USER/MFD/TIME/TIMETEMP.dat",
+        "address": "0x09f0d10c",
+        "file_offset": "0x01f0b10c"
+      },
+      "time_root": {
+        "ascii": "/USER/MFD/TIME",
+        "address": "0x09f0d138",
+        "file_offset": "0x01f0b138"
+      },
+      "tlog_prefix": {
+        "ascii": "TLOG",
+        "address": "0x09f0d148",
+        "file_offset": "0x01f0b148"
+      },
+      "tlog_temp": {
+        "ascii": "/MFD/TLOG/TLOGTEMP.dat",
+        "address": "0x09f0d150",
+        "file_offset": "0x01f0b150"
+      },
+      "tlog_root": {
+        "ascii": "/MFD/TLOG",
+        "address": "0x09f0d178",
+        "file_offset": "0x01f0b178"
+      },
+      "csv_header": {
+        "ascii": "Date,Clock,Button,Sect,Section Time,Total Time \n",
+        "address": "0x09f0d5b8",
+        "file_offset": "0x01f0b5b8"
+      },
+      "start": {
+        "ascii": "START ,",
+        "address": "0x09f0d60c",
+        "file_offset": "0x01f0b60c"
+      },
+      "stop": {
+        "ascii": "STOP  ,",
+        "address": "0x09f0d614",
+        "file_offset": "0x01f0b614"
+      },
+      "marker": {
+        "ascii": "MARKER,",
+        "address": "0x09f0d61c",
+        "file_offset": "0x01f0b61c"
+      },
+      "end": {
+        "ascii": "END   ,",
+        "address": "0x09f0d624",
+        "file_offset": "0x01f0b624"
+      },
+      "cf_copy": {
+        "ascii": "  mode : 26       CF -> HDD COPY \n",
+        "address": "0x09f0e318",
+        "file_offset": "0x01f0c318"
+      },
+      "laplog_cf_counter": {
+        "ascii": " - file_num_laplog_cf   : %d\n",
+        "address": "0x09f04b94",
+        "file_offset": "0x01f02b94"
+      }
+    },
+    "descriptor_pointers": {
+      "tlog_records": [
+        {
+          "root": "0x09f0d178",
+          "temporary filename": "0x09f0d168",
+          "temporary path": "0x09f0d150",
+          "prefix": "0x09f0d148"
+        },
+        {
+          "root": "0x09f0d178",
+          "temporary filename": "0x09f0d168",
+          "temporary path": "0x09f0d150",
+          "prefix": "0x09f0d148"
+        },
+        {
+          "root": "0x09f0d178",
+          "temporary filename": "0x09f0d168",
+          "temporary path": "0x09f0d150",
+          "prefix": "0x09f0d148"
+        }
+      ],
+      "time_record": [
+        {
+          "field": "root",
+          "pointer_address": "0x09f0cd98",
+          "value": "0x09f0d138"
+        },
+        {
+          "field": "temporary filename",
+          "pointer_address": "0x09f0cd9c",
+          "value": "0x09f0d128"
+        },
+        {
+          "field": "temporary path",
+          "pointer_address": "0x09f0cda0",
+          "value": "0x09f0d10c"
+        },
+        {
+          "field": "prefix",
+          "pointer_address": "0x09f0cda4",
+          "value": "0x09f0d104"
+        }
+      ],
+      "time_list_record": [
+        {
+          "field": "filename",
+          "pointer_address": "0x09f0cf04",
+          "value": "0x09f0cfd8"
+        },
+        {
+          "field": "path",
+          "pointer_address": "0x09f0cf08",
+          "value": "0x09f0cfbc"
+        }
+      ]
+    },
+    "serializer": {
+      "entry": "0x09219f68",
+      "record_size_bytes": 32,
+      "loads": [
+        {
+          "instruction_address": "0x09219f88",
+          "opcode": "0xd567",
+          "destination_register": "r5",
+          "literal_address": "0x0921a128",
+          "value": "0x09f0d5b8"
+        },
+        {
+          "instruction_address": "0x0921a01e",
+          "opcode": "0xd545",
+          "destination_register": "r5",
+          "literal_address": "0x0921a134",
+          "value": "0x09f0d60c"
+        },
+        {
+          "instruction_address": "0x0921a024",
+          "opcode": "0xd544",
+          "destination_register": "r5",
+          "literal_address": "0x0921a138",
+          "value": "0x09f0d614"
+        },
+        {
+          "instruction_address": "0x0921a02a",
+          "opcode": "0xd544",
+          "destination_register": "r5",
+          "literal_address": "0x0921a13c",
+          "value": "0x09f0d61c"
+        },
+        {
+          "instruction_address": "0x0921a030",
+          "opcode": "0xd543",
+          "destination_register": "r5",
+          "literal_address": "0x0921a140",
+          "value": "0x09f0d624"
+        }
+      ]
+    },
+    "storage_roles": {
+      "/USER/MFD/TIME": "ordinary lap-time records",
+      "/MFD/TLOG": "optional detailed LapLog records"
+    },
+    "medium_boundary": "The visible UI says USB while internal diagnostics and counters use CF. Static analysis proves the paths and labels but not the physical mount implementation on the target unit."
+  },
+  "findings": [
+    "Requests 0x1195 through 0x119a are LAP_START, LAP_MARK, LAP_STOP, TRAVEL_START, TRAVEL_MARK, and TRAVEL_STOP. Each request has an exact HDLMFD handler and matching answer code.",
+    "Translated scene 10 emits the complete LAP request family. Scene 11 emits the TRAVEL family and is directly named as Drivers Notes, making scene 10 the inferred Time Logger page.",
+    "LAP_START data[1] is a detailed-log request. A value of 1 enters the extra LapLog initializer when status mask 0x05f0 is clear; ordinary lap timing is initialized independently.",
+    "The compiled MFD resource catalog identifies the Nismo runtime object as MFD_ID_BUTTON_FOOTER_MENU_BTN, not an unnamed object.",
+    "Nismo mode activates the Time Logger footer-menu button. The footer menu is wired to LapLogSw and the UI contains USB LOGGING, NO USB, and USB FULL states.",
+    "Ordinary lap-time files use /USER/MFD/TIME, while detailed LapLog files use /MFD/TLOG and a comma-separated text format."
+  ],
+  "engineering_consequences": {
+    "nismo_scope": "The recovered Nismo effect is a logging feature on the Time Logger page. No new gauge scale, CAN subscription, or numeric metric is introduced by this path.",
+    "activation_dependency": "LapLogSw alone does not force detailed logging. The HMI sends the request bit only when its reduced status is zero, and the HDLMFD task applies a second readiness mask before enabling it.",
+    "verification_next": "A software harness should exercise data[1] values 0 and 1, all 0x05f0 readiness bits, file-open and full-media failures, and START, MARKER, STOP, and END serialization before hardware use."
+  },
+  "interpretation_limits": [
+    "This report proves static relationships for one exact APP.BIN hash.",
+    "Scene 10 is identified as Time Logger by converging static evidence rather than a recovered direct scene-name symbol.",
+    "The final USB LOGGING label-to-LapLogSw binding is a strong resource and control-flow inference pending runtime observation.",
+    "The UI term USB and internal term CF are not assumed to name different physical media without target-system validation.",
+    "No console command was executed, no CAN frame was read or sent, and no firmware, configuration, storage, or hardware was changed."
+  ]
+}

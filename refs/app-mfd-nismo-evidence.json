@@ -1,0 +1,982 @@
+{
+  "schema_version": 1,
+  "input": {
+    "path": "X2J/APP/APP.BIN",
+    "size_bytes": 35443668,
+    "sha256": "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
+  },
+  "verified_regions": [
+    {
+      "id": "mfd_p1_2_special_event_dispatch",
+      "address": "0x091e127c",
+      "file_offset": "0x011df27c",
+      "size_bytes": 116,
+      "sha256": "e1227a86dec4e26589f9c0d1447a2b14c1535e534a71e69c61396c2f4a6b5ee4"
+    },
+    {
+      "id": "special_function_scene_gate",
+      "address": "0x091e3864",
+      "file_offset": "0x011e1864",
+      "size_bytes": 68,
+      "sha256": "23b960b35744e72c1a622820e9d7e6edee277a1bcdb3b54f665c79b411da3c3b"
+    },
+    {
+      "id": "nismo_runtime_object_handler",
+      "address": "0x091e22c4",
+      "file_offset": "0x011e02c4",
+      "size_bytes": 178,
+      "sha256": "b54f3d370bcdb6d8509d269bf35acabe1c0bfff245894fdfda38c006d725e303"
+    },
+    {
+      "id": "nismo_ui_render",
+      "address": "0x091ef374",
+      "file_offset": "0x011ed374",
+      "size_bytes": 128,
+      "sha256": "c0a840595c5d73a2923c869c3bea7356a096181ddd82b2331b44863bbd617af2"
+    },
+    {
+      "id": "nismo_toggle_handler",
+      "address": "0x091ef430",
+      "file_offset": "0x011ed430",
+      "size_bytes": 186,
+      "sha256": "6b053478d4847bfaa194a3ec6af3f388933ddedd3d3722a35cb869ebc458a0de"
+    },
+    {
+      "id": "nismo_save_request",
+      "address": "0x091e6fd4",
+      "file_offset": "0x011e4fd4",
+      "size_bytes": 80,
+      "sha256": "82270e7cabab19c820eb641e70bfdb1768779cee9d383eb87bab98fb09a7e2dd"
+    },
+    {
+      "id": "nismo_state_restore",
+      "address": "0x091e7040",
+      "file_offset": "0x011e5040",
+      "size_bytes": 134,
+      "sha256": "6cf711478122ef09cd949024e42d1d3f0988052d6ea890e6a788bc117320f283"
+    },
+    {
+      "id": "nismo_and_laplog_state_accessors",
+      "address": "0x091e9134",
+      "file_offset": "0x011e7134",
+      "size_bytes": 80,
+      "sha256": "5b6c310f9b07692810173a04654b8df8365b7e3c88dcf1fe73864d3d601e5ea2"
+    },
+    {
+      "id": "laplog_status_render",
+      "address": "0x091ef11c",
+      "file_offset": "0x011ed11c",
+      "size_bytes": 166,
+      "sha256": "61a968ecaf6239b0a03e253be8691d8e75710f6d4088b036fa833ccc9269bc38"
+    },
+    {
+      "id": "laplog_toggle_handler",
+      "address": "0x091ef20c",
+      "file_offset": "0x011ed20c",
+      "size_bytes": 106,
+      "sha256": "38c14b379adc4fd9b4c5ad88507f43a14e5cd84762f44f564bd1d2be894e6282"
+    },
+    {
+      "id": "laplog_answer_handler",
+      "address": "0x091ef2d0",
+      "file_offset": "0x011ed2d0",
+      "size_bytes": 124,
+      "sha256": "2ca8d2be40d4e2fefeed2a1c50a7ecc7910e032316441fbfb66ea1cad915ccf1"
+    },
+    {
+      "id": "nismo_answer_handler",
+      "address": "0x091ef570",
+      "file_offset": "0x011ed570",
+      "size_bytes": 70,
+      "sha256": "212dd5d17214a479384e7ca9d0b304cc8e86a2049a28e89f11232c3785078d4b"
+    },
+    {
+      "id": "nismo_sheet_handler",
+      "address": "0x091ef5d0",
+      "file_offset": "0x011ed5d0",
+      "size_bytes": 152,
+      "sha256": "d0aff0c5ba0a636616dd0641d189b156b63cdb51e2402a770ecc6d8efe78ac34"
+    },
+    {
+      "id": "nismo_callback_table",
+      "address": "0x09f01330",
+      "file_offset": "0x01eff330",
+      "size_bytes": 72,
+      "sha256": "4ac35c7761f566726dea45bd065f7bd9bfcb65f004d7fd2848ea06eac8a93099"
+    },
+    {
+      "id": "laplog_callback_table",
+      "address": "0x09f01220",
+      "file_offset": "0x01eff220",
+      "size_bytes": 36,
+      "sha256": "9a83714888ee93ebbf52ee2e838a9cf16504dcf365cd13003fadf5e385fe01d8"
+    },
+    {
+      "id": "nismo_runtime_callback_table",
+      "address": "0x09efc824",
+      "file_offset": "0x01efa824",
+      "size_bytes": 36,
+      "sha256": "c9d3c65329b3b1d2f9295872552bea8ff51c81dc75c8a76d341986bc29cbdc61"
+    },
+    {
+      "id": "hmi_laplog_state_assembly",
+      "address": "0x091e5328",
+      "file_offset": "0x011e3328",
+      "size_bytes": 32,
+      "sha256": "4c10632b8314b0d096e532bd207f55fad6e4ac16f76e9a813a54c996727dcee8"
+    },
+    {
+      "id": "laplog_message_decision",
+      "address": "0x091e6af4",
+      "file_offset": "0x011e4af4",
+      "size_bytes": 62,
+      "sha256": "9987447cb0a4d35c11d1dfe60c56897d5db6182b0860a67049f103b18dd1017f"
+    }
+  ],
+  "special_function_path": {
+    "debug_help": {
+      "ascii": "          p2 = 6     ( SFUNCTIONNSM )\n",
+      "address": "0x09efad84",
+      "file_offset": "0x01ef8d84"
+    },
+    "candidate_console_command": "mfd 2 6",
+    "p1": 2,
+    "p2": 6,
+    "dispatch_table_address": "0x091e128c",
+    "dispatch_targets": [
+      "0x091e1294",
+      "0x091e12a0",
+      "0x091e12ac",
+      "0x091e12b8",
+      "0x091e12c4",
+      "0x091e12d0",
+      "0x091e12dc"
+    ],
+    "event_sender": {
+      "instruction_address": "0x091e12dc",
+      "opcode": "0xd188",
+      "destination_register": "r1",
+      "literal_address": "0x091e1500",
+      "value": "0x091e0fa8"
+    },
+    "event_id": {
+      "instruction_address": "0x091e12de",
+      "opcode": "0x9498",
+      "destination_register": "r4",
+      "literal_address": "0x091e1412",
+      "value": "0x1137"
+    },
+    "handler": {
+      "scene_getter": {
+        "instruction_address": "0x091e3864",
+        "opcode": "0xd114",
+        "destination_register": "r1",
+        "literal_address": "0x091e38b8",
+        "value": "0x091e66b4"
+      },
+      "required_scene_value": 8,
+      "required_scene_name": "Gear Position PAGE",
+      "mismatch_target": "0x091e3884",
+      "sheet_global": {
+        "instruction_address": "0x091e3874",
+        "opcode": "0xd116",
+        "destination_register": "r1",
+        "literal_address": "0x091e38d0",
+        "value": "0x09990f3c"
+      },
+      "sheet_name": "MFD_ID_SHEET_MFD_NISMO_MODE",
+      "resource_opener": {
+        "instruction_address": "0x091e3876",
+        "opcode": "0xd217",
+        "destination_register": "r2",
+        "literal_address": "0x091e38d4",
+        "value": "0x08aaada0"
+      },
+      "diagnostic_load": {
+        "instruction_address": "0x091e3886",
+        "opcode": "0xd414",
+        "destination_register": "r4",
+        "literal_address": "0x091e38d8",
+        "value": "0x09efd6fc"
+      },
+      "diagnostic_string": {
+        "ascii": " SFUNCTIONNSM is active only Gear Position PAGE\n",
+        "address": "0x09efd6fc",
+        "file_offset": "0x01efb6fc"
+      }
+    },
+    "interpretation": "The debug command reaches the same internal software event as the SFUNCTIONNSM control. The handler opens the Nismo control only when the translated current scene equals 8."
+  },
+  "resources": {
+    "identifiers": [
+      {
+        "ascii": "MFD_ID_BUTTON_MFD_NISMO_BUTTON_TEXT",
+        "address": "0x0998bae5",
+        "file_offset": "0x01989ae5"
+      },
+      {
+        "ascii": "MFD_ID_BUTTON_MFD_NISMO_BUTTON1",
+        "address": "0x0998f7ea",
+        "file_offset": "0x0198d7ea"
+      },
+      {
+        "ascii": "MFD_ID_SHEET_MFD_NISMO_MODE",
+        "address": "0x09990d0c",
+        "file_offset": "0x0198ed0c"
+      }
+    ],
+    "resource_globals": [
+      {
+        "address": "0x09990e4c",
+        "name": "MFD_ID_BUTTON_FOOTER_MENU_BTN",
+        "resource_id": "0x0170271e"
+      },
+      {
+        "address": "0x09990edc",
+        "name": "MFD_ID_BUTTON_MFD_NISMO_BUTTON1",
+        "resource_id": "0x01702742"
+      },
+      {
+        "address": "0x09990ef0",
+        "name": "MFD_ID_MENU_FOOTER_MENU",
+        "resource_id": "0x01902715"
+      },
+      {
+        "address": "0x09990ef4",
+        "name": "MFD_ID_SHEET_MULTI_METER",
+        "resource_id": "0x01a02711"
+      },
+      {
+        "address": "0x09990f24",
+        "name": "MFD_ID_SHEET_MULTI_METER_FOOTER_MENU",
+        "resource_id": "0x01a0271d"
+      },
+      {
+        "address": "0x09990f3c",
+        "name": "MFD_ID_SHEET_MFD_NISMO_MODE",
+        "resource_id": "0x01a02723"
+      }
+    ],
+    "sheet_binding": {
+      "identifier_address": "0x09990d0c",
+      "handler_pointer_slot": "0x09990d28",
+      "handler": "0x091ef5d0"
+    },
+    "nismo_callbacks": [
+      {
+        "record_address": "0x09f01330",
+        "object_global": "0x09990f3c",
+        "object_resource_id": "0x01a02723",
+        "event": "0x00000004",
+        "handler": "0x091ef374"
+      },
+      {
+        "record_address": "0x09f0133c",
+        "object_global": "0x09990f3c",
+        "object_resource_id": "0x01a02723",
+        "event": "0x80000003",
+        "handler": "0x091e8144"
+      },
+      {
+        "record_address": "0x09f01348",
+        "object_global": "0x09990edc",
+        "object_resource_id": "0x01702742",
+        "event": "0x00000001",
+        "handler": "0x091ef430"
+      },
+      {
+        "record_address": "0x09f01354",
+        "object_global": "0x09990edc",
+        "object_resource_id": "0x01702742",
+        "event": "0x00000004",
+        "handler": "0x091ef430"
+      },
+      {
+        "record_address": "0x09f01360",
+        "object_global": "0x09990edc",
+        "object_resource_id": "0x01702742",
+        "event": "0x00400000",
+        "handler": "0x091ef430"
+      },
+      {
+        "record_address": "0x09f0136c",
+        "object_global": "0x09990edc",
+        "object_resource_id": "0x01702742",
+        "event": "0x00800000",
+        "handler": "0x091ef430"
+      }
+    ],
+    "laplog_callbacks": [
+      {
+        "record_address": "0x09f01220",
+        "object_global": "0x09990f24",
+        "object_resource_id": "0x01a0271d",
+        "event": "0x00000004",
+        "handler": "0x091ef11c"
+      },
+      {
+        "record_address": "0x09f0122c",
+        "object_global": "0x09990f24",
+        "object_resource_id": "0x01a0271d",
+        "event": "0x80000003",
+        "handler": "0x091e8144"
+      },
+      {
+        "record_address": "0x09f01238",
+        "object_global": "0x09990ef0",
+        "object_resource_id": "0x01902715",
+        "event": "0x00000080",
+        "handler": "0x091ef20c"
+      }
+    ],
+    "runtime_object_callbacks": [
+      {
+        "record_address": "0x09efc824",
+        "object_global": "0x09990e4c",
+        "object_resource_id": "0x0170271e",
+        "event": "0x00000004",
+        "handler": "0x091e22c4"
+      },
+      {
+        "record_address": "0x09efc830",
+        "object_global": "0x09990e4c",
+        "object_resource_id": "0x0170271e",
+        "event": "0x00000400",
+        "handler": "0x091e22c4"
+      },
+      {
+        "record_address": "0x09efc83c",
+        "object_global": "0x09990e4c",
+        "object_resource_id": "0x0170271e",
+        "event": "0x00008000",
+        "handler": "0x091e22c4"
+      }
+    ]
+  },
+  "state": {
+    "nismo_mode": {
+      "storage_address": "0x0a171c44",
+      "initial_value": 0,
+      "getter": "0x091e915c",
+      "setter": "0x091e9170"
+    },
+    "laplog_switch": {
+      "storage_address": "0x0a171c40",
+      "initial_value": 0,
+      "getter": "0x091e9148",
+      "setter": "0x091e9134"
+    },
+    "reference_scans": {
+      "0x091e915c": {
+        "target": "0x091e915c",
+        "scan_start": "0x08002000",
+        "scan_end_exclusive": "0x09800000",
+        "loads": [
+          {
+            "instruction_address": "0x091e22f8",
+            "destination_register": "r1",
+            "literal_address": "0x091e237c"
+          },
+          {
+            "instruction_address": "0x091e6fea",
+            "destination_register": "r1",
+            "literal_address": "0x091e702c"
+          },
+          {
+            "instruction_address": "0x091ef3a6",
+            "destination_register": "r1",
+            "literal_address": "0x091ef40c"
+          },
+          {
+            "instruction_address": "0x091ef472",
+            "destination_register": "r1",
+            "literal_address": "0x091ef4fc"
+          }
+        ]
+      },
+      "0x091e9170": {
+        "target": "0x091e9170",
+        "scan_start": "0x08002000",
+        "scan_end_exclusive": "0x09800000",
+        "loads": [
+          {
+            "instruction_address": "0x091e7096",
+            "destination_register": "r1",
+            "literal_address": "0x091e70dc"
+          },
+          {
+            "instruction_address": "0x091ef47c",
+            "destination_register": "r1",
+            "literal_address": "0x091ef500"
+          }
+        ]
+      },
+      "0x091e9148": {
+        "target": "0x091e9148",
+        "scan_start": "0x08002000",
+        "scan_end_exclusive": "0x09800000",
+        "loads": [
+          {
+            "instruction_address": "0x091e5334",
+            "destination_register": "r1",
+            "literal_address": "0x091e53a8"
+          },
+          {
+            "instruction_address": "0x091e6af4",
+            "destination_register": "r1",
+            "literal_address": "0x091e6c64"
+          },
+          {
+            "instruction_address": "0x091e6ff6",
+            "destination_register": "r1",
+            "literal_address": "0x091e7034"
+          },
+          {
+            "instruction_address": "0x091ef180",
+            "destination_register": "r1",
+            "literal_address": "0x091ef1f4"
+          },
+          {
+            "instruction_address": "0x091ef230",
+            "destination_register": "r1",
+            "literal_address": "0x091ef280"
+          },
+          {
+            "instruction_address": "0x091ef24a",
+            "destination_register": "r1",
+            "literal_address": "0x091ef280"
+          }
+        ]
+      },
+      "0x091e9134": {
+        "target": "0x091e9134",
+        "scan_start": "0x08002000",
+        "scan_end_exclusive": "0x09800000",
+        "loads": [
+          {
+            "instruction_address": "0x091e70a2",
+            "destination_register": "r1",
+            "literal_address": "0x091e70e0"
+          },
+          {
+            "instruction_address": "0x091e70ac",
+            "destination_register": "r1",
+            "literal_address": "0x091e70e0"
+          },
+          {
+            "instruction_address": "0x091ef23a",
+            "destination_register": "r1",
+            "literal_address": "0x091ef284"
+          },
+          {
+            "instruction_address": "0x091ef244",
+            "destination_register": "r1",
+            "literal_address": "0x091ef284"
+          },
+          {
+            "instruction_address": "0x091ef488",
+            "destination_register": "r1",
+            "literal_address": "0x091ef504"
+          },
+          {
+            "instruction_address": "0x091ef4bc",
+            "destination_register": "r1",
+            "literal_address": "0x091ef504"
+          }
+        ]
+      },
+      "0x0a171c44": {
+        "target": "0x0a171c44",
+        "scan_start": "0x08002000",
+        "scan_end_exclusive": "0x09800000",
+        "loads": [
+          {
+            "instruction_address": "0x091e9160",
+            "destination_register": "r1",
+            "literal_address": "0x091e916c"
+          },
+          {
+            "instruction_address": "0x091e9176",
+            "destination_register": "r1",
+            "literal_address": "0x091e9180"
+          }
+        ]
+      },
+      "0x0a171c40": {
+        "target": "0x0a171c40",
+        "scan_start": "0x08002000",
+        "scan_end_exclusive": "0x09800000",
+        "loads": [
+          {
+            "instruction_address": "0x091e9138",
+            "destination_register": "r1",
+            "literal_address": "0x091e9144"
+          },
+          {
+            "instruction_address": "0x091e914c",
+            "destination_register": "r1",
+            "literal_address": "0x091e9158"
+          }
+        ]
+      }
+    },
+    "scan_conclusion": "Within the file-backed code range, all direct accesses to both state words pass through the four verified accessors."
+  },
+  "toggle": {
+    "event": {
+      "instruction_address": "0x091ef450",
+      "opcode": "0xd127",
+      "destination_register": "r1",
+      "literal_address": "0x091ef4f0",
+      "value": "0x00800000"
+    },
+    "state_getter": {
+      "instruction_address": "0x091ef472",
+      "opcode": "0xd122",
+      "destination_register": "r1",
+      "literal_address": "0x091ef4fc",
+      "value": "0x091e915c"
+    },
+    "state_setter": {
+      "instruction_address": "0x091ef47c",
+      "opcode": "0xd120",
+      "destination_register": "r1",
+      "literal_address": "0x091ef500",
+      "value": "0x091e9170"
+    },
+    "new_state_expression": "old_state == 0",
+    "visible_strings": [
+      {
+        "ascii": "NISMO[ON]",
+        "address": "0x09f0142c",
+        "file_offset": "0x01eff42c"
+      },
+      {
+        "ascii": "NISMO[OFF]",
+        "address": "0x09f01438",
+        "file_offset": "0x01eff438"
+      }
+    ],
+    "nismo_off_clears_laplog": {
+      "first_clear": {
+        "instruction_address": "0x091ef488",
+        "opcode": "0xd11e",
+        "destination_register": "r1",
+        "literal_address": "0x091ef504",
+        "value": "0x091e9134"
+      },
+      "off_display_path_clear": {
+        "instruction_address": "0x091ef4bc",
+        "opcode": "0xd111",
+        "destination_register": "r1",
+        "literal_address": "0x091ef504",
+        "value": "0x091e9134"
+      },
+      "written_value": 0
+    },
+    "save_call": {
+      "instruction_address": "0x091ef4d6",
+      "opcode": "0xd115",
+      "destination_register": "r1",
+      "literal_address": "0x091ef52c",
+      "value": "0x091e6fd4"
+    },
+    "save_answer_diagnostic": {
+      "ascii": "MSG_TYPE_HDLMFD_NISMO_MODE_SAVE_ANS ERROR!! \tCode = %d\n",
+      "address": "0x09f01444",
+      "file_offset": "0x01eff444"
+    }
+  },
+  "persistence": {
+    "save": {
+      "ready_flag": {
+        "instruction_address": "0x091e6fde",
+        "opcode": "0xd112",
+        "destination_register": "r1",
+        "literal_address": "0x091e7028",
+        "value": "0x0a170ce8"
+      },
+      "required_ready_value": 1,
+      "nismo_getter": {
+        "instruction_address": "0x091e6fea",
+        "opcode": "0xd110",
+        "destination_register": "r1",
+        "literal_address": "0x091e702c",
+        "value": "0x091e915c"
+      },
+      "laplog_getter": {
+        "instruction_address": "0x091e6ff6",
+        "opcode": "0xd10f",
+        "destination_register": "r1",
+        "literal_address": "0x091e7034",
+        "value": "0x091e9148"
+      },
+      "buffer": {
+        "instruction_address": "0x091e6ff0",
+        "opcode": "0xd90f",
+        "destination_register": "r9",
+        "literal_address": "0x091e7030",
+        "value": "0x0c829fd0"
+      },
+      "payload_fields": [
+        {
+          "name": "nismo_mode",
+          "buffer_offset": "0x74",
+          "address": "0x0c82a044"
+        },
+        {
+          "name": "laplog_switch",
+          "buffer_offset": "0x78",
+          "address": "0x0c82a048"
+        }
+      ],
+      "payload_length_bytes": 124,
+      "request_id": {
+        "instruction_address": "0x091e700c",
+        "opcode": "0x940a",
+        "destination_register": "r4",
+        "literal_address": "0x091e7024",
+        "value": "0x119e"
+      },
+      "sender": {
+        "instruction_address": "0x091e700a",
+        "opcode": "0xd10b",
+        "destination_register": "r1",
+        "literal_address": "0x091e7038",
+        "value": "0x091e84d4"
+      }
+    },
+    "restore": {
+      "entry": "0x091e7040",
+      "buffer": {
+        "instruction_address": "0x091e7048",
+        "opcode": "0xda1f",
+        "destination_register": "r10",
+        "literal_address": "0x091e70c8",
+        "value": "0x0c829fd4"
+      },
+      "nismo_setter": {
+        "instruction_address": "0x091e7096",
+        "opcode": "0xd111",
+        "destination_register": "r1",
+        "literal_address": "0x091e70dc",
+        "value": "0x091e9170"
+      },
+      "laplog_setter": {
+        "instruction_address": "0x091e70a2",
+        "opcode": "0xd10f",
+        "destination_register": "r1",
+        "literal_address": "0x091e70e0",
+        "value": "0x091e9134"
+      },
+      "invalid_nismo_value_forces_laplog_zero": true,
+      "ready_flag": {
+        "instruction_address": "0x091e70b2",
+        "opcode": "0xd20c",
+        "destination_register": "r2",
+        "literal_address": "0x091e70e4",
+        "value": "0x0a170ce8"
+      },
+      "ready_value_written": 1
+    }
+  },
+  "laplog_switch": {
+    "identity_evidence": {
+      "ascii": "MSG_TYPE_HDLMFD_LapLogSw_SAVE_ANS ERROR!! \tCode = %d\n",
+      "address": "0x09f012f8",
+      "file_offset": "0x01eff2f8"
+    },
+    "ui": {
+      "status_getter": {
+        "instruction_address": "0x091ef180",
+        "opcode": "0xd11c",
+        "destination_register": "r1",
+        "literal_address": "0x091ef1f4",
+        "value": "0x091e9148"
+      },
+      "toggle_getter": {
+        "instruction_address": "0x091ef230",
+        "opcode": "0xd113",
+        "destination_register": "r1",
+        "literal_address": "0x091ef280",
+        "value": "0x091e9148"
+      },
+      "toggle_setter": {
+        "instruction_address": "0x091ef23a",
+        "opcode": "0xd112",
+        "destination_register": "r1",
+        "literal_address": "0x091ef284",
+        "value": "0x091e9134"
+      },
+      "new_state_expression": "old_state == 0",
+      "save_call": {
+        "instruction_address": "0x091ef262",
+        "opcode": "0xd10b",
+        "destination_register": "r1",
+        "literal_address": "0x091ef290",
+        "value": "0x091e6fd4"
+      }
+    },
+    "runtime_consumers": [
+      {
+        "context": "MFD HMI state assembly",
+        "buffer": {
+          "instruction_address": "0x091e532e",
+          "opcode": "0xd815",
+          "destination_register": "r8",
+          "literal_address": "0x091e5384",
+          "value": "0x0c8227a0"
+        },
+        "getter": {
+          "instruction_address": "0x091e5334",
+          "opcode": "0xd11c",
+          "destination_register": "r1",
+          "literal_address": "0x091e53a8",
+          "value": "0x091e9148"
+        },
+        "stored_buffer_offset": "0x7c",
+        "stored_address": "0x0c82281c"
+      },
+      {
+        "context": "outbound MFD message decision",
+        "getter": {
+          "instruction_address": "0x091e6af4",
+          "opcode": "0xd15b",
+          "destination_register": "r1",
+          "literal_address": "0x091e6c64",
+          "value": "0x091e9148"
+        },
+        "message_id": {
+          "instruction_address": "0x091e6b10",
+          "opcode": "0x948b",
+          "destination_register": "r4",
+          "literal_address": "0x091e6c2a",
+          "value": "0x1195"
+        },
+        "observed_condition": "laplog_switch == 1 and the reviewed secondary status word equals 0 sets LAP_START data[1] to 1"
+      }
+    ],
+    "operational_contract": "Message 0x1195 is LAP_START. data[1] equals 1 requests the optional detailed LapLog initializer; ordinary lap timing is initialized independently. The full dispatch and file contract is verified by app_mfd_laplog.py."
+  },
+  "ui_property_contract": {
+    "property_strings": [
+      {
+        "ascii": "Layer",
+        "address": "0x0998c3a1",
+        "file_offset": "0x0198a3a1"
+      },
+      {
+        "ascii": "Activity",
+        "address": "0x0998c3a7",
+        "file_offset": "0x0198a3a7"
+      },
+      {
+        "ascii": "AutoSleepMode",
+        "address": "0x0998c3b0",
+        "file_offset": "0x0198a3b0"
+      },
+      {
+        "ascii": "Visibility",
+        "address": "0x0998c3be",
+        "file_offset": "0x0198a3be"
+      },
+      {
+        "ascii": "Transparency",
+        "address": "0x0998c3c9",
+        "file_offset": "0x0198a3c9"
+      }
+    ],
+    "copy_sequence": [
+      {
+        "property": "Layer",
+        "getter": {
+          "instruction_address": "0x08a959d4",
+          "opcode": "0xd1ba",
+          "destination_register": "r1",
+          "literal_address": "0x08a95cc0",
+          "value": "0x08acccc0"
+        },
+        "setter": {
+          "instruction_address": "0x08a959da",
+          "opcode": "0xd1ba",
+          "destination_register": "r1",
+          "literal_address": "0x08a95cc4",
+          "value": "0x08a995b0"
+        }
+      },
+      {
+        "property": "Activity",
+        "getter": {
+          "instruction_address": "0x08a959e2",
+          "opcode": "0xd1b9",
+          "destination_register": "r1",
+          "literal_address": "0x08a95cc8",
+          "value": "0x08acec38"
+        },
+        "setter": {
+          "instruction_address": "0x08a959e8",
+          "opcode": "0xd1b8",
+          "destination_register": "r1",
+          "literal_address": "0x08a95ccc",
+          "value": "0x08a993ac"
+        }
+      },
+      {
+        "property": "AutoSleepMode",
+        "getter": {
+          "instruction_address": "0x08a959f0",
+          "opcode": "0xd1b7",
+          "destination_register": "r1",
+          "literal_address": "0x08a95cd0",
+          "value": "0x08ace71c"
+        },
+        "setter": {
+          "instruction_address": "0x08a959f6",
+          "opcode": "0xd1b7",
+          "destination_register": "r1",
+          "literal_address": "0x08a95cd4",
+          "value": "0x08a9d01c"
+        }
+      },
+      {
+        "property": "Visibility",
+        "getter": {
+          "instruction_address": "0x08a959fe",
+          "opcode": "0xd1b6",
+          "destination_register": "r1",
+          "literal_address": "0x08a95cd8",
+          "value": "0x08ace7b8"
+        },
+        "setter": {
+          "instruction_address": "0x08a95a04",
+          "opcode": "0xd1b5",
+          "destination_register": "r1",
+          "literal_address": "0x08a95cdc",
+          "value": "0x08a9d080"
+        }
+      },
+      {
+        "property": "Transparency",
+        "getter": {
+          "instruction_address": "0x08a95a0c",
+          "opcode": "0xd1b4",
+          "destination_register": "r1",
+          "literal_address": "0x08a95ce0",
+          "value": "0x08acea30"
+        },
+        "setter": {
+          "instruction_address": "0x08a95a12",
+          "opcode": "0xd1b4",
+          "destination_register": "r1",
+          "literal_address": "0x08a95ce4",
+          "value": "0x08a9c760"
+        }
+      }
+    ],
+    "identified_operations": {
+      "0x08a993ac": "Activity setter",
+      "0x08a9d01c": "AutoSleepMode setter"
+    }
+  },
+  "runtime_effect": {
+    "callback_entry": "0x091e22c4",
+    "registered_object_global": "0x09990e4c",
+    "registered_object_name": "MFD_ID_BUTTON_FOOTER_MENU_BTN",
+    "registered_object_resource_id": "0x0170271e",
+    "handled_events": [
+      "0x00000004",
+      "0x00000400",
+      "0x00008000"
+    ],
+    "event_4_conditions": {
+      "nismo_getter": {
+        "instruction_address": "0x091e22f8",
+        "opcode": "0xd120",
+        "destination_register": "r1",
+        "literal_address": "0x091e237c",
+        "value": "0x091e915c"
+      },
+      "required_nismo_value": 1,
+      "current_object_getter": {
+        "instruction_address": "0x091e2306",
+        "opcode": "0xd11f",
+        "destination_register": "r1",
+        "literal_address": "0x091e2384",
+        "value": "0x08aaaa2c"
+      },
+      "required_object_global": {
+        "instruction_address": "0x091e2304",
+        "opcode": "0xd81e",
+        "destination_register": "r8",
+        "literal_address": "0x091e2380",
+        "value": "0x09990ef4"
+      },
+      "required_object_name": "MFD_ID_SHEET_MULTI_METER",
+      "scene_getter": {
+        "instruction_address": "0x091e2314",
+        "opcode": "0xd11c",
+        "destination_register": "r1",
+        "literal_address": "0x091e2388",
+        "value": "0x091e66b4"
+      },
+      "required_scene_value": 10,
+      "scene_name": "Time Logger",
+      "scene_name_evidence": "high-confidence inference",
+      "secondary_state_getter": {
+        "instruction_address": "0x091e2326",
+        "opcode": "0xd11a",
+        "destination_register": "r1",
+        "literal_address": "0x091e2390",
+        "value": "0x091e8228"
+      },
+      "reviewed_secondary_value": 10
+    },
+    "ui_updates": [
+      {
+        "operation": "Activity setter",
+        "load": {
+          "instruction_address": "0x091e2320",
+          "opcode": "0xd11a",
+          "destination_register": "r1",
+          "literal_address": "0x091e238c",
+          "value": "0x08a993ac"
+        }
+      },
+      {
+        "operation": "AutoSleepMode setter",
+        "load": {
+          "instruction_address": "0x091e2332",
+          "opcode": "0xd118",
+          "destination_register": "r1",
+          "literal_address": "0x091e2394",
+          "value": "0x08a9d01c"
+        }
+      }
+    ],
+    "exhaustive_getter_consumers": [
+      "0x091e22f8 runtime object handler",
+      "0x091e6fea save request",
+      "0x091ef3a6 Nismo text render",
+      "0x091ef472 Nismo toggle handler"
+    ],
+    "conclusion": "The only Nismo getter consumer outside rendering, toggling, and persistence enables the footer-menu button when translated scene 10 is active and changes its AutoSleepMode according to the secondary scene state. Scene 10 is inferred to be Time Logger."
+  },
+  "findings": [
+    "The exact APP.BIN contains a bound Nismo sheet, button, text resource, callback table, and save-answer handler.",
+    "The mfd p1=2, p2=6 debug path emits software event 0x1137; the receiver opens the Nismo control only on translated scene 8, identified by its own diagnostic as the Gear Position page.",
+    "Nismo mode and LapLogSw are separate zero-initialized state words saved together by message 0x119e. Disabling Nismo mode forces LapLogSw to zero.",
+    "The only main Nismo-state consumer outside UI and persistence enables MFD_ID_BUTTON_FOOTER_MENU_BTN on translated scene 10, inferred to be Time Logger, and adjusts its AutoSleepMode.",
+    "The LapLogSw state controls the detailed-log bit in LAP_START message 0x1195. Ordinary lap timing remains independent."
+  ],
+  "engineering_consequences": {
+    "control_entry": "After the MFD task is running and the Gear Position page is active, the compiled special-function path can open the Nismo control. mfd 2 6 is a static command candidate, not a validated hardware procedure.",
+    "confirmed_scope": "The current evidence confirms a persistent mode, a dependent LapLog switch, and a Time Logger footer-menu control for detailed logging. It does not confirm new gauge scales, additional CAN inputs, or a different CAN subscription set.",
+    "next_trace": "Exercise both LAP_START data[1] values, readiness-mask boundaries, media errors, and every detailed-log row type in a software harness before hardware use."
+  },
+  "interpretation_limits": [
+    "This report proves static relationships for one exact APP.BIN hash.",
+    "Resource identifiers and callback reachability do not prove that the controls are visible in every vehicle configuration.",
+    "Scene values 8 and 10 are translated runtime values. Only scene 8 is directly named by a compiled diagnostic; scene 10 is identified as Time Logger by converging static evidence.",
+    "No console command was executed, no CAN frame was read or sent, and no firmware, configuration, storage, or hardware was changed."
+  ]
+}
