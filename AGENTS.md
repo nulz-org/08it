@@ -71,7 +71,7 @@ tooling).
   canonical TOML, CSV, or script owners; do not duplicate volatile repository-wide
   counts in handwritten prose.
 
-## Gates and test hygiene
+## Gates and commits
 
 - `make setup` installs the locked Python environment (`pyproject.toml` and
   `uv.lock`).
@@ -95,6 +95,11 @@ tooling).
   - Keep fast tests within `fast_test_budget` in `pyproject.toml`; mark
     long-running integration checks with `@pytest.mark.slow` and live Memgraph
     tests with `@pytest.mark.graph`.
+- Commit coherent single-subsystem changes locally on `master` without waiting
+  (explain cross-subsystem exceptions in the body; leave unrelated/other-session
+  changes unstaged). Use Conventional Commits (`type(scope): concise
+  present-tense English description`, details in body after blank line; no `!`,
+  `BREAKING CHANGE`, or agent/tool/model/session attribution).
 
 ## Authorized project operations
 
