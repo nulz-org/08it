@@ -105,7 +105,14 @@ size = 0x00010000  # 65,536 B (64 KiB)
 min_headroom = 16384
 kind = "code"
 
-# Reserved free tail in vmenu_tts_tail: 0x0A0EEC00..0x0A0FF260 (67,168 B = 65.6 KiB)
+[slots.carplay_code]
+cave = "vmenu_tts_tail"
+start_va = 0x0A0EEC00
+size = 0x00010000  # 65,536 B (64 KiB)
+min_headroom = 16384
+kind = "code"
+
+# Reserved free tail in vmenu_tts_tail: 0x0A0FEC00..0x0A0FF260 (1,632 B)
 
 # ---------------------------------------------------------------------------
 # Static Runtime BSS & MLG Header in index_ptr_table (0x09FFF4B0..0x0A017F0C)
@@ -160,7 +167,14 @@ size = 0x00002000  # 8,192 B (MON_STATE: peaks, warnings, 4x6 tables, A/B IO buf
 min_headroom = 0
 kind = "bss"
 
-# Reserved free BSS tail in index_ptr_table: 0x0A00E500..0x0A017F0C (39,436 B = 38.5 KiB)
+[slots.carplay_state]
+cave = "index_ptr_table"
+start_va = 0x0A00E500
+size = 0x00001000  # 4,096 B (cp08_ctx 0x300 B + spare)
+min_headroom = 0
+kind = "bss"
+
+# Reserved free BSS tail in index_ptr_table: 0x0A00F500..0x0A017F0C (35,340 B = 34.5 KiB)
 
 # ---------------------------------------------------------------------------
 # Uniform 32-byte companion plugin header vtable ABI (v2.0)
@@ -199,6 +213,12 @@ magic = 0x4E4F4D4D      # "MMON"
 code_va = 0x0A0DEC00
 state_va = 0x0A00C500
 install_order = 4
+
+[plugins.carplay]
+magic = 0x38305043      # "CP08"
+code_va = 0x0A0EEC00
+state_va = 0x0A00E500
+install_order = 5
 
 # ---------------------------------------------------------------------------
 # Typed ctrl_cmd RPC opcodes (no direct cross-module private BSS pokes)
@@ -246,6 +266,12 @@ peak_key_hold = 15
 build_param_cfg = 16
 clear_peak_view = 17
 build_param_detail = 18
+
+[ctrl_cmd.carplay]
+get_status = 1
+set_visible = 2
+get_rx_frames = 3
+get_ctx_va = 4
 
 # ---------------------------------------------------------------------------
 # Fixed RAM reserve [0x0ECCD510..0x0ECCE510)

@@ -106,7 +106,7 @@ def _make_synthetic_app(tag: bytes = b"TEST", family: bytes = b"X2J") -> bytes:
 
 
 def test_sh4_modules_manifest_integrity() -> None:
-    assert len(bf.SH4_MODULES) == 11
+    assert len(bf.SH4_MODULES) == 12
     all_specs = bf.iter_modules(include_carplay=True)
     assert len(all_specs) == 12
 
@@ -140,16 +140,17 @@ def test_list_cli_outputs_valid_manifest_json(capsys: pytest.CaptureFixture[str]
     rc = bf.main(["--list"])
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
-    assert payload["module_count"] == 11
-    assert len(payload["modules"]) == 11
+    assert payload["module_count"] == 12
+    assert len(payload["modules"]) == 12
     assert all(m["source_exists"] for m in payload["modules"])
+    assert any(m["id"] == "carplay_streamer" and not m["optional"] for m in payload["modules"])
     assert payload["mfd1_container"]["archive_name"] == "MFD1"
 
     rc_cp = bf.main(["--list", "--include-carplay"])
     assert rc_cp == 0
     payload_cp = json.loads(capsys.readouterr().out)
     assert payload_cp["module_count"] == 12
-    assert any(m["id"] == "carplay_streamer" and m["optional"] for m in payload_cp["modules"])
+    assert any(m["id"] == "carplay_streamer" for m in payload_cp["modules"])
 
 
 def test_dynamic_default_config_lookup(tmp_path: Path) -> None:
@@ -183,7 +184,7 @@ def test_package_blobs_and_blobs_dir_roundtrip(tmp_path: Path) -> None:
 
     pkg = bf.package_blobs(out_zip, include_carplay=False, root=fake_root)
     assert out_zip.is_file()
-    assert pkg["file_count"] == 12  # 11 active SH-4 modules + MFD1
+    assert pkg["file_count"] == 13  # 12 active SH-4 modules (incl. CarPlay) + MFD1
     assert set(pkg["manifest"]["files"].keys()) == set(expected_blobs.keys())
 
     # Roundtrip directly from zip archive
@@ -206,16 +207,16 @@ def test_package_blobs_and_blobs_dir_roundtrip(tmp_path: Path) -> None:
 
 def test_package_blobs_with_carplay_and_missing_error(tmp_path: Path) -> None:
     fake_root = tmp_path / "repo"
-    _make_fake_blobs_workspace(fake_root, include_carplay=False)
-
-    # Requesting carplay when its blob is missing must fail cleanly
+    _make_fake_blobs_workspace(fake_root, include_carplay=True)
+    # Deleting the carplay blob must fail cleanly
+    (fake_root / bf.CARPLAY_MODULE.output_path).unlink()
     with pytest.raises(bf.BuildError, match="missing compiled artifacts"):
         bf.package_blobs(tmp_path / "fail.zip", include_carplay=True, root=fake_root)
 
     _make_fake_blobs_workspace(fake_root, include_carplay=True)
     pkg = bf.package_blobs(tmp_path / "with-cp.zip", include_carplay=True, root=fake_root)
     assert pkg["file_count"] == 13
-    assert "cp08-10000000.bin" in pkg["manifest"]["files"]
+    assert "app-carplay-streamer.bin" in pkg["manifest"]["files"]
 
 
 def test_blobs_dir_rejects_sha256_tamper_and_missing_files(tmp_path: Path) -> None:

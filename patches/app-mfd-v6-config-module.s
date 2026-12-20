@@ -9849,7 +9849,7 @@ mov.l @r15+,r8
 
 // ---------------------------------------------------------------------------
 // 3. Flat Plugin Registry Loops: install (FIFO), restore (LIFO), tick (FIFO)
-//    Each entry in v6_l2_plug_tbl is { code_va, magic } (8 B x 4 entries).
+//    Each entry in v6_l2_plug_tbl is { code_va, magic } (8 B x 5 entries).
 // ---------------------------------------------------------------------------
 .align 2
 v6_l2_plugins_install:
@@ -9860,7 +9860,7 @@ sts.l PR,@-r15
 mov r4,r8                   // warm_flag
 mova v6_l2_plug_tbl,r0
 mov r0,r9
-mov #0x4,r10
+mov #0x5,r10
 v6_l2_pi_lp:
 mov.l @r9+,r1               // code_va
 mov.l @r9+,r2               // expected magic
@@ -9894,9 +9894,9 @@ mov.l r10,@-r15
 sts.l PR,@-r15
 mov r4,r8                   // warm_flag
 mova v6_l2_plug_tbl,r0
-add #0x18,r0                // start at entry 3 (MFD_MON -> ECU_CTRL -> MFD_LOG -> MFD_UI)
+add #0x20,r0                // start at entry 4 (CARPLAY -> MFD_MON -> ECU_CTRL -> MFD_LOG -> MFD_UI)
 mov r0,r9
-mov #0x4,r10
+mov #0x5,r10
 v6_l2_pr_lp:
 mov.l @(0x00,r9),r1         // code_va
 mov.l @(0x04,r9),r2         // expected magic
@@ -9934,7 +9934,7 @@ mov r4,r8                   // now_tick
 mov r5,r11                  // MFS1
 mova v6_l2_plug_tbl,r0
 mov r0,r9
-mov #0x4,r10
+mov #0x5,r10
 v6_l2_pt_lp:
 mov.l @r9+,r1               // code_va
 mov.l @r9+,r2               // expected magic
@@ -9974,6 +9974,10 @@ v6_l2_mon_va:
 .long 0x0A0DEC00            // 3: MFD_MON
 v6_l2_mon_mag:
 .long 0x4E4F4D4D            // "MMON"
+v6_l2_cp_va:
+.long 0x0A0EEC00            // 4: CARPLAY
+v6_l2_cp_mag:
+.long 0x38305043            // "CP08"
 v6_l2_abi_v2:
 .long 0x00020000
 v6_l2_off_st:

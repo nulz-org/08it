@@ -343,7 +343,7 @@ def test_sh4_client_evidence_and_ram_staging_contract() -> None:
     blob = bytes.fromhex(evidence["assembled_blob"]["hex"])
     assert len(blob) == EXPECTED_BLOB_SIZE
     assert hashlib.sha256(blob).hexdigest() == EXPECTED_BLOB_SHA256
-    assert evidence["assembled_blob"]["pic_identical_0x10000000_vs_0x11000000"] is True
+    assert evidence["assembled_blob"]["pic_body_identical_across_bases"] is True
 
     q = evidence["qemu_execution"]
     assert q["coverage_complete"] is True
@@ -351,11 +351,11 @@ def test_sh4_client_evidence_and_ram_staging_contract() -> None:
     assert q["branch_outcomes_covered"] == q["branch_outcomes_total"]
     assert q["branch_outcomes_total"] == q["conditional_branches"] * 2
 
-    lines = generate_xanavi_ram_staging_lines(blob, 0x0EFF0000, 0x0EFF1000)
+    lines = generate_xanavi_ram_staging_lines(blob, 0x0EFF0000, 0x0EFF2000)
     assert any(line == "m 0x0eff0000,4" for line in lines)
-    assert any("call 0x0905d4e0,0,0x0eff0000,4096" in line for line in lines)
-    assert any("call 0x092e2e40,0x0eff0000,4096" in line for line in lines)
-    assert any("call 0x0eff002c,0x0eff1000" in line for line in lines)
+    assert any(f"call 0x0905d4e0,0,0x0eff0000,{EXPECTED_BLOB_SIZE}" in line for line in lines)
+    assert any(f"call 0x092e2e40,0x0eff0000,{EXPECTED_BLOB_SIZE}" in line for line in lines)
+    assert any("call 0x0eff004c,0x0eff2000" in line for line in lines)
 
 
 @pytest.mark.slow

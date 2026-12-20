@@ -36,9 +36,9 @@ if str(ROOT) not in sys.path:
 
 from tools import app_mfd_persistent_bundle as _bundle
 from tools.app_carplay_streamer import (
-    DEFAULT_BIN_10 as CARPLAY_DEFAULT_BIN,
-    EXPECTED_BLOB_SIZE as CARPLAY_BLOB_SIZE,
-    LOAD_BASE as CARPLAY_LOAD_BASE,
+    CARPLAY_CODE_MAX_SIZE,
+    CARPLAY_VA,
+    DEFAULT_CARPLAY_BIN as CARPLAY_DEFAULT_BIN,
     SOURCE_PATH as CARPLAY_SOURCE_PATH,
 )
 from tools.app_mfd_ecu_control import (
@@ -250,6 +250,16 @@ SH4_MODULES: tuple[Sh4ModuleSpec, ...] = (
         description="MFD_MON companion plugin (tabular views, warnings, peak hold)",
     ),
     Sh4ModuleSpec(
+        id="carplay_streamer",
+        source=_rel_to_root(CARPLAY_SOURCE_PATH),
+        origin_va=CARPLAY_VA,
+        end_va=CARPLAY_VA + CARPLAY_CODE_MAX_SIZE,
+        fill_pattern="0000",
+        output_path=_rel_to_root(CARPLAY_DEFAULT_BIN),
+        trim_mode="trim_zero_u32",
+        description="CARPLAY companion plugin (CP08 v1 USB 2.0 HS Bulk streamer, ABI v2.0)",
+    ),
+    Sh4ModuleSpec(
         id="serial_flasher",
         source=_rel_to_root(DEFAULT_STAGER_ASM),
         origin_va=0x00000000,
@@ -271,17 +281,7 @@ SH4_MODULES: tuple[Sh4ModuleSpec, ...] = (
     ),
 )
 
-CARPLAY_MODULE = Sh4ModuleSpec(
-    id="carplay_streamer",
-    source=_rel_to_root(CARPLAY_SOURCE_PATH),
-    origin_va=CARPLAY_LOAD_BASE,
-    end_va=CARPLAY_LOAD_BASE + CARPLAY_BLOB_SIZE,
-    fill_pattern="0900",
-    output_path=_rel_to_root(CARPLAY_DEFAULT_BIN),
-    trim_mode="fixed",
-    description="CP08 v1 position-independent CarPlay USB 2.0 HS Bulk streamer (optional)",
-    optional=True,
-)
+CARPLAY_MODULE = next(spec for spec in SH4_MODULES if spec.id == "carplay_streamer")
 
 # Module IDs required to build persistent APP0001 (stage0 is verified from refs/).
 BUILD_REQUIRED_IDS: tuple[str, ...] = (
@@ -292,14 +292,14 @@ BUILD_REQUIRED_IDS: tuple[str, ...] = (
     "mfd_log",
     "ecu_ctrl",
     "mfd_mon",
+    "carplay_streamer",
 )
 FLASHER_REQUIRED_IDS: tuple[str, ...] = ("serial_flasher", "serial_miniloader")
 
 
 def iter_modules(*, include_carplay: bool = False) -> tuple[Sh4ModuleSpec, ...]:
-    """Return active SH-4 module specs (plus optional CarPlay when requested)."""
-    if include_carplay:
-        return (*SH4_MODULES, CARPLAY_MODULE)
+    """Return active SH-4 module specs (carplay_streamer is now a core Layer 2 plugin)."""
+    _ = include_carplay
     return SH4_MODULES
 
 
@@ -915,6 +915,7 @@ def build_firmware(
             "DEFAULT_PHASE_C_BIN": _bundle.DEFAULT_PHASE_C_BIN,
             "DEFAULT_ECU_CTRL_BIN": _bundle.DEFAULT_ECU_CTRL_BIN,
             "DEFAULT_MFD_MON_BIN": _bundle.DEFAULT_MFD_MON_BIN,
+            "DEFAULT_CARPLAY_BIN": _bundle.DEFAULT_CARPLAY_BIN,
         }
         try:
             _bundle.DEFAULT_TOML_COMPILER_BIN = blobs.path_for("toml_compiler")
@@ -922,6 +923,7 @@ def build_firmware(
             _bundle.DEFAULT_PHASE_C_BIN = blobs.path_for("mfd_log")
             _bundle.DEFAULT_ECU_CTRL_BIN = blobs.path_for("ecu_ctrl")
             _bundle.DEFAULT_MFD_MON_BIN = blobs.path_for("mfd_mon")
+            _bundle.DEFAULT_CARPLAY_BIN = blobs.path_for("carplay_streamer")
 
             app_bytes, bundle_meta = compose_persistent_app(
                 x2j_path=app_path,

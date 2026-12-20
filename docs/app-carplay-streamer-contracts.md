@@ -221,6 +221,42 @@ Executed directly on the target 08IT bench unit via `xanavi>` `call`:
   [`patches/app-carplay-streamer.s`](../patches/app-carplay-streamer.s),
   [`tools/app_carplay_streamer.py`](../tools/app_carplay_streamer.py),
   [`tools/carplay_protocol.py`](../tools/carplay_protocol.py).
+- Layer 2 ABI v2.0 integration (`defs/mfd-abi.toml`, `patches/app-carplay-streamer.s`):
+  - 5th companion plugin (`install_order = 5`, magic `0x38305043` `"CP08"`,
+    code slot `0x0A0EEC00..0x0A0FEC00`, static BSS `0x0A00E500..0x0A00F500`).
+  - Uniform 32-byte ABI v2.0 header at `+0x00..+0x1F` (`install`, `restore`,
+    `tick_20ms = NULL`, `ctrl_cmd 1..4`); body `[0x20:]` remains 100% PIC for
+    standalone `xanavi>` RAM staging.
+  - Strict chained hook discipline on `0x08338C30` (touch) and `0x0914C664`
+    (switches/encoder): `CARPLAY -> ECU_CTRL -> MFD_UI -> stock`. While hidden,
+    all touch/switch events tail-call `orig_touch_fn` / `orig_sw_fn`; when
+    hidden with USB connected, `BACK` short-press is deferred to `RELEASE` and
+    replayed as a synthetic `PUSH` so holding `BACK` to open CarPlay never
+    triggers a spurious back-navigation in stock HMI/MFD. While visible,
+    CarPlay consumes touch, `BACK`, `ENTER`, 8-way D-pad (forwarding cardinals
+    and swallowing diagonals `0x01020201/3/5/7`), and menu encoder while
+    continuing to chain volume encoder (`0x01040001`) and unrelated keys.
+  - On-demand `Plane 3` programming: cold-boot `cp08_install` never touches DU
+    registers (avoiding lower-priority `MDP_ctrl` `0x0824037c` reset and
+    unsynchronized `DS1PR` RMW). Each `cp08_set_visible(1)` checks
+    `DU_isPlaneVisible(3)` (`0x080B6808`) to refuse stealing an active `SFL1`
+    HUD, programs the private `Plane 3` register bank (`DU_setColorMode`,
+    `DU_setBufAddrs`, `DU_setStride`, `0xFFF80438 = 0`, `DU_setPlanePosition`,
+    `DU_setPlaneWindow`) and resyncs `back_buf_idx`, then toggles visibility
+    strictly through mutex-guarded `xglSwapLayerPosition` / `xglDispLayer`.
+  - Mutexes (`usb_sem`, `state_sem`) use `semMCreate(0x09)`
+    (`SEM_Q_PRIORITY | SEM_INVERSION_SAFE`), and `taskSpawn("CP08_RX")` runs
+    before `usbClassDrvInstall`.
+  - Warm USB hot-reload (`warm_flag == 1`) detaches and re-attaches only the two
+    hook literals while preserving `CP08_RX`, USB class driver, and `fb0`/`fb1`/`rx_buf`;
+    cold `DEACTIVATE` (`warm_flag == 0`) refuses teardown before stopping
+    `CP08_RX` if USB is attached (preventing both `uhub` UAF and zombie worker),
+    otherwise performs full synchronized teardown in strict 6-module LIFO order
+    (`CARPLAY -> MFD_MON -> ECU_CTRL -> MFD_LOG -> MFD_UI -> MFDM`).
+  - **USB port sharing with `Auto USB Serial`**: the physical USB port cannot
+    run CDC-ACM Device (`Auto USB Serial = ON`) and USB Host (CarPlay Gadget)
+    simultaneously; disable `Settings -> Other -> Auto USB Serial` and reboot
+    for USB Host CarPlay operation.
 - Verified VxWorks/OS primitives used by the SH-4 client: `OSM_Malloc` (`0x08209608`),
   `OSM_Free` (`0x082096bc`), `OSM_Sleep` (`0x08209d50`), `memcpy` (`0x093381e0`),
   `memset` (`0x09338280`), `cacheSh7750Flush` (`0x092e2560`, `ocbwb`),

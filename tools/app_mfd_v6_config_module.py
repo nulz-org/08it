@@ -54,9 +54,9 @@ DEFAULT_CUSTOM_TOML = Path("configs/custom-mfd.toml")
 from tools.mfd_abi import ABI
 
 V6_CODE_MAX_SIZE = int(ABI["slots"]["mfdm_embedded"]["size"]) - 136  # 65,400 B (fits 64 KiB MFM1 container)
-V6_CODE_SIZE = 18352  # Current assembled MFDM code size; build_v6_mfdm accepts any 4-byte-aligned size <= V6_CODE_MAX_SIZE
+V6_CODE_SIZE = 18360  # Current assembled MFDM code size; build_v6_mfdm accepts any 4-byte-aligned size <= V6_CODE_MAX_SIZE
 EXPECTED_V6_CODE_SHA256 = (
-    "001c1065166124cb0319804157538923de508057d2a1f95564a38aab4407d2b6"
+    "21ba7a10ee3a8520ca911f90f78f36bdd6567cd7feb5875324774dac1a89c544"
 )
 V6_EVENT_ENTRY_IN_CODE = 0x0000
 V6_CALLBACK_ENTRY_IN_CODE = 0x0180

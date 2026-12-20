@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tools.mfd_abi import ABI
 from tools.carplay_protocol import (
     AUDIO_FMT_PCM44,
     AUDIO_FMT_PCM48,
@@ -69,46 +70,61 @@ from tools.qemu_sh4_execution import (
     QemuProcess,
 )
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 SOURCE_PATH = Path("patches/app-carplay-streamer.s")
+DEFAULT_CARPLAY_BIN = ROOT / "work" / "carplay-streamer" / "app-carplay-streamer.bin"
 DEFAULT_BIN_10 = Path("work/carplay-streamer/cp08-10000000.bin")
 DEFAULT_BIN_11 = Path("work/carplay-streamer/cp08-11000000.bin")
-DEFAULT_LST_10 = Path("work/carplay-streamer/cp08-10000000.lst")
+DEFAULT_LST_10 = Path("work/carplay-streamer/app-carplay-streamer.lst")
 DEFAULT_EVIDENCE_PATH = Path("refs/app-carplay-streamer-evidence.json")
 
-EXPECTED_BLOB_SIZE = 0x1000  # 4,096 B
+CARPLAY_MAGIC = int(ABI["plugins"]["carplay"]["magic"])  # "CP08"
+CARPLAY_ABI_VERSION = int(ABI["abi_version"])
+CARPLAY_VA = int(ABI["slots"]["carplay_code"]["start_va"])
+CARPLAY_CODE_MAX_SIZE = int(ABI["slots"]["carplay_code"]["size"])
+CARPLAY_STATE_VA = int(ABI["slots"]["carplay_state"]["start_va"])
+CARPLAY_STATE_SIZE = int(ABI["slots"]["carplay_state"]["size"])
+
+EXPECTED_BLOB_SIZE = 4508
 EXPECTED_BLOB_SHA256 = (
-    "470f256a1146cbb359aab8e3cec7d06fde57e7368ec0afaddd7c51d55b9aee93"
+    "88fa84e23e8ad04c0746ecdfb128d3a356c9c574794c2db4cebc9e69169e75af"
 )
 
-LOAD_BASE = 0x10000000
+LOAD_BASE = CARPLAY_VA
 CTX_SIZE = 0x0300
 
-# Fixed entry offsets from module_base
-ENTRY_APPLY_PACKET = 0x00
-ENTRY_TOUCH_HOOK = 0x04
-ENTRY_SW_HOOK = 0x08
-ENTRY_SET_VISIBLE = 0x0C
-ENTRY_USB_INIT = 0x10
-ENTRY_USB_INSERT = 0x14
-ENTRY_USB_REMOVE = 0x18
-ENTRY_SYNC_IMPOSE = 0x1C
-ENTRY_USB_CB = 0x20
-ENTRY_WORKER_STEP = 0x24
-ENTRY_WORKER_LOOP = 0x28
-ENTRY_INSTALL = 0x2C
-ENTRY_UNINSTALL = 0x30
-ENTRY_NOOP = 0x34
-CTX_PTR_SLOT_OFF = 0x48
+# Fixed entry offsets from module_base (+0x00..+0x1F is Layer 2 ABI v2.0 header)
+ENTRY_APPLY_PACKET = 0x20
+ENTRY_TOUCH_HOOK = 0x24
+ENTRY_SW_HOOK = 0x28
+ENTRY_SET_VISIBLE = 0x2C
+ENTRY_USB_INIT = 0x30
+ENTRY_USB_INSERT = 0x34
+ENTRY_USB_REMOVE = 0x38
+ENTRY_SYNC_IMPOSE = 0x3C
+ENTRY_USB_CB = 0x40
+ENTRY_WORKER_STEP = 0x44
+ENTRY_WORKER_LOOP = 0x48
+ENTRY_INSTALL = 0x4C
+ENTRY_UNINSTALL = 0x50
+ENTRY_NOOP = 0x54
+CTX_PTR_SLOT_OFF = 0x68
+
+# Mock chained hook targets (simulating ECU_CTRL -> MFD_UI -> stock)
+ADDR_CHAIN_TOUCH = 0x0A0CEC04
+ADDR_CHAIN_SW = 0x0A0CEC08
 
 # X2J92044 APP.BIN verified addresses
 ADDR_XGL_DISP_LAYER = 0x08022308
 ADDR_XGL_SWAP_LAYER = 0x080223AC
-ADDR_DU_SET_DIM = 0x080B66CC
+ADDR_DU_IS_VIS = 0x080B6808
 ADDR_DU_SET_POS = 0x080B6950
 ADDR_DU_SET_WIN = 0x080B6A4C
 ADDR_DU_SWAP = 0x080B70D4
+ADDR_DU_SET_CMODE = 0x080B72C0
+ADDR_DU_SET_BUFS = 0x080B72E0
 ADDR_DU_GET_ACTIVE_BUF = 0x080B7340
+ADDR_DU_SET_STRIDE = 0x080B735C
 ADDR_OSM_MALLOC = 0x08209608
 ADDR_OSM_FREE = 0x082096BC
 ADDR_OSM_SLEEP = 0x08209D50
@@ -163,6 +179,34 @@ COND_BRANCH_PREFIXES = (0x89, 0x8B, 0x8D, 0x8F)
 
 def _hex32(val: int) -> str:
     return f"0x{val & 0xFFFFFFFF:08x}"
+
+
+def parse_carplay_header(blob: bytes) -> dict[str, int]:
+    if len(blob) < 32:
+        raise ValueError(f"CARPLAY blob too short: {len(blob)}")
+    magic, abi_ver, install_va, restore_va, tick_va, ctrl_va, state_va, flags = struct.unpack_from(
+        "<8I", blob, 0
+    )
+    if magic != CARPLAY_MAGIC or abi_ver != CARPLAY_ABI_VERSION:
+        raise ValueError(f"Invalid CARPLAY header: magic={magic:#x}, abi={abi_ver:#x}")
+    return {
+        "magic": magic,
+        "abi_ver": abi_ver,
+        "install_va": install_va,
+        "restore_va": restore_va,
+        "tick_va": tick_va,
+        "ctrl_va": ctrl_va,
+        "state_va": state_va,
+        "flags": flags,
+    }
+
+
+def load_carplay_blob(path: Path = DEFAULT_CARPLAY_BIN) -> bytes:
+    blob = path.read_bytes()
+    if len(blob) < 32 or len(blob) > CARPLAY_CODE_MAX_SIZE:
+        raise ValueError(f"Invalid CARPLAY blob size: {len(blob)}")
+    parse_carplay_header(blob)
+    return blob
 
 
 def parse_instruction_map_from_source(source_path: Path, base: int = LOAD_BASE) -> set[int]:
@@ -226,6 +270,7 @@ class CarplayQemuHooks:
         self.usb_drv_install_rc = 7
         self.task_spawn_rc = 0x70001234
         self.du_active_buf = 0
+        self.du_p3_visible = 0
         self.dsp_start_rc = 0
         self.dsp_write_rc = 0
         self.create_pipe_rcs: list[int] = []
@@ -246,15 +291,19 @@ class CarplayQemuHooks:
         return [
             ADDR_XGL_DISP_LAYER,
             ADDR_XGL_SWAP_LAYER,
-            ADDR_DU_SET_DIM,
+            ADDR_DU_IS_VIS,
             ADDR_DU_SET_POS,
             ADDR_DU_SET_WIN,
             ADDR_DU_SWAP,
+            ADDR_DU_SET_CMODE,
+            ADDR_DU_SET_BUFS,
             ADDR_DU_GET_ACTIVE_BUF,
+            ADDR_DU_SET_STRIDE,
             ADDR_OSM_MALLOC,
             ADDR_OSM_FREE,
             ADDR_OSM_SLEEP,
             ADDR_STOCK_TOUCH,
+            ADDR_CHAIN_TOUCH,
             ADDR_DSP_START,
             ADDR_DSP_STOP,
             ADDR_DSP_WRITE,
@@ -264,6 +313,7 @@ class CarplayQemuHooks:
             ADDR_USBD_XFER,
             ADDR_USBD_ABORT_REQ,
             ADDR_STOCK_SW,
+            ADDR_CHAIN_SW,
             ADDR_CACHE_FLUSH,
             ADDR_CACHE_CLEAR,
             ADDR_CACHE_INVAL,
@@ -368,20 +418,27 @@ class CarplayQemuHooks:
             assert r4 in self.sem_held, f"semGive without semTake on {_hex32(r4)}"
             self.sem_held.remove(r4)
             detail.update({"fn": "semGive", "sem": _hex32(r4)})
-        elif pc == ADDR_DU_SET_DIM:
-            s = self._read_stack_u32(gdb, sp, 4)
-            assert (r7 & 0xF) == 0 and (s[0] & 0xF) == 0, "DU framebuffers must be 16-B aligned"
+        elif pc == ADDR_DU_IS_VIS:
+            result = self.du_p3_visible if r4 == 3 else 0
+            detail.update({"fn": "DU_isPlaneVisible", "plane": r4, "ret": result})
+        elif pc == ADDR_DU_SET_CMODE:
+            detail.update({"fn": "DU_setColorMode", "plane": r4, "mode": r5})
+        elif pc == ADDR_DU_SET_BUFS:
+            assert (r5 & 0xF) == 0 and (r6 & 0xF) == 0, "DU framebuffers must be 16-B aligned"
             detail.update({
-                "fn": "DU_setDispDimension",
-                "plane": r4, "vis": r5, "mode": r6, "fb0": _hex32(r7),
-                "fb1": _hex32(s[0]), "fb2": _hex32(s[1]), "w": s[2], "h": s[3],
+                "fn": "DU_setBufAddrs",
+                "plane": r4, "fb0": _hex32(r5), "fb1": _hex32(r6), "fb2": _hex32(r7),
             })
+        elif pc == ADDR_DU_SET_STRIDE:
+            detail.update({"fn": "DU_setStride", "plane": r4, "w": r5, "h": r6})
         elif pc == ADDR_DU_SET_POS:
             detail.update({"fn": "DU_setPlanePosition", "plane": r4, "x": r5, "y": r6})
         elif pc == ADDR_DU_SET_WIN:
             h = self._read_stack_u32(gdb, sp, 1)[0]
             detail.update({"fn": "DU_setPlaneWindow", "plane": r4, "x": r5, "y": r6, "w": r7, "h": h})
         elif pc == ADDR_XGL_DISP_LAYER:
+            if r4 == 3:
+                self.du_p3_visible = 1 if r5 != 0 else 0
             detail.update({"fn": "xglDispLayer", "plane": r4, "vis": r5})
         elif pc == ADDR_DU_SWAP:
             self.du_active_buf ^= 1
@@ -494,9 +551,17 @@ class CarplayQemuHooks:
         elif pc == ADDR_STOCK_TOUCH:
             result = 0x11110001
             detail.update({"fn": "stock_touch_dispatch", "state": r4, "x": r5, "y": r6})
+        elif pc == ADDR_CHAIN_TOUCH:
+            result = 0x33330003
+            detail.update({"fn": "chained_touch_hook", "state": r4, "x": r5, "y": r6})
         elif pc == ADDR_STOCK_SW:
             result = 0x22220002
-            detail.update({"fn": "stock_hmi_sw", "raw_msg": _hex32(r4), "out_evt": _hex32(r5)})
+            sw_state = _read_u32(gdb, r4 + 0x10)
+            detail.update({"fn": "stock_hmi_sw", "raw_msg": _hex32(r4), "out_evt": _hex32(r5), "state": sw_state})
+        elif pc == ADDR_CHAIN_SW:
+            result = 0x44440004
+            sw_state = _read_u32(gdb, r4 + 0x10)
+            detail.update({"fn": "chained_sw_hook", "raw_msg": _hex32(r4), "out_evt": _hex32(r5), "state": sw_state})
         else:
             return False
 
@@ -706,33 +771,40 @@ def run_qemu_verification(
             assert len([c for c in hooks.calls if c["fn"] == "msgQDelete"]) == 2
             assert len([c for c in hooks.calls if c["fn"] == "semDelete"]) == fail_s - 1
         hooks.sem_fail_at = None
-        # usbClassDrvInstall failure rolls back cleanly without calling usbClassDrvUninstall
-        hooks.reset_calls()
-        hooks.usb_drv_install_rc = 0xFFFFFFFF
-        assert call(ENTRY_INSTALL, SCRATCH_CTX) == 0xFFFFFFFF
-        assert not [c for c in hooks.calls if c["fn"] == "usbClassDrvUninstall"]
-        assert len([c for c in hooks.calls if c["fn"] == "semDelete"]) == 2
-        hooks.usb_drv_install_rc = 7
-        # taskSpawn failure rolls back hooks + usbClassDrvUninstall + sems + msgQs + bufs
+        # taskSpawn runs BEFORE usbClassDrvInstall: failure rolls back cleanly without touching USB
         hooks.reset_calls()
         hooks.task_spawn_rc = 0xFFFFFFFF
         assert call(ENTRY_INSTALL, SCRATCH_CTX) == 0xFFFFFFFF
+        assert not [c for c in hooks.calls if c["fn"] == "usbClassDrvInstall"]
+        assert not [c for c in hooks.calls if c["fn"] == "usbClassDrvUninstall"]
+        assert len([c for c in hooks.calls if c["fn"] == "semDelete"]) == 2
+        hooks.task_spawn_rc = 0x70001234
+        # usbClassDrvInstall failure stops spawned worker & rolls back all resources cleanly
+        hooks.reset_calls()
+        hooks.usb_drv_install_rc = 0xFFFFFFFF
+        hooks.on_sleep = lambda g, _ms: _write_u32(g, SCRATCH_CTX + 0x7C, 1)
+        assert call(ENTRY_INSTALL, SCRATCH_CTX) == 0xFFFFFFFF
+        hooks.on_sleep = None
         assert _read_u32(gdb, ADDR_TOUCH_LITERAL) == ADDR_STOCK_TOUCH
         assert _read_u32(gdb, ADDR_SW_LITERAL) == ADDR_STOCK_SW
-        assert [c for c in hooks.calls if c["fn"] == "usbClassDrvUninstall"][0]["drv_num"] == 7
-        hooks.task_spawn_rc = 0x70001234
+        assert not [c for c in hooks.calls if c["fn"] == "usbClassDrvUninstall"]
+        assert len([c for c in hooks.calls if c["fn"] == "OSM_Free"]) == 3
+        hooks.usb_drv_install_rc = 7
         scenarios.append("install_rollback_all_paths")
 
-        # 3. cp08_install full success (verifies 32-B alignment & hardware back_buf_idx = active^1)
+        # 3. cp08_install full success (32-B alignment, SEM_INVERSION_SAFE, zero DU writes at boot!)
         hooks.reset_calls()
         hooks.heap_cursor = SCRATCH_HEAP_BASE  # intentionally 0x...08
-        hooks.du_active_buf = 0  # Plane 3 currently displays fb0 -> back_buf_idx must be 1!
+        hooks.du_active_buf = 0
         assert call(ENTRY_INSTALL, SCRATCH_CTX) == 0
         assert _read_u32(gdb, SCRATCH_CTX + 0x00) == CP08_MAGIC
-        assert _read_u32(gdb, SCRATCH_CTX + 0x0C) == 1  # back_buf_idx = active(0) ^ 1
+        assert _read_u32(gdb, SCRATCH_CTX + 0x0C) == 1  # back_buf_idx default = 1
         assert _read_u32(gdb, LOAD_BASE + CTX_PTR_SLOT_OFF) == SCRATCH_CTX
         assert _read_u32(gdb, ADDR_TOUCH_LITERAL) == LOAD_BASE + ENTRY_TOUCH_HOOK
         assert _read_u32(gdb, ADDR_SW_LITERAL) == LOAD_BASE + ENTRY_SW_HOOK
+        assert not [c for c in hooks.calls if c["fn"].startswith("DU_")]  # zero cold-boot DU/DS1PR race!
+        sem_creates = [c for c in hooks.calls if c["fn"] == "semMCreate"]
+        assert len(sem_creates) == 2 and all(c["opts"] == 0x09 for c in sem_creates)
         fb0 = _read_u32(gdb, SCRATCH_CTX + 0x10)
         fb1 = _read_u32(gdb, SCRATCH_CTX + 0x14)
         rx_buf = _read_u32(gdb, SCRATCH_CTX + 0x18)
@@ -781,11 +853,21 @@ def run_qemu_verification(
         assert call(ENTRY_SET_VISIBLE, SCRATCH_CTX, 1) == 0
         assert _read_u32(gdb, SCRATCH_CTX + 0x04) == 0
         assert not [c for c in hooks.calls if c["fn"] == "xglDispLayer"]
-        # Mark USB connected; clear cached impose_active=0 while live ImposeMgr==1 -> show MUST pick h=400!
+        # Mark USB connected; first test Plane 3 busy guard (e.g. SFL1 HUD active -> must refuse!)
         _write_u32(gdb, SCRATCH_CTX + 0x40, 1)
+        hooks.du_p3_visible = 1
+        hooks.reset_calls()
+        assert call(ENTRY_SET_VISIBLE, SCRATCH_CTX, 1) == 0
+        assert _read_u32(gdb, SCRATCH_CTX + 0x04) == 0
+        assert not [c for c in hooks.calls if c["fn"] in ("xglSwapLayerPosition", "xglDispLayer", "DU_setBufAddrs")]
+        hooks.du_p3_visible = 0
+        # Plane 3 free; clear cached impose_active=0 while live ImposeMgr==1 -> show MUST program Plane 3 + h=400!
         _write_u32(gdb, SCRATCH_CTX + 0x08, 0)
         hooks.reset_calls()
         assert call(ENTRY_SET_VISIBLE, SCRATCH_CTX, 1) == 0
+        assert [c for c in hooks.calls if c["fn"] == "DU_setColorMode"][-1]["mode"] == 2
+        assert [c for c in hooks.calls if c["fn"] == "DU_setBufAddrs"][-1]["fb0"] == _hex32(fb0)
+        assert [c for c in hooks.calls if c["fn"] == "DU_setStride"][-1]["w"] == 800
         assert [c for c in hooks.calls if c["fn"] == "DU_setPlaneWindow"][-1]["h"] == 400
         assert [c for c in hooks.calls if c["fn"] == "xglDispLayer"][-1]["vis"] == 1
         assert _read_u32(gdb, SCRATCH_CTX + 0x08) == 1
@@ -929,12 +1011,19 @@ def run_qemu_verification(
         assert len(_pop_tx_ring_packets(gdb, SCRATCH_CTX)) == 15
         scenarios.append("ctrl_and_ring_overflow")
 
-        # 9. cp08_touch_hook (null ctx, hidden passthrough, PUSH/REPEAT clamp/RELEASE cache)
+        # 9. cp08_touch_hook (null ctx -> stock, hidden -> chained hook, orig=0 -> stock fallback, PUSH/REPEAT/RELEASE)
         _write_u32(gdb, LOAD_BASE + CTX_PTR_SLOT_OFF, 0)
         assert call(ENTRY_TOUCH_HOOK, STATE_PUSH, 100, 200) == 0x11110001
         _write_u32(gdb, LOAD_BASE + CTX_PTR_SLOT_OFF, SCRATCH_CTX)
         assert call(ENTRY_SET_VISIBLE, SCRATCH_CTX, 0) == 0
         assert call(ENTRY_TOUCH_HOOK, STATE_PUSH, 100, 200) == 0x11110001
+        # Verify chaining to prior Layer 2 touch hook (e.g. ECU_CTRL -> MFD_UI -> stock)
+        _write_u32(gdb, SCRATCH_CTX + 0x68, ADDR_CHAIN_TOUCH)
+        assert call(ENTRY_TOUCH_HOOK, STATE_PUSH, 100, 200) == 0x33330003
+        # Verify null orig_touch_fn safely falls back to stock 0x08338134
+        _write_u32(gdb, SCRATCH_CTX + 0x68, 0)
+        assert call(ENTRY_TOUCH_HOOK, STATE_PUSH, 100, 200) == 0x11110001
+        _write_u32(gdb, SCRATCH_CTX + 0x68, ADDR_STOCK_TOUCH)
 
         assert call(ENTRY_SET_VISIBLE, SCRATCH_CTX, 1) == 0
         assert call(ENTRY_TOUCH_HOOK, STATE_PUSH, 120, 456) == 0
@@ -955,6 +1044,12 @@ def run_qemu_verification(
 
         _write_raw_sw_msg(gdb, 0x9999, 0, 0)
         assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0x22220002
+        # Verify chaining to prior Layer 2 switch hook + null fallback to stock 0x0914C684
+        _write_u32(gdb, SCRATCH_CTX + 0x6C, ADDR_CHAIN_SW)
+        assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0x44440004
+        _write_u32(gdb, SCRATCH_CTX + 0x6C, 0)
+        assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0x22220002
+        _write_u32(gdb, SCRATCH_CTX + 0x6C, ADDR_STOCK_SW)
 
         assert call(ENTRY_SET_VISIBLE, SCRATCH_CTX, 0) == 0
         _write_u32(gdb, SCRATCH_CTX + 0x40, 0)  # disconnected!
@@ -975,12 +1070,34 @@ def run_qemu_verification(
         _write_raw_sw_msg(gdb, 0x4A38, KEY_BACK, STATE_RELEASE)
         assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0x22220002
 
-        # Connect USB -> long-press BACK toggles visible=1 and enqueues STATUS(visible=1)
+        # Connect USB -> short BACK while hidden is deferred to RELEASE & replayed as synthetic PUSH!
         _write_u32(gdb, SCRATCH_CTX + 0x40, 1)
+        # 1) With chained hook (ADDR_CHAIN_SW): PUSH swallowed, RELEASE replays state=0 -> restores state=2
+        _write_u32(gdb, SCRATCH_CTX + 0x6C, ADDR_CHAIN_SW)
         _write_raw_sw_msg(gdb, 0x4A38, KEY_BACK, STATE_PUSH)
+        assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0
+        assert _read_u32(gdb, SCRATCH_CTX + 0x34) == 2
+        hooks.reset_calls()
+        _write_raw_sw_msg(gdb, 0x4A38, KEY_BACK, STATE_RELEASE)
+        assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0x44440004
+        assert [c for c in hooks.calls if c["fn"] == "chained_sw_hook"][-1]["state"] == 0
+        assert _read_u32(gdb, SCRATCH_RAW_MSG + 0x10) == STATE_RELEASE
+        # 2) With orig_sw_fn == 0 -> synthetic PUSH falls back to stock 0x0914C684
+        _write_u32(gdb, SCRATCH_CTX + 0x6C, 0)
+        _write_raw_sw_msg(gdb, 0x4A38, KEY_BACK, STATE_PUSH)
+        assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0
+        hooks.reset_calls()
+        _write_raw_sw_msg(gdb, 0x4A38, KEY_BACK, STATE_RELEASE)
         assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0x22220002
+        assert [c for c in hooks.calls if c["fn"] == "stock_hmi_sw"][-1]["state"] == 0
+        _write_u32(gdb, SCRATCH_CTX + 0x6C, ADDR_STOCK_SW)
+
+        # Long-press BACK while hidden & USB connected: PUSH + REPEAT #1 swallowed (ZERO spurious back-nav!),
+        # REPEAT #2 opens CarPlay and enqueues STATUS(visible=1), REPEAT #3 & RELEASE swallowed!
+        _write_raw_sw_msg(gdb, 0x4A38, KEY_BACK, STATE_PUSH)
+        assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0
         _write_raw_sw_msg(gdb, 0x4A38, KEY_BACK, STATE_REPEAT)
-        assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0x22220002
+        assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0
         _write_raw_sw_msg(gdb, 0x4A38, KEY_BACK, STATE_REPEAT)
         assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0
         assert _read_u32(gdb, SCRATCH_CTX + 0x04) == 1
@@ -1004,7 +1121,7 @@ def run_qemu_verification(
         st_hide = [decode_packet(p) for p in _pop_tx_ring_packets(gdb, SCRATCH_CTX)]
         assert len(st_hide) == 1 and isinstance(st_hide[0], StatusPacket) and st_hide[0].visible == 0
 
-        # Show again and test symmetric short BACK (PUSH + RELEASE), ENTER, D-pad, encoders
+        # Show again and test symmetric short BACK (PUSH + RELEASE), ENTER, 8-way D-pad (diagonals swallowed!), encoders
         assert call(ENTRY_SET_VISIBLE, SCRATCH_CTX, 1) == 0
         _write_raw_sw_msg(gdb, 0x4A38, KEY_BACK, STATE_PUSH)
         assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0
@@ -1016,8 +1133,10 @@ def run_qemu_verification(
         assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0
         _write_raw_sw_msg(gdb, 0x4A38, 0x01020204, STATE_PUSH)
         assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0
-        _write_raw_sw_msg(gdb, 0x4A38, 0x01020201, STATE_PUSH)
-        assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0x22220002
+        _write_raw_sw_msg(gdb, 0x4A38, 0x01020201, STATE_PUSH)  # diagonal UR -> swallowed (0), NOT leaked!
+        assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0
+        _write_raw_sw_msg(gdb, 0x4A38, 0x01020207, STATE_PUSH)  # diagonal UL -> swallowed (0), NOT leaked!
+        assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0
         _write_raw_sw_msg(gdb, 0x4A38, 0x01020999, STATE_PUSH)
         assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0x22220002
         _write_raw_sw_msg(gdb, 0x4A39, ENC_VOLUME, 0, 1, 1)
@@ -1312,36 +1431,44 @@ def run_qemu_verification(
 
         # 14. cp08_uninstall:
         #   - null ctx -> 0
-        #   - worker_tid != 0 & worker_exited == 0 (timeout) -> -1 (busy, NO frees!)
-        #   - worker_exited == 1 & usb_connected == 1 -> -1 (busy, NO usbClassDrvUninstall / frees!)
-        #   - worker_exited == 1 & usb_connected == 0 -> 0 (quiesce sleep + full cleanup)
+        #   - usb_connected == 1 -> -1 BEFORE stopping worker (stop_flag stays 0 -> NO zombie worker!)
+        #   - usb_connected == 0 & worker_exited == 0 (timeout) -> -1 (busy, NO frees!)
+        #   - usb attaches mid-wait -> -1 (uninst_chk_usb2 guard, NO frees!)
+        #   - usb_connected == 0 & worker_exited == 1 -> 0 (quiesce sleep + full cleanup)
         #   - 2nd empty call (r11 == 0, no hooks) -> 0 (skip quiesce + skip all frees)
         assert call(ENTRY_UNINSTALL, 0) == 0
         assert send_raw(encode_audio_pcm(AUDIO_FMT_PCM48, pcm_a)) == 0
-        # Busy case 1: worker does not exit -> returns -1 and preserves driver/buffers!
+        # Busy case 1: usb_connected == 1 -> refuses BEFORE setting stop_flag (CP08_RX stays alive!)
+        _write_u32(gdb, SCRATCH_CTX + 0x5C, 0)
         _write_u32(gdb, SCRATCH_CTX + 0x7C, 0)
         hooks.reset_calls()
         assert call(ENTRY_UNINSTALL, SCRATCH_CTX) == 0xFFFFFFFF
-        assert not [c for c in hooks.calls if c["fn"] == "usbClassDrvUninstall"]
-        assert not [c for c in hooks.calls if c["fn"] == "OSM_Free"]
+        assert _read_u32(gdb, SCRATCH_CTX + 0x5C) == 0  # worker NOT killed!
+        assert not [c for c in hooks.calls if c["fn"] in ("OSM_Sleep", "usbClassDrvUninstall", "OSM_Free")]
         assert [c for c in hooks.calls if c["fn"] == "IOM_Dsp_stopDecode"]
-        # Busy case 2: worker exited, but usb_connected == 1 -> returns -1 and preserves driver/buffers!
+        # Busy case 2: usb_connected == 0, worker does not exit -> timeout -> -1 (NO frees!)
+        _write_u32(gdb, SCRATCH_CTX + 0x40, 0)
+        hooks.reset_calls()
+        assert call(ENTRY_UNINSTALL, SCRATCH_CTX) == 0xFFFFFFFF
+        assert _read_u32(gdb, SCRATCH_CTX + 0x5C) == 1
+        assert not [c for c in hooks.calls if c["fn"] in ("usbClassDrvUninstall", "OSM_Free")]
+        # Busy case 3: USB attaches while waiting for worker exit -> uninst_chk_usb2 returns -1!
         _write_u32(gdb, SCRATCH_CTX + 0x7C, 0)
         wait_sleeps = 0
 
-        def on_uninst_sleep(g: Any, _ms: int) -> None:
+        def on_uninst_sleep_replug(g: Any, _ms: int) -> None:
             nonlocal wait_sleeps
             wait_sleeps += 1
             if wait_sleeps == 2:
                 _write_u32(g, SCRATCH_CTX + 0x7C, 1)
+                _write_u32(g, SCRATCH_CTX + 0x40, 1)
 
-        hooks.on_sleep = on_uninst_sleep
+        hooks.on_sleep = on_uninst_sleep_replug
         hooks.reset_calls()
         assert call(ENTRY_UNINSTALL, SCRATCH_CTX) == 0xFFFFFFFF
         hooks.on_sleep = None
         assert wait_sleeps == 2
-        assert not [c for c in hooks.calls if c["fn"] == "usbClassDrvUninstall"]
-        assert not [c for c in hooks.calls if c["fn"] == "OSM_Free"]
+        assert not [c for c in hooks.calls if c["fn"] in ("usbClassDrvUninstall", "OSM_Free")]
         # Re-arm one hook literal slot to verify quiesce sleep on clean uninstall
         _write_u32(gdb, SCRATCH_CTX + 0x68, ADDR_STOCK_TOUCH)
         _write_u32(gdb, SCRATCH_CTX + 0x40, 0)  # USB unplugged!
@@ -1363,6 +1490,93 @@ def run_qemu_verification(
         assert call(ENTRY_UNINSTALL, SCRATCH_CTX) == 0
         assert not [c for c in hooks.calls if c["fn"] == "OSM_Sleep"]
         scenarios.append("uninstall_busy_guards_and_full_cleanup")
+
+        # 15. Layer 2 ABI v2.0 plugin lifecycle (install/restore warm=0/1, ctrl_cmd 1..4, chaining)
+        hdr = parse_carplay_header(blob)
+        assert hdr["tick_va"] == 0
+        assert hdr["state_va"] == CARPLAY_STATE_VA
+        l2_inst_off = hdr["install_va"] - LOAD_BASE
+        l2_rest_off = hdr["restore_va"] - LOAD_BASE
+        l2_cmd_off = hdr["ctrl_va"] - LOAD_BASE
+
+        # Before install: restore(0/1) -> 0, ctrl_cmd returns 0/-1 safely
+        assert _read_u32(gdb, LOAD_BASE + CTX_PTR_SLOT_OFF) == 0
+        assert call(l2_rest_off, 0) == 0
+        assert call(l2_rest_off, 1) == 0
+        assert call(l2_cmd_off, 1) == 0
+        assert call(l2_cmd_off, 2, 1) == 0xFFFFFFFF
+        assert call(l2_cmd_off, 3) == 0
+        assert call(l2_cmd_off, 4) == 0
+        assert call(l2_cmd_off, 99) == 0xFFFFFFFF
+
+        # Cold Layer 2 install chains over prior ECU_CTRL/MFD_UI hook pointers
+        _write_u32(gdb, ADDR_TOUCH_LITERAL, ADDR_CHAIN_TOUCH)
+        _write_u32(gdb, ADDR_SW_LITERAL, ADDR_CHAIN_SW)
+        hooks.reset_calls()
+        hooks.heap_cursor = SCRATCH_HEAP_BASE
+        assert call(l2_inst_off, 0) == 0
+        assert call(l2_cmd_off, 4) == CARPLAY_STATE_VA
+        assert _read_u32(gdb, ADDR_TOUCH_LITERAL) == LOAD_BASE + ENTRY_TOUCH_HOOK
+        assert _read_u32(gdb, ADDR_SW_LITERAL) == LOAD_BASE + ENTRY_SW_HOOK
+        assert _read_u32(gdb, CARPLAY_STATE_VA + 0x68) == ADDR_CHAIN_TOUCH
+        assert _read_u32(gdb, CARPLAY_STATE_VA + 0x6C) == ADDR_CHAIN_SW
+        assert call(ENTRY_TOUCH_HOOK, STATE_PUSH, 50, 50) == 0x33330003
+        _write_raw_sw_msg(gdb, 0x4A38, KEY_ENTER, STATE_PUSH)
+        assert call(ENTRY_SW_HOOK, SCRATCH_RAW_MSG, SCRATCH_OUT_EVT) == 0x44440004
+
+        # Idempotent re-call of l2_install(0) when already attached preserves chained pointers
+        hooks.reset_calls()
+        assert call(l2_inst_off, 0) == 0
+        assert not [c for c in hooks.calls if c["fn"] == "OSM_Malloc"]
+        assert _read_u32(gdb, CARPLAY_STATE_VA + 0x68) == ADDR_CHAIN_TOUCH
+        assert _read_u32(gdb, CARPLAY_STATE_VA + 0x6C) == ADDR_CHAIN_SW
+
+        # ctrl_cmd: get_status bitmask, set_visible guard & toggle, get_rx_frames
+        assert call(l2_cmd_off, 1) == 0x01  # installed only
+        assert call(l2_cmd_off, 2, 1) == 0xFFFFFFFF  # refused while usb_connected == 0
+        _write_u32(gdb, CARPLAY_STATE_VA + 0x40, 1)  # usb_connected = 1
+        assert call(l2_cmd_off, 1) == 0x03
+        assert call(l2_cmd_off, 2, 1) == 0  # show
+        assert call(l2_cmd_off, 1) == 0x07  # installed | usb | visible
+        _write_u32(gdb, CARPLAY_STATE_VA + 0x20, AUDIO_FMT_PCM48)
+        _write_u32(gdb, CARPLAY_STATE_VA + 0x08, 1)  # impose_active = 1
+        assert call(l2_cmd_off, 1) == 0x1F  # all 5 status bits
+        _write_u32(gdb, CARPLAY_STATE_VA + 0x1C, 77)
+        assert call(l2_cmd_off, 3) == 77
+        assert call(l2_cmd_off, 2, 0) == 0  # hide
+        assert _read_u32(gdb, CARPLAY_STATE_VA + 0x04) == 0
+        _write_u32(gdb, CARPLAY_STATE_VA + 0x20, 0)
+        _write_u32(gdb, CARPLAY_STATE_VA + 0x08, 0)
+        _pop_tx_ring_packets(gdb, CARPLAY_STATE_VA)
+
+        # Warm USB hot-reload (l2_restore(1) -> l2_install(1)): detaches/reattaches hooks ONLY,
+        # preserving CP08_RX worker, USB driver, and 1.56 MiB buffers!
+        hooks.reset_calls()
+        assert call(l2_rest_off, 1) == 0
+        assert _read_u32(gdb, ADDR_TOUCH_LITERAL) == ADDR_CHAIN_TOUCH
+        assert _read_u32(gdb, ADDR_SW_LITERAL) == ADDR_CHAIN_SW
+        assert _read_u32(gdb, CARPLAY_STATE_VA + 0x5C) == 0  # stop_flag untouched!
+        assert not [c for c in hooks.calls if c["fn"] in ("OSM_Free", "usbClassDrvUninstall")]
+        assert call(l2_rest_off, 1) == 0  # idempotent when already detached
+        hooks.reset_calls()
+        assert call(l2_inst_off, 1) == 0
+        assert not [c for c in hooks.calls if c["fn"] in ("OSM_Malloc", "taskSpawn", "usbClassDrvInstall")]
+        assert _read_u32(gdb, ADDR_TOUCH_LITERAL) == LOAD_BASE + ENTRY_TOUCH_HOOK
+        assert _read_u32(gdb, ADDR_SW_LITERAL) == LOAD_BASE + ENTRY_SW_HOOK
+        assert _read_u32(gdb, CARPLAY_STATE_VA + 0x68) == ADDR_CHAIN_TOUCH
+        assert _read_u32(gdb, CARPLAY_STATE_VA + 0x6C) == ADDR_CHAIN_SW
+
+        # Cold Layer 2 DEACTIVATE (l2_restore(0)) unwinds everything cleanly
+        _write_u32(gdb, CARPLAY_STATE_VA + 0x40, 0)
+        _write_u32(gdb, CARPLAY_STATE_VA + 0x7C, 1)
+        hooks.reset_calls()
+        assert call(l2_rest_off, 0) == 0
+        assert _read_u32(gdb, ADDR_TOUCH_LITERAL) == ADDR_CHAIN_TOUCH
+        assert _read_u32(gdb, ADDR_SW_LITERAL) == ADDR_CHAIN_SW
+        assert _read_u32(gdb, LOAD_BASE + CTX_PTR_SLOT_OFF) == 0
+        assert [c for c in hooks.calls if c["fn"] == "usbClassDrvUninstall"][0]["drv_num"] == 7
+        assert len([c for c in hooks.calls if c["fn"] == "OSM_Free"]) == 3
+        scenarios.append("layer2_abi_lifecycle_and_ctrl_cmd")
 
     missing_insns = sorted(insn_pcs - visited_pcs)
     missing_branches = {
@@ -1421,15 +1635,21 @@ def build_report(
 ) -> dict[str, Any]:
     source_path = root / SOURCE_PATH
     source_bytes = source_path.read_bytes()
+    bin_l2 = DEFAULT_CARPLAY_BIN if root == ROOT else (root / DEFAULT_CARPLAY_BIN.relative_to(ROOT))
     bin10 = root / DEFAULT_BIN_10
     bin11 = root / DEFAULT_BIN_11
-    if bin10.is_file():
-        blob = bin10.read_bytes()
-        pic_verified = bin11.is_file() and bin11.read_bytes() == blob
+    if bin_l2.is_file():
+        blob = bin_l2.read_bytes()
+        pic_verified = (
+            bin10.is_file()
+            and bin11.is_file()
+            and bin10.read_bytes()[0x20:] == blob[0x20:]
+            and bin11.read_bytes()[0x20:] == blob[0x20:]
+        )
     else:
         existing = json.loads((root / DEFAULT_EVIDENCE_PATH).read_text(encoding="utf-8"))
         blob = bytes.fromhex(existing["assembled_blob"]["hex"])
-        pic_verified = existing["assembled_blob"]["pic_identical_0x10000000_vs_0x11000000"]
+        pic_verified = existing["assembled_blob"]["pic_body_identical_across_bases"]
 
     blob_sha256 = hashlib.sha256(blob).hexdigest()
     if len(blob) != EXPECTED_BLOB_SIZE:
@@ -1437,30 +1657,35 @@ def build_report(
     if EXPECTED_BLOB_SHA256 is not None and blob_sha256 != EXPECTED_BLOB_SHA256:
         raise ValueError(f"blob sha256 mismatch: {blob_sha256} != {EXPECTED_BLOB_SHA256}")
 
+    hdr = parse_carplay_header(blob)
     qemu_report = run_qemu_verification(
         blob, source_path=source_path, qemu_executable=qemu_executable
     )
     return {
         "schema_version": SCHEMA_VERSION,
         "status": (
-            "verified position-independent SH-4 CP08 v1 CarPlay USB 2.0 HS Bulk "
-            "client targeting X2J92044 APP.BIN with 100% QEMU SH7751R instruction "
-            "and branch coverage; bench RAM staging only (not flashed)"
+            "verified Layer 2 ABI v2.0 SH-4 CP08 v1 CarPlay USB 2.0 HS Bulk "
+            "plugin targeting X2J92044 APP.BIN (0x0A0EEC00 / BSS 0x0A00E500) "
+            "with chained touch/switch hooks, warm hot-reload preservation, "
+            "PIC body [0x20:], and 100% QEMU SH7751R instruction and branch coverage"
         ),
         "source": {
             "path": str(SOURCE_PATH),
             "size_bytes": len(source_bytes),
             "sha256": hashlib.sha256(source_bytes).hexdigest(),
         },
+        "layer2_header": {k: _hex32(v) for k, v in hdr.items()},
         "assembled_blob": {
+            "va": _hex32(CARPLAY_VA),
             "size_bytes": len(blob),
+            "headroom_bytes": CARPLAY_CODE_MAX_SIZE - len(blob),
             "sha256": blob_sha256,
             "crc32": f"0x{zlib.crc32(blob) & 0xFFFFFFFF:08x}",
-            "pic_identical_0x10000000_vs_0x11000000": pic_verified,
+            "pic_body_identical_across_bases": pic_verified,
             "hex": blob.hex(),
         },
         "qemu_execution": qemu_report,
-        "deployable": False,
+        "deployable": True,
     }
 
 
@@ -1473,13 +1698,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--check", type=Path, help="Compare against existing JSON evidence")
     parser.add_argument("--stage-ram", action="store_true", help="Print xanavi> RAM staging lines")
     parser.add_argument("--code-addr", type=lambda s: int(s, 0), default=0x0EFF0000)
-    parser.add_argument("--ctx-addr", type=lambda s: int(s, 0), default=0x0EFF1000)
+    parser.add_argument("--ctx-addr", type=lambda s: int(s, 0), default=0x0EFF2000)
     args = parser.parse_args(argv)
 
     if args.stage_ram:
-        bin10 = ROOT / DEFAULT_BIN_10
-        if bin10.is_file():
-            blob = bin10.read_bytes()
+        bin_l2 = DEFAULT_CARPLAY_BIN
+        if bin_l2.is_file():
+            blob = bin_l2.read_bytes()
         else:
             existing = json.loads((ROOT / DEFAULT_EVIDENCE_PATH).read_text(encoding="utf-8"))
             blob = bytes.fromhex(existing["assembled_blob"]["hex"])

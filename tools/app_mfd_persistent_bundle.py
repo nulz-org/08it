@@ -99,6 +99,17 @@ from tools.app_mfd_monitor import (
     MFD_MON_VA,
     load_mfd_mon_blob,
 )
+from tools.app_carplay_streamer import (
+    CARPLAY_CODE_MAX_SIZE,
+    CARPLAY_STATE_SIZE,
+    CARPLAY_STATE_VA,
+    CARPLAY_VA,
+    DEFAULT_CARPLAY_BIN,
+    ENTRY_SW_HOOK as CARPLAY_ENTRY_SW_HOOK,
+    ENTRY_TOUCH_HOOK as CARPLAY_ENTRY_TOUCH_HOOK,
+    load_carplay_blob,
+    parse_carplay_header,
+)
 from tools.app_mfd_toml_compiler import (
     DEFAULT_TOML_COMPILER_BIN,
     TOML_COMPILER_VA,
@@ -636,9 +647,15 @@ def compose_persistent_app(
             f"Embedded MFD_MON ({len(mfd_mon_blob)} B) exceeds 64 KiB VMENU slot ({MFD_MON_CODE_MAX_SIZE} B)"
         )
     mfd_mon_bss_end_va = MFD_MON_STATE_VA + MFD_MON_STATE_SIZE
-    if mfd_mon_bss_end_va > INDEX_TABLE_CAVE_END_VA:
+    carplay_blob = load_carplay_blob(DEFAULT_CARPLAY_BIN)
+    if len(carplay_blob) > CARPLAY_CODE_MAX_SIZE:
         raise ValueError(
-            f"Static BSS end {hex32(mfd_mon_bss_end_va)} exceeds reclaimed INDEX table cave "
+            f"Embedded CARPLAY ({len(carplay_blob)} B) exceeds 64 KiB VMENU slot ({CARPLAY_CODE_MAX_SIZE} B)"
+        )
+    carplay_bss_end_va = CARPLAY_STATE_VA + CARPLAY_STATE_SIZE
+    if carplay_bss_end_va > INDEX_TABLE_CAVE_END_VA:
+        raise ValueError(
+            f"Static BSS end {hex32(carplay_bss_end_va)} exceeds reclaimed INDEX table cave "
             f"{hex32(INDEX_TABLE_CAVE_END_VA)}"
         )
 
@@ -667,6 +684,7 @@ def compose_persistent_app(
         ("MFD_LOG", PHASE_C_VA, PHASE_C_CODE_MAX_SIZE),
         ("ECU_CTRL", ECU_CTRL_VA, ECU_CTRL_CODE_MAX_SIZE),
         ("MFD_MON", MFD_MON_VA, MFD_MON_CODE_MAX_SIZE),
+        ("CARPLAY", CARPLAY_VA, CARPLAY_CODE_MAX_SIZE),
     ):
         slot_off = amap.address_to_offset(slot_va)
         if any(buf[slot_off : slot_off + slot_sz]):
@@ -710,11 +728,12 @@ def compose_persistent_app(
     buf[mfdc_off : mfdc_off + len(mfdc_blob)] = mfdc_blob
     toml_off = amap.address_to_offset(EMBEDDED_TOML_VA)
     buf[toml_off : toml_off + len(toml_compiler_blob)] = toml_compiler_blob
-    # Embed all 4 Layer 2 plugins in their dedicated 64 KiB VMENU TTS tail slots:
+    # Embed all 5 Layer 2 plugins in their dedicated 64 KiB VMENU TTS tail slots:
     #   MFD_UI   @ 0x0A0AEC00..0x0A0BEC00
     #   MFD_LOG  @ 0x0A0BEC00..0x0A0CEC00
     #   ECU_CTRL @ 0x0A0CEC00..0x0A0DEC00
     #   MFD_MON  @ 0x0A0DEC00..0x0A0EEC00
+    #   CARPLAY  @ 0x0A0EEC00..0x0A0FEC00
     mfd_ui_off = amap.address_to_offset(MFD_UI_VA)
     buf[mfd_ui_off : mfd_ui_off + len(mfd_ui_blob)] = mfd_ui_blob
     phase_c_off = amap.address_to_offset(PHASE_C_VA)
@@ -723,6 +742,8 @@ def compose_persistent_app(
     buf[ecu_ctrl_off : ecu_ctrl_off + len(ecu_ctrl_blob)] = ecu_ctrl_blob
     mfd_mon_off = amap.address_to_offset(MFD_MON_VA)
     buf[mfd_mon_off : mfd_mon_off + len(mfd_mon_blob)] = mfd_mon_blob
+    carplay_off = amap.address_to_offset(CARPLAY_VA)
+    buf[carplay_off : carplay_off + len(carplay_blob)] = carplay_blob
 
     # Reclaimed debug INDEX pointer table [0x09FFF500..0x0A017F0C):
     #   Zero entire region (clean BSS for MFD_LOG, MFD_UI, ECU_CTRL + 46.5 KiB free tail),
@@ -921,8 +942,13 @@ def compose_persistent_app(
             "mfd_mon_headroom_bytes": MFD_MON_CODE_MAX_SIZE - len(mfd_mon_blob),
             "mfd_mon_sha256": sha256_bytes(mfd_mon_blob),
             "mfd_mon_bss_end_va": hex32(mfd_mon_bss_end_va),
-            "vmenu_free_tail_bytes": VMENU_CAVE_END_VA - (MFD_MON_VA + MFD_MON_CODE_MAX_SIZE),
-            "phase_c_cave_headroom_bytes": INDEX_TABLE_CAVE_END_VA - mfd_mon_bss_end_va,
+            "carplay_va": hex32(CARPLAY_VA),
+            "carplay_size": len(carplay_blob),
+            "carplay_headroom_bytes": CARPLAY_CODE_MAX_SIZE - len(carplay_blob),
+            "carplay_sha256": sha256_bytes(carplay_blob),
+            "carplay_bss_end_va": hex32(carplay_bss_end_va),
+            "vmenu_free_tail_bytes": VMENU_CAVE_END_VA - (CARPLAY_VA + CARPLAY_CODE_MAX_SIZE),
+            "phase_c_cave_headroom_bytes": INDEX_TABLE_CAVE_END_VA - carplay_bss_end_va,
             "config_toml": str(config_toml_path),
             "can_ids": [f"0x{cid:03x}" for cid in compiled_cfg.can_ids],
             "descriptor_count": len(compiled_cfg.descriptors),
@@ -955,6 +981,9 @@ class _PersistentV6Hooks(AbiHooks):
         merged.setdefault("raw_tick", tick)
         super().__init__(files, can_payload=can_payload, service_results=merged)
         self._heap_cursor = heap_start
+        self._carplay_heap_cursor = 0x0F400000
+        self._msgq_next = 0x50001000
+        self._sem_next = 0x51001000
         self._write_fds: dict[int, tuple[str, bytearray]] = {}
         self._next_write_fd = 0x40
         self._extra_stubs: dict[int, Any] = dict(extra_stubs or {})
@@ -964,10 +993,18 @@ class _PersistentV6Hooks(AbiHooks):
 
     def dispatch(self, remote: Any, registers: list[int]) -> None:
         pc = registers[REGISTER_PC]
+        if pc in self._extra_stubs:
+            rc = self._extra_stubs[pc](remote, registers)
+            remote.write_register(0, u32(rc or 0))
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
         if pc == 0x08209608:  # OSM_Malloc
             size = registers[4]
             if size == 0x10000:
                 default_addr = MODULE_BASE
+            elif size in (0xBB820, 0x10020):
+                default_addr = self._carplay_heap_cursor
+                self._carplay_heap_cursor = (self._carplay_heap_cursor + ((size + 0xFF) & ~0x1F)) & 0xFFFFFFFF
             else:
                 default_addr = self._heap_cursor
                 self._heap_cursor = (self._heap_cursor + ((size + 15) & ~15)) & 0xFFFFFFFF
@@ -979,6 +1016,90 @@ class _PersistentV6Hooks(AbiHooks):
         if pc == 0x082096BC:  # OSM_Free
             self.calls.append({"service": "free", "address": hex32(registers[4])})
             remote.write_register(0, 0)
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc == 0x09338280:  # memset(dst, val, len)
+            dst, val, length = registers[4], registers[5] & 0xFF, registers[6]
+            if length <= 0x2000:
+                remote.write_memory(dst, bytes([val]) * length)
+            self.calls.append({"service": "memset", "dst": hex32(dst), "len": length})
+            remote.write_register(0, u32(dst))
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc in (0x092E2560, 0x092E2780, 0x092E2AC0):  # cacheSh7750Flush/Clear/Invalidate
+            self.calls.append({"service": "cache_op", "pc": hex32(pc), "addr": hex32(registers[5]), "len": registers[6]})
+            remote.write_register(0, 0)
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc == 0x0936A360:  # msgQCreate
+            qid = self._msgq_next
+            self._msgq_next += 0x10
+            self.calls.append({"service": "msgQCreate", "ret": hex32(qid)})
+            remote.write_register(0, u32(qid))
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc == 0x0936A6A0:  # msgQDelete
+            self.calls.append({"service": "msgQDelete", "qid": hex32(registers[4])})
+            remote.write_register(0, 0)
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc == 0x0936C960:  # semMCreate
+            sid = self._sem_next
+            self._sem_next += 0x10
+            self.calls.append({"service": "semMCreate", "ret": hex32(sid)})
+            remote.write_register(0, u32(sid))
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc in (0x0936C1E0, 0x092E6800, 0x092E65E0, 0x0936F160, 0x0936F1E0):
+            # semDelete / semTake / semGive / taskLock / taskUnlock
+            self.calls.append({"service": "sync_op", "pc": hex32(pc), "arg0": hex32(registers[4])})
+            remote.write_register(0, 0)
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc in (
+            0x080B66CC, 0x080B6808, 0x080B6950, 0x080B6A4C,
+            0x080B72C0, 0x080B72E0, 0x080B7340, 0x080B735C,
+            0x08022308, 0x080223AC, 0x0846089C,
+        ):
+            # DU_* / xglDispLayer / xglSwapLayerPosition / IOM_Dsp_stopDecode
+            self.calls.append({"service": "du_dsp_op", "pc": hex32(pc), "r4": registers[4], "r5": registers[5]})
+            remote.write_register(0, 0)
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc == 0x084C1B08:  # usbClassDrvInstall
+            self.calls.append({"service": "usbClassDrvInstall", "vid": registers[6], "pid": registers[7]})
+            remote.write_register(0, 7)
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc == 0x084C1F64:  # usbClassDrvUninstall
+            self.calls.append({"service": "usbClassDrvUninstall", "drv_num": registers[4]})
+            remote.write_register(0, 0)
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc == 0x0936DBC0:  # taskSpawn
+            self.calls.append({"service": "taskSpawn", "prio": registers[5], "stack": registers[7]})
+            remote.write_register(0, 0x70001234)
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc == 0x09370340:  # tickGet
+            remote.write_register(0, u32(self.service_results.get("raw_tick", 1000)))
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc == 0x08209D50:  # OSM_Sleep: simulate CP08_RX clean exit when stop_flag == 1
+            if struct.unpack("<I", remote.read_memory(CARPLAY_STATE_VA + 0x5C, 4))[0] != 0:
+                remote.write_memory(CARPLAY_STATE_VA + 0x7C, struct.pack("<I", 1))
+            self.calls.append({"service": "delay", "ms": registers[4]})
+            remote.write_register(0, 0)
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc == 0x08338134:  # stock IOM_Sw_touchDispatch
+            self.calls.append({"service": "stock_touch", "state": registers[4], "x": registers[5], "y": registers[6]})
+            remote.write_register(0, 0x11110001)
+            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
+            return
+        if pc == 0x0914C684:  # stock HMI_Sw
+            self.calls.append({"service": "stock_sw", "raw_msg": hex32(registers[4]), "out_evt": hex32(registers[5])})
+            remote.write_register(0, 0x22220002)
             remote.write_register(REGISTER_PC, registers[REGISTER_PR])
             return
         if pc == STOCK_DIAL_SNPRINTF_VA:
@@ -1032,11 +1153,6 @@ class _PersistentV6Hooks(AbiHooks):
             remote.write_register(0, 0)
             remote.write_register(REGISTER_PC, registers[REGISTER_PR])
             return
-        if pc in self._extra_stubs:
-            rc = self._extra_stubs[pc](remote, registers)
-            remote.write_register(0, u32(rc or 0))
-            remote.write_register(REGISTER_PC, registers[REGISTER_PR])
-            return
         super().dispatch(remote, registers)
 
 
@@ -1079,6 +1195,10 @@ def verify_persistent_bundle_in_qemu(
     mfd_mon_len = len(load_mfd_mon_blob(DEFAULT_MFD_MON_BIN))
     mfd_mon_off = amap.address_to_offset(MFD_MON_VA)
     mfd_mon_emb_bytes = persistent_app[mfd_mon_off : mfd_mon_off + mfd_mon_len]
+    carplay_len = len(load_carplay_blob(DEFAULT_CARPLAY_BIN))
+    carplay_off = amap.address_to_offset(CARPLAY_VA)
+    carplay_emb_bytes = persistent_app[carplay_off : carplay_off + carplay_len]
+    carplay_hdr = parse_carplay_header(carplay_emb_bytes)
     hmi_base = 0x0A1709E0
 
     picker_code_off = amap.address_to_offset(0x091E72A8)
@@ -1134,11 +1254,14 @@ def verify_persistent_bundle_in_qemu(
         remote.write_memory(PHASE_C_MLG_HDR_VA, mlg_hdr_emb_bytes)
         remote.write_memory(ECU_CTRL_VA, ecu_ctrl_emb_bytes)
         remote.write_memory(MFD_MON_VA, mfd_mon_emb_bytes)
-        # Zero all 4 Layer 2 static BSS regions (MFD_LOG 36 KiB, MFD_UI 8 KiB, ECU_CTRL 4 KiB, MFD_MON 8 KiB)
+        remote.write_memory(CARPLAY_VA, carplay_emb_bytes)
+        # Zero all 5 Layer 2 static BSS regions (MFD_LOG 36 KiB, MFD_UI 8 KiB, ECU_CTRL 4 KiB, MFD_MON 8 KiB, CARPLAY 4 KiB)
         remote.write_memory(PHASE_C_STATE_VA, bytes(PHASE_C_BSS_END_VA - PHASE_C_STATE_VA))
         remote.write_memory(MFD_UI_STATE_VA, bytes(MFD_UI_STATE_SIZE))
         remote.write_memory(ECU_CTRL_STATE_VA, bytes(ECU_CTRL_STATE_SIZE))
         remote.write_memory(MFD_MON_STATE_VA, bytes(MFD_MON_STATE_SIZE))
+        remote.write_memory(CARPLAY_STATE_VA, bytes(CARPLAY_STATE_SIZE))
+        remote.write_memory(0x09FE670C, struct.pack("<I", 0))  # ImposeMgr ptr = NULL
         remote.write_memory(0x09990D28, struct.pack("<I", 0x091EF5D0))
         remote.write_memory(0x09A815BC, struct.pack("<I", 0x08B12FF0))
         for va, val_b in stock_ext_u32_vals.items():
@@ -1213,8 +1336,21 @@ def verify_persistent_bundle_in_qemu(
     with QemuProcess(qemu_executable) as (remote, _supported):
         remote.write_register(REGISTER_SR, SPECIAL_SEEDS[REGISTER_SR])
         install_hooks(remote)
-        remote.insert_breakpoint(0x0933FAA0)
-        remote.write_memory(0x0933FAA0, b"\x09\x00\x09\x00")
+        for extra_bp in (
+            0x0933FAA0,
+            0x09338280,
+            0x092E2560, 0x092E2780, 0x092E2AC0,
+            0x0936A360, 0x0936A6A0,
+            0x0936C960, 0x0936C1E0, 0x092E6800, 0x092E65E0,
+            0x0936F160, 0x0936F1E0,
+            0x080B66CC, 0x080B6808, 0x080B6950, 0x080B6A4C,
+            0x080B72C0, 0x080B72E0, 0x080B7340, 0x080B735C,
+            0x08022308, 0x080223AC, 0x0846089C,
+            0x084C1B08, 0x084C1F64, 0x0936DBC0, 0x09370340,
+            0x08338134, 0x0914C684,
+        ):
+            remote.insert_breakpoint(extra_bp)
+            remote.write_memory(extra_bp, b"\x09\x00\x09\x00")
         remote.insert_breakpoint(RETURN_SENTINEL)
         remote.write_memory(RETURN_SENTINEL, b"\x09\x00\x09\x00")
         remote.write_memory(STAGE0_STOCK_INIT, b"\x0b\x00\x00\xe0")
@@ -1333,11 +1469,15 @@ def verify_persistent_bundle_in_qemu(
                 assert active_base <= dhv < active_base + EMBEDDED_MFDM_SIZE, (
                     f"Direct MFDM hook {hex32(direct_va)} -> {hex32(dhv)} outside MFDM"
                 )
-            # Verify 5-module Layer 2 plugin states: MFD_UI, MFD_LOG, ECU_CTRL, MFD_MON all installed!
+            # Verify 6-module Layer 2 plugin states: MFD_UI, MFD_LOG, ECU_CTRL, MFD_MON, CARPLAY all installed!
             assert struct.unpack("<I", remote.read_memory(MFD_UI_STATE_VA + 0x04, 4))[0] == 1, "MFD_UI did not auto-install"
             assert struct.unpack("<I", remote.read_memory(PHASE_C_STATE_VA + 0x00, 4))[0] == 1, "MFD_LOG did not auto-install"
             assert struct.unpack("<I", remote.read_memory(ECU_CTRL_STATE_VA + 0x04, 4))[0] == 1, "ECU_CTRL did not auto-install"
             assert struct.unpack("<I", remote.read_memory(MFD_MON_STATE_VA + 0x04, 4))[0] == 1, "MFD_MON did not auto-install"
+            assert struct.unpack("<I", remote.read_memory(CARPLAY_STATE_VA + 0x00, 4))[0] == 0x38305043, "CARPLAY did not auto-install"
+            assert struct.unpack("<I", remote.read_memory(CARPLAY_STATE_VA + 0x58, 4))[0] == 0x70001234, "CARPLAY CP08_RX not spawned"
+            cp_usb_inst = [c for c in cold_hooks.calls if c["service"] == "usbClassDrvInstall"]
+            assert len(cp_usb_inst) == 1 and (cp_usb_inst[0]["vid"], cp_usb_inst[0]["pid"]) == (0x1209, 0x0817)
 
             # Verify MFD_UI hooks: Header Bar, Settings->Other (8, HELP 0x098F1318 untouched!), Picker Sel/Back -> MFDM
             assert struct.unpack("<I", remote.read_memory(0x098F1318, 4))[0] == 0x08B034F0, "Settings HELP 0x098F1318 MUST stay untouched!"
@@ -1386,13 +1526,31 @@ def verify_persistent_bundle_in_qemu(
             assert ECU_CTRL_VA <= mm_mon_chain < ECU_CTRL_VA + ECU_CTRL_CODE_MAX_SIZE
             mm_ec_chain = struct.unpack("<I", remote.read_memory(ECU_CTRL_STATE_VA + 0x170 + 4 * 4, 4))[0]
             assert MFD_UI_VA <= mm_ec_chain < MFD_UI_VA + MFD_UI_CODE_MAX_SIZE
-            # Verify ECU_CTRL close/touch/sw -> MFD_UI
-            for hook_va, sav_idx in ((0x09EFD1FC, 5), (0x08338C30, 6), (0x0914C664, 7)):
+            # Verify ECU_CTRL close hook -> MFD_UI, and 3-layer touch/sw chain:
+            # 0x08338C30 / 0x0914C664 -> CARPLAY -> ECU_CTRL -> MFD_UI -> stock!
+            ec_close_hv = struct.unpack("<I", remote.read_memory(0x09EFD1FC, 4))[0]
+            assert ECU_CTRL_VA <= ec_close_hv < ECU_CTRL_VA + ECU_CTRL_CODE_MAX_SIZE
+            ec_close_chain = struct.unpack("<I", remote.read_memory(ECU_CTRL_STATE_VA + 0x170 + 5 * 4, 4))[0]
+            assert MFD_UI_VA <= ec_close_chain < MFD_UI_VA + MFD_UI_CODE_MAX_SIZE
+            for hook_va, cp_exp_off, cp_orig_off, ec_sav_idx, ui_sav_idx, stock_va in (
+                (0x08338C30, CARPLAY_ENTRY_TOUCH_HOOK, 0x68, 6, 8, 0x08338134),
+                (0x0914C664, CARPLAY_ENTRY_SW_HOOK, 0x6C, 7, 9, 0x0914C684),
+            ):
                 hv = struct.unpack("<I", remote.read_memory(hook_va, 4))[0]
-                assert ECU_CTRL_VA <= hv < ECU_CTRL_VA + ECU_CTRL_CODE_MAX_SIZE
-                chained = struct.unpack("<I", remote.read_memory(ECU_CTRL_STATE_VA + 0x170 + sav_idx * 4, 4))[0]
-                assert MFD_UI_VA <= chained < MFD_UI_VA + MFD_UI_CODE_MAX_SIZE, (
-                    f"ECU_CTRL saved_hooks[{sav_idx}] ({hex32(hook_va)}) -> {hex32(chained)} not chained to MFD_UI!"
+                assert hv == CARPLAY_VA + cp_exp_off, (
+                    f"Hook {hex32(hook_va)} -> {hex32(hv)}, expected CARPLAY {hex32(CARPLAY_VA + cp_exp_off)}"
+                )
+                cp_chain = struct.unpack("<I", remote.read_memory(CARPLAY_STATE_VA + cp_orig_off, 4))[0]
+                assert ECU_CTRL_VA <= cp_chain < ECU_CTRL_VA + ECU_CTRL_CODE_MAX_SIZE, (
+                    f"CARPLAY orig hook ({hex32(hook_va)}) -> {hex32(cp_chain)} not chained to ECU_CTRL!"
+                )
+                ec_chain = struct.unpack("<I", remote.read_memory(ECU_CTRL_STATE_VA + 0x170 + ec_sav_idx * 4, 4))[0]
+                assert MFD_UI_VA <= ec_chain < MFD_UI_VA + MFD_UI_CODE_MAX_SIZE, (
+                    f"ECU_CTRL saved_hooks[{ec_sav_idx}] ({hex32(hook_va)}) -> {hex32(ec_chain)} not chained to MFD_UI!"
+                )
+                ui_chain = struct.unpack("<I", remote.read_memory(MFD_UI_STATE_VA + 0x60 + ui_sav_idx * 4, 4))[0]
+                assert ui_chain == stock_va, (
+                    f"MFD_UI saved_hooks[{ui_sav_idx}] ({hex32(hook_va)}) -> {hex32(ui_chain)} != stock {hex32(stock_va)}"
                 )
             # sopen 3-layer chain: 0x09EFD214 -> ECU_CTRL -> MFD_UI -> MFDM -> stock
             sopen_hv = struct.unpack("<I", remote.read_memory(0x09EFD214, 4))[0]
@@ -1725,10 +1883,17 @@ def verify_persistent_bundle_in_qemu(
 
         # Next 20 ms worker tick atomically swaps the hot-reloaded config in RAM (warm=1!)
         # Old config must NOT be freed immediately (1s deferred-free UAF guard)!
+        cp_fb0_before_warm = struct.unpack("<I", remote.read_memory(CARPLAY_STATE_VA + 0x10, 4))[0]
+        cp_tid_before_warm = struct.unpack("<I", remote.read_memory(CARPLAY_STATE_VA + 0x58, 4))[0]
         sw_hooks = _PersistentV6Hooks({}, tick=1040)
         seed_registers(remote, pc=EMBEDDED_CODE_VA)
         _stop, swregs = run_with_hooks(remote, sw_hooks, "worker_hot_swap")
         require_registers_preserved(swregs, special=False, scenario="worker_hot_swap")
+        assert not [c for c in sw_hooks.calls if c["service"] in ("usbClassDrvUninstall", "usbClassDrvInstall", "taskSpawn")], (
+            "CARPLAY must NOT tear down USB/CP08_RX during warm=1 hot-reload!"
+        )
+        assert struct.unpack("<I", remote.read_memory(CARPLAY_STATE_VA + 0x10, 4))[0] == cp_fb0_before_warm
+        assert struct.unpack("<I", remote.read_memory(CARPLAY_STATE_VA + 0x58, 4))[0] == cp_tid_before_warm
         reload_count = struct.unpack("<I", remote.read_memory(V6_RT_BASE_VA + 0x0C, 4))[0]
         assert reload_count == 2, f"expected reload_count == 2, got {reload_count}"
         assert not [c for c in sw_hooks.calls if c["service"] == "free"], "old_cfg freed without grace period!"
@@ -1764,7 +1929,10 @@ def verify_persistent_bundle_in_qemu(
         assert struct.unpack("<I", remote.read_memory(MFD_MON_STATE_VA + 0x04, 4))[0] == 1
         assert MFD_UI_VA <= struct.unpack("<I", remote.read_memory(0x09A815BC, 4))[0] < MFD_UI_VA + MFD_UI_CODE_MAX_SIZE
         assert PHASE_C_VA <= struct.unpack("<I", remote.read_memory(0x09F0CCD8, 4))[0] < PHASE_C_VA + PHASE_C_CODE_MAX_SIZE
-        assert ECU_CTRL_VA <= struct.unpack("<I", remote.read_memory(0x08338C30, 4))[0] < ECU_CTRL_VA + ECU_CTRL_CODE_MAX_SIZE
+        assert struct.unpack("<I", remote.read_memory(0x08338C30, 4))[0] == CARPLAY_VA + CARPLAY_ENTRY_TOUCH_HOOK
+        assert struct.unpack("<I", remote.read_memory(0x0914C664, 4))[0] == CARPLAY_VA + CARPLAY_ENTRY_SW_HOOK
+        assert ECU_CTRL_VA <= struct.unpack("<I", remote.read_memory(CARPLAY_STATE_VA + 0x68, 4))[0] < ECU_CTRL_VA + ECU_CTRL_CODE_MAX_SIZE
+        assert ECU_CTRL_VA <= struct.unpack("<I", remote.read_memory(CARPLAY_STATE_VA + 0x6C, 4))[0] < ECU_CTRL_VA + ECU_CTRL_CODE_MAX_SIZE
         assert MFD_MON_VA <= struct.unpack("<I", remote.read_memory(0x09990D44, 4))[0] < MFD_MON_VA + MFD_MON_CODE_MAX_SIZE
 
         # After 1s grace period (tick 1040 + 100 = 1140), worker releases old_cfg cleanly
@@ -1789,13 +1957,78 @@ def verify_persistent_bundle_in_qemu(
         slot6 = struct.unpack("<25I", remote.read_memory(0x0D2F6D78 + 600, 100))
         assert slot6[0] == 5 and slot6[1] == ((7 << 24) | 4)
 
-        # Case 4d: Strict 5-Module LIFO DEACTIVATE (MFD_MON -> ECU_CTRL -> MFD_LOG -> MFD_UI -> MFDM) from active Bank 2:
-        # Calling active_event(3) MUST unwind all 4 plugins in strict LIFO order, restore Bank 1 to live RAM,
+        # Case 4c2: Live 3-layer touch/switch hook chain test (CARPLAY -> ECU_CTRL -> MFD_UI -> stock)
+        #   1) When CarPlay is hidden (visible == 0), a top-bar Bank 3 touch (x=755, y_bu=450) chains
+        #      through CARPLAY -> ECU_CTRL -> MFD_UI and sets bank_req = 3, and volume encoder reaches stock!
+        #   2) When CarPlay is visible (visible == 1 via ctrl_cmd), the same touch is consumed by CARPLAY
+        #      (queued into tx_ring, bank_req stays 0) while volume encoder STILL reaches stock 0x0914C684!
+        remote.write_memory(MFD_UI_STATE_VA + 0x08, struct.pack("<II", 1, 0))  # mfd_main_on=1, bank_req=0
+        remote.write_memory(0x0C823000, struct.pack("<I", 0x01A02711))  # active screen = MFD Main
+        remote.insert_breakpoint(0x08AAAA18)
+        remote.write_memory(0x08AAAA18, b"\x09\x00\x09\x00")
+        cp_chain_stubs = {0x08AAAA18: lambda _q, _r: 0x0C823000}
+        # Hidden: touch chains all the way to MFD_UI top-bar Bank 3 circle
+        ch_hooks = _PersistentV6Hooks({}, tick=1146, extra_stubs=cp_chain_stubs)
+        seed_registers(remote, pc=CARPLAY_VA + CARPLAY_ENTRY_TOUCH_HOOK, arguments={4: 0, 5: 755, 6: 450})
+        _stop, t0regs = run_with_hooks(remote, ch_hooks, "chain_touch_carplay_hidden")
+        require_registers_preserved(t0regs, special=False, scenario="chain_touch_carplay_hidden")
+        assert t0regs[0] == 0
+        assert struct.unpack("<I", remote.read_memory(MFD_UI_STATE_VA + 0x0C, 4))[0] == 3, (
+            "Touch did not chain CARPLAY -> ECU_CTRL -> MFD_UI when CarPlay hidden!"
+        )
+        # Hidden: volume encoder chains all the way to stock 0x0914C684
+        raw_sw_vol = 0x0C621000
+        vol_buf = bytearray(0x24)
+        struct.pack_into("<H", vol_buf, 0x0A, 0x4A39)
+        struct.pack_into("<I", vol_buf, 0x0C, 0x01040001)
+        struct.pack_into("<i", vol_buf, 0x14, 1)
+        struct.pack_into("<I", vol_buf, 0x18, 1)
+        remote.write_memory(raw_sw_vol, bytes(vol_buf))
+        ch_sw0 = _PersistentV6Hooks({}, tick=1147, extra_stubs=cp_chain_stubs)
+        seed_registers(remote, pc=CARPLAY_VA + CARPLAY_ENTRY_SW_HOOK, arguments={4: raw_sw_vol, 5: raw_sw_vol + 0x40})
+        _stop, s0regs = run_with_hooks(remote, ch_sw0, "chain_sw_vol_carplay_hidden")
+        assert s0regs[0] == 0x22220002
+        # Enable CarPlay (usb_connected=1, ctrl_cmd(2, 1)) -> touch consumed by CarPlay, NOT MFD_UI!
+        remote.write_memory(MFD_UI_STATE_VA + 0x0C, struct.pack("<I", 0))
+        remote.write_memory(CARPLAY_STATE_VA + 0x40, struct.pack("<I", 1))
+        ch_vis = _PersistentV6Hooks({}, tick=1148, extra_stubs=cp_chain_stubs)
+        seed_registers(remote, pc=carplay_hdr["ctrl_va"], arguments={4: 2, 5: 1, 6: 0})
+        _stop, vregs = run_with_hooks(remote, ch_vis, "carplay_ctrl_show")
+        assert vregs[0] == 0
+        # Verify on-demand Plane 3 private register programming on show (survives MDP_ctrl/SFL1)
+        vis_pcs = {c["pc"] for c in ch_vis.calls if c["service"] == "du_dsp_op"}
+        assert {"0x080b6808", "0x080b72c0", "0x080b72e0", "0x080b735c", "0x080223ac", "0x08022308"} <= vis_pcs
+        tx_head_before = struct.unpack("<I", remote.read_memory(CARPLAY_STATE_VA + 0x38, 4))[0]
+        ch_t1 = _PersistentV6Hooks({}, tick=1149, extra_stubs=cp_chain_stubs)
+        seed_registers(remote, pc=CARPLAY_VA + CARPLAY_ENTRY_TOUCH_HOOK, arguments={4: 0, 5: 755, 6: 450})
+        _stop, t1regs = run_with_hooks(remote, ch_t1, "chain_touch_carplay_visible")
+        assert t1regs[0] == 0
+        assert struct.unpack("<I", remote.read_memory(MFD_UI_STATE_VA + 0x0C, 4))[0] == 0, (
+            "Touch leaked into MFD_UI while CarPlay overlay was visible!"
+        )
+        assert struct.unpack("<I", remote.read_memory(CARPLAY_STATE_VA + 0x38, 4))[0] == ((tx_head_before + 1) & 15)
+        # Volume encoder STILL chains through CARPLAY -> ECU_CTRL -> MFD_UI -> stock while visible!
+        ch_sw1 = _PersistentV6Hooks({}, tick=1149, extra_stubs=cp_chain_stubs)
+        seed_registers(remote, pc=CARPLAY_VA + CARPLAY_ENTRY_SW_HOOK, arguments={4: raw_sw_vol, 5: raw_sw_vol + 0x40})
+        _stop, s1regs = run_with_hooks(remote, ch_sw1, "chain_sw_vol_carplay_visible")
+        assert s1regs[0] == 0x22220002
+        # Hide CarPlay & disconnect USB before strict 6-module LIFO DEACTIVATE
+        ch_hide = _PersistentV6Hooks({}, tick=1149, extra_stubs=cp_chain_stubs)
+        seed_registers(remote, pc=carplay_hdr["ctrl_va"], arguments={4: 2, 5: 0, 6: 0})
+        run_with_hooks(remote, ch_hide, "carplay_ctrl_hide")
+        remote.write_memory(CARPLAY_STATE_VA + 0x40, struct.pack("<I", 0))
+        remote.write_memory(MFD_UI_STATE_VA + 0x08, struct.pack("<I", 0))
+
+        # Case 4d: Strict 6-Module LIFO DEACTIVATE (CARPLAY -> MFD_MON -> ECU_CTRL -> MFD_LOG -> MFD_UI -> MFDM) from active Bank 2:
+        # Calling active_event(3) MUST unwind all 5 plugins in strict LIFO order, restore Bank 1 to live RAM,
         # and return 100% of hooked APP.BIN vectors & instructions to exact stock bytes!
         deact_hooks = _PersistentV6Hooks({}, tick=1150)
         seed_registers(remote, pc=active_event, arguments={4: 3, 5: active_base, 6: CONTROL_BASE + 0x50})
-        _stop, dregs_lf = run_with_hooks(remote, deact_hooks, "lifo_5module_deactivate")
-        require_registers_preserved(dregs_lf, special=False, scenario="lifo_5module_deactivate")
+        _stop, dregs_lf = run_with_hooks(remote, deact_hooks, "lifo_6module_deactivate")
+        require_registers_preserved(dregs_lf, special=False, scenario="lifo_6module_deactivate")
+        assert [c for c in deact_hooks.calls if c["service"] == "usbClassDrvUninstall"], "CARPLAY did not uninstall USB driver!"
+        assert len([c for c in deact_hooks.calls if c["service"] == "free"]) >= 3, "CARPLAY did not free fb0/fb1/rx_buf!"
+        assert struct.unpack("<I", remote.read_memory(CARPLAY_VA + 0x68, 4))[0] == 0, "CARPLAY ctx_ptr_slot not cleared!"
         assert struct.unpack("<I", remote.read_memory(MFD_MON_STATE_VA + 0x04, 4))[0] == 0, "MFD_MON still installed!"
         assert struct.unpack("<I", remote.read_memory(ECU_CTRL_STATE_VA + 0x04, 4))[0] == 0, "ECU_CTRL still installed!"
         assert struct.unpack("<I", remote.read_memory(PHASE_C_STATE_VA + 0x00, 4))[0] == 0, "MFD_LOG still installed!"

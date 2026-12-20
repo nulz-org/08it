@@ -15,7 +15,7 @@ def test_mfd_abi_validates_cleanly() -> None:
     summary = validate_abi(ABI_PATH)
     assert summary["abi_version"] == 0x00020000
     assert summary["cave_count"] >= 4
-    assert summary["plugin_count"] == 4
+    assert summary["plugin_count"] == 5
     assert summary["total_cave_bytes"] >= 580_000
 
 

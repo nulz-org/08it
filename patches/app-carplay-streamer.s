@@ -1,22 +1,32 @@
 // Position-independent SH-4 CarPlay USB 2.0 HS Bulk client (CP08 v1)
 // targeting X2J92044 APP.BIN (SH7770 / SH-4A, VxWorks, little-endian).
 //
-// Entry table (fixed offsets from module base, 100% PIC):
-//   +0x00  cp08_apply_packet(ctx=r4, pkt=r5, pkt_len=r6) -> 0 OK / -1 err
-//   +0x04  cp08_touch_hook(state=r4, x=r5, y=r6) -> 0 consumed or tail stock
-//   +0x08  cp08_sw_hook(raw_msg=r4, out_evt=r5) -> 0 consumed or tail stock
-//   +0x0C  cp08_set_visible(ctx=r4, visible=r5) -> 0 OK
-//   +0x10  cp08_usb_init(ep0_pipe=r4) -> 0 OK / -1 err
-//   +0x14  cp08_usb_insert(drv_num=r4) -> 0 OK
-//   +0x18  cp08_usb_remove(drv_num=r4) -> 0 OK
-//   +0x1C  cp08_sync_impose(ctx=r4) -> 0 OK
-//   +0x20  cp08_usb_cb(cb_arg=r4, status=r5, req_id=r6, actual=r7) -> msgQSend
-//   +0x24  cp08_worker_step(ctx=r4) -> 0 idle / 1 rx pkt / -1 err
-//   +0x28  cp08_worker_loop(ctx=r4) -> runs until ctx->stop_flag != 0
-//   +0x2C  cp08_install(ctx=r4) -> allocates buffers, hooks, registers USB
-//   +0x30  cp08_uninstall(ctx=r4) -> stops worker, restores hooks, frees all
-//   +0x34  cp08_noop() -> 0
-//   +0x48  cp08_ctx_ptr_slot (.long 0x00000000, written at runtime by install)
+// Layer 2 ABI v2.0 plugin header (+0x00..+0x1F, at CARPLAY_VA = 0x0A0EEC00):
+//   +0x00  magic = 0x38305043 ("CP08")
+//   +0x04  abi_version = 0x00020000
+//   +0x08  install(r4=warm_flag) -> r0 (0 OK / -1 err)
+//   +0x0C  restore(r4=warm_flag) -> r0 (0 OK / -1 busy)
+//   +0x10  tick_20ms = 0x00000000 (dedicated CP08_RX task)
+//   +0x14  ctrl_cmd(r4=cmd, r5=arg0, r6=arg1) -> r0
+//   +0x18  state_va = 0x0A00E500 (CARPLAY_STATE_VA, 4 KiB static BSS)
+//   +0x1C  reserved = 0x00000000
+//
+// Fixed PIC entry table (+0x20 onward; body [0x20:] is 100% PIC):
+//   +0x20 (+0x00)  cp08_apply_packet(ctx=r4, pkt=r5, pkt_len=r6) -> 0 OK / -1 err
+//   +0x24 (+0x04)  cp08_touch_hook(state=r4, x=r5, y=r6) -> 0 consumed or chain
+//   +0x28 (+0x08)  cp08_sw_hook(raw_msg=r4, out_evt=r5) -> 0 consumed or chain
+//   +0x2C (+0x0C)  cp08_set_visible(ctx=r4, visible=r5) -> 0 OK
+//   +0x30 (+0x10)  cp08_usb_init(ep0_pipe=r4) -> 0 OK / -1 err
+//   +0x34 (+0x14)  cp08_usb_insert(drv_num=r4) -> 0 OK
+//   +0x38 (+0x18)  cp08_usb_remove(drv_num=r4) -> 0 OK
+//   +0x3C (+0x1C)  cp08_sync_impose(ctx=r4) -> 0 OK
+//   +0x40 (+0x20)  cp08_usb_cb(cb_arg=r4, status=r5, req_id=r6, actual=r7) -> msgQSend
+//   +0x44 (+0x24)  cp08_worker_step(ctx=r4) -> 0 idle / 1 rx pkt / -1 err
+//   +0x48 (+0x28)  cp08_worker_loop(ctx=r4) -> runs until ctx->stop_flag != 0
+//   +0x4C (+0x2C)  cp08_install(ctx=r4) -> allocates buffers, hooks, registers USB
+//   +0x50 (+0x30)  cp08_uninstall(ctx=r4) -> stops worker, restores hooks, frees all
+//   +0x54 (+0x34)  cp08_noop() -> 0
+//   +0x68 (+0x48)  cp08_ctx_ptr_slot (.long 0x00000000, written at runtime by install)
 //
 // Context layout (`cp08_ctx`, 0x300 = 768 bytes, 4-byte aligned):
 //   +0x00  magic (0x38305043)          +0x40  usb_connected
@@ -28,9 +38,9 @@
 //   +0x18  rx_buf (32-B aligned, 64K)  +0x58  worker_tid
 //   +0x1C  rx_frames                   +0x5C  stop_flag
 //   +0x20  audio_fmt (0|7|8|9)         +0x60  tx_seq
-//   +0x24  audio_buf_idx (0|1)         +0x64  module_base
-//   +0x28  last_touch_x                +0x68  orig_touch_fn
-//   +0x2C  last_touch_y                +0x6C  orig_sw_fn
+//   +0x24  audio_buf_idx (0|1)         +0x64  entry_base (module_base + 0x20)
+//   +0x28  last_touch_x                +0x68  orig_touch_fn (chained)
+//   +0x2C  last_touch_y                +0x6C  orig_sw_fn (chained)
 //   +0x30  back_repeat_cnt             +0x70  usb_drv_num (-1 if uninstalled)
 //   +0x34  back_long_fired             +0x74  err_count
 //   +0x38  tx_head (0..15)             +0x78  usb_sem (semMCreate)
@@ -42,6 +52,16 @@
 //   +0xE0  state_sem (semMCreate)      +0xE4  frame_in_progress (0|1)
 //   +0xE8  rx_in_flight (0|1)          +0xEC  rx_req_id
 //   +0x100..+0x2FF  tx_ring[16 x 32 B]
+
+cp08_plugin_header:
+.long 0x38305043
+.long 0x00020000
+.long cp08_l2_install
+.long cp08_l2_restore
+.long 0x00000000
+.long cp08_l2_ctrl_cmd
+.long 0x0A00E500
+.long 0x00000000
 
 entry_table:
 bra cp08_apply_packet
@@ -336,6 +356,9 @@ mov #0x0,r0
 // +0x0C: cp08_set_visible(ctx=r4, visible=r5)
 // Mutex-guarded Plane 1 <-> Plane 3 swap in Slot 1 using xglDispLayer and
 // live ImposeMgr polling so OSD bars are never covered on show.
+// Re-programs private Plane 3 registers (0xFFF80400..0xFFF8043C) on show
+// without unsynchronized DS1PR writes, surviving MDP_ctrl cold-boot overwrite
+// (0x0824037c) and SFL1 --stage-only, and refuses to steal Plane 3 if visible.
 // ---------------------------------------------------------------------------
 cp08_set_visible:
 mov.l r8,@-r15
@@ -352,15 +375,61 @@ bsr cp08_state_lock
 nop
 mov.l @(0x4,r8),r0
 cmp/eq r0,r9
-bt vis_done
+bt vis_done_near
 tst r9,r9
-bt vis_hide
+bt vis_hide_near
 // Guard under state_sem: never show Plane 3 after USB disconnect
 mov r8,r1
 add #0x40,r1
 mov.l @r1,r0
 tst r0,r0
-bt vis_done
+bt vis_done_near
+// Refuse to steal Plane 3 if already visible (e.g. SFL1 update HUD active)
+mov #0x3,r4
+mov.l fn_du_is_vis,r1
+jsr @r1
+nop
+tst r0,r0
+bf vis_done_near
+// Program private Plane 3 register bank without touching DS1PR
+mov #0x3,r4
+mov #0x2,r5
+mov.l fn_du_set_cmode,r1
+jsr @r1
+nop
+mov #0x3,r4
+mov.l @(0x10,r8),r5
+mov.l @(0x14,r8),r6
+mov #0x0,r7
+mov.l fn_du_set_bufs,r1
+jsr @r1
+nop
+mov #0x3,r4
+mov.l c_screen_w,r5
+mov.l c_screen_h,r6
+mov.l fn_du_set_stride,r1
+jsr @r1
+nop
+mov.l c_du_p3_off38,r1
+mov #0x0,r0
+mov.l r0,@r1
+mov #0x3,r4
+mov #0x0,r5
+mov #0x0,r6
+mov.l fn_du_set_pos_v,r1
+jsr @r1
+nop
+// Resync back_buf_idx to opposite of hardware active buffer & clear frame_in_progress
+mov #0x3,r4
+mov.l fn_du_get_act_v,r1
+jsr @r1
+nop
+xor #0x1,r0
+mov.l r0,@(0xc,r8)
+mov.l c_vis_fprog_off,r1
+add r8,r1
+mov #0x0,r0
+mov.l r0,@r1
 mov.l r9,@(0x4,r8)
 // Show: refresh live ImposeMgr state before setting Plane 3 clipping window
 bsr cp08_read_impose
@@ -392,9 +461,10 @@ mov #0x1,r5
 mov.l fn_xgl_disp_layer,r1
 jsr @r1
 nop
+vis_done_near:
 bra vis_done
 nop
-vis_hide:
+vis_hide_near:
 // Hide: disable Plane 3 via mutex-safe xglDispLayer, then restore Plane 1
 mov.l r9,@(0x4,r8)
 mov #0x3,r4
@@ -428,6 +498,10 @@ c_impose_mgr_ptr:
 .long 0x09FE670C
 c_state_sem_off:
 .long 0x000000E0
+c_vis_fprog_off:
+.long 0x000000E4
+c_du_p3_off38:
+.long 0xFFF80438
 c_screen_w:
 .long 0x00000320
 c_screen_h:
@@ -442,6 +516,18 @@ fn_sem_take_1:
 .long 0x092E6800
 fn_sem_give_1:
 .long 0x092E65E0
+fn_du_is_vis:
+.long 0x080B6808
+fn_du_set_cmode:
+.long 0x080B72C0
+fn_du_set_bufs:
+.long 0x080B72E0
+fn_du_set_stride:
+.long 0x080B735C
+fn_du_set_pos_v:
+.long 0x080B6950
+fn_du_get_act_v:
+.long 0x080B7340
 fn_du_set_win:
 .long 0x080B6A4C
 fn_xgl_disp_layer:
@@ -905,10 +991,10 @@ sts.l PR,@-r15
 bsr get_ctx_ptr
 nop
 tst r0,r0
-bt touch_pass
+bt touch_pass_stock
 mov.l @(0x4,r0),r1
 tst r1,r1
-bt touch_pass
+bt touch_pass_chain
 // Active CarPlay overlay: save callee-saved regs and enqueue CP08_PKT_TOUCH
 mov.l r8,@-r15
 mov.l r9,@-r15
@@ -969,9 +1055,16 @@ lds.l @r15+,PR
 rts
 mov #0x0,r0
 
-touch_pass:
-lds.l @r15+,PR
+touch_pass_chain:
+mov r0,r1
+add #0x68,r1
+mov.l @r1,r0
+tst r0,r0
+bf touch_jmp_r0
+touch_pass_stock:
 mov.l fn_stock_touch,r0
+touch_jmp_r0:
+lds.l @r15+,PR
 jmp @r0
 nop
 
@@ -1044,20 +1137,20 @@ bt sw_handle_back
 // Non-BACK keys only intercepted while CarPlay overlay is visible
 mov.l @(0x4,r8),r0
 tst r0,r0
-bt sw_pass_restore
+bt sw_pass_near
 mov.l c_key_enter,r0
 cmp/eq r0,r11
 bt sw_forward_key
-// D-pad codes 0x01020200, 0x01020202, 0x01020204, 0x01020206
+// 8-way D-pad 0x01020200..0x01020207: forward cardinals (0,2,4,6), swallow diagonals (1,3,5,7)
 mov.l c_key_dpad_base,r0
 mov r11,r1
 sub r0,r1
-mov #0x6,r0
+mov #0x7,r0
 cmp/hi r0,r1
-bt sw_pass_restore
+bt sw_pass_near
 mov r1,r0
 tst #0x1,r0
-bf sw_pass_restore
+bf sw_consume_near
 bra sw_forward_key
 nop
 
@@ -1079,7 +1172,16 @@ mov.l r0,@(0x34,r8)
 mov.l @(0x4,r8),r0
 tst r0,r0
 bf sw_consume_near
-bra sw_pass_restore
+// When hidden & USB connected, defer short BACK to RELEASE (back_long_fired=2)
+// so holding BACK to enter CarPlay never triggers a spurious back-nav in HMI!
+mov r8,r1
+add #0x40,r1
+mov.l @r1,r0
+tst r0,r0
+bt sw_pass_near
+mov #0x2,r0
+mov.l r0,@(0x34,r8)
+bra sw_consume_near
 nop
 
 sw_back_repeat:
@@ -1097,7 +1199,11 @@ mov r8,r1
 add #0x40,r1
 mov.l @r1,r2
 tst r2,r2
-bt sw_pass_restore
+bf sw_back_do_toggle
+mov #0x0,r0
+mov.l r0,@(0x34,r8)
+bra sw_pass_restore
+nop
 sw_back_do_toggle:
 mov #0x1,r1
 mov.l r1,@(0x34,r8)
@@ -1125,12 +1231,43 @@ nop
 
 sw_back_release:
 mov.l @(0x34,r8),r0
-tst r0,r0
-bt sw_back_rel_short
+cmp/eq #0x1,r0
+bt sw_back_rel_long
+cmp/eq #0x2,r0
+bt sw_back_rel_synth
+bra sw_back_rel_short
+nop
+sw_back_rel_long:
 // Suppress RELEASE after long-press toggle
 mov #0x0,r0
 mov.l r0,@(0x34,r8)
 bra sw_consume
+nop
+sw_back_rel_synth:
+// Short BACK while hidden & USB connected: replay as synthetic PUSH (state=0)
+// to chained hook, restore raw_msg->state=2, and return chained hook's result!
+mov #0x0,r0
+mov.l r0,@(0x34,r8)
+mov.l r0,@(0x10,r9)
+mov r8,r1
+add #0x6c,r1
+mov.l @r1,r1
+tst r1,r1
+bf sw_synth_call
+mov.l fn_stock_sw,r1
+sw_synth_call:
+mov r9,r4
+mov r10,r5
+jsr @r1
+nop
+mov #0x2,r1
+mov.l r1,@(0x10,r9)
+mov.l @r15+,r11
+mov.l @r15+,r10
+mov.l @r15+,r9
+mov.l @r15+,r8
+lds.l @r15+,PR
+rts
 nop
 sw_back_rel_short:
 mov.l @(0x4,r8),r0
@@ -1182,12 +1319,22 @@ rts
 mov #0x0,r0
 
 sw_pass_restore:
+mov r8,r1
+add #0x6c,r1
+mov.l @r1,r0
+tst r0,r0
+bf sw_jmp_chain
+mov.l fn_stock_sw,r0
+sw_jmp_chain:
 mov r9,r4
 mov r10,r5
 mov.l @r15+,r11
 mov.l @r15+,r10
 mov.l @r15+,r9
 mov.l @r15+,r8
+lds.l @r15+,PR
+jmp @r0
+nop
 sw_pass_fast:
 lds.l @r15+,PR
 mov.l fn_stock_sw,r0
@@ -1225,6 +1372,247 @@ fn_stock_touch:
 .long 0x08338134
 fn_stock_sw:
 .long 0x0914C684
+
+// ---------------------------------------------------------------------------
+// Internal helpers: cp08_attach_hooks(ctx=r4) / cp08_detach_hooks(ctx=r4)
+// Shared by cp08_install, cp08_uninstall, and Layer 2 warm hot-reload.
+// Guarded against double-attach so orig_touch_fn/orig_sw_fn are never clobbered.
+// ---------------------------------------------------------------------------
+cp08_attach_hooks:
+mov.l r8,@-r15
+mov.l r9,@-r15
+sts.l PR,@-r15
+mov r4,r8
+add #0x40,r8
+mov.l @(0x24,r8),r9
+mov.l @(0x28,r8),r0
+tst r0,r0
+bf att_chk_sw
+mov.l c_l2_touch_lit,r4
+mov.l @r4,r0
+mov.l r0,@(0x28,r8)
+mov r9,r0
+add #0x4,r0
+mov.l r0,@r4
+mov #0x4,r5
+mov.l fn_l2_text_upd,r1
+jsr @r1
+nop
+att_chk_sw:
+mov.l @(0x2c,r8),r0
+tst r0,r0
+bf att_done
+mov.l c_l2_sw_lit,r4
+mov.l @r4,r0
+mov.l r0,@(0x2c,r8)
+mov r9,r0
+add #0x8,r0
+mov.l r0,@r4
+mov #0x4,r5
+mov.l fn_l2_text_upd,r1
+jsr @r1
+nop
+att_done:
+lds.l @r15+,PR
+mov.l @r15+,r9
+mov.l @r15+,r8
+rts
+mov #0x0,r0
+
+// Returns 1 if at least one hook was restored, 0 otherwise.
+cp08_detach_hooks:
+mov.l r8,@-r15
+mov.l r9,@-r15
+sts.l PR,@-r15
+mov r4,r8
+add #0x40,r8
+mov #0x0,r9
+mov.l @(0x28,r8),r0
+tst r0,r0
+bt det_chk_sw
+mov.l c_l2_touch_lit,r4
+mov.l r0,@r4
+mov #0x4,r5
+mov.l fn_l2_text_upd,r1
+jsr @r1
+nop
+mov #0x0,r0
+mov.l r0,@(0x28,r8)
+mov #0x1,r9
+det_chk_sw:
+mov.l @(0x2c,r8),r0
+tst r0,r0
+bt det_done
+mov.l c_l2_sw_lit,r4
+mov.l r0,@r4
+mov #0x4,r5
+mov.l fn_l2_text_upd,r1
+jsr @r1
+nop
+mov #0x0,r0
+mov.l r0,@(0x2c,r8)
+mov #0x1,r9
+det_done:
+mov r9,r0
+lds.l @r15+,PR
+mov.l @r15+,r9
+mov.l @r15+,r8
+rts
+nop
+
+// ---------------------------------------------------------------------------
+// Layer 2 ABI v2.0 Plugin Entry Points (invoked by MFDM in FIFO/LIFO order):
+//   cp08_l2_install(warm_flag=r4) -> 0 OK / -1 err
+//   cp08_l2_restore(warm_flag=r4) -> 0 OK / -1 busy
+//   cp08_l2_ctrl_cmd(cmd=r4, arg0=r5, arg1=r6) -> result
+// ---------------------------------------------------------------------------
+cp08_l2_install:
+sts.l PR,@-r15
+bsr get_ctx_ptr
+nop
+tst r0,r0
+bt l2_inst_cold
+mov r0,r4
+bsr cp08_attach_hooks
+nop
+bra l2_inst_ret
+nop
+l2_inst_cold:
+mov.l c_l2_state_va,r4
+bsr cp08_install
+nop
+l2_inst_ret:
+lds.l @r15+,PR
+rts
+nop
+
+cp08_l2_restore:
+mov.l r8,@-r15
+sts.l PR,@-r15
+mov r4,r8
+bsr get_ctx_ptr
+nop
+tst r0,r0
+bt l2_rest_ok
+mov r0,r4
+tst r8,r8
+bt l2_rest_cold
+bsr cp08_detach_hooks
+nop
+l2_rest_ok:
+mov #0x0,r0
+bra l2_rest_ret
+nop
+l2_rest_cold:
+bsr cp08_uninstall
+nop
+l2_rest_ret:
+lds.l @r15+,PR
+mov.l @r15+,r8
+rts
+nop
+
+// ctrl_cmd: 1=get_status bitmask, 2=set_visible(arg0), 3=get_rx_frames, 4=get_ctx_va
+cp08_l2_ctrl_cmd:
+mov.l r8,@-r15
+mov.l r9,@-r15
+mov.l r10,@-r15
+sts.l PR,@-r15
+mov r4,r8
+mov r5,r9
+bsr get_ctx_ptr
+nop
+mov r0,r10
+mov r8,r0
+cmp/eq #0x4,r0
+bt l2_cmd_ctx_va
+cmp/eq #0x1,r0
+bt l2_cmd_status
+cmp/eq #0x3,r0
+bt l2_cmd_frames
+cmp/eq #0x2,r0
+bf l2_cmd_err
+// cmd 2: set_visible(arg0)
+tst r10,r10
+bt l2_cmd_err
+tst r9,r9
+bt l2_cmd_vis_go
+mov r10,r1
+add #0x40,r1
+mov.l @r1,r0
+tst r0,r0
+bt l2_cmd_err
+l2_cmd_vis_go:
+mov r10,r4
+mov r9,r5
+bsr cp08_set_visible
+nop
+mov r10,r4
+bsr cp08_enq_status
+nop
+mov #0x0,r0
+bra l2_cmd_ret
+nop
+l2_cmd_ctx_va:
+mov r10,r0
+bra l2_cmd_ret
+nop
+l2_cmd_frames:
+tst r10,r10
+bt l2_cmd_zero
+mov.l @(0x1c,r10),r0
+bra l2_cmd_ret
+nop
+l2_cmd_status:
+tst r10,r10
+bt l2_cmd_zero
+mov #0x1,r0
+mov r10,r1
+add #0x40,r1
+mov.l @r1,r2
+tst r2,r2
+bt l2_st_vis
+or #0x2,r0
+l2_st_vis:
+mov.l @(0x4,r10),r2
+tst r2,r2
+bt l2_st_aud
+or #0x4,r0
+l2_st_aud:
+mov.l @(0x20,r10),r2
+tst r2,r2
+bt l2_st_imp
+or #0x8,r0
+l2_st_imp:
+mov.l @(0x8,r10),r2
+tst r2,r2
+bt l2_cmd_ret
+or #0x10,r0
+bra l2_cmd_ret
+nop
+l2_cmd_zero:
+mov #0x0,r0
+bra l2_cmd_ret
+nop
+l2_cmd_err:
+mov #-0x1,r0
+l2_cmd_ret:
+lds.l @r15+,PR
+mov.l @r15+,r10
+mov.l @r15+,r9
+mov.l @r15+,r8
+rts
+nop
+
+.align 4
+c_l2_state_va:
+.long 0x0A00E500
+c_l2_touch_lit:
+.long 0x08338C30
+c_l2_sw_lit:
+.long 0x0914C664
+fn_l2_text_upd:
+.long 0x092E2E40
 
 // ---------------------------------------------------------------------------
 // Internal helpers: usb_sem lock/unlock (ctx_plus_40=r4)
@@ -1882,11 +2270,204 @@ fn_osm_sleep:
 .long 0x08209D50
 
 // ---------------------------------------------------------------------------
+// +0x30: cp08_uninstall(ctx=r4)
+// Restores hooks, hides Plane 3, stops audio. If USB gadget is still attached,
+// returns -1 WITHOUT killing CP08_RX so a subsequent cp08_l2_install re-attaches
+// to the live worker. Otherwise stops worker, waits for clean exit, clears
+// cp08_ctx_ptr_slot, uninstalls USB driver, and frees all resources.
+// ---------------------------------------------------------------------------
+cp08_uninstall:
+mov.l r8,@-r15
+mov.l r9,@-r15
+mov.l r10,@-r15
+mov.l r11,@-r15
+sts.l PR,@-r15
+mov r4,r8
+tst r8,r8
+bt uninst_done_near
+mov r8,r9
+add #0x40,r9
+// Restore chained touch and switch literals (track in r11 if any hook was active)
+mov r8,r4
+bsr cp08_detach_hooks
+nop
+mov r0,r11
+mov r8,r4
+mov #0x0,r5
+bsr cp08_set_visible
+nop
+mov r8,r4
+bsr cp08_dsp_stop_locked
+nop
+// Safety guard BEFORE stopping CP08_RX: if USB gadget is still attached, refuse
+// teardown while keeping CP08_RX alive (prevents uhub UAF AND zombie worker!).
+mov.l @(0x0,r9),r0
+tst r0,r0
+bf uninst_busy_near
+// Signal worker exit and wait up to 100 x 20 ms if worker was spawned
+mov #0x1,r0
+mov.l r0,@(0x1c,r9)
+mov.l @(0x18,r9),r0
+tst r0,r0
+bt uninst_chk_usb2
+mov #0x64,r10
+uninst_wait_loop:
+mov.l @(0x3c,r9),r0
+tst r0,r0
+bf uninst_chk_usb2
+mov #0x14,r4
+mov.l fn_osm_sleep_2,r1
+jsr @r1
+nop
+dt r10
+bf uninst_wait_loop
+bra uninst_busy_near
+nop
+uninst_done_near:
+bra uninst_done
+nop
+uninst_busy_near:
+bra uninst_busy
+nop
+uninst_chk_usb2:
+// Re-check usb_connected in case a gadget attached while waiting for worker exit
+mov.l @(0x0,r9),r0
+tst r0,r0
+bf uninst_busy_near
+// Clear cp08_ctx_ptr_slot BEFORE deleting driver/semaphores
+mov.l @(0x24,r9),r0
+tst r0,r0
+bt uninst_hook_quiesce
+add #0x48,r0
+mov #0x0,r1
+mov.l r1,@r0
+uninst_hook_quiesce:
+// Brief quiesce after restoring hooks so in-flight IOM_SW/HMI_Sw finishes
+tst r11,r11
+bt uninst_usb_drv
+mov #0x14,r4
+mov.l fn_osm_sleep_2,r1
+jsr @r1
+nop
+uninst_usb_drv:
+// Uninstall USB class driver if registered (usb_drv_num != -1)
+mov.l @(0x30,r9),r4
+mov #-0x1,r0
+cmp/eq r0,r4
+bt uninst_rxq
+mov.l fn_usb_drv_uninst,r1
+jsr @r1
+nop
+mov #-0x1,r0
+mov.l r0,@(0x30,r9)
+uninst_rxq:
+mov.l @(0x10,r9),r4
+tst r4,r4
+bt uninst_txq
+mov.l fn_msgq_delete,r1
+jsr @r1
+nop
+mov #0x0,r0
+mov.l r0,@(0x10,r9)
+uninst_txq:
+mov.l @(0x14,r9),r4
+tst r4,r4
+bt uninst_usem
+mov.l fn_msgq_delete,r1
+jsr @r1
+nop
+mov #0x0,r0
+mov.l r0,@(0x14,r9)
+uninst_usem:
+mov.l @(0x38,r9),r4
+tst r4,r4
+bt uninst_ssem
+mov.l fn_sem_delete,r1
+jsr @r1
+nop
+mov #0x0,r0
+mov.l r0,@(0x38,r9)
+uninst_ssem:
+mov.l c_uninst_ssem_off,r10
+add r8,r10
+mov.l @r10,r4
+tst r4,r4
+bt uninst_free_fb0
+mov.l fn_sem_delete,r1
+jsr @r1
+nop
+mov #0x0,r0
+mov.l r0,@r10
+uninst_free_fb0:
+mov r9,r10
+add #0x74,r10
+mov.l @r10,r4
+tst r4,r4
+bt uninst_free_fb1
+mov.l fn_osm_free,r1
+jsr @r1
+nop
+mov #0x0,r0
+mov.l r0,@r10
+mov.l r0,@(0x10,r8)
+uninst_free_fb1:
+mov r9,r10
+add #0x78,r10
+mov.l @r10,r4
+tst r4,r4
+bt uninst_free_rx
+mov.l fn_osm_free,r1
+jsr @r1
+nop
+mov #0x0,r0
+mov.l r0,@r10
+mov.l r0,@(0x14,r8)
+uninst_free_rx:
+mov r9,r10
+add #0x7c,r10
+mov.l @r10,r4
+tst r4,r4
+bt uninst_done
+mov.l fn_osm_free,r1
+jsr @r1
+nop
+mov #0x0,r0
+mov.l r0,@r10
+mov.l r0,@(0x18,r8)
+uninst_done:
+mov #0x0,r0
+bra uninst_ret
+nop
+uninst_busy:
+mov #-0x1,r0
+uninst_ret:
+lds.l @r15+,PR
+mov.l @r15+,r11
+mov.l @r15+,r10
+mov.l @r15+,r9
+mov.l @r15+,r8
+rts
+nop
+
+.align 4
+c_uninst_ssem_off:
+.long 0x000000E0
+fn_osm_sleep_2:
+.long 0x08209D50
+fn_usb_drv_uninst:
+.long 0x084C1F64
+fn_msgq_delete:
+.long 0x0936A6A0
+fn_sem_delete:
+.long 0x0936C1E0
+fn_osm_free:
+.long 0x082096BC
+
+// ---------------------------------------------------------------------------
 // +0x2C: cp08_install(ctx=r4)
-// Allocates 32-B-aligned zeroed fb0/fb1/rx_buf, msgQs, mutexes, configures
-// Plane 3 + hardware back_buf_idx, installs USB class driver, patches hooks,
-// spawns CP08_RX. Rolls back cleanly via cp08_uninstall on any error.
-// Returns 0 on success, -1 on failure.
+// Allocates 32-B-aligned zeroed fb0/fb1/rx_buf, msgQs, mutexes, spawns CP08_RX,
+// installs USB class driver, patches hooks. Rolls back via cp08_uninstall on
+// any error. Returns 0 on success, -1 on failure.
 // ---------------------------------------------------------------------------
 cp08_install:
 mov.l r8,@-r15
@@ -2025,14 +2606,15 @@ nop
 tst r0,r0
 bt inst_rollback_near
 mov.l r0,@(0x14,r9)
-mov #0x0,r4
+// Create usb_sem & state_sem with SEM_Q_PRIORITY | SEM_INVERSION_SAFE (0x09)
+mov #0x9,r4
 mov.l fn_sem_m_create,r1
 jsr @r1
 nop
 tst r0,r0
 bt inst_rollback_near
 mov.l r0,@(0x38,r9)
-mov #0x0,r4
+mov #0x9,r4
 mov.l fn_sem_m_create,r1
 jsr @r1
 nop
@@ -2041,7 +2623,7 @@ bt inst_rollback_near
 mov.l c_inst_ssem_off,r1
 add r8,r1
 mov.l r0,@r1
-bra inst_du_cfg
+bra inst_spawn_and_usb
 nop
 inst_null_err:
 mov #-0x1,r0
@@ -2051,38 +2633,42 @@ inst_rollback_near:
 bra inst_rollback
 nop
 
-inst_du_cfg:
-// Configure Plane 3: hidden, RGB565 (2), fb0, fb1, 0, 800, 480
-add #-0x10,r15
-mov.l @(0x14,r8),r0
-mov.l r0,@(0x0,r15)
-mov #0x0,r0
-mov.l r0,@(0x4,r15)
-mov.l c_inst_w,r0
-mov.l r0,@(0x8,r15)
-mov.l c_inst_h,r0
-mov.l r0,@(0xc,r15)
-mov #0x3,r4
-mov #0x0,r5
-mov #0x2,r6
-mov.l @(0x10,r8),r7
-mov.l fn_du_set_dim,r1
-jsr @r1
-nop
-add #0x10,r15
-mov #0x3,r4
-mov #0x0,r5
-mov #0x0,r6
-mov.l fn_du_set_pos,r1
-jsr @r1
-nop
-// Query hardware active buffer index for Plane 3: draw into opposite buffer!
-mov #0x3,r4
-mov.l fn_du_get_active,r1
-jsr @r1
-nop
-xor #0x1,r0
+inst_spawn_and_usb:
+// Do NOT touch Plane 3 DU registers at cold boot (MDP_ctrl 0x0824037c runs later
+// at lower priority and resets Plane 3); cp08_set_visible(1) configures Plane 3 on demand.
+mov #0x1,r0
 mov.l r0,@(0xc,r8)
+// Spawn CP08_RX worker task BEFORE usbClassDrvInstall so a taskSpawn failure
+// cannot collide with an already-attached USB gadget during rollback!
+add #-0x2c,r15
+mov r10,r0
+add #0x28,r0
+mov.l r0,@(0x0,r15)
+mov.l r8,@(0x4,r15)
+mov #0x0,r0
+mov.l r0,@(0x8,r15)
+mov.l r0,@(0xc,r15)
+mov.l r0,@(0x10,r15)
+mov.l r0,@(0x14,r15)
+mov.l r0,@(0x18,r15)
+mov.l r0,@(0x1c,r15)
+mov.l r0,@(0x20,r15)
+mov.l r0,@(0x24,r15)
+mov.l r0,@(0x28,r15)
+mov r9,r4
+add #0x7f,r4
+add #0x1,r4
+mov #0x78,r5
+mov #0x0,r6
+mov.l c_stack_size,r7
+mov.l fn_task_spawn,r1
+jsr @r1
+nop
+add #0x2c,r15
+mov #-0x1,r1
+cmp/eq r1,r0
+bt inst_rollback
+mov.l r0,@(0x18,r9)
 // Register USB class driver: (0xFF, 0xCA, 0x1209, 0x0817, ...)
 add #-0x28,r15
 mov r10,r0
@@ -2119,56 +2705,9 @@ cmp/eq r1,r0
 bt inst_rollback
 mov.l r0,@(0x30,r9)
 // Patch touch literal (0x08338c30) and switch literal (0x0914c664)
-mov.l c_touch_lit,r4
-mov.l @r4,r0
-mov.l r0,@(0x28,r9)
-mov r10,r0
-add #0x4,r0
-mov.l r0,@r4
-mov #0x4,r5
-mov.l fn_text_update,r1
-jsr @r1
+mov r8,r4
+bsr cp08_attach_hooks
 nop
-mov.l c_sw_lit,r4
-mov.l @r4,r0
-mov.l r0,@(0x2c,r9)
-mov r10,r0
-add #0x8,r0
-mov.l r0,@r4
-mov #0x4,r5
-mov.l fn_text_update,r1
-jsr @r1
-nop
-// Spawn CP08_RX worker task (prio 120, opts 0x0, stack 16 KiB)
-add #-0x2c,r15
-mov r10,r0
-add #0x28,r0
-mov.l r0,@(0x0,r15)
-mov.l r8,@(0x4,r15)
-mov #0x0,r0
-mov.l r0,@(0x8,r15)
-mov.l r0,@(0xc,r15)
-mov.l r0,@(0x10,r15)
-mov.l r0,@(0x14,r15)
-mov.l r0,@(0x18,r15)
-mov.l r0,@(0x1c,r15)
-mov.l r0,@(0x20,r15)
-mov.l r0,@(0x24,r15)
-mov.l r0,@(0x28,r15)
-mov r9,r4
-add #0x7f,r4
-add #0x1,r4
-mov #0x78,r5
-mov #0x0,r6
-mov.l c_stack_size,r7
-mov.l fn_task_spawn,r1
-jsr @r1
-nop
-add #0x2c,r15
-mov #-0x1,r1
-cmp/eq r1,r0
-bt inst_rollback
-mov.l r0,@(0x18,r9)
 mov #0x0,r0
 bra inst_ret
 nop
@@ -2206,10 +2745,6 @@ c_align32_mask:
 .long 0xFFFFFFE0
 c_inst_ssem_off:
 .long 0x000000E0
-c_inst_w:
-.long 0x00000320
-c_inst_h:
-.long 0x000001E0
 c_usb_class:
 .long 0x000000FF
 c_usb_subclass:
@@ -2218,10 +2753,6 @@ c_usb_vid:
 .long 0x00001209
 c_usb_pid:
 .long 0x00000817
-c_touch_lit:
-.long 0x08338C30
-c_sw_lit:
-.long 0x0914C664
 c_stack_size:
 .long 0x00004000
 fn_memset_2:
@@ -2236,240 +2767,7 @@ fn_msgq_create:
 .long 0x0936A360
 fn_sem_m_create:
 .long 0x0936C960
-fn_du_set_dim:
-.long 0x080B66CC
-fn_du_set_pos:
-.long 0x080B6950
-fn_du_get_active:
-.long 0x080B7340
 fn_usb_drv_install:
 .long 0x084C1B08
-fn_text_update:
-.long 0x092E2E40
 fn_task_spawn:
 .long 0x0936DBC0
-
-// ---------------------------------------------------------------------------
-// +0x30: cp08_uninstall(ctx=r4)
-// Stops worker and waits for clean exit, restores hooks, hides Plane 3,
-// stops audio. Refuses (returns -1) to uninstall USB driver or free buffers if
-// worker did not exit or USB device is still attached (prevents uhub UAF crash).
-// Safe to call for rollback on partial install failure (returns 0 when clean).
-// ---------------------------------------------------------------------------
-cp08_uninstall:
-mov.l r8,@-r15
-mov.l r9,@-r15
-mov.l r10,@-r15
-mov.l r11,@-r15
-sts.l PR,@-r15
-mov r4,r8
-tst r8,r8
-bt uninst_done_near
-mov r8,r9
-add #0x40,r9
-mov #0x0,r11
-// Signal worker exit and wait up to 100 x 20 ms if worker was spawned
-mov #0x1,r0
-mov.l r0,@(0x1c,r9)
-mov.l @(0x18,r9),r0
-tst r0,r0
-bt uninst_hooks
-mov #0x64,r10
-uninst_wait_loop:
-mov.l @(0x3c,r9),r0
-tst r0,r0
-bf uninst_hooks
-mov #0x14,r4
-mov.l fn_osm_sleep_2,r1
-jsr @r1
-nop
-dt r10
-bf uninst_wait_loop
-bra uninst_hooks
-nop
-uninst_done_near:
-bra uninst_done
-nop
-
-uninst_hooks:
-// Restore stock touch and switch literals (track in r11 if any hook was active)
-mov.l @(0x28,r9),r0
-tst r0,r0
-bt uninst_sw
-mov.l c_touch_lit_2,r4
-mov.l r0,@r4
-mov #0x4,r5
-mov.l fn_text_update_2,r1
-jsr @r1
-nop
-mov #0x0,r0
-mov.l r0,@(0x28,r9)
-mov #0x1,r11
-uninst_sw:
-mov.l @(0x2c,r9),r0
-tst r0,r0
-bt uninst_vis
-mov.l c_sw_lit_2,r4
-mov.l r0,@r4
-mov #0x4,r5
-mov.l fn_text_update_2,r1
-jsr @r1
-nop
-mov #0x0,r0
-mov.l r0,@(0x2c,r9)
-mov #0x1,r11
-uninst_vis:
-mov r8,r4
-mov #0x0,r5
-bsr cp08_set_visible
-nop
-mov r8,r4
-bsr cp08_dsp_stop_locked
-nop
-// Safety guard: refuse to free USB driver/sems/buffers if worker is still alive
-// or USB gadget is still attached (_ClassDrvUninstall frees pClassDrv while
-// uhubDisconnectPort still holds pDev->pClassDrv -> UAF crash on unplug!).
-mov.l @(0x18,r9),r0
-tst r0,r0
-bt uninst_chk_usb
-mov.l @(0x3c,r9),r0
-tst r0,r0
-bt uninst_busy
-uninst_chk_usb:
-mov.l @(0x0,r9),r0
-tst r0,r0
-bf uninst_busy
-// Clear cp08_ctx_ptr_slot BEFORE deleting driver/semaphores
-mov.l @(0x24,r9),r0
-tst r0,r0
-bt uninst_hook_quiesce
-add #0x48,r0
-mov #0x0,r1
-mov.l r1,@r0
-uninst_hook_quiesce:
-// Brief quiesce after restoring hooks so in-flight IOM_SW/HMI_Sw finishes
-tst r11,r11
-bt uninst_usb_drv
-mov #0x14,r4
-mov.l fn_osm_sleep_2,r1
-jsr @r1
-nop
-uninst_usb_drv:
-// Uninstall USB class driver if registered (usb_drv_num != -1)
-mov.l @(0x30,r9),r4
-mov #-0x1,r0
-cmp/eq r0,r4
-bt uninst_rxq
-mov.l fn_usb_drv_uninst,r1
-jsr @r1
-nop
-mov #-0x1,r0
-mov.l r0,@(0x30,r9)
-uninst_rxq:
-mov.l @(0x10,r9),r4
-tst r4,r4
-bt uninst_txq
-mov.l fn_msgq_delete,r1
-jsr @r1
-nop
-mov #0x0,r0
-mov.l r0,@(0x10,r9)
-uninst_txq:
-mov.l @(0x14,r9),r4
-tst r4,r4
-bt uninst_usem
-mov.l fn_msgq_delete,r1
-jsr @r1
-nop
-mov #0x0,r0
-mov.l r0,@(0x14,r9)
-uninst_usem:
-mov.l @(0x38,r9),r4
-tst r4,r4
-bt uninst_ssem
-mov.l fn_sem_delete,r1
-jsr @r1
-nop
-mov #0x0,r0
-mov.l r0,@(0x38,r9)
-uninst_ssem:
-mov.l c_uninst_ssem_off,r10
-add r8,r10
-mov.l @r10,r4
-tst r4,r4
-bt uninst_free_fb0
-mov.l fn_sem_delete,r1
-jsr @r1
-nop
-mov #0x0,r0
-mov.l r0,@r10
-uninst_free_fb0:
-mov r9,r10
-add #0x74,r10
-mov.l @r10,r4
-tst r4,r4
-bt uninst_free_fb1
-mov.l fn_osm_free,r1
-jsr @r1
-nop
-mov #0x0,r0
-mov.l r0,@r10
-mov.l r0,@(0x10,r8)
-uninst_free_fb1:
-mov r9,r10
-add #0x78,r10
-mov.l @r10,r4
-tst r4,r4
-bt uninst_free_rx
-mov.l fn_osm_free,r1
-jsr @r1
-nop
-mov #0x0,r0
-mov.l r0,@r10
-mov.l r0,@(0x14,r8)
-uninst_free_rx:
-mov r9,r10
-add #0x7c,r10
-mov.l @r10,r4
-tst r4,r4
-bt uninst_done
-mov.l fn_osm_free,r1
-jsr @r1
-nop
-mov #0x0,r0
-mov.l r0,@r10
-mov.l r0,@(0x18,r8)
-uninst_done:
-mov #0x0,r0
-bra uninst_ret
-nop
-uninst_busy:
-mov #-0x1,r0
-uninst_ret:
-lds.l @r15+,PR
-mov.l @r15+,r11
-mov.l @r15+,r10
-mov.l @r15+,r9
-mov.l @r15+,r8
-rts
-nop
-
-.align 4
-c_touch_lit_2:
-.long 0x08338C30
-c_sw_lit_2:
-.long 0x0914C664
-c_uninst_ssem_off:
-.long 0x000000E0
-fn_osm_sleep_2:
-.long 0x08209D50
-fn_text_update_2:
-.long 0x092E2E40
-fn_usb_drv_uninst:
-.long 0x084C1F64
-fn_msgq_delete:
-.long 0x0936A6A0
-fn_sem_delete:
-.long 0x0936C1E0
-fn_osm_free:
-.long 0x082096BC
