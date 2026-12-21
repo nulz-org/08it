@@ -728,3 +728,14 @@ def test_mfd_config_third_pass_audit_guards(tmp_path: Path) -> None:
         lines.append(f"  {seq+1})  {seq*20.0:.1f}  Rx  06F0  8  {seq:02X} 00 00 00 00 00 00 00")
     trc_v3.write_text("\n".join(lines) + "\n", encoding="utf-8")
     assert detect_v2_multiplexed_6f0(trc_v3) is False
+
+
+def test_coolant_temp_rejects_open_circuit_zero_and_ff() -> None:
+    compiled = compile_mfd_config_toml(ROOT / "configs" / "custom-mfd.toml")
+    desc = next(d for d in compiled.descriptors if d.target_ext_id == 3)
+    assert desc.valid_min == -39
+    assert desc.valid_max == 200
+    assert evaluate_descriptor_fixed_point(desc, bytes([0x00, 0, 0, 0, 0, 0, 0, 0]))[0] is False
+    assert evaluate_descriptor_fixed_point(desc, bytes([0xFF, 0, 0, 0, 0, 0, 0, 0]))[0] is False
+    assert evaluate_descriptor_fixed_point(desc, bytes([0x01, 0, 0, 0, 0, 0, 0, 0])) == (True, -39)
+    assert evaluate_descriptor_fixed_point(desc, bytes([0x82, 0, 0, 0, 0, 0, 0, 0])) == (True, 90)

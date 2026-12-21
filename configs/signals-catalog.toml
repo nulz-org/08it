@@ -67,7 +67,8 @@ type = "U08"
 byte_order = "little"
 scale = 1.0
 offset = -40.0
-valid_min = -40.0
+# Reject raw 0x00 (-40 C, open-circuit/disconnected sensor) alongside 0xFF (215 C)
+valid_min = -39.0
 valid_max = 200.0
 unit = "°C"
 
