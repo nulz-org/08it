@@ -1,21 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Nulz - 08it">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="nulz 08it">
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1E232D"/>
-      <stop offset="100%" stop-color="#0B0D11"/>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="22%" y2="100%">
+      <stop offset="0%" stop-color="#272727"/>
+      <stop offset="39%" stop-color="#101010"/>
+      <stop offset="74%" stop-color="#050505"/>
+      <stop offset="100%" stop-color="#030303"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#8A8A8A" stop-opacity="0.72"/>
+      <stop offset="30%" stop-color="#3A3A3A" stop-opacity="0.45"/>
+      <stop offset="75%" stop-color="#222222" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#585858" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="innerRim" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tile)" stroke="#343C4A" stroke-width="2.5"/>
-  <!-- Outer subtle dial track (r=46 around 64,64) -->
-  <circle cx="64" cy="64" r="46" fill="none" stroke="#222833" stroke-width="6"/>
-  <!-- Swept dial arc (144 deg -> -42 deg) -->
-  <path d="M 26.8 91.0 A 46 46 0 1 1 98.2 33.2" fill="none" stroke="#E8EDF5" stroke-width="6" stroke-linecap="round"/>
-  <!-- Amber peak marker on r=46 (-30 deg) -->
-  <circle cx="103.8" cy="41.0" r="3.6" fill="#F59E0B"/>
-  <!-- Crimson redline zone (-16 deg -> +36 deg) -->
-  <path d="M 108.2 51.3 A 46 46 0 0 1 101.2 91.0" fill="none" stroke="#E03131" stroke-width="6" stroke-linecap="round"/>
-  <!-- Geometric N monogram -->
-  <path d="M 46 82 V 44 H 54.5 L 73.5 69.5 V 44 H 82 V 82 H 73.5 L 54.5 56.5 V 82 Z" fill="#F4F6FA"/>
-  <!-- Crimson baseline accent -->
-  <rect x="46" y="93" width="36" height="4.5" rx="2.25" fill="#E03131"/>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)" stroke="url(#rim)" stroke-width="10"/>
+  <rect x="109" y="109" width="806" height="806" rx="177" fill="none" stroke="url(#innerRim)" stroke-width="4"/>
+  <g transform="translate(229 380) scale(2.0)">
+    <path fill="#FCFCFC" fill-rule="evenodd" d="M14.67 131.67C14.39 131.49 13.88 131.34 13.52 131.34C9.6 131.31 1 123.05 1 119.31C1 119 0.78 118.56 0.5 118.33C-0.2 117.76 -0.23 110.27 0.46 109.70C0.71 109.49 1.01 108.88 1.11 108.34C2.19 102.96 7.59 97.78 14.03 95.94C15.18 95.61 33 95.48 96.83 95.34C178.17 95.17 178.17 95.17 179.53 94.44C183.96 92.06 185.03 86.5 181.79 82.70C179.4 79.92 187.49 80.19 101.17 80.00C24.5 79.83 24.5 79.83 22.21 78.92C7.61 73.07 8 52.53 22.83 46.81C24.46 46.18 26.63 46.16 123.6 46.08L222.7 45.99 224.57 47.75C225.59 48.71 227.65 50.94 229.13 52.70C249.26 76.51 259.97 85 272.67 87.20C277.95 88.11 280.18 89.83 281.5 94.03C282.94 98.59 279.67 102.8 267.33 112.24C253.93 122.49 238.53 128.85 220.83 131.43C217.68 131.89 15.37 132.12 14.67 131.67ZM234.24 95.45C242.28 90.48 239.47 79.32 230.19 79.34C222.05 79.35 218.86 90.37 225.69 94.89C228.02 96.43 232.22 96.71 234.24 95.45ZM60.87 32.29C55.94 31.65 51.06 28.08 48.76 23.41C45.04 15.9 48.47 5.63 56 1.69C57.19 1.06 58.22 0.43 58.28 0.28C58.43 -0.09 195.78 -0.08 196.18 0.29C196.36 0.45 197.62 0.92 199 1.32C211.59 5.08 219.83 15.27 220.56 28.01C220.75 31.42 220.72 31.81 220.16 32.21C219.44 32.74 64.96 32.81 60.87 32.29Z"/>
+  </g>
 </svg>

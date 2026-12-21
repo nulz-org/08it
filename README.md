@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" width="96" alt="Nulz – 08it logo" />
+<img src="docs/assets/logo.svg" width="96" alt="nulz 08it logo" />
 
-# Nulz – 08it
+# nulz 08it
 
 **A custom firmware platform that extends and transforms the Nissan/Infiniti 08IT GT-R Multi-Function Display into a genuinely useful in-car telemetry, logging, and control instrument.**
 Build custom CAN gauge screens, track live warnings and peaks, log runs at 50 Hz, and control your ECU directly from the factory touchscreen.
@@ -11,7 +11,7 @@ Build custom CAN gauge screens, track live warnings and peaks, log runs at 50 Hz
 
 <br>
 
-<img src="docs/assets/demo.gif" alt="Nulz – 08it live on 08IT hardware: custom dials with Peak Hold and warnings, 6-gauge fuel and trims, bar graphs, 20-second scrolling AFR graph, 14-channel live tables, ECU Control widgets, and Acceleration Timer" width="100%" />
+<img src="docs/assets/demo.gif" alt="nulz 08it live on 08IT hardware: custom dials with Peak Hold and warnings, 6-gauge fuel and trims, bar graphs, 20-second scrolling AFR graph, 14-channel live tables, ECU Control widgets, and Acceleration Timer" width="100%" />
 
 > [!WARNING]
 > This is a personal research project.
@@ -29,7 +29,7 @@ Problem  Activating the factory R35 GT-R MFD on other Nissan/Infiniti 08IT head 
          nothing new, but the stock display is stuck showing a handful of fixed factory
          signals in a rigid layout. In practice, it is mostly eye candy.
 
-Nulz     Replaces those limits with a full native runtime: arbitrary CAN signals, 33
+nulz     Replaces those limits with a full native runtime: arbitrary CAN signals, 33
          screens across 3 banks, live multi-parameter tables, Peak Hold / Peak Replay,
          visual and audible warnings, 50 Hz HDD logging with an Acceleration Timer,
          modular ECU Control widgets, English UI for JDM units, and USB serial flashing.
