@@ -101,14 +101,17 @@ jobs:
           uv run python -c '
           from pathlib import Path
           import tempfile
-          from tools.build_firmware import _safe_extract_zip, verify_blobs_manifest
+          from tools.build_firmware import SH4_MODULES, _safe_extract_zip, verify_blobs_manifest
           with tempfile.TemporaryDirectory() as td:
               _safe_extract_zip(Path("tmp/blobs/sh4-blobs.zip"), Path(td))
               manifest = verify_blobs_manifest(Path(td))
-              assert manifest is not None and len(manifest["files"]) >= 12
-              n = len(manifest["files"])
-              print(f"Verified sh4-blobs.zip ({n} files)")
+              expected = len(SH4_MODULES) + 1
+              assert manifest is not None and len(manifest["files"]) == expected, (
+                  f"expected {expected} packaged files, got {manifest}"
+              )
+              print(f"Verified sh4-blobs.zip ({expected} files)")
           '
+          uv run pytest -q tests/test_build_and_install.py tests/test_bench_serial_flash.py
 
       - name: Upload sh4-blobs.zip artifact
         uses: actions/upload-artifact@v7

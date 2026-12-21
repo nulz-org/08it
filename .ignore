@@ -1,5 +1,3 @@
-# ripgrep / fd search exclusions for large tracked data files (does not affect git).
-/refs/*.json
+# ripgrep / fd search exclusions for large tracked generated/translation files (does not affect git).
 /defs/option-a-*.csv
 /uv.lock
-/docs/assets/*.gif

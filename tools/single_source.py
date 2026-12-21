@@ -27,6 +27,7 @@ from tools.memgraph.model import (
 COMPOSE = "tools/memgraph/docker-compose.yml"
 LOADER = "tools/memgraph/loader.py"
 HEADLESS = "tools/ghidra/headless-analyze.sh"
+VERIFY_WORKFLOW = ".github/workflows/verify.yml"
 REGISTRY = "defs/firmware-images.toml"
 LOCKS = "defs/projection-locks.toml"
 MFD_ABI = "defs/mfd-abi.toml"
@@ -178,6 +179,17 @@ def check_projection_locks(root: Path = ROOT) -> list[str]:
     return checked
 
 
+def check_ci_ghidra_pin(root: Path = ROOT) -> str:
+    expected = ghidra_version(root)
+    ci_ghidra = _single(root, VERIFY_WORKFLOW, r'^\s*GHIDRA_VERSION:\s*"([^"]+)"\s*$')
+    if ci_ghidra != expected:
+        raise SourceError(
+            f"{VERIFY_WORKFLOW}: GHIDRA_VERSION is {ci_ghidra!r}, "
+            f"{HEADLESS} pins {expected!r}"
+        )
+    return ci_ghidra
+
+
 def check_mfd_abi(root: Path = ROOT) -> dict[str, object]:
     try:
         return validate_abi(root / MFD_ABI)
@@ -189,6 +201,7 @@ def check_all(root: Path = ROOT) -> dict[str, object]:
     mage, _lab = check_memgraph_compose_pins(root)
     port = check_graph_endpoints(root)
     ghidra = ghidra_version(root)
+    check_ci_ghidra_pin(root)
     programs = check_projection_locks(root)
     abi = check_mfd_abi(root)
     return {

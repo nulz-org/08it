@@ -22,6 +22,7 @@ pytest = ["tests"]
 name = "tools"
 paths = [
     "tools/*.py",
+    "tools/ci/*.py",
     "tools/ghidra/*.py",
     "tools/memgraph/*.py",
 ]

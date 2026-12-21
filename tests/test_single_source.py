@@ -17,6 +17,7 @@ def _copy_owner_files(destination: Path) -> Path:
         "tools/memgraph/docker-compose.yml",
         "tools/memgraph/loader.py",
         "tools/ghidra/headless-analyze.sh",
+        ".github/workflows/verify.yml",
         "defs/firmware-images.toml",
         "defs/projection-locks.toml",
         "defs/x2j-app-x2j92044.functions.csv",
@@ -84,3 +85,14 @@ def test_single_source_rejects_csv_row_count_drift(tmp_path: Path):
     entities.write_text("\n".join(lines[:-1]) + "\n", encoding="utf-8")
     with pytest.raises(single_source.SourceError, match="entity_count"):
         single_source.check_projection_locks(repo)
+
+
+def test_single_source_rejects_drifted_ci_ghidra_pin(tmp_path: Path):
+    repo = _copy_owner_files(tmp_path)
+    wf = repo / single_source.VERIFY_WORKFLOW
+    wf.write_text(
+        wf.read_text(encoding="utf-8").replace('GHIDRA_VERSION: "12.1.4"', 'GHIDRA_VERSION: "12.1.2"', 1),
+        encoding="utf-8",
+    )
+    with pytest.raises(single_source.SourceError, match="GHIDRA_VERSION"):
+        single_source.check_ci_ghidra_pin(repo)

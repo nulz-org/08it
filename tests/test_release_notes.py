@@ -82,11 +82,15 @@ def test_write_release_notes_missing_asset_raises(tmp_path: Path) -> None:
 
 def test_ensure_ghidra_project_synthetic_uses_isolated_project_name(tmp_path: Path) -> None:
     recorded_cmds: list[list[str]] = []
+    seen_seed_bytes: list[bytes] = []
 
     def fake_run(cmd, **_kwargs):
         recorded_cmds.append(list(cmd))
         proj_dir = Path(cmd[1])
         proj_name = cmd[2]
+        seed_path = Path(cmd[cmd.index("-import") + 1])
+        assert seed_path.name == build_firmware.GHIDRA_SYNTHETIC_PROGRAM_NAME
+        seen_seed_bytes.append(seed_path.read_bytes())
         (proj_dir / f"{proj_name}.gpr").write_text("mock-gpr", encoding="utf-8")
         return subprocess.CompletedProcess(cmd, 0, stdout="ok", stderr="")
 
@@ -104,6 +108,5 @@ def test_ensure_ghidra_project_synthetic_uses_isolated_project_name(tmp_path: Pa
     cmd = recorded_cmds[0]
     assert "-processor" in cmd
     assert "SuperH4:LE:32:default" in cmd
-    dummy = tmp_path / build_firmware.GHIDRA_PROJECT_DIR / prog_name
-    assert dummy.is_file()
-    assert dummy.read_bytes() == b"\x00" * 16
+    assert seen_seed_bytes == [b"\x00" * 16]
+    assert not (tmp_path / build_firmware.GHIDRA_PROJECT_DIR / prog_name).exists()

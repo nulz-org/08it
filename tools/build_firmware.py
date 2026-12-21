@@ -471,9 +471,30 @@ def ensure_ghidra_project(
         if gpr_path.is_file():
             return gpr_path, proj_name, prog_name
         proj_dir.mkdir(parents=True, exist_ok=True)
-        dummy_bin = proj_dir / prog_name
-        dummy_bin.write_bytes(b"\x00" * 16)
-        candidate_app = dummy_bin
+        with tempfile.TemporaryDirectory(prefix="sh4-asm-seed-") as td:
+            dummy_bin = Path(td) / prog_name
+            dummy_bin.write_bytes(b"\x00" * 16)
+            cmd = [
+                str(root / GHIDRA_HEADLESS_SCRIPT),
+                str(proj_dir),
+                proj_name,
+                "-import",
+                str(dummy_bin.resolve()),
+                "-processor",
+                "SuperH4:LE:32:default",
+                "-loader",
+                "BinaryLoader",
+                "-loader-baseAddr",
+                "0x08002000",
+                "-noanalysis",
+            ]
+            res = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
+            if res.returncode != 0 or not gpr_path.is_file():
+                raise BuildError(
+                    f"Failed to bootstrap synthetic Ghidra project (rc={res.returncode}):\n"
+                    f"{res.stdout[-2000:]}\n{res.stderr[-2000:]}"
+                )
+        return gpr_path, proj_name, prog_name
     else:
         proj_name = GHIDRA_PROJECT_NAME
         prog_name = GHIDRA_PROGRAM_NAME
