@@ -878,6 +878,30 @@ def test_paint_tabular_overlays_and_minimal_footer(harness: MfdMonHarness) -> No
     assert any(txt == "14.7" for (txt, _, _, _, _, _) in harness.draw_texts)
     assert any(txt == "---" for (txt, _, _, _, _, _) in harness.draw_texts)
 
+    # 1b. Table 3 (cid 62) DIAL_FMT_GEAR (cid 20, row 1): verify R35 (val >> 22) decoding for all gear states
+    w_t3 = 0x0C821018
+    harness.widget_cids[w_t3] = 62
+    harness.widget_sizes[w_t3] = (260, 182)
+    gear_cases = [
+        (7 << 22, True, "P"),
+        (8 << 22, True, "R"),
+        (9 << 22, True, "N"),
+        (0x40 << 22, True, "D"),
+        ((0x40 | 3) << 22, True, "D3"),
+        (4 << 22, True, "M4"),
+        (0, True, "-"),
+        (10 << 22, True, "-"),
+        (0, False, "---"),
+    ]
+    for idx_g, (raw_word, is_valid, expected_txt) in enumerate(gear_cases):
+        harness.set_sensor(20, raw_word, valid=is_valid)
+        assert harness.call(h["tick_va"], {4: 500 + idx_g, 5: 0}) == 0
+        harness.draw_texts.clear()
+        harness.call(l2_hook, {4: w_t3, 5: 0x0C703000, 6: 534, 7: 234})
+        texts = [txt for (txt, _, _, _, _, _) in harness.draw_texts]
+        assert expected_txt in texts, f"gear word 0x{raw_word:08x} expected {expected_txt!r}, got {texts}"
+    harness.set_sensor(20, 0, valid=False)
+
     # 2. Digital Numeric (cid 3, VIEW_NUMERIC=2): ZERO overlay rects AND ZERO corner peak text!
     w_num = 0x0C821020  # slot 1
     harness.widget_cids[w_num] = 3

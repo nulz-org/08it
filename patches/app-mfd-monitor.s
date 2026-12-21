@@ -3646,28 +3646,54 @@ mov r0,r9
 bra mn_fv_term
 nop
 
-// fmt == 8: Gear Position (0x01=P, 2=R, 3=N, 8..13=1..6, 16..21=M1..M6, 24..29=A1..A6)
+// fmt == 8: Gear Position (R35 word: g = (val >> 22) & 0x7F;
+//   low 6 bits: 7=P, 8=R, 9=N, 1..6=D1..D6 (bit 6 set) or M1..M6 (bit 6 clear),
+//   0 + bit 6 set = D, otherwise '-')
 mn_fv_c8:
 cmp/eq #0x8,r0
 bf mn_fv_num
-mov r10,r0
-and #0x1F,r0
-cmp/eq #0x1,r0
+mov r10,r1
+shlr16 r1
+shlr2 r1
+shlr2 r1
+shlr2 r1
+mov r1,r2
+mov #0x3F,r0
+and r0,r1                     // r1 = low 6 bits (1..6, 7=P, 8=R, 9=N)
+mov #0x40,r0
+and r0,r2                     // r2 = Auto D bit (0x40)
+mov r1,r0
+cmp/eq #0x7,r0
 bt mn_fv_gp
-cmp/eq #0x2,r0
+cmp/eq #0x8,r0
 bt mn_fv_gr
-cmp/eq #0x3,r0
+cmp/eq #0x9,r0
 bt mn_fv_gn
-mov #0x18,r1
-cmp/hs r1,r0
-bt mn_fv_ga
-mov #0x10,r1
-cmp/hs r1,r0
-bt mn_fv_gm
-mov #0x08,r1
-cmp/hs r1,r0
-bt mn_fv_gd
-mov #0x2D,r0
+tst r1,r1
+bt mn_fv_gd_only
+mov #0x6,r0
+cmp/hi r0,r1
+bt mn_fv_gdash
+tst r2,r2
+bf mn_fv_gauto
+mov #0x4D,r0                  // 'M'
+bra mn_fv_g2ch
+nop
+mn_fv_gauto:
+mov #0x44,r0                  // 'D'
+mn_fv_g2ch:
+mov.b r0,@r9
+add #0x1,r9
+mov r1,r0
+add #0x30,r0                  // '1'..'6'
+mov.b r0,@r9
+add #0x1,r9
+bra mn_fv_term
+nop
+mn_fv_gd_only:
+tst r2,r2
+bt mn_fv_gdash
+mov #0x44,r0                  // 'D'
 mov.b r0,@r9
 add #0x1,r9
 bra mn_fv_term
@@ -3690,29 +3716,8 @@ mov.b r0,@r9
 add #0x1,r9
 bra mn_fv_term
 nop
-mn_fv_ga:
-add #-0x17,r0                 // 1..6
-mov #0x41,r1                  // 'A'
-mov.b r1,@r9
-add #0x1,r9
-add #0x30,r0
-mov.b r0,@r9
-add #0x1,r9
-bra mn_fv_term
-nop
-mn_fv_gm:
-add #-0x0F,r0                 // 1..6
-mov #0x4D,r1                  // 'M'
-mov.b r1,@r9
-add #0x1,r9
-add #0x30,r0
-mov.b r0,@r9
-add #0x1,r9
-bra mn_fv_term
-nop
-mn_fv_gd:
-add #-0x07,r0                 // 1..6
-add #0x30,r0
+mn_fv_gdash:
+mov #0x2D,r0                  // '-'
 mov.b r0,@r9
 add #0x1,r9
 bra mn_fv_term
