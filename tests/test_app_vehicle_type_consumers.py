@@ -36,12 +36,8 @@ class AppVehicleTypeConsumerTests(unittest.TestCase):
         self.assertTrue(gtr_non_hev_predicate(0, 0x5245))
         self.assertFalse(gtr_non_hev_predicate(1, 0x5245))
         self.assertFalse(gtr_non_hev_predicate(0, 0x4244))
-        self.assertFalse(
-            gtr_non_hev_predicate(0, 0x5245, hev_read_ok=False)
-        )
-        self.assertFalse(
-            gtr_non_hev_predicate(0, 0x5245, vehicle_read_ok=False)
-        )
+        self.assertFalse(gtr_non_hev_predicate(0, 0x5245, hev_read_ok=False))
+        self.assertFalse(gtr_non_hev_predicate(0, 0x5245, vehicle_read_ok=False))
 
     def test_vehicle_can_generation_predicate(self) -> None:
         self.assertTrue(vehicle_can_generation_predicate(0x5245, 0))
@@ -141,8 +137,7 @@ class AppVehicleTypeConsumerTests(unittest.TestCase):
             },
         ]
         expected = hashlib.sha256(
-            b"0x00001000,r2,0x0000100c\n"
-            b"0x00001010,r3,0x00001020\n"
+            b"0x00001000,r2,0x0000100c\n0x00001010,r3,0x00001020\n"
         ).hexdigest()
         self.assertEqual(load_inventory_digest(records), expected)
         self.assertNotEqual(

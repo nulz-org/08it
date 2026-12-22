@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import struct
+from typing import TYPE_CHECKING
 import zlib
 
-import pytest
-
 from tools import bench_screenshot as mod
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    import pytest
 
 
 def test_pixel16_to_rgb888_rgb555_and_rgb565() -> None:
@@ -45,7 +48,9 @@ def test_cli_accepts_both_device_out_and_makefile_port_output(
 ) -> None:
     captured: list[tuple[str | None, Path]] = []
 
-    def _fake_capture(device, out_path, **_kwargs):
+    def _fake_capture(
+        device: str | None, out_path: Path, **_kwargs: object
+    ) -> dict[str, object]:
         captured.append((device, out_path))
         return {"device": device or "auto", "out": str(out_path), "png_bytes": 123}
 

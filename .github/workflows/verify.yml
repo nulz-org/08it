@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: verify-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 permissions:
   contents: read
@@ -20,7 +20,7 @@ env:
 
 jobs:
   checks:
-    name: Source checks and full offline tests
+    name: Static analysis, source checks, and full offline tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -37,7 +37,7 @@ jobs:
       - name: Sync locked environment
         run: uv sync --frozen
 
-      - name: Run static and single-source checks
+      - name: Run static analysis and single-source checks
         run: make check
 
       - name: Run full offline test suite

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verify USB CDC-ACM descriptors, production console strap gates, Input Value
 table lifetime, and the PLD object-5 to USB slot-3 design seam on exact
 X2J92044 APP.BIN and X2ED0001 BOT0001 images.
@@ -7,47 +6,32 @@ X2J92044 APP.BIN and X2ED0001 BOT0001 images.
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
+from pathlib import Path
 import struct
 import sys
-from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
-if __package__:
-    from .app_image import (
-        AddressMap,
-        AppImageError,
-        hex32,
-        read_u16,
-        read_u32,
-    )
-    from .app_sh4_core_bot_contracts import (
-        DEFAULT_APP_PATH,
-        DEFAULT_BOT_PATH,
-        EXPECTED_APP_SHA256,
-        EXPECTED_APP_SIZE,
-        EXPECTED_BOT_SHA256,
-        EXPECTED_BOT_SIZE,
-    )
-else:
-    from app_image import (
-        AddressMap,
-        AppImageError,
-        hex32,
-        read_u16,
-        read_u32,
-    )
-    from app_sh4_core_bot_contracts import (
-        DEFAULT_APP_PATH,
-        DEFAULT_BOT_PATH,
-        EXPECTED_APP_SHA256,
-        EXPECTED_APP_SIZE,
-        EXPECTED_BOT_SHA256,
-        EXPECTED_BOT_SIZE,
-    )
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tools.app_image import (
+    AddressMap,
+    AppImageError,
+    hex32,
+    read_u16,
+    read_u32,
+)
+from tools.app_sh4_core_bot_contracts import (
+    DEFAULT_APP_PATH,
+    DEFAULT_BOT_PATH,
+    EXPECTED_APP_SHA256,
+    EXPECTED_APP_SIZE,
+    EXPECTED_BOT_SHA256,
+    EXPECTED_BOT_SIZE,
+)
 
 SCHEMA_VERSION = 1
 DEFAULT_OUTPUT_PATH = Path("refs/app-usb-console-runtime-contracts-evidence.json")
@@ -111,28 +95,123 @@ class RegionSpec:
 
 
 APP_REGIONS: tuple[RegionSpec, ...] = (
-    RegionSpec("app_sys_hw_init", 0x08003500, 312, "8caabff124c64253f4190fcfe79da66ccd9f26057f62f771d7428ed7f9e43658"),
-    RegionSpec("app_usr_app_init", 0x08004AC0, 210, "f2cd71e37483cadc39c3ea4373d83311cd62deac9f92e2dcf7d4f36fe4e9b6a6"),
-    RegionSpec("app_sys_shell", 0x082C2100, 200, "4dd3cee9a2a13b4ee01019f2900ebc5104bfc445c451972e018d7e930a8380b5"),
-    RegionSpec("app_sys_shell_dispatch", 0x082C1F52, 346, "8a5b5d819caeb97d5261dd5605c6d3872844dab2d6fdc3b933471c6f5421327d"),
-    RegionSpec("app_cmd_sys", 0x082C0100, 100, "ce8f41f64d0e0043eb36a738c7abad150776273a18eef93b289b376df9d32d95"),
-    RegionSpec("app_cmd_mfd", 0x091E1028, 2210, "1ba60d373e3aadc7b3b1a0592af4ac8e9ef64a600e20bc4a711ad1d426eec834"),
-    RegionSpec("app_cmd_usbrb", 0x084EF8C0, 174, "1519aa64a43ffac938707403583471ecfb03447b1306f7b90d34154f79f65bc6"),
-    RegionSpec("app_usb_debug_start", 0x084EF81C, 124, "f6e585b5e30931f747245febc8fd98a33067ea9953dd9978bba682e9e9f142c9"),
-    RegionSpec("app_usb_cdc_start_tasks", 0x084F065C, 164, "cda28bba38e4872dc30b302c1d11213b5ed527435b8144b15fe2fa906d852409"),
-    RegionSpec("app_usb_cdc_redirect_std", 0x084F0778, 168, "965cffc4a2cd481a4f0ab0b03819d397fc5cc8c1cd4644f78707f9bfd3d98469"),
-    RegionSpec("app_usb_cdc_open_tty", 0x084F0864, 152, "9d090f7e9fa87d054bcb798b4da4432ad9af9ca070512cd8e44137386ea2e75d"),
-    RegionSpec("app_usb_mgr_insert", 0x089D9920, 360, "fe944bb1d5f35b6554bb1f1354a5a91d1141ad84ba92a92d6f1a7e55214d4309"),
-    RegionSpec("app_usb_mgr_find_dbg_file", 0x089DA0A8, 88, "a759b244124b967943961e4eb1c0272825d818ab37a222f0c29404991c6f59fe"),
-    RegionSpec("app_pld_get_obj_id", 0x082E2444, 118, "8e923a8c48aa8856c1ee3e760e2c1a5d18d6675ea956207c708a82cadcbdb122"),
-    RegionSpec("app_pld_source_classifier", 0x082D2458, 76, "e6d799b521a8f32496e93a37f1762cadcb7c359a6f40292b2224ddded96faf95"),
-    RegionSpec("app_usb_cdc_descriptors", 0x09F83E46, 898, "151c117138c45c11353243c8f5fdeab6af68073fea4332db318bcd27354de8ff"),
-    RegionSpec("app_hmi_source_table_data", 0x0A1709E0, 396, "58553b15fb3888e443e29fff5663675b8f70e37f0ea6c54076489d6ff04c1032"),
+    RegionSpec(
+        "app_sys_hw_init",
+        0x08003500,
+        312,
+        "8caabff124c64253f4190fcfe79da66ccd9f26057f62f771d7428ed7f9e43658",
+    ),
+    RegionSpec(
+        "app_usr_app_init",
+        0x08004AC0,
+        210,
+        "f2cd71e37483cadc39c3ea4373d83311cd62deac9f92e2dcf7d4f36fe4e9b6a6",
+    ),
+    RegionSpec(
+        "app_sys_shell",
+        0x082C2100,
+        200,
+        "4dd3cee9a2a13b4ee01019f2900ebc5104bfc445c451972e018d7e930a8380b5",
+    ),
+    RegionSpec(
+        "app_sys_shell_dispatch",
+        0x082C1F52,
+        346,
+        "8a5b5d819caeb97d5261dd5605c6d3872844dab2d6fdc3b933471c6f5421327d",
+    ),
+    RegionSpec(
+        "app_cmd_sys",
+        0x082C0100,
+        100,
+        "ce8f41f64d0e0043eb36a738c7abad150776273a18eef93b289b376df9d32d95",
+    ),
+    RegionSpec(
+        "app_cmd_mfd",
+        0x091E1028,
+        2210,
+        "1ba60d373e3aadc7b3b1a0592af4ac8e9ef64a600e20bc4a711ad1d426eec834",
+    ),
+    RegionSpec(
+        "app_cmd_usbrb",
+        0x084EF8C0,
+        174,
+        "1519aa64a43ffac938707403583471ecfb03447b1306f7b90d34154f79f65bc6",
+    ),
+    RegionSpec(
+        "app_usb_debug_start",
+        0x084EF81C,
+        124,
+        "f6e585b5e30931f747245febc8fd98a33067ea9953dd9978bba682e9e9f142c9",
+    ),
+    RegionSpec(
+        "app_usb_cdc_start_tasks",
+        0x084F065C,
+        164,
+        "cda28bba38e4872dc30b302c1d11213b5ed527435b8144b15fe2fa906d852409",
+    ),
+    RegionSpec(
+        "app_usb_cdc_redirect_std",
+        0x084F0778,
+        168,
+        "965cffc4a2cd481a4f0ab0b03819d397fc5cc8c1cd4644f78707f9bfd3d98469",
+    ),
+    RegionSpec(
+        "app_usb_cdc_open_tty",
+        0x084F0864,
+        152,
+        "9d090f7e9fa87d054bcb798b4da4432ad9af9ca070512cd8e44137386ea2e75d",
+    ),
+    RegionSpec(
+        "app_usb_mgr_insert",
+        0x089D9920,
+        360,
+        "fe944bb1d5f35b6554bb1f1354a5a91d1141ad84ba92a92d6f1a7e55214d4309",
+    ),
+    RegionSpec(
+        "app_usb_mgr_find_dbg_file",
+        0x089DA0A8,
+        88,
+        "a759b244124b967943961e4eb1c0272825d818ab37a222f0c29404991c6f59fe",
+    ),
+    RegionSpec(
+        "app_pld_get_obj_id",
+        0x082E2444,
+        118,
+        "8e923a8c48aa8856c1ee3e760e2c1a5d18d6675ea956207c708a82cadcbdb122",
+    ),
+    RegionSpec(
+        "app_pld_source_classifier",
+        0x082D2458,
+        76,
+        "e6d799b521a8f32496e93a37f1762cadcb7c359a6f40292b2224ddded96faf95",
+    ),
+    RegionSpec(
+        "app_usb_cdc_descriptors",
+        0x09F83E46,
+        898,
+        "151c117138c45c11353243c8f5fdeab6af68073fea4332db318bcd27354de8ff",
+    ),
+    RegionSpec(
+        "app_hmi_source_table_data",
+        0x0A1709E0,
+        396,
+        "58553b15fb3888e443e29fff5663675b8f70e37f0ea6c54076489d6ff04c1032",
+    ),
 )
 
 BOT_REGIONS: tuple[RegionSpec, ...] = (
-    RegionSpec("bot_sys_hw_init", 0x000128E0, 312, "8caabff124c64253f4190fcfe79da66ccd9f26057f62f771d7428ed7f9e43658"),
-    RegionSpec("bot_usr_app_init", 0x00013F60, 210, "2ad4ce58281a5b81ac3889775aea6658a9eefe72db8044dd568c19410c72db52"),
+    RegionSpec(
+        "bot_sys_hw_init",
+        0x000128E0,
+        312,
+        "8caabff124c64253f4190fcfe79da66ccd9f26057f62f771d7428ed7f9e43658",
+    ),
+    RegionSpec(
+        "bot_usr_app_init",
+        0x00013F60,
+        210,
+        "2ad4ce58281a5b81ac3889775aea6658a9eefe72db8044dd568c19410c72db52",
+    ),
 )
 
 
@@ -153,12 +232,16 @@ def _find_u32_refs(data: bytes, base: int, target: int) -> tuple[int, ...]:
     return tuple(base + i for i in range(0, len(data) - 3, 4) if data[i : i + 4] == pat)
 
 
-def _verify_regions(data: bytes, base: int, specs: tuple[RegionSpec, ...]) -> list[dict[str, Any]]:
+def _verify_regions(
+    data: bytes, base: int, specs: tuple[RegionSpec, ...]
+) -> list[dict[str, Any]]:
     verified: list[dict[str, Any]] = []
     for spec in specs:
         off = spec.address - base
         if off < 0 or off + spec.size > len(data):
-            raise AppImageError(f"region {spec.name} out of bounds at {hex32(spec.address)}")
+            raise AppImageError(
+                f"region {spec.name} out of bounds at {hex32(spec.address)}"
+            )
         actual = _sha256(data[off : off + spec.size])
         if actual != spec.expected_sha256:
             raise AppImageError(
@@ -184,12 +267,27 @@ def _decode_usb_string_descriptor(app: bytes, mapping: AddressMap, addr: int) ->
     return app[off + 2 : off + b_len].decode("utf-16-le")
 
 
-def _parse_usb_device_descriptor(app: bytes, mapping: AddressMap, addr: int) -> dict[str, Any]:
+def _parse_usb_device_descriptor(
+    app: bytes, mapping: AddressMap, addr: int
+) -> dict[str, Any]:
     off = mapping.address_to_offset(addr, 18)
     raw = app[off : off + 18]
-    b_len, b_type, bcd_usb, b_cls, b_sub, b_prot, max_p0, vid, pid, bcd_dev, i_mfg, i_prod, i_ser, n_cfg = (
-        struct.unpack("<BBHBBBBHHHBBBB", raw)
-    )
+    (
+        b_len,
+        b_type,
+        bcd_usb,
+        b_cls,
+        b_sub,
+        b_prot,
+        max_p0,
+        vid,
+        pid,
+        bcd_dev,
+        i_mfg,
+        i_prod,
+        i_ser,
+        n_cfg,
+    ) = struct.unpack("<BBHBBBBHHHBBBB", raw)
     if b_len != 18 or b_type != 0x01:
         raise AppImageError(f"invalid USB device descriptor at {hex32(addr)}")
     return {
@@ -211,7 +309,9 @@ def _parse_usb_device_descriptor(app: bytes, mapping: AddressMap, addr: int) -> 
 
 def _parse_usb_endpoint(app: bytes, mapping: AddressMap, addr: int) -> dict[str, Any]:
     off = mapping.address_to_offset(addr, 7)
-    b_len, b_type, ep_addr, bm_attr, max_pkt, interval = struct.unpack("<BBBBHB", app[off : off + 7])
+    b_len, b_type, ep_addr, bm_attr, max_pkt, interval = struct.unpack(
+        "<BBBBHB", app[off : off + 7]
+    )
     if b_len != 7 or b_type != 0x05:
         raise AppImageError(f"invalid USB endpoint descriptor at {hex32(addr)}")
     xfer_types = {0: "control", 1: "isochronous", 2: "bulk", 3: "interrupt"}
@@ -225,17 +325,63 @@ def _parse_usb_endpoint(app: bytes, mapping: AddressMap, addr: int) -> dict[str,
     }
 
 
+def _verify_usb_cdc_tty_and_refs(
+    app: bytes, mapping: AddressMap
+) -> tuple[str, int, int, int, int, int, tuple[int, ...]]:
+    tty_path = _read_cstr(
+        app, mapping, read_u32(app, mapping.address_to_offset(0x084F0908, 4))
+    )
+    if tty_path != "/tyCo/usb":
+        raise AppImageError(f"expected '/tyCo/usb', got {tty_path!r}")
+    tty_buf_size = read_u16(app, mapping.address_to_offset(0x084F08FC, 2))
+    evt_prio = read_u16(app, mapping.address_to_offset(0x084F0700, 2))
+    evt_stack = read_u16(app, mapping.address_to_offset(0x084F0702, 2))
+    sig_prio = read_u16(app, mapping.address_to_offset(0x084F0704, 2))
+    sig_stack = read_u16(app, mapping.address_to_offset(0x084F0706, 2))
+    if (tty_buf_size, evt_prio, evt_stack, sig_prio, sig_stack) != (
+        2048,
+        160,
+        5120,
+        161,
+        2048,
+    ):
+        raise AppImageError("unexpected USB CDC TTY/task parameters")
+
+    debug_start_refs = _find_u32_refs(app, APP_BASE_ADDRESS, 0x084EF81C)
+    if debug_start_refs != EXPECTED_CONSOLE_MODE_REFS:
+        raise AppImageError(
+            f"unexpected 0x084ef81c refs: {[hex32(x) for x in debug_start_refs]}"
+        )
+    return (
+        tty_path,
+        tty_buf_size,
+        evt_prio,
+        evt_stack,
+        sig_prio,
+        sig_stack,
+        debug_start_refs,
+    )
+
+
 def _audit_usb_cdc_and_hotswap(app: bytes, mapping: AddressMap) -> dict[str, Any]:
     fs_dev = _parse_usb_device_descriptor(app, mapping, USB_CDC_FS_DEV_DESC_ADDR)
     hs_dev = _parse_usb_device_descriptor(app, mapping, USB_CDC_HS_DEV_DESC_ADDR)
-    if fs_dev["vendor_id"] != f"0x{EXPECTED_USB_VID:04x}" or fs_dev["product_id"] != f"0x{EXPECTED_USB_PID:04x}":
-        raise AppImageError(f"unexpected USB VID/PID: {fs_dev['vendor_id']}:{fs_dev['product_id']}")
-    if hs_dev["vendor_id"] != fs_dev["vendor_id"] or hs_dev["product_id"] != fs_dev["product_id"]:
+    if (
+        fs_dev["vendor_id"] != f"0x{EXPECTED_USB_VID:04x}"
+        or fs_dev["product_id"] != f"0x{EXPECTED_USB_PID:04x}"
+    ):
+        raise AppImageError(
+            f"unexpected USB VID/PID: {fs_dev['vendor_id']}:{fs_dev['product_id']}"
+        )
+    if (
+        hs_dev["vendor_id"] != fs_dev["vendor_id"]
+        or hs_dev["product_id"] != fs_dev["product_id"]
+    ):
         raise AppImageError("FS/HS USB VID/PID mismatch")
 
     cfg_off = mapping.address_to_offset(USB_CDC_CFG_DESC_ADDR, 9)
-    cfg_len, cfg_type, total_len, num_if, cfg_val, _, bm_attr, max_power = struct.unpack(
-        "<BBHBBBBB", app[cfg_off : cfg_off + 9]
+    cfg_len, cfg_type, total_len, num_if, cfg_val, _, bm_attr, max_power = (
+        struct.unpack("<BBHBBBBB", app[cfg_off : cfg_off + 9])
     )
     if cfg_len != 9 or cfg_type != 0x02 or total_len != 67 or num_if != 2:
         raise AppImageError("unexpected USB CDC configuration descriptor")
@@ -261,20 +407,15 @@ def _audit_usb_cdc_and_hotswap(app: bytes, mapping: AddressMap) -> dict[str, Any
     if mfg != EXPECTED_USB_MFG or product != EXPECTED_USB_PRODUCT:
         raise AppImageError(f"unexpected USB strings: {mfg!r}, {product!r}")
 
-    tty_path = _read_cstr(app, mapping, read_u32(app, mapping.address_to_offset(0x084F0908, 4)))
-    if tty_path != "/tyCo/usb":
-        raise AppImageError(f"expected '/tyCo/usb', got {tty_path!r}")
-    tty_buf_size = read_u16(app, mapping.address_to_offset(0x084F08FC, 2))
-    evt_prio = read_u16(app, mapping.address_to_offset(0x084F0700, 2))
-    evt_stack = read_u16(app, mapping.address_to_offset(0x084F0702, 2))
-    sig_prio = read_u16(app, mapping.address_to_offset(0x084F0704, 2))
-    sig_stack = read_u16(app, mapping.address_to_offset(0x084F0706, 2))
-    if (tty_buf_size, evt_prio, evt_stack, sig_prio, sig_stack) != (2048, 160, 5120, 161, 2048):
-        raise AppImageError("unexpected USB CDC TTY/task parameters")
-
-    debug_start_refs = _find_u32_refs(app, APP_BASE_ADDRESS, 0x084EF81C)
-    if debug_start_refs != EXPECTED_CONSOLE_MODE_REFS:
-        raise AppImageError(f"unexpected 0x084ef81c refs: {[hex32(x) for x in debug_start_refs]}")
+    (
+        tty_path,
+        tty_buf_size,
+        evt_prio,
+        evt_stack,
+        sig_prio,
+        sig_stack,
+        debug_start_refs,
+    ) = _verify_usb_cdc_tty_and_refs(app, mapping)
 
     return {
         "device_descriptors": {
@@ -297,7 +438,9 @@ def _audit_usb_cdc_and_hotswap(app: bytes, mapping: AddressMap) -> dict[str, Any
                 "address": hex32(USB_CDC_IF0_DESC_ADDR),
                 "class_subclass_protocol": "0x02/0x02/0x01 (CDC ACM AT)",
                 "acm_bm_capabilities": f"0x{acm_caps:02x} (LineCoding + ControlLineState + SerialState)",
-                "interrupt_endpoint": _parse_usb_endpoint(app, mapping, USB_CDC_EP_INT_ADDR),
+                "interrupt_endpoint": _parse_usb_endpoint(
+                    app, mapping, USB_CDC_EP_INT_ADDR
+                ),
             },
             "data_cdc": {
                 "address": hex32(USB_CDC_IF1_DESC_ADDR),
@@ -326,8 +469,18 @@ def _audit_usb_cdc_and_hotswap(app: bytes, mapping: AddressMap) -> dict[str, Any
             "ioctl_options_mask": "0x7f (OPT_TERMINAL: OPT_ECHO | OPT_CRMOD | OPT_TANDEM | OPT_7_BIT | OPT_MON_TRAP | OPT_ABORT | OPT_LINE)",
             "cancels_prior_serial_read_via_fiocancel": True,
             "cdc_tasks": [
-                {"name": "tCdcEvtChk", "entry": hex32(0x084F0584), "vxworks_priority": evt_prio, "stack_bytes": evt_stack},
-                {"name": "tCdcSigWatch", "entry": hex32(0x084F04F4), "vxworks_priority": sig_prio, "stack_bytes": sig_stack},
+                {
+                    "name": "tCdcEvtChk",
+                    "entry": hex32(0x084F0584),
+                    "vxworks_priority": evt_prio,
+                    "stack_bytes": evt_stack,
+                },
+                {
+                    "name": "tCdcSigWatch",
+                    "entry": hex32(0x084F04F4),
+                    "vxworks_priority": sig_prio,
+                    "stack_bytes": sig_stack,
+                },
             ],
         },
         "activation_entry_points": {
@@ -352,10 +505,14 @@ def _audit_usb_cdc_and_hotswap(app: bytes, mapping: AddressMap) -> dict[str, Any
     }
 
 
-def _audit_production_console_gates(app: bytes, bot: bytes, mapping: AddressMap) -> dict[str, Any]:
+def _audit_production_console_gates(
+    app: bytes, bot: bytes, mapping: AddressMap
+) -> dict[str, Any]:
     app_shell_gate_refs = _find_u32_refs(app, APP_BASE_ADDRESS, 0x0CB5DC50)
     if app_shell_gate_refs != EXPECTED_SHELL_GATE_REFS:
-        raise AppImageError(f"unexpected 0x0cb5dc50 refs: {[hex32(x) for x in app_shell_gate_refs]}")
+        raise AppImageError(
+            f"unexpected 0x0cb5dc50 refs: {[hex32(x) for x in app_shell_gate_refs]}"
+        )
 
     # Confirm exact literals in APP 0x08004ac0 and BOT 0x00013f60
     app_literals = {
@@ -378,24 +535,32 @@ def _audit_production_console_gates(app: bytes, bot: bytes, mapping: AddressMap)
     bot_hw_mode = struct.unpack_from("<I", bot, 0x00014064)[0]
     bot_scscr = struct.unpack_from("<I", bot, 0x00014078)[0]
     if bot_hw_mode != 0xB80F0022 or bot_scscr != 0xFF926008:
-        raise AppImageError(f"unexpected BOT usrAppInit literals: {hex32(bot_hw_mode)}, {hex32(bot_scscr)}")
+        raise AppImageError(
+            f"unexpected BOT usrAppInit literals: {hex32(bot_hw_mode)}, {hex32(bot_scscr)}"
+        )
 
     # Verify byte-identity of sysHwInit (0x08003500 vs 0x000128e0)
     app_syshw = app[0x08003500 - APP_BASE_ADDRESS : 0x08003500 - APP_BASE_ADDRESS + 312]
     bot_syshw = bot[0x000128E0 : 0x000128E0 + 312]
     if app_syshw != bot_syshw:
-        raise AppImageError("APP and BOT sysHwInit 312-byte bodies are no longer identical")
+        raise AppImageError(
+            "APP and BOT sysHwInit 312-byte bodies are no longer identical"
+        )
 
     # Verify /tyCo/0 serial defaults in usrRoot
     serial_buf = read_u16(app, mapping.address_to_offset(0x092A507E, 2))
     serial_baud = read_u16(app, mapping.address_to_offset(0x092A5080, 2))
     if serial_buf != 512 or serial_baud != 9600:
-        raise AppImageError(f"unexpected usrRoot /tyCo/0 defaults: buf={serial_buf}, baud={serial_baud}")
+        raise AppImageError(
+            f"unexpected usrRoot /tyCo/0 defaults: buf={serial_buf}, baud={serial_baud}"
+        )
 
     # Verify MMU protect flag 0x0cb5dafc refs (only sysHwInit 0x080036dc and usrRoot 0x092a508c)
     mmu_flag_refs = _find_u32_refs(app, APP_BASE_ADDRESS, 0x0CB5DAFC)
     if mmu_flag_refs != (0x080036DC, 0x092A508C):
-        raise AppImageError(f"unexpected MMU flag 0x0cb5dafc refs: {[hex32(x) for x in mmu_flag_refs]}")
+        raise AppImageError(
+            f"unexpected MMU flag 0x0cb5dafc refs: {[hex32(x) for x in mmu_flag_refs]}"
+        )
 
     return {
         "hardware_strap_register": hex32(0xB80F0022),
@@ -423,7 +588,11 @@ def _audit_production_console_gates(app: bytes, bot: bytes, mapping: AddressMap)
             "bot_sys_hw_init": hex32(0x000128E0),
             "sys_hw_init_312b_identical_between_app_and_bot": True,
             "mmu_protect_flag": hex32(0x0CB5DAFC),
-            "enabled_only_for_dev_straps": ["0x10 (mode 3)", "0x18 (mode 4)", "0x30 (mode 7)"],
+            "enabled_only_for_dev_straps": [
+                "0x10 (mode 3)",
+                "0x18 (mode 4)",
+                "0x30 (mode 7)",
+            ],
             "production_straps_0x00_0x08_write_0xffc00030": hex32(0x000E0000),
             "production_mmu_text_write_protection_enabled": False,
         },
@@ -462,10 +631,14 @@ def _audit_hmi_source_table_lifetime(app: bytes, mapping: AddressMap) -> dict[st
     off = mapping.address_to_offset(HMI_SOURCE_TABLE_BASE, HMI_SOURCE_TABLE_SIZE)
     raw = app[off : off + HMI_SOURCE_TABLE_SIZE]
     nonzero_words = sum(
-        1 for i in range(0, HMI_SOURCE_TABLE_SIZE, 4) if struct.unpack_from("<I", raw, i)[0] != 0
+        1
+        for i in range(0, HMI_SOURCE_TABLE_SIZE, 4)
+        if struct.unpack_from("<I", raw, i)[0] != 0
     )
     if nonzero_words != 0:
-        raise AppImageError(f"expected all-zero initial HMI source table, found {nonzero_words} nonzero words")
+        raise AppImageError(
+            f"expected all-zero initial HMI source table, found {nonzero_words} nonzero words"
+        )
 
     refs_in_span: dict[int, list[int]] = {}
     for i in range(0, len(app) - 3, 4):
@@ -475,14 +648,21 @@ def _audit_hmi_source_table_lifetime(app: bytes, mapping: AddressMap) -> dict[st
 
     base_refs = tuple(refs_in_span.get(HMI_SOURCE_TABLE_BASE, ()))
     val0_refs = tuple(refs_in_span.get(HMI_SOURCE_TABLE_BASE + 4, ()))
-    if base_refs != EXPECTED_HMI_SRC_BASE_REFS or val0_refs != EXPECTED_HMI_SRC_VAL0_REFS:
+    if (
+        base_refs != EXPECTED_HMI_SRC_BASE_REFS
+        or val0_refs != EXPECTED_HMI_SRC_VAL0_REFS
+    ):
         raise AppImageError(f"unexpected HMI source table refs: {refs_in_span}")
     if set(refs_in_span.keys()) != {HMI_SOURCE_TABLE_BASE, HMI_SOURCE_TABLE_BASE + 4}:
-        raise AppImageError(f"unexpected interior pointers into HMI source table: {sorted(refs_in_span.keys())}")
+        raise AppImageError(
+            f"unexpected interior pointers into HMI source table: {sorted(refs_in_span.keys())}"
+        )
 
     setter_refs = _find_u32_refs(app, APP_BASE_ADDRESS, 0x091E58D8)
     if setter_refs != EXPECTED_SET_SOURCE_OVERRIDE_REFS:
-        raise AppImageError(f"unexpected MFD_HMI_setSourceOverride refs: {[hex32(x) for x in setter_refs]}")
+        raise AppImageError(
+            f"unexpected MFD_HMI_setSourceOverride refs: {[hex32(x) for x in setter_refs]}"
+        )
 
     return {
         "table_address": hex32(HMI_SOURCE_TABLE_BASE),
@@ -510,7 +690,9 @@ def _audit_hmi_source_table_lifetime(app: bytes, mapping: AddressMap) -> dict[st
 def _audit_pld_object5_seam(app: bytes, mapping: AddressMap) -> dict[str, Any]:
     insn_word = read_u16(app, mapping.address_to_offset(0x082E2472, 2))
     if insn_word != 0xE901:
-        raise AppImageError(f"expected mov #1,r9 (0xe901) at 0x082e2472, got {insn_word:#06x}")
+        raise AppImageError(
+            f"expected mov #1,r9 (0xe901) at 0x082e2472, got {insn_word:#06x}"
+        )
     return {
         "status": "static design seam verified; no binary patch emitted",
         "pld_get_obj_id_address": hex32(0x082E2444),
@@ -554,8 +736,16 @@ def analyze_contracts(app_path: Path, bot_path: Path) -> dict[str, Any]:
         "schema_version": SCHEMA_VERSION,
         "status": "PASS: USB CDC-ACM descriptors, production console strap gates, Input Value lifetime, and PLD object-5 seam verified statically",
         "inputs": {
-            "app": {"path": DEFAULT_APP_PATH.as_posix(), "size_bytes": len(app), "sha256": _sha256(app)},
-            "bot": {"path": DEFAULT_BOT_PATH.as_posix(), "size_bytes": len(bot), "sha256": _sha256(bot)},
+            "app": {
+                "path": DEFAULT_APP_PATH.as_posix(),
+                "size_bytes": len(app),
+                "sha256": _sha256(app),
+            },
+            "bot": {
+                "path": DEFAULT_BOT_PATH.as_posix(),
+                "size_bytes": len(bot),
+                "sha256": _sha256(bot),
+            },
         },
         "usb_cdc_and_hotswap": _audit_usb_cdc_and_hotswap(app, mapping),
         "production_console_gates": _audit_production_console_gates(app, bot, mapping),

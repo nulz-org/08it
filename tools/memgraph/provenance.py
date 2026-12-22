@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read-only provenance summary, weakest-link, and reverse-impact CLI.
 
 Operates directly on preflighted canonical sources without mutating Memgraph.
@@ -22,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.memgraph.model import (
+from tools.memgraph.model import (  # noqa: E402
     CONFIDENCE_RANK,
     DEFAULT_REGISTRY,
     Claim,
@@ -82,9 +81,7 @@ def weakest_path(projection: Projection, claim_id: str) -> dict[str, Any]:
         "effective_confidence": projection.effective_confidence[claim_id],
         "weakest_chain": chain,
         "weakest_claim": leaf.id,
-        "weakest_evidence": [
-            f"{token.kind}:{token.value}" for token in leaf.evidence
-        ],
+        "weakest_evidence": [f"{token.kind}:{token.value}" for token in leaf.evidence],
     }
 
 
@@ -146,11 +143,12 @@ def main(argv: list[str] | None = None) -> int:
             result = weakest_path(projection, args.claim_id)
         else:
             result = reverse_impact(projection, args.claim_id)
-        print(json.dumps(result, indent=2, sort_keys=True))
-        return 0
     except (GraphModelError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
+    else:
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0
 
 
 if __name__ == "__main__":

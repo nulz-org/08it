@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from typing import Any
 
 import pytest
 
@@ -18,7 +17,6 @@ class _FakeSerial:
         self.timeout: float | None = 0.0
         self.flushed = False
         self.closed = False
-        self.input_reset = False
 
     @property
     def in_waiting(self) -> int:
@@ -43,7 +41,7 @@ class _FakeSerial:
         self.flushed = True
 
     def reset_input_buffer(self) -> None:
-        self.input_reset = True
+        self._buf.clear()
 
     def close(self) -> None:
         self.closed = True
@@ -55,7 +53,11 @@ def test_discover_prioritizes_hitachi_08it_vid_pid_across_os(
     fake_ports = [
         SimpleNamespace(device="COM3", vid=0x0403, pid=0x6001),
         SimpleNamespace(device="/dev/cu.Bluetooth-Incoming-Port", vid=None, pid=None),
-        SimpleNamespace(device="COM12", vid=serial_transport.USB_CDC_VID, pid=serial_transport.USB_CDC_PID),
+        SimpleNamespace(
+            device="COM12",
+            vid=serial_transport.USB_CDC_VID,
+            pid=serial_transport.USB_CDC_PID,
+        ),
         SimpleNamespace(device="/dev/ttyACM0", vid=0x2341, pid=0x0043),
         SimpleNamespace(device="/dev/cu.debug-console", vid=None, pid=None),
     ]
@@ -71,7 +73,7 @@ def test_discover_prioritizes_hitachi_08it_vid_pid_across_os(
 
 
 def test_find_default_device_raises_when_empty(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(serial_transport.list_ports, "comports", lambda: [])
+    monkeypatch.setattr(serial_transport.list_ports, "comports", list)
     monkeypatch.setattr(serial_transport.glob, "glob", lambda _pat: [])
 
     with pytest.raises(serial_transport.SerialTransportError, match="04A4:0083"):
@@ -80,7 +82,7 @@ def test_find_default_device_raises_when_empty(monkeypatch: pytest.MonkeyPatch) 
 
 def test_pyserial_transport_read_returns_available_without_blocking() -> None:
     fake = _FakeSerial(chunks=[b"xanavi>", b"OK\n"])
-    tr = serial_transport.PySerialTransport(fake)  # type: ignore[arg-type]
+    tr = serial_transport.PySerialTransport(fake)
 
     # First read gets first chunk via 1-byte blocking read + immediate in_waiting drain
     first = tr.read(4096, 1.0)

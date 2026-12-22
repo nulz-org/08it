@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import json
-import tempfile
-import unittest
 from pathlib import Path
+import tempfile
+from typing import Any
+import unittest
 
 from tools.hdd1_manifest import (
     ManifestError,
@@ -13,11 +14,10 @@ from tools.hdd1_manifest import (
     write_manifest,
 )
 
-
 IMAGE_SHA256 = "4acaca6c8128a60f7d7fa3cab3a8854bc0f88226f30ee9c33baebf8a2e377df9"
 
 
-def source_descriptor() -> dict[str, object]:
+def source_descriptor() -> dict[str, Any]:
     return {
         "schema_version": 1,
         "image": {
@@ -78,7 +78,11 @@ class Hdd1ManifestTests(unittest.TestCase):
         self.assertEqual(classes["X2J/LANG/VOICE/JP/GUIDE/VSJPX000.GID"], "resource")
         self.assertEqual(classes["X2J/LANG/LANGVER.DAT"], "metadata")
 
-        app = next(record for record in manifest["files"] if record["path"] == "X2J/APP/APP.BIN")
+        app = next(
+            record
+            for record in manifest["files"]
+            if record["path"] == "X2J/APP/APP.BIN"
+        )
         self.assertEqual(app["size_bytes"], len(b"application"))
         self.assertEqual(app["sha256"], hashlib.sha256(b"application").hexdigest())
         self.assertEqual(manifest["source"]["image"]["sha256"], IMAGE_SHA256)
@@ -111,7 +115,9 @@ class Hdd1ManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output_directory:
             output_root = Path(output_directory)
             descriptor_path = output_root / "source.json"
-            descriptor_path.write_text(json.dumps(source_descriptor()), encoding="utf-8")
+            descriptor_path.write_text(
+                json.dumps(source_descriptor()), encoding="utf-8"
+            )
 
             descriptor = load_source_descriptor(descriptor_path)
             manifest = build_manifest(self.root, descriptor)

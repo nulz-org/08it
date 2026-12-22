@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -13,8 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORT_PATH = ROOT / "refs/app-mfd-hmi-contracts-evidence.json"
 
 
-def _load_report() -> dict:
-    return json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+def _load_report() -> dict[str, Any]:
+    data = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+    assert isinstance(data, dict)
+    return data
 
 
 def test_checked_in_report_matches_live_binary_verification() -> None:
@@ -25,7 +28,9 @@ def test_checked_in_report_matches_live_binary_verification() -> None:
     assert actual == expected
 
 
-def test_content_slots_cover_all_31_internal_ids_and_classify_input_value_safety() -> None:
+def test_content_slots_cover_all_31_internal_ids_and_classify_input_value_safety() -> (
+    None
+):
     report = _load_report()
     cs = report["content_slots"]
     assert cs["slot_count"] == 31
@@ -58,7 +63,9 @@ def test_content_slots_cover_all_31_internal_ids_and_classify_input_value_safety
         assert by_id[cid]["draw_func_va"] is not None
 
 
-def test_pressure_modes_distinguish_kpa_bar_psi_kgf_and_temperature_stays_celsius() -> None:
+def test_pressure_modes_distinguish_kpa_bar_psi_kgf_and_temperature_stays_celsius() -> (
+    None
+):
     report = _load_report()
     su = report["scales_and_units"]
     assert su["unit_updater_active_internal_ids"] == [4, 7]

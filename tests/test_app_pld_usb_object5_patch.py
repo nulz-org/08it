@@ -53,7 +53,10 @@ def test_pld_usb_object5_patch_evidence_structure() -> None:
 
 @pytest.mark.slow
 def test_pld_usb_object5_patch_live_qemu_reproducibility() -> None:
-    if not (ROOT / DEFAULT_APP_PATH).is_file() or shutil.which("qemu-system-sh4") is None:
+    if (
+        not (ROOT / DEFAULT_APP_PATH).is_file()
+        or shutil.which("qemu-system-sh4") is None
+    ):
         pytest.skip("local APP.BIN or qemu-system-sh4 absent")
     expected = json.loads((ROOT / DEFAULT_OUTPUT_PATH).read_text(encoding="utf-8"))
     rebuilt = build_pld_usb_patch_report(ROOT)

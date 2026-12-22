@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import hashlib
+from itertools import pairwise
+from pathlib import Path
 import struct
 import tempfile
+from typing import Any
 import unittest
-from pathlib import Path
 
 from tools.bot_console_evidence import (
     BAUD_RECORD_BYTES,
@@ -19,7 +21,6 @@ from tools.bot_console_evidence import (
     INVARIANT_LITERALS,
     INVARIANT_SECTIONS,
     LAYOUT_VARIANTS,
-    POINTER_TEXTS,
     PROM_BLOCK_RECORD_BYTES,
     PROM_BLOCK_ROWS,
     PROM_BLOCKS,
@@ -47,6 +48,7 @@ from tools.bot_console_evidence import (
     verify_prom_blocks,
     verify_version_local_literals,
 )
+from tools.memgraph.model import FirmwareImage
 
 PROM_FLASH_BASE_SITE = 0x00018CC8
 PROM_SIZE_FIELD_SITE = 0x00018E84
@@ -74,7 +76,9 @@ def build_command_table(
         name_offset += len(name) + 1
 
 
-def build_baud_table(image: bytearray, base: int, rows: tuple[tuple[int, int], ...]) -> None:
+def build_baud_table(
+    image: bytearray, base: int, rows: tuple[tuple[int, int], ...]
+) -> None:
     for index, (baud, divider) in enumerate(rows):
         offset = base + index * BAUD_RECORD_BYTES
         poke_u32(image, offset, baud)
@@ -120,7 +124,7 @@ class BotConsoleDefinitionTests(unittest.TestCase):
             self.assertGreater(spec.size, 0)
             spans.append((spec.offset, spec.offset + spec.size))
         spans.sort()
-        for (_, end), (start, _) in zip(spans, spans[1:]):
+        for (_, end), (start, _) in pairwise(spans):
             self.assertLessEqual(end, start)
 
     def test_literal_widths_are_readable_element_sizes(self) -> None:
@@ -161,7 +165,9 @@ class BotConsoleReaderTests(unittest.TestCase):
 
 class BotConsoleDividerTests(unittest.TestCase):
     def test_divider_follows_the_scif_bit_rate_expression(self) -> None:
-        self.assertEqual(baud_from_divider(SCIF_PERIPHERAL_CLOCK_HZ, 0, 155), 9615.384615384615)
+        self.assertEqual(
+            baud_from_divider(SCIF_PERIPHERAL_CLOCK_HZ, 0, 155), 9615.384615384615
+        )
         self.assertEqual(baud_from_divider(SCIF_PERIPHERAL_CLOCK_HZ, 0, 2), 500000.0)
         self.assertEqual(baud_from_divider(SCIF_PERIPHERAL_CLOCK_HZ, 3, 0), 23437.5)
 
@@ -175,16 +181,22 @@ class BotConsoleRegionTests(unittest.TestCase):
     def test_verifies_hash_bound_code_region(self) -> None:
         data = bytes(range(64))
         region = data[8:24]
-        spec = CodeRegionSpec("probe", 8, len(region), hashlib.sha256(region).hexdigest())
+        spec = CodeRegionSpec(
+            "probe", 8, len(region), hashlib.sha256(region).hexdigest()
+        )
 
         records = verify_code_regions(data, (spec,))
 
         self.assertEqual(records[0]["offset"], "0x00000008")
         self.assertEqual(records[0]["size_bytes"], 16)
         with self.assertRaisesRegex(BotConsoleError, "region probe"):
-            verify_code_regions(data, (CodeRegionSpec("probe", 8, len(region), "0" * 64),))
+            verify_code_regions(
+                data, (CodeRegionSpec("probe", 8, len(region), "0" * 64),)
+            )
         with self.assertRaisesRegex(BotConsoleError, "exceeds the image"):
-            verify_code_regions(data, (CodeRegionSpec("probe", 8, len(data), "0" * 64),))
+            verify_code_regions(
+                data, (CodeRegionSpec("probe", 8, len(data), "0" * 64),)
+            )
 
     def test_verifies_exact_literal_values(self) -> None:
         image = bytearray(16)
@@ -215,12 +227,16 @@ class BotConsoleRegionTests(unittest.TestCase):
         self.assertEqual(records[0]["address"], "0x00000020")
         self.assertEqual(records[0]["text"], "/tyCo/")
         with self.assertRaisesRegex(BotConsoleError, "text prefix"):
-            verify_pointer_texts(bytes(image), (PointerTextSpec("prefix", 0, "/tyCi/"),))
+            verify_pointer_texts(
+                bytes(image), (PointerTextSpec("prefix", 0, "/tyCi/"),)
+            )
 
     def test_verifies_version_local_literal_sites(self) -> None:
         image = bytearray(32)
         poke_u32(image, 8, 0x0013A8E4)
-        variant = LayoutVariant("probe", ("X2ED0001",), {"table": 0x0013A8E4, "derived": 1})
+        variant = LayoutVariant(
+            "probe", ("X2ED0001",), {"table": 0x0013A8E4, "derived": 1}
+        )
         sites = (("table", 8), ("derived", None))
 
         records = verify_version_local_literals(bytes(image), variant, sites)
@@ -238,7 +254,11 @@ class BotConsoleRegionTests(unittest.TestCase):
 class BotConsoleTableTests(unittest.TestCase):
     def setUp(self) -> None:
         self.names = ("d", "call", COMMAND_TABLE_TERMINATOR)
-        self.handlers = {"d": 0x000175B4, "call": 0x0001EFA0, COMMAND_TABLE_TERMINATOR: 0}
+        self.handlers = {
+            "d": 0x000175B4,
+            "call": 0x0001EFA0,
+            COMMAND_TABLE_TERMINATOR: 0,
+        }
         self.variant = LayoutVariant(
             "probe",
             ("X2ED0001",),
@@ -251,9 +271,7 @@ class BotConsoleTableTests(unittest.TestCase):
         )
         self.image = bytearray(SYNTHETIC_IMAGE_BYTES)
         build_command_table(self.image, 0x1000, self.names, self.handlers)
-        build_baud_table(
-            self.image, 0x2000, ((9600, 0x9B00), (75, 0x0003), (0, 0))
-        )
+        build_baud_table(self.image, 0x2000, ((9600, 0x9B00), (75, 0x0003), (0, 0)))
         build_prom_table(self.image, 0x3000, PROM_BLOCKS)
         poke_u32(self.image, PROM_FLASH_BASE_SITE, 0xA0380000)
         poke_u32(self.image, PROM_SIZE_FIELD_SITE, 0x3000 + 12)
@@ -309,7 +327,10 @@ class BotConsoleTableTests(unittest.TestCase):
 
         with self.assertRaisesRegex(BotConsoleError, "command d has no handler"):
             verify_command_registry(
-                bytes(self.image), self.variant, self.names, {COMMAND_TABLE_TERMINATOR: 0}
+                bytes(self.image),
+                self.variant,
+                self.names,
+                {COMMAND_TABLE_TERMINATOR: 0},
             )
 
     def test_verifies_the_baud_table(self) -> None:
@@ -356,7 +377,7 @@ class BotConsoleTableTests(unittest.TestCase):
         self.assertEqual(record["blocks"][1]["true_prom_address"], "0xa03a0000")
 
     def test_rejects_a_changed_prom_block(self) -> None:
-        build_prom_table(self.image, 0x3000, ((0, 0, 0x10, 0x20),) + PROM_BLOCKS[1:])
+        build_prom_table(self.image, 0x3000, ((0, 0, 0x10, 0x20), *PROM_BLOCKS[1:]))
 
         with self.assertRaisesRegex(BotConsoleError, "PROM block 0"):
             verify_prom_blocks(bytes(self.image), self.variant)
@@ -379,7 +400,7 @@ class BotConsoleTableTests(unittest.TestCase):
 
 
 class BotConsoleReportTests(unittest.TestCase):
-    def analysis(self, image_id: str, release: str) -> dict[str, dict]:
+    def analysis(self, image_id: str, release: str) -> dict[str, dict[str, Any]]:
         analysis = {name: {"id": name} for name in INVARIANT_SECTIONS}
         analysis.update({name: {"id": name} for name in IMAGE_SECTIONS})
         analysis["input"] = {"image_id": image_id}
@@ -464,19 +485,31 @@ class BotConsoleRegistryTests(unittest.TestCase):
                 analyze_console_evidence(registry_path=registry, root=root)
 
     def test_selects_every_loader_image_by_default(self) -> None:
-        class Image:
-            def __init__(self, identifier: str, component: str) -> None:
-                self.id = identifier
-                self.component = component
+        def _image(identifier: str, component: str) -> FirmwareImage:
+            return FirmwareImage(
+                id=identifier,
+                family="X2J",
+                component=component,
+                release="test",
+                role="executable",
+                local_path=f"work/{identifier}.bin",
+                size_bytes=4,
+                sha256="0" * 64,
+                byte_order="little",
+            )
 
         images = {
-            "app": Image("app", "APP"),
-            "loader": Image("loader", "BOT"),
+            "app": _image("app", "APP"),
+            "loader": _image("loader", "BOT"),
         }
 
-        self.assertEqual([image.id for image in select_images(images, [])], ["loader"])
         self.assertEqual(
-            [image.id for image in select_images(images, ["app"])], ["app"]
+            [image.id for image in select_images(images, [])],
+            ["loader"],
+        )
+        self.assertEqual(
+            [image.id for image in select_images(images, ["app"])],
+            ["app"],
         )
 
 

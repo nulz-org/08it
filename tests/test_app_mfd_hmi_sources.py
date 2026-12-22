@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
 import unittest
 
 from tools.app_image import AddressMap, AppImageError
@@ -16,8 +17,11 @@ from tools.app_mfd_hmi_sources import (
     validate_specs,
 )
 
+if TYPE_CHECKING:
+    from tools.app_mfd_hmi_sources import ContentSlot
 
-def content(identifier: str):
+
+def content(identifier: str) -> ContentSlot:
     return next(item for item in CONTENT_SLOTS if item.identifier == identifier)
 
 
@@ -106,7 +110,11 @@ class AppMfdHmiSourcesTests(unittest.TestCase):
 
         self.assertEqual(len(consumers), 19)
         self.assertEqual(
-            [item.external_id for item in consumers if item.input_behavior == "packed_u16_pair"],
+            [
+                item.external_id
+                for item in consumers
+                if item.input_behavior == "packed_u16_pair"
+            ],
             [9, 21],
         )
         self.assertEqual(

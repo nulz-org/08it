@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verify four X2J92044 static runtime contracts resolved from APP.BIN bytes.
 
 Recovers and checks:
@@ -98,7 +97,13 @@ def read_u32(blob: bytes, va: int, base: int = BASE_ADDRESS) -> int:
     return struct.unpack_from("<I", blob, va - base)[0]
 
 
-def read_cstr(blob: bytes, va: int, encoding: str = "ascii", limit: int = 128, base: int = BASE_ADDRESS) -> str:
+def read_cstr(
+    blob: bytes,
+    va: int,
+    encoding: str = "ascii",
+    limit: int = 128,
+    base: int = BASE_ADDRESS,
+) -> str:
     off = va - base
     end = blob.find(b"\x00", off, min(len(blob), off + limit))
     if end == -1:
@@ -106,11 +111,15 @@ def read_cstr(blob: bytes, va: int, encoding: str = "ascii", limit: int = 128, b
     return blob[off:end].decode(encoding, errors="replace")
 
 
-def parse_sram_directory(blob: bytes, table_va: int, base: int = BASE_ADDRESS) -> list[dict[str, Any]]:
+def parse_sram_directory(
+    blob: bytes, table_va: int, base: int = BASE_ADDRESS
+) -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
     va = table_va
     while True:
-        name_ptr, obj_id, sram_va, size_bytes = struct.unpack_from("<4I", blob, va - base)
+        name_ptr, obj_id, sram_va, size_bytes = struct.unpack_from(
+            "<4I", blob, va - base
+        )
         if name_ptr == 0 or not (0xB5FE0000 <= sram_va <= 0xB6000000):
             break
         entries.append(
@@ -125,19 +134,23 @@ def parse_sram_directory(blob: bytes, table_va: int, base: int = BASE_ADDRESS) -
     return entries
 
 
-def hvac_vehicle_type_matches_6141_6142(vehicle_type: int, offset_u16: int = HVAC_VT_OFFSET) -> bool:
+def hvac_vehicle_type_matches_6141_6142(
+    vehicle_type: int, offset_u16: int = HVAC_VT_OFFSET
+) -> bool:
     """Exact SH-4 predicate at 0x08c7deca..0x08c7ded0 and 0x08c7e516..0x08c7e51c."""
     return ((vehicle_type + offset_u16) & 0xFFFF) <= 1
 
 
-def mgr_bt_predicate_model(sys_info_ok: bool, navi_type_const: int) -> int:
+def mgr_bt_predicate_model(sys_info_ok: bool, navi_type_const: int) -> int:  # noqa: FBT001
     """Exact FUN_091d6ce8 model: 0 when SYS_InfoRead(0x3e) succeeds and value < 2, else 1."""
     if not sys_info_ok:
         return 1
     return 0 if (navi_type_const & 0xFFFFFFFF) < 2 else 1
 
 
-def find_aligned_u32_vas(blob: bytes, value: int, base: int = BASE_ADDRESS) -> list[int]:
+def find_aligned_u32_vas(
+    blob: bytes, value: int, base: int = BASE_ADDRESS
+) -> list[int]:
     pat = struct.pack("<I", value)
     out: list[int] = []
     pos = 0
@@ -151,7 +164,9 @@ def find_aligned_u32_vas(blob: bytes, value: int, base: int = BASE_ADDRESS) -> l
     return out
 
 
-def verify_sram_contract(x2j_blob: bytes, x2ed_blob: bytes, base: int = BASE_ADDRESS) -> dict[str, Any]:
+def verify_sram_contract(
+    x2j_blob: bytes, x2ed_blob: bytes, base: int = BASE_ADDRESS
+) -> dict[str, Any]:
     # Verify literals of SRAM_validateAndResetLayout (0x0820b190) and both clear helpers.
     sram_base = read_u32(x2j_blob, 0x0820B2CC, base)
     dir_va = read_u32(x2j_blob, 0x0820B2D4, base)
@@ -178,15 +193,25 @@ def verify_sram_contract(x2j_blob: bytes, x2ed_blob: bytes, base: int = BASE_ADD
         or major_clear_base != 0xB5FE0000
         or major_clear_size != 0x0001FFF0
     ):
-        raise ValueError("SRAM validation/clear constants do not match expected X2J92044 layout")
+        raise ValueError(
+            "SRAM validation/clear constants do not match expected X2J92044 layout"
+        )
 
     x2j_entries = parse_sram_directory(x2j_blob, dir_va, base=base)
-    x2j_cons = x2j_blob[X2J_SRAM_CONSUMER_VA - base : X2J_SRAM_CONSUMER_VA - base + X2J_SRAM_CONSUMER_SIZE]
+    x2j_cons = x2j_blob[
+        X2J_SRAM_CONSUMER_VA - base : X2J_SRAM_CONSUMER_VA
+        - base
+        + X2J_SRAM_CONSUMER_SIZE
+    ]
     ed_pos = x2ed_blob.find(x2j_cons)
     if ed_pos == -1:
         raise ValueError("SRAM consumer not found byte-identical in X2ED2001")
-    ed_dir_va = read_u32(x2ed_blob, base + ed_pos + (0x0820B2D4 - X2J_SRAM_CONSUMER_VA), base)
-    ed_tag_va = read_u32(x2ed_blob, base + ed_pos + (0x0820B2D8 - X2J_SRAM_CONSUMER_VA), base)
+    ed_dir_va = read_u32(
+        x2ed_blob, base + ed_pos + (0x0820B2D4 - X2J_SRAM_CONSUMER_VA), base
+    )
+    ed_tag_va = read_u32(
+        x2ed_blob, base + ed_pos + (0x0820B2D8 - X2J_SRAM_CONSUMER_VA), base
+    )
     x2ed_entries = parse_sram_directory(x2ed_blob, ed_dir_va, base=base)
 
     x2j_by_name = {e["name"]: e for e in x2j_entries}
@@ -198,7 +223,8 @@ def verify_sram_contract(x2j_blob: bytes, x2ed_blob: bytes, base: int = BASE_ADD
             "id": x2j_by_name[name]["id"],
             "x2j_size_bytes": x2j_by_name[name]["size_bytes"],
             "x2ed_size_bytes": x2ed_by_name[name]["size_bytes"],
-            "delta_bytes": x2ed_by_name[name]["size_bytes"] - x2j_by_name[name]["size_bytes"],
+            "delta_bytes": x2ed_by_name[name]["size_bytes"]
+            - x2j_by_name[name]["size_bytes"],
         }
         for name in sorted(set(x2j_by_name) & set(x2ed_by_name))
         if x2j_by_name[name]["size_bytes"] != x2ed_by_name[name]["size_bytes"]
@@ -210,7 +236,9 @@ def verify_sram_contract(x2j_blob: bytes, x2ed_blob: bytes, base: int = BASE_ADD
     ]
 
     fixed_entries = [e for e in x2j_entries if int(e["sram_va"], 16) < minor_clear_base]
-    flex_entries = [e for e in x2j_entries if minor_clear_base <= int(e["sram_va"], 16) < 0xB5FFEFE0]
+    flex_entries = [
+        e for e in x2j_entries if minor_clear_base <= int(e["sram_va"], 16) < 0xB5FFEFE0
+    ]
     tail_entries = [e for e in x2j_entries if int(e["sram_va"], 16) >= 0xB5FFEFE0]
 
     has_syscnf_in_sram = any(
@@ -262,7 +290,9 @@ def verify_sram_contract(x2j_blob: bytes, x2ed_blob: bytes, base: int = BASE_ADD
     }
 
 
-def verify_hvac_vehicle_type_consumers(x2j_blob: bytes, base: int = BASE_ADDRESS) -> dict[str, Any]:
+def verify_hvac_vehicle_type_consumers(
+    x2j_blob: bytes, base: int = BASE_ADDRESS
+) -> dict[str, Any]:
     sites = (
         ("driver_hvac_temp_control", 0x08C7DB70, 0x08C7DEC2, 0x08C7E05C, 0x08C7E056),
         ("passenger_hvac_temp_control", 0x08C7E1B8, 0x08C7E50E, 0x08C7E698, 0x08C7E692),
@@ -271,15 +301,27 @@ def verify_hvac_vehicle_type_consumers(x2j_blob: bytes, base: int = BASE_ADDRESS
     for label, func_va, call_va, target_lit_va, offset_lit_va in sites:
         target = read_u32(x2j_blob, target_lit_va, base)
         if target != 0x082C5330:
-            raise ValueError(f"Expected SYS_CNF_autoSelRead at {target_lit_va:#x}, got {target:#x}")
+            raise ValueError(
+                f"Expected SYS_CNF_autoSelRead at {target_lit_va:#x}, got {target:#x}"
+            )
         # Verify jsr @r1 (0x410b), delay slot mov #2, r6 (0xe602), add/extu.w/cmp/hi #1 (0x312c 0x611d 0xe301 0x3136)
         jsr_op = read_u16(x2j_blob, call_va, base)
         delay_op = read_u16(x2j_blob, call_va + 2, base)
         cmp_ops = [read_u16(x2j_blob, call_va + 8 + i * 2, base) for i in range(4)]
-        if jsr_op != 0x410B or delay_op != 0xE602 or cmp_ops != [0x312C, 0x611D, 0xE301, 0x3136]:
-            raise ValueError(f"Unexpected SH-4 VehicleType check sequence at {call_va:#x}")
+        if (
+            jsr_op != 0x410B
+            or delay_op != 0xE602
+            or cmp_ops != [0x312C, 0x611D, 0xE301, 0x3136]
+        ):
+            raise ValueError(
+                f"Unexpected SH-4 VehicleType check sequence at {call_va:#x}"
+            )
         offset_u16 = read_u16(x2j_blob, offset_lit_va, base)
-        matched = [vt for vt in range(0x10000) if hvac_vehicle_type_matches_6141_6142(vt, offset_u16)]
+        matched = [
+            vt
+            for vt in range(0x10000)
+            if hvac_vehicle_type_matches_6141_6142(vt, offset_u16)
+        ]
         verified_sites.append(
             {
                 "id": label,
@@ -290,11 +332,15 @@ def verify_hvac_vehicle_type_consumers(x2j_blob: bytes, base: int = BASE_ADDRESS
                 "read_size_bytes": 2,
                 "add_offset_u16": f"0x{offset_u16:04x}",
                 "matched_vehicle_types": [f"0x{vt:04x}" for vt in matched],
-                "matches_0x5245": hvac_vehicle_type_matches_6141_6142(0x5245, offset_u16),
+                "matches_0x5245": hvac_vehicle_type_matches_6141_6142(
+                    0x5245, offset_u16
+                ),
             }
         )
 
-    send_sw_str = read_cstr(x2j_blob, read_u32(x2j_blob, 0x08C76A24, base), "ascii", 64, base=base)
+    send_sw_str = read_cstr(
+        x2j_blob, read_u32(x2j_blob, 0x08C76A24, base), "ascii", 64, base=base
+    )
     return {
         "subsystem": "HVAC_HMI_Ac",
         "hvac_send_sw_va": "0x08c76858",
@@ -304,13 +350,15 @@ def verify_hvac_vehicle_type_consumers(x2j_blob: bytes, base: int = BASE_ADDRESS
     }
 
 
-def verify_tlog_iom_stg_binding(x2j_blob: bytes, base: int = BASE_ADDRESS) -> dict[str, Any]:
+def verify_tlog_iom_stg_binding(
+    x2j_blob: bytes, base: int = BASE_ADDRESS
+) -> dict[str, Any]:
     # 1. Parse the 4 MFD_FILE_DESC records at 0x09f0cd24 (stride 0x24 = 36 bytes).
     mfd_descriptors: list[dict[str, Any]] = []
     for idx in range(4):
         rec_va = 0x09F0CD24 + idx * 0x24
-        dev_no, fd_slot, root_ptr, tmp_name_ptr, tmp_path_ptr, prefix_ptr = struct.unpack_from(
-            "<6I", x2j_blob, rec_va - base
+        dev_no, fd_slot, root_ptr, tmp_name_ptr, tmp_path_ptr, prefix_ptr = (
+            struct.unpack_from("<6I", x2j_blob, rec_va - base)
         )
         mfd_descriptors.append(
             {
@@ -319,7 +367,9 @@ def verify_tlog_iom_stg_binding(x2j_blob: bytes, base: int = BASE_ADDRESS) -> di
                 "iom_stg_dev_no": dev_no,
                 "fd_slot_index": fd_slot,
                 "root_path": read_cstr(x2j_blob, root_ptr, "ascii", 64, base=base),
-                "temp_filename": read_cstr(x2j_blob, tmp_name_ptr, "ascii", 64, base=base),
+                "temp_filename": read_cstr(
+                    x2j_blob, tmp_name_ptr, "ascii", 64, base=base
+                ),
                 "temp_path": read_cstr(x2j_blob, tmp_path_ptr, "ascii", 64, base=base),
                 "prefix": read_cstr(x2j_blob, prefix_ptr, "ascii", 32, base=base),
             }
@@ -328,7 +378,9 @@ def verify_tlog_iom_stg_binding(x2j_blob: bytes, base: int = BASE_ADDRESS) -> di
     # 2. Exhaustive scan of all aligned u32 references to IOM_Stg_registerDevice (0x0844e4b8).
     reg_refs = find_aligned_u32_vas(x2j_blob, 0x0844E4B8, base=base)
     if reg_refs != [0x0843DAA4, 0x0864B468, 0x089DB034]:
-        raise ValueError(f"Unexpected IOM_Stg_registerDevice reference set: {[hex(x) for x in reg_refs]}")
+        raise ValueError(
+            f"Unexpected IOM_Stg_registerDevice reference set: {[hex(x) for x in reg_refs]}"
+        )
 
     # 3. Verify HDD devNo 1..4 names at 0x09f7e9c0, DVD devNo 6 at 0x0864b43c, USB devNo 7 at 0x089db04c.
     hdd_devices = []
@@ -338,10 +390,18 @@ def verify_tlog_iom_stg_binding(x2j_blob: bytes, base: int = BASE_ADDRESS) -> di
         dev_name = read_cstr(x2j_blob, ent_va + 4, "ascii", 8, base=base)
         hdd_devices.append({"dev_no": dev_no, "dev_name": dev_name})
 
-    dvd_name = read_cstr(x2j_blob, read_u32(x2j_blob, 0x0864B43C, base), "ascii", 16, base=base)
-    usb_prefix = read_cstr(x2j_blob, read_u32(x2j_blob, 0x089DB04C, base), "ascii", 16, base=base)
-    usb_err_str = read_cstr(x2j_blob, read_u32(x2j_blob, 0x089DB03C, base), "ascii", 64, base=base)
-    usb_open_name = read_cstr(x2j_blob, read_u32(x2j_blob, 0x089DB544, base), "ascii", 64, base=base)
+    dvd_name = read_cstr(
+        x2j_blob, read_u32(x2j_blob, 0x0864B43C, base), "ascii", 16, base=base
+    )
+    usb_prefix = read_cstr(
+        x2j_blob, read_u32(x2j_blob, 0x089DB04C, base), "ascii", 16, base=base
+    )
+    usb_err_str = read_cstr(
+        x2j_blob, read_u32(x2j_blob, 0x089DB03C, base), "ascii", 64, base=base
+    )
+    usb_open_name = read_cstr(
+        x2j_blob, read_u32(x2j_blob, 0x089DB544, base), "ascii", 64, base=base
+    )
 
     if (
         [d["dev_no"] for d in hdd_devices] != [1, 2, 3, 4]
@@ -350,7 +410,9 @@ def verify_tlog_iom_stg_binding(x2j_blob: bytes, base: int = BASE_ADDRESS) -> di
         or "USB_MgrFile_registStg" not in usb_err_str
         or usb_open_name != "USB_MgrFile_openFile"
     ):
-        raise ValueError("IOM_Stg device registrar strings did not match expected values")
+        raise ValueError(
+            "IOM_Stg device registrar strings did not match expected values"
+        )
 
     return {
         "iom_stg_device_table_ram_va": f"0x{read_u32(x2j_blob, 0x0844E598, base):08x}",
@@ -360,10 +422,20 @@ def verify_tlog_iom_stg_binding(x2j_blob: bytes, base: int = BASE_ADDRESS) -> di
         "complete_register_device_literal_refs": [f"0x{x:08x}" for x in reg_refs],
         "registered_devices": [
             *[
-                {"dev_no": d["dev_no"], "dev_name": d["dev_name"], "registrar_va": "0x0843d9a8", "medium": "HDD"}
+                {
+                    "dev_no": d["dev_no"],
+                    "dev_name": d["dev_name"],
+                    "registrar_va": "0x0843d9a8",
+                    "medium": "HDD",
+                }
                 for d in hdd_devices
             ],
-            {"dev_no": 6, "dev_name": dvd_name, "registrar_va": "0x0864b3d4", "medium": "DVD"},
+            {
+                "dev_no": 6,
+                "dev_name": dvd_name,
+                "registrar_va": "0x0864b3d4",
+                "medium": "DVD",
+            },
             {
                 "dev_no": 7,
                 "dev_name": usb_prefix,
@@ -386,15 +458,21 @@ def verify_tlog_iom_stg_binding(x2j_blob: bytes, base: int = BASE_ADDRESS) -> di
     }
 
 
-def verify_mgr_bt_and_dvd_registration(x2j_blob: bytes, base: int = BASE_ADDRESS) -> dict[str, Any]:
+def verify_mgr_bt_and_dvd_registration(
+    x2j_blob: bytes, base: int = BASE_ADDRESS
+) -> dict[str, Any]:
     # 1. Verify MGR_BT predicate 0x091d6ce8 reads SYS_InfoRead(0x3e) (NaviType_Const) and tests < 2.
     sys_info_read_va = read_u32(x2j_blob, 0x091D6DA4, base)
     mov_3e = read_u16(x2j_blob, 0x091D6D02, base)
     cmp_hi_r9_r8 = read_u16(x2j_blob, 0x091D6D0E, base)
     if sys_info_read_va != 0x082CDBBC or mov_3e != 0xE43E or cmp_hi_r9_r8 != 0x3896:
         raise ValueError("Unexpected instructions in MGR_BT predicate 0x091d6ce8")
-    low_other_str = read_cstr(x2j_blob, read_u32(x2j_blob, 0x091D6DB8, base), "euc_jp", 32, base=base).strip()
-    err_fallback_str = read_cstr(x2j_blob, read_u32(x2j_blob, 0x091D6DC0, base), "ascii", 64, base=base).strip()
+    low_other_str = read_cstr(
+        x2j_blob, read_u32(x2j_blob, 0x091D6DB8, base), "euc_jp", 32, base=base
+    ).strip()
+    err_fallback_str = read_cstr(
+        x2j_blob, read_u32(x2j_blob, 0x091D6DC0, base), "ascii", 64, base=base
+    ).strip()
 
     # 2. Verify DVD record-0 registration chain: secondary_app_entry -> 0x082dc8e8 -> 0x082dc7f4 -> 0x082dda28(0, *0x0cbfecc4).
     root_call0 = read_u32(x2j_blob, 0x082DC900, base)
@@ -409,11 +487,15 @@ def verify_mgr_bt_and_dvd_registration(x2j_blob: bytes, base: int = BASE_ADDRESS
         or jsr_reg != 0x410B
         or mov_r4_0 != 0xE400
     ):
-        raise ValueError("Unexpected DVD background record-0 registration chain at 0x082dc7f4")
+        raise ValueError(
+            "Unexpected DVD background record-0 registration chain at 0x082dc7f4"
+        )
 
     reg_bg_refs = find_aligned_u32_vas(x2j_blob, 0x082DDA28, base=base)
     if reg_bg_refs != [0x082D1074, 0x082DC86C]:
-        raise ValueError(f"Unexpected PLD_registerBackgroundEcuControl refs: {[hex(x) for x in reg_bg_refs]}")
+        raise ValueError(
+            f"Unexpected PLD_registerBackgroundEcuControl refs: {[hex(x) for x in reg_bg_refs]}"
+        )
 
     return {
         "mgr_bt_predicate": {
@@ -436,7 +518,9 @@ def verify_mgr_bt_and_dvd_registration(x2j_blob: bytes, base: int = BASE_ADDRESS
             "record_index": 0,
             "control_block_global_va": f"0x{iom_ctrl_global:08x}",
             "control_block_owner": "IOM display/mechanism task (shared with IOM_Dsp_ejectDisc)",
-            "complete_pld_register_bg_literal_refs": [f"0x{x:08x}" for x in reg_bg_refs],
+            "complete_pld_register_bg_literal_refs": [
+                f"0x{x:08x}" for x in reg_bg_refs
+            ],
             "unconditionally_registered_at_startup": True,
         },
     }
@@ -455,7 +539,9 @@ def build_report(root: Path = ROOT) -> dict[str, Any]:
             "address": f"0x{va:08x}",
             "file_offset": f"0x{va - BASE_ADDRESS:08x}",
             "size_bytes": sz,
-            "sha256": sha256_bytes(x2j_blob[va - BASE_ADDRESS : va - BASE_ADDRESS + sz]),
+            "sha256": sha256_bytes(
+                x2j_blob[va - BASE_ADDRESS : va - BASE_ADDRESS + sz]
+            ),
         }
         for rid, va, sz in VERIFIED_REGIONS
     ]
@@ -492,8 +578,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Verify SRAM reset, HVAC VehicleType consumers, TLOG USB /x binding, and MGR_BT/DVD contracts."
     )
-    parser.add_argument("--output", type=Path, help="Write deterministic JSON evidence report.")
-    parser.add_argument("--check", type=Path, help="Verify an existing JSON report matches exactly.")
+    parser.add_argument(
+        "--output", type=Path, help="Write deterministic JSON evidence report."
+    )
+    parser.add_argument(
+        "--check", type=Path, help="Verify an existing JSON report matches exactly."
+    )
     args = parser.parse_args(argv)
 
     report = build_report(ROOT)

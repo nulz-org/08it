@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
 import unittest
 
 from tools.app_image import AppImageError
@@ -11,12 +12,15 @@ from tools.app_mfd_can import (
     validate_specs,
 )
 
+if TYPE_CHECKING:
+    from tools.app_mfd_can import FrameSpec, SignalSpec
 
-def frame(can_id: int):
+
+def frame(can_id: int) -> FrameSpec:
     return next(item for item in FRAMES if item.can_id == can_id)
 
 
-def signal(can_id: int, identifier: str):
+def signal(can_id: int, identifier: str) -> SignalSpec:
     return next(item for item in frame(can_id).signals if item.identifier == identifier)
 
 
@@ -46,7 +50,9 @@ class AppMfdCanTests(unittest.TestCase):
         )
         decoded_signals = [item for frame_spec in FRAMES for item in frame_spec.signals]
         self.assertEqual(len(decoded_signals), 44)
-        self.assertEqual(sum(bool(item.current_bindings) for item in decoded_signals), 29)
+        self.assertEqual(
+            sum(bool(item.current_bindings) for item in decoded_signals), 29
+        )
         self.assertEqual(
             sum(
                 any(binding.request_id is not None for binding in item.current_bindings)

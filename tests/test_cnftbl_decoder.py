@@ -27,7 +27,9 @@ APP_BIN = ROOT / "work" / "hdd1-root" / "X2J" / "APP" / "APP.BIN"
 
 
 class CnftblDecoderSyntheticTests(unittest.TestCase):
-    def test_checksum_uses_end_around_on_494_words_and_plain_mod32_on_word_495(self) -> None:
+    def test_checksum_uses_end_around_on_494_words_and_plain_mod32_on_word_495(
+        self,
+    ) -> None:
         buf = bytearray(CONF08_FILE_SIZE)
         # Trigger end-around carry inside the first 494 words: 0xffff0000 + 0x00020000 -> 0x00010001.
         struct.pack_into("<I", buf, CONF08_PAYLOAD_START + 0, 0xFFFF0000)
@@ -36,7 +38,9 @@ class CnftblDecoderSyntheticTests(unittest.TestCase):
         struct.pack_into("<I", buf, CONF08_CHECKSUM_OFFSET - 4, 0xFFFF0000)
 
         actual = cnftbl_checksum(bytes(buf))
-        naive_full_ea = end_around_word_sum(bytes(buf[CONF08_PAYLOAD_START:CONF08_CHECKSUM_OFFSET]))
+        naive_full_ea = end_around_word_sum(
+            bytes(buf[CONF08_PAYLOAD_START:CONF08_CHECKSUM_OFFSET])
+        )
         self.assertEqual(actual, 0x00000001)
         self.assertEqual(naive_full_ea, 0x00000002)
         self.assertNotEqual(actual, naive_full_ea)
@@ -53,7 +57,9 @@ class CnftblDecoderSyntheticTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             transform_conf08_to_syscnf(b"\x00" * (CONF08_FILE_SIZE + 1))
 
-    def test_transform_maps_38_items_skips_reserved_gap_and_keeps_alignment_pads(self) -> None:
+    def test_transform_maps_38_items_skips_reserved_gap_and_keeps_alignment_pads(
+        self,
+    ) -> None:
         buf = bytearray(CONF08_FILE_SIZE)
         # Distinct header, reserved gap [0x2d..0x37), and checksum bytes that must not leak into SYS_CNF.
         buf[0x000:0x010] = b"CONF08_SYNTH_01\x00"
@@ -76,7 +82,9 @@ class CnftblDecoderSyntheticTests(unittest.TestCase):
             self.assertEqual(syscnf[pad_off], 0)
         # Every field must match its packed file slice.
         for did, foff, doff, sz in CNFTBL_TRANSFORM_MAP:
-            self.assertEqual(syscnf[doff : doff + sz], bytes(buf[foff : foff + sz]), f"DataId {did}")
+            self.assertEqual(
+                syscnf[doff : doff + sz], bytes(buf[foff : foff + sz]), f"DataId {did}"
+            )
 
         names = {did: f"Item_{did}" for did, *_ in CNFTBL_TRANSFORM_MAP}
         decoded = decode_conf08_file(bytes(buf), names)
@@ -98,7 +106,10 @@ class CnftblDecoderReportContractTests(unittest.TestCase):
         self.assertEqual(self.report["schema_version"], 1)
         self.assertEqual(self.report["app_input"]["id"], "x2j-app-x2j92044")
         self.assertEqual(self.report["app_input"]["release"], "X2J92044")
-        self.assertEqual(self.report["safety"], {"source_images_modified": False, "configuration_written": False})
+        self.assertEqual(
+            self.report["safety"],
+            {"source_images_modified": False, "configuration_written": False},
+        )
 
         contract = self.report["contract"]
         regions = {r["id"]: r for r in contract["verified_regions"]}
@@ -149,8 +160,12 @@ class CnftblDecoderReportContractTests(unittest.TestCase):
             self.assertEqual(entry["items"]["1"]["value_hex"], "0xffff", name)
             self.assertEqual(entry["items"]["3"]["value_hex"], "0x00", name)
             self.assertEqual(entry["items"]["20"]["value_hex"], "0x00", name)
-            self.assertEqual(entry["items"]["36"]["zlib_embedded"]["decompressed_bytes"], 556, name)
-            self.assertTrue(entry["items"]["36"]["zlib_embedded"]["trailing_padding_all_zero"], name)
+            self.assertEqual(
+                entry["items"]["36"]["zlib_embedded"]["decompressed_bytes"], 556, name
+            )
+            self.assertTrue(
+                entry["items"]["36"]["zlib_embedded"]["trailing_padding_all_zero"], name
+            )
 
         cf = self.report["cross_file_findings"]
         self.assertTrue(cf["all_five_checksums_valid"])
@@ -165,7 +180,9 @@ class CnftblDecoderReportContractTests(unittest.TestCase):
             cf["m3h_vs_premium_payload_diffs"],
             [{"file_offset": "0x017", "m3h": "0x00", "premium": "0x02"}],
         )
-        self.assertEqual(cf["differing_data_ids"], [4, 5, 6, 8, 9, 22, 25, 26, 31, 32, 35, 36])
+        self.assertEqual(
+            cf["differing_data_ids"], [4, 5, 6, 8, 9, 22, 25, 26, 31, 32, 35, 36]
+        )
 
     def test_live_regeneration_matches_tracked_report(self) -> None:
         if not APP_BIN.is_file():

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+
 import pytest
 
 from tools.app_mfd_storage_and_extensibility import (
@@ -47,12 +48,25 @@ def test_evidence_matches_tracked_report() -> None:
     assert expected["tlog_contract"]["sample_size_bytes"] == TLOG_SAMPLE_SIZE
     assert expected["tlog_contract"]["max_session_samples"] == TLOG_MAX_SAMPLES
     assert expected["tlog_contract"]["max_session_duration_seconds"] == 3600
-    assert expected["time_and_list_contract"]["directory_lists"]["ram_stride_bytes"] == FILE_LIST_RAM_STRIDE
-    assert expected["extensibility_and_runtime_config_bounds"]["can_add_new_metric_id_as_data_only"] is False
-    assert expected["extensibility_and_runtime_config_bounds"]["can_add_new_scene_without_breaking_mtrinfo"] is False
-    assert expected["extensibility_and_runtime_config_bounds"]["runtime_config_storage_policy"][
-        "clear_all_deleted_roots"
-    ] == ["/USER/MFD", "/MFD"]
+    assert (
+        expected["time_and_list_contract"]["directory_lists"]["ram_stride_bytes"]
+        == FILE_LIST_RAM_STRIDE
+    )
+    assert (
+        expected["extensibility_and_runtime_config_bounds"][
+            "can_add_new_metric_id_as_data_only"
+        ]
+        is False
+    )
+    assert (
+        expected["extensibility_and_runtime_config_bounds"][
+            "can_add_new_scene_without_breaking_mtrinfo"
+        ]
+        is False
+    )
+    assert expected["extensibility_and_runtime_config_bounds"][
+        "runtime_config_storage_policy"
+    ]["clear_all_deleted_roots"] == ["/USER/MFD", "/MFD"]
 
 
 def test_mtrinfo_roundtrip_restore_and_sanitize() -> None:
@@ -118,8 +132,8 @@ def test_tlog_roundtrip_and_gps_conversion() -> None:
         vcl_id=0x5245,
         start_time_local=GpsDateTime(2026, 12, 7, 14, 20, 0, 0),
     )
-    lat_raw = int(round(35.3717 * GPS_ARCSEC_SCALE))  # Fuji Speedway approx
-    lon_raw = int(round(138.9267 * GPS_ARCSEC_SCALE))
+    lat_raw = round(35.3717 * GPS_ARCSEC_SCALE)  # Fuji Speedway approx
+    lon_raw = round(138.9267 * GPS_ARCSEC_SCALE)
     sample = TlogSample(
         tick_10ms=123456,
         lap_time_mark=(0, 1, 52, 34),

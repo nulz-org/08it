@@ -3,20 +3,27 @@
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
 import subprocess
 import tomllib
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tools import changed_tests
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 SUBSYSTEMS = changed_tests.load_map()
 
 
 def _tracked(*patterns: str) -> list[str]:
-    return subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", *patterns],
+    git = shutil.which("git")
+    assert git is not None
+    return subprocess.run(  # noqa: S603
+        [git, "ls-files", "--cached", "--others", "--exclude-standard", *patterns],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -29,7 +36,7 @@ def _testpaths() -> set[str]:
         return set(tomllib.load(source)["tool"]["pytest"]["ini_options"]["testpaths"])
 
 
-def test_every_test_directory_is_reachable():
+def test_every_test_directory_is_reachable() -> None:
     assert {
         directory for subsystem in SUBSYSTEMS for directory in subsystem.pytest
     } == _testpaths()
@@ -41,7 +48,7 @@ def test_every_test_directory_is_reachable():
         assert directory in selection.pytest
 
 
-def test_every_mapped_module_selects_the_tests_that_import_it():
+def test_every_mapped_module_selects_the_tests_that_import_it() -> None:
     py_files = changed_tests.python_files(ROOT)
     graph, parse_errors = changed_tests.build_import_graph(py_files, root=ROOT)
     assert not parse_errors
@@ -55,9 +62,13 @@ def test_every_mapped_module_selects_the_tests_that_import_it():
     assert not missing, "\n".join(missing)
 
 
-def test_file_level_narrowing_selects_only_importing_test_files():
-    sample_tool = "/".join(("tools", "hdd1_manifest.py"))
-    sample_test = "/".join(("tests", "test_hdd1_manifest.py"))
+def _path(*parts: str) -> str:
+    return "/".join(parts)
+
+
+def test_file_level_narrowing_selects_only_importing_test_files() -> None:
+    sample_tool = _path("tools", "hdd1_manifest.py")
+    sample_test = _path("tests", "test_hdd1_manifest.py")
     targets = changed_tests.narrow_pytest_targets(
         (sample_tool,), changed_tests.select((sample_tool,), SUBSYSTEMS), SUBSYSTEMS
     )
@@ -70,17 +81,15 @@ def test_file_level_narrowing_selects_only_importing_test_files():
     assert data_targets == ("tests",)
 
 
-def test_patterns_keep_single_star_within_a_segment():
+def test_patterns_keep_single_star_within_a_segment() -> None:
     assert changed_tests.glob_pattern("tools/*.py").fullmatch("tools/app_image.py")
     assert not changed_tests.glob_pattern("tools/*.py").fullmatch(
         "tools/memgraph/model.py"
     )
-    assert changed_tests.glob_pattern("defs/**").fullmatch(
-        "defs/firmware-images.toml"
-    )
+    assert changed_tests.glob_pattern("defs/**").fullmatch("defs/firmware-images.toml")
 
 
-def test_malformed_map_is_refused(tmp_path: Path):
+def test_malformed_map_is_refused(tmp_path: Path) -> None:
     path = tmp_path / "map.toml"
     path.write_text('[[subsystem]]\nname = "a"\npaths = ["a/*.py"]\n', encoding="utf-8")
     with pytest.raises(changed_tests.MapError, match="selects no tests"):
@@ -95,17 +104,19 @@ def test_malformed_map_is_refused(tmp_path: Path):
 
 
 class _Calls:
-    def __init__(self, capsys):
+    def __init__(self, capsys: pytest.CaptureFixture[str]) -> None:
         self.capsys = capsys
         self.runs: list[tuple[list[str], str]] = []
 
-    def __call__(self, command, cwd):
+    def __call__(self, command: list[str], cwd: Path) -> int:
         self.runs.append((command, self.capsys.readouterr().out))
         return 0
 
 
-def test_unmapped_path_is_named_and_falls_back_to_make_test(monkeypatch, capsys):
-    sample = "/".join(("tools", "hdd1_manifest.py"))
+def test_unmapped_path_is_named_and_falls_back_to_make_test(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sample = _path("tools", "hdd1_manifest.py")
     monkeypatch.setattr(changed_tests, "resolve_base", lambda base: "HEAD")
     monkeypatch.setattr(
         changed_tests, "changed_paths", lambda base: ("pyproject.toml", sample)
@@ -120,9 +131,11 @@ def test_unmapped_path_is_named_and_falls_back_to_make_test(monkeypatch, capsys)
     assert printed.endswith("test-changed: running make test\n")
 
 
-def test_selected_targets_are_printed_before_they_run(monkeypatch, capsys):
-    sample_tool = "/".join(("tools", "hdd1_manifest.py"))
-    sample_test = "/".join(("tests", "test_hdd1_manifest.py"))
+def test_selected_targets_are_printed_before_they_run(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sample_tool = _path("tools", "hdd1_manifest.py")
+    sample_test = _path("tests", "test_hdd1_manifest.py")
     monkeypatch.setattr(changed_tests, "resolve_base", lambda base: "HEAD")
     monkeypatch.setattr(changed_tests, "changed_paths", lambda base: (sample_tool,))
     calls = _Calls(capsys)
@@ -141,20 +154,21 @@ def test_selected_targets_are_printed_before_they_run(monkeypatch, capsys):
     assert f"test-changed: pytest {sample_test}\n" in printed
 
 
-def test_directory_selection_uses_xdist_and_single_file_skips_xdist():
-    sample_test = "/".join(("tests", "test_hdd1_manifest.py"))
-    assert "-n" not in changed_tests._pytest_command(
-        "uv run pytest", (sample_test,)
-    )
+def test_directory_selection_uses_xdist_and_single_file_skips_xdist() -> None:
+    sample_test = _path("tests", "test_hdd1_manifest.py")
+    assert "-n" not in changed_tests._pytest_command("uv run pytest", (sample_test,))
     directory_cmd = changed_tests._pytest_command("uv run pytest", ("tests",))
     assert directory_cmd[:7] == ["uv", "run", "pytest", "-q", "-n", "auto", "--dist"]
 
 
-def _repository(path: Path):
-    def git(*arguments: str):
-        subprocess.run(
+def _repository(path: Path) -> Callable[..., None]:
+    git_bin = shutil.which("git")
+    assert git_bin is not None
+
+    def git(*arguments: str) -> None:
+        subprocess.run(  # noqa: S603
             [
-                "git",
+                git_bin,
                 "-c",
                 "user.name=t",
                 "-c",
@@ -176,14 +190,18 @@ def _repository(path: Path):
     return git
 
 
-def test_auto_base_uses_origin_master_when_present_and_head_otherwise(tmp_path: Path):
+def test_auto_base_uses_origin_master_when_present_and_head_otherwise(
+    tmp_path: Path,
+) -> None:
     git = _repository(tmp_path)
     assert changed_tests.resolve_base("auto", root=tmp_path) == "HEAD"
     git("update-ref", "refs/remotes/origin/master", "HEAD")
     assert changed_tests.resolve_base("auto", root=tmp_path) == "origin/master"
 
 
-def test_changed_paths_join_commits_index_worktree_and_untracked(tmp_path: Path):
+def test_changed_paths_join_commits_index_worktree_and_untracked(
+    tmp_path: Path,
+) -> None:
     git = _repository(tmp_path)
     git("update-ref", "refs/remotes/origin/master", "HEAD")
     (tmp_path / "committed.txt").write_text("c\n", encoding="utf-8")
@@ -202,7 +220,7 @@ def test_changed_paths_join_commits_index_worktree_and_untracked(tmp_path: Path)
     )
 
 
-def test_missing_explicit_base_is_refused(tmp_path: Path):
+def test_missing_explicit_base_is_refused(tmp_path: Path) -> None:
     _repository(tmp_path)
     with pytest.raises(changed_tests.MapError, match="rev-parse"):
         changed_tests.changed_paths(base="refs/remotes/origin/absent", root=tmp_path)

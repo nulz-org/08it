@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import json
-import unittest
 from pathlib import Path
+import unittest
 
 from tools.app_image import AppImageError
 from tools.app_mfd_ram_layout import (
@@ -19,7 +19,6 @@ from tools.app_mfd_ram_layout import (
     storage_regions,
     validate_storage_layout,
 )
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_PATH = ROOT / "refs" / "app-mfd-ram-layout-evidence.json"

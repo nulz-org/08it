@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import json
-import unittest
 from pathlib import Path
+import unittest
 
 from tools.app_image import AppImageError
 from tools.app_mfd_ram_module import (
@@ -21,7 +21,6 @@ from tools.app_mfd_ram_module import (
     find_aligned_pattern_runs,
     parse_stage1_container,
 )
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_PATH = ROOT / "refs" / "app-mfd-ram-module-evidence.json"
@@ -57,9 +56,7 @@ class AppMfdRamModuleTests(unittest.TestCase):
     def test_checked_cache_contract_has_stock_write_precedent(self) -> None:
         report = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
         cache = report["stock_primitives"]["cache_maintenance"]
-        instructions = {
-            item["id"]: item for item in report["reviewed_instructions"]
-        }
+        instructions = {item["id"]: item for item in report["reviewed_instructions"]}
 
         self.assertEqual(cache["combined_sync"], "0x092e2e40")
         self.assertEqual(cache["combined_sync_slot_offset"], "0x0000001c")

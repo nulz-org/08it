@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 import struct
 import tempfile
+from typing import Any
 import unittest
 import zipfile
-from pathlib import Path
 
 from tools.app_update_path import end_around_word_sum
 from tools.firmware_package import (
@@ -14,22 +15,21 @@ from tools.firmware_package import (
     FirmwarePackageError,
     IsoImage,
     analyze_transport_zip,
-    parse_btfw_container,
-    parse_common_peripheral_container,
+    find_aligned_word_sites,
+    find_pc_relative_branch_sites,
+    find_pool_load_sites,
     parse_app,
     parse_app_startup_flash_commit,
     parse_bot,
     parse_bot_boot_mode,
     parse_bot_startup_predicate,
+    parse_btfw_container,
+    parse_common_peripheral_container,
     parse_mmain,
-    find_aligned_word_sites,
-    find_pc_relative_branch_sites,
-    find_pool_load_sites,
-    verify_startup_predicate_writer_reachability,
     project_app_family_rebase,
     recover_staged_application,
+    verify_startup_predicate_writer_reachability,
 )
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_PATH = ROOT / "refs" / "firmware-package-evidence.json"
@@ -149,31 +149,9 @@ def btfw_fixture() -> bytes:
 
 
 class FirmwarePackageTests(unittest.TestCase):
-    def test_checked_evidence_records_exact_artifacts(self) -> None:
-        report = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
-
-        self.assertEqual(report["schema_version"], 18)
-        self.assertEqual(
-            report["transport"]["archive"]["sha256"],
-            "89a72218c4bd257af9cc4e82884cc22af14a14e3c9da5f6ecd169e9c65432fd7",
-        )
-        images = {item["id"]: item for item in report["iso_sets"]}
-        self.assertEqual(
-            images["nissan-loading"]["image"]["sha256"],
-            "a9e9e283fcffc32d8a304744833e9d81faacc189d2f2c18e0a6839b7bee279f4",
-        )
-        self.assertEqual(
-            images["x2ec2001"]["image"]["sha256"],
-            "f3ed2fc8bf6f29c637b381547c0db432556f2175c34a37318ab57c4aef5cfca1",
-        )
-        self.assertEqual(
-            [item["family"] for item in images["x2ec2001"]["families"]],
-            ["X1E", "X2E", "X3E"],
-        )
-        self.assertEqual(
-            [item["app"]["version"] for item in images["x2ec2001"]["families"]],
-            ["X1EG2001", "X2EC2001", "X3E52005"],
-        )
+    def _assert_checked_iso_and_peripherals(
+        self, images: dict[str, Any], report: dict[str, Any]
+    ) -> None:
         expected_startup_region_hashes = {
             "early_boot_stage_dispatch": (
                 "3264cffee569f2a58be168d691bd1b62a4e6c6545c57ad52d02a499c68185660"
@@ -193,163 +171,8 @@ class FirmwarePackageTests(unittest.TestCase):
         }
         for image in images.values():
             for family in image["families"]:
-                startup = family["app"]["startup_flash_commit"]
-                self.assertEqual(startup["compiled_loader_name"], "PUD_PromUSBLoader")
-                self.assertEqual(startup["maximum_boot_payload_bytes"], 0x400000)
-                self.assertEqual(
-                    [record["path"] for record in startup["source_paths"]],
-                    [
-                        f"/dev1/{family['family']}/BOT/",
-                        f"/dev1/{family['family']}/SKIN/SPLASH/",
-                    ],
-                )
-                self.assertEqual(
-                    {
-                        region["id"]: region["sha256"]
-                        for region in startup["reviewed_regions"]
-                    },
-                    expected_startup_region_hashes,
-                )
-                peripheral = family["peripheral_update"]
-                self.assertEqual(peripheral["payload_file_count"], 3)
-                self.assertTrue(peripheral["all_payload_checksums_valid"])
-                payloads = {
-                    item["component"]: item for item in peripheral["payloads"]
-                }
-                sub_cpu = payloads["SUB_CPU"]
-                self.assertEqual(sub_cpu["size_bytes"], 61_556)
-                self.assertEqual(
-                    sub_cpu["sha256"],
-                    "c4f105c2e428750828ebd595579782102a112fe06745b58f37df87fc746edc04",
-                )
-                self.assertEqual(
-                    sub_cpu["container"]["version_field"]["ascii_before_nul"],
-                    "19",
-                )
-                self.assertEqual(sub_cpu["container"]["segment_count"], 1)
-                self.assertEqual(
-                    sub_cpu["container"]["segments"][0]["source_offset"],
-                    "0x00000070",
-                )
-                self.assertEqual(
-                    sub_cpu["container"]["segments"][0]["size_bytes"],
-                    0xF000,
-                )
-                self.assertEqual(
-                    sub_cpu["container"]["segments"][0]["sha256"],
-                    "7133d4aa1dfcc26f4a32706f4326089caa43502e9b6d230d908b29498c804e3d",
-                )
-                self.assertEqual(
-                    sub_cpu["container"]["segments"][0][
-                        "metadata_ascii_observation"
-                    ],
-                    {
-                        "first_8_bytes": "20120221",
-                        "remaining_16_bytes": "08IT_VCAhex",
-                    },
-                )
-                self.assertEqual(
-                    sub_cpu["container"]["checksum"]["stored_trailing_word"],
-                    "0x59ae680a",
-                )
-                self.assertTrue(
-                    sub_cpu["container"]["segments_exactly_cover_payload_area"]
-                )
-
-                dvd_mec = payloads["DVD_MEC"]
-                self.assertEqual(dvd_mec["size_bytes"], 4_196_468)
-                self.assertEqual(
-                    dvd_mec["sha256"],
-                    "f3dd7b62f97963a3258857538763263e69468bb31a2cfd90e8764f83fd6f0288",
-                )
-                self.assertEqual(
-                    dvd_mec["container"]["version_field"]["ascii_before_nul"],
-                    "000243",
-                )
-                self.assertEqual(
-                    dvd_mec["container"]["segments"][0]["size_bytes"],
-                    0x400800,
-                )
-                self.assertEqual(
-                    dvd_mec["container"]["segments"][0]["sha256"],
-                    "7610417f30434562f7bed08af9a715a720244ba1f5adc6b60afaf58d9b2dc787",
-                )
-                self.assertEqual(
-                    dvd_mec["container"]["segments"][0][
-                        "metadata_ascii_observation"
-                    ],
-                    {
-                        "first_8_bytes": "121126",
-                        "remaining_16_bytes": "08S_FLASROM",
-                    },
-                )
-                self.assertEqual(
-                    dvd_mec["container"]["checksum"]["stored_trailing_word"],
-                    "0xb162e2ce",
-                )
-                self.assertTrue(
-                    dvd_mec["container"]["segments_exactly_cover_payload_area"]
-                )
-
-                btfw = payloads["BTFW"]
-                self.assertEqual(btfw["size_bytes"], 949_076)
-                self.assertEqual(
-                    btfw["sha256"],
-                    "4d04ef4d1cade1a618a99de4de619b949c880b05f584c56b53a4f58387822096",
-                )
-                container = btfw["container"]
-                self.assertEqual(
-                    container["version_field"]["ascii_before_nul"], "E0450"
-                )
-                self.assertEqual(container["file_count"], 2)
-                self.assertEqual(container["record_stride_bytes"], 0x50)
-                self.assertEqual(container["motor_record_index"], 1)
-                self.assertEqual(
-                    [record["role"] for record in container["records"]],
-                    ["sub_firmware", "motor_firmware"],
-                )
-                self.assertEqual(
-                    [record["source_offset"] for record in container["records"]],
-                    ["0x000000f0", "0x00001960"],
-                )
-                self.assertEqual(
-                    [record["size_bytes"] for record in container["records"]],
-                    [0x1867, 0xE61EC],
-                )
-                self.assertEqual(
-                    [
-                        record["u32_at_record_offset_0x1c"]
-                        for record in container["records"]
-                    ],
-                    [0, 1],
-                )
-                self.assertEqual(
-                    [
-                        gap["size_bytes"]
-                        for gap in container["unclaimed_payload_ranges"]
-                    ],
-                    [9, 4],
-                )
-                self.assertTrue(
-                    all(
-                        gap["all_zero"]
-                        for gap in container["unclaimed_payload_ranges"]
-                    )
-                )
-                self.assertEqual(
-                    [record["date_field"] for record in container["records"]],
-                    ["080106", "120409"],
-                )
-                self.assertEqual(
-                    [record["sha256"] for record in container["records"]],
-                    [
-                        "df2055a1ece469e0638debe58f59eade5a859c77fa26069add59b60382bdd87f",
-                        "389d95e9a514e527bcacef05e5f7ab0f6e880fff47f8f80b01cd5cf8ae28ac80",
-                    ],
-                )
-                self.assertEqual(
-                    container["checksum"]["stored_trailing_word"],
-                    "0x1e76b24e",
+                self._assert_family_startup_and_peripherals(
+                    family, expected_startup_region_hashes
                 )
         self.assertTrue(
             all(
@@ -382,11 +205,136 @@ class FirmwarePackageTests(unittest.TestCase):
         )
         self.assertTrue(
             all(
-                item["bot"]["loading_mode_family_probe"]["file_offset"]
-                == "0x000110dc"
+                item["bot"]["loading_mode_family_probe"]["file_offset"] == "0x000110dc"
                 for item in images["x2ec2001"]["families"]
             )
         )
+
+    def _assert_family_startup_and_peripherals(
+        self, family: dict[str, Any], expected_startup_region_hashes: dict[str, str]
+    ) -> None:
+        startup = family["app"]["startup_flash_commit"]
+        self.assertEqual(startup["compiled_loader_name"], "PUD_PromUSBLoader")
+        self.assertEqual(startup["maximum_boot_payload_bytes"], 0x400000)
+        self.assertEqual(
+            [record["path"] for record in startup["source_paths"]],
+            [
+                f"/dev1/{family['family']}/BOT/",
+                f"/dev1/{family['family']}/SKIN/SPLASH/",
+            ],
+        )
+        self.assertEqual(
+            {region["id"]: region["sha256"] for region in startup["reviewed_regions"]},
+            expected_startup_region_hashes,
+        )
+        peripheral = family["peripheral_update"]
+        self.assertEqual(peripheral["payload_file_count"], 3)
+        self.assertTrue(peripheral["all_payload_checksums_valid"])
+        payloads = {item["component"]: item for item in peripheral["payloads"]}
+        self._assert_sub_cpu_and_dvd_payloads(payloads["SUB_CPU"], payloads["DVD_MEC"])
+        self._assert_btfw_payload(payloads["BTFW"])
+
+    def _assert_sub_cpu_and_dvd_payloads(
+        self, sub_cpu: dict[str, Any], dvd_mec: dict[str, Any]
+    ) -> None:
+        self.assertEqual(sub_cpu["size_bytes"], 61_556)
+        self.assertEqual(
+            sub_cpu["sha256"],
+            "c4f105c2e428750828ebd595579782102a112fe06745b58f37df87fc746edc04",
+        )
+        self.assertEqual(
+            sub_cpu["container"]["version_field"]["ascii_before_nul"], "19"
+        )
+        self.assertEqual(sub_cpu["container"]["segment_count"], 1)
+        self.assertEqual(
+            sub_cpu["container"]["segments"][0]["source_offset"], "0x00000070"
+        )
+        self.assertEqual(sub_cpu["container"]["segments"][0]["size_bytes"], 0xF000)
+        self.assertEqual(
+            sub_cpu["container"]["segments"][0]["sha256"],
+            "7133d4aa1dfcc26f4a32706f4326089caa43502e9b6d230d908b29498c804e3d",
+        )
+        self.assertEqual(
+            sub_cpu["container"]["segments"][0]["metadata_ascii_observation"],
+            {"first_8_bytes": "20120221", "remaining_16_bytes": "08IT_VCAhex"},
+        )
+        self.assertEqual(
+            sub_cpu["container"]["checksum"]["stored_trailing_word"], "0x59ae680a"
+        )
+        self.assertTrue(sub_cpu["container"]["segments_exactly_cover_payload_area"])
+
+        self.assertEqual(dvd_mec["size_bytes"], 4_196_468)
+        self.assertEqual(
+            dvd_mec["sha256"],
+            "f3dd7b62f97963a3258857538763263e69468bb31a2cfd90e8764f83fd6f0288",
+        )
+        self.assertEqual(
+            dvd_mec["container"]["version_field"]["ascii_before_nul"], "000243"
+        )
+        self.assertEqual(dvd_mec["container"]["segments"][0]["size_bytes"], 0x400800)
+        self.assertEqual(
+            dvd_mec["container"]["segments"][0]["sha256"],
+            "7610417f30434562f7bed08af9a715a720244ba1f5adc6b60afaf58d9b2dc787",
+        )
+        self.assertEqual(
+            dvd_mec["container"]["segments"][0]["metadata_ascii_observation"],
+            {"first_8_bytes": "121126", "remaining_16_bytes": "08S_FLASROM"},
+        )
+        self.assertEqual(
+            dvd_mec["container"]["checksum"]["stored_trailing_word"], "0xb162e2ce"
+        )
+        self.assertTrue(dvd_mec["container"]["segments_exactly_cover_payload_area"])
+
+    def _assert_btfw_payload(self, btfw: dict[str, Any]) -> None:
+        self.assertEqual(btfw["size_bytes"], 949_076)
+        self.assertEqual(
+            btfw["sha256"],
+            "4d04ef4d1cade1a618a99de4de619b949c880b05f584c56b53a4f58387822096",
+        )
+        container = btfw["container"]
+        self.assertEqual(container["version_field"]["ascii_before_nul"], "E0450")
+        self.assertEqual(container["file_count"], 2)
+        self.assertEqual(container["record_stride_bytes"], 0x50)
+        self.assertEqual(container["motor_record_index"], 1)
+        self.assertEqual(
+            [record["role"] for record in container["records"]],
+            ["sub_firmware", "motor_firmware"],
+        )
+        self.assertEqual(
+            [record["source_offset"] for record in container["records"]],
+            ["0x000000f0", "0x00001960"],
+        )
+        self.assertEqual(
+            [record["size_bytes"] for record in container["records"]],
+            [0x1867, 0xE61EC],
+        )
+        self.assertEqual(
+            [record["u32_at_record_offset_0x1c"] for record in container["records"]],
+            [0, 1],
+        )
+        self.assertEqual(
+            [gap["size_bytes"] for gap in container["unclaimed_payload_ranges"]],
+            [9, 4],
+        )
+        self.assertTrue(
+            all(gap["all_zero"] for gap in container["unclaimed_payload_ranges"])
+        )
+        self.assertEqual(
+            [record["date_field"] for record in container["records"]],
+            ["080106", "120409"],
+        )
+        self.assertEqual(
+            [record["sha256"] for record in container["records"]],
+            [
+                "df2055a1ece469e0638debe58f59eade5a859c77fa26069add59b60382bdd87f",
+                "389d95e9a514e527bcacef05e5f7ab0f6e880fff47f8f80b01cd5cf8ae28ac80",
+            ],
+        )
+        self.assertEqual(container["checksum"]["stored_trailing_word"], "0x1e76b24e")
+
+    def _assert_checked_owned_and_transplant(
+        self, images: dict[str, Any], report: dict[str, Any]
+    ) -> None:
         owned = report["owned_comparison"]
         x2e_projections = [
             item["x2j_family_rebase_projection"]
@@ -416,8 +364,7 @@ class FirmwarePackageTests(unittest.TestCase):
         )
         self.assertTrue(
             all(
-                item["verification"]["source_runtime_token_count_after_rebase"]
-                == 0
+                item["verification"]["source_runtime_token_count_after_rebase"] == 0
                 and item["verification"]["source_diagnostic_token_count_after_rebase"]
                 == 459
                 and item["verification"]["checksum_valid"]
@@ -427,8 +374,7 @@ class FirmwarePackageTests(unittest.TestCase):
         self.assertTrue(
             all(
                 item["identity_rebase_contract"]["identifier_count"] == 7
-                and len(item["identity_rebase_contract"]["runtime_consumers"])
-                == 3
+                and len(item["identity_rebase_contract"]["runtime_consumers"]) == 3
                 and all(
                     consumer["code_matches_owned_x2j_consumer"]
                     for consumer in item["identity_rebase_contract"][
@@ -444,9 +390,7 @@ class FirmwarePackageTests(unittest.TestCase):
         self.assertTrue(owned["candidate_dsp_is_byte_identical_to_owned"])
         transplant = owned["european_app_transplant_boundary"]
         self.assertEqual(transplant["owned_manifest_families"], ["X2J"])
-        self.assertEqual(
-            transplant["owned_family_bound_paths"]["occurrence_count"], 83
-        )
+        self.assertEqual(transplant["owned_family_bound_paths"]["occurrence_count"], 83)
         self.assertEqual(
             transplant["owned_family_bound_paths"]["unique_path_count"], 46
         )
@@ -513,6 +457,9 @@ class FirmwarePackageTests(unittest.TestCase):
             )
         )
 
+    def _assert_checked_recovery_and_bot_families(
+        self, images: dict[str, Any], report: dict[str, Any]
+    ) -> None:
         recovery = report["early_application_recovery"]
         self.assertEqual(recovery["acquired_bot_count"], 6)
         self.assertTrue(recovery["identical_reviewed_regions_across_all_bots"])
@@ -546,128 +493,98 @@ class FirmwarePackageTests(unittest.TestCase):
 
         for image in images.values():
             for family in image["families"]:
-                early = family["bot"]["early_application_recovery"]
-                self.assertEqual(
-                    early["component_selector"]["selected_component"], "APP"
-                )
-                self.assertEqual(
-                    [
-                        record["path"].rsplit("/", 1)[-1]
-                        for record in early["path_table"]["records"][:3]
-                    ],
-                    ["APP.BIN", "APP.TMP", "APP.BAK"],
-                )
-                handoff = family["bot"]["restart_handoff"]
-                self.assertEqual(handoff["loading_mode_marker"]["ascii"], "BOOT")
-                self.assertTrue(
-                    handoff["loading_mode_marker"]["cleared_after_read"]
-                )
-                self.assertEqual(
-                    handoff["reset"]["restart_vector"]["runtime_address"],
-                    "0x00000030",
-                )
-                self.assertEqual(
-                    handoff["reset"]["internal_reset_path"]["terminal_vector"],
-                    "0xa0000000",
-                )
-                predicate = family["bot"]["startup_predicate"]
-                self.assertEqual(
-                    predicate["startup_predicate"]["writer_address"], "0x0001d164"
-                )
-                self.assertEqual(
-                    predicate["startup_predicate"]["field_offset"], "0x00cc"
-                )
-                self.assertTrue(
-                    predicate["startup_predicate"][
-                        "established_by_reachable_bot_code"
-                    ]
-                )
-                reachability = predicate["startup_predicate"]["writer_reachability"]
-                self.assertEqual(
-                    reachability["literal_pool_sites"],
-                    ["0x00031e20", "0x000329c4"],
-                )
-                self.assertEqual(reachability["pc_relative_branch_site_count"], 0)
-                self.assertEqual(
-                    reachability["set_value_call_sites_outside_usb_staging"], 0
-                )
-                self.assertTrue(reachability["exhaustive_reference_set"])
-                self.assertEqual(
-                    predicate["usb_loading"]["family_root"],
-                    f"/dev1/{family['family']}",
-                )
-                self.assertEqual(
-                    [
-                        stage["directory"]
-                        for stage in predicate["usb_loading"]["stages"]
-                    ],
-                    [
-                        f"/dev1/{family['family']}/{component}"
-                        for component in (
-                            "APP",
-                            "DSP",
-                            "LANG",
-                            "ECU_UP",
-                            "SKIN",
-                            "CNFTBL",
-                            "XTP",
-                            "BOT",
-                        )
-                    ],
-                )
-                self.assertEqual(
-                    predicate["sram_system_block"]["signature"], "v114"
-                )
-                boot_mode = family["bot"]["boot_mode"]
-                self.assertEqual(
-                    boot_mode["source_register"]["address"], "0xb80f0022"
-                )
-                self.assertEqual(
-                    boot_mode["source_register"]["selector_for_mode_one"], "0x00"
-                )
-                self.assertEqual(
-                    boot_mode["loader_state"]["state_address"], "0x13c2250c"
-                )
-                self.assertFalse(
-                    boot_mode["references_application_boot_mode_state"]
-                )
-                self.assertEqual(
-                    boot_mode["loader_setter_reference"]["command_description"],
-                    "SYS Run dummy message(for boot).",
-                )
-                self.assertTrue(
-                    boot_mode["loader_setter_reference"]["writes_loader_state_only"]
-                )
-                self.assertEqual(
-                    boot_mode["removable_source_selection"]["removable_source"],
-                    f"/x/{family['family']}/SKIN",
-                )
-                self.assertEqual(
-                    boot_mode["removable_source_selection"]["device_source"],
-                    f"/dev1/{family['family']}/SKIN",
-                )
-                self.assertEqual(
-                    [entry["mode"] for entry in boot_mode["selector_map"]],
-                    [1, 2, 3, 4, 5, 6, 7, 8],
-                )
+                self._assert_family_bot_recovery_and_boot_mode(family)
 
+    def _assert_family_bot_recovery_and_boot_mode(self, family: dict[str, Any]) -> None:
+        early = family["bot"]["early_application_recovery"]
+        self.assertEqual(early["component_selector"]["selected_component"], "APP")
+        self.assertEqual(
+            [
+                record["path"].rsplit("/", 1)[-1]
+                for record in early["path_table"]["records"][:3]
+            ],
+            ["APP.BIN", "APP.TMP", "APP.BAK"],
+        )
+        handoff = family["bot"]["restart_handoff"]
+        self.assertEqual(handoff["loading_mode_marker"]["ascii"], "BOOT")
+        self.assertTrue(handoff["loading_mode_marker"]["cleared_after_read"])
+        self.assertEqual(
+            handoff["reset"]["restart_vector"]["runtime_address"], "0x00000030"
+        )
+        self.assertEqual(
+            handoff["reset"]["internal_reset_path"]["terminal_vector"], "0xa0000000"
+        )
+        predicate = family["bot"]["startup_predicate"]
+        self.assertEqual(predicate["startup_predicate"]["writer_address"], "0x0001d164")
+        self.assertEqual(predicate["startup_predicate"]["field_offset"], "0x00cc")
+        self.assertTrue(
+            predicate["startup_predicate"]["established_by_reachable_bot_code"]
+        )
+        reachability = predicate["startup_predicate"]["writer_reachability"]
+        self.assertEqual(
+            reachability["literal_pool_sites"], ["0x00031e20", "0x000329c4"]
+        )
+        self.assertEqual(reachability["pc_relative_branch_site_count"], 0)
+        self.assertEqual(reachability["set_value_call_sites_outside_usb_staging"], 0)
+        self.assertTrue(reachability["exhaustive_reference_set"])
+        self.assertEqual(
+            predicate["usb_loading"]["family_root"], f"/dev1/{family['family']}"
+        )
+        self.assertEqual(
+            [stage["directory"] for stage in predicate["usb_loading"]["stages"]],
+            [
+                f"/dev1/{family['family']}/{component}"
+                for component in (
+                    "APP",
+                    "DSP",
+                    "LANG",
+                    "ECU_UP",
+                    "SKIN",
+                    "CNFTBL",
+                    "XTP",
+                    "BOT",
+                )
+            ],
+        )
+        self.assertEqual(predicate["sram_system_block"]["signature"], "v114")
+        boot_mode = family["bot"]["boot_mode"]
+        self.assertEqual(boot_mode["source_register"]["address"], "0xb80f0022")
+        self.assertEqual(boot_mode["source_register"]["selector_for_mode_one"], "0x00")
+        self.assertEqual(boot_mode["loader_state"]["state_address"], "0x13c2250c")
+        self.assertFalse(boot_mode["references_application_boot_mode_state"])
+        self.assertEqual(
+            boot_mode["loader_setter_reference"]["command_description"],
+            "SYS Run dummy message(for boot).",
+        )
+        self.assertTrue(
+            boot_mode["loader_setter_reference"]["writes_loader_state_only"]
+        )
+        self.assertEqual(
+            boot_mode["removable_source_selection"]["removable_source"],
+            f"/x/{family['family']}/SKIN",
+        )
+        self.assertEqual(
+            boot_mode["removable_source_selection"]["device_source"],
+            f"/dev1/{family['family']}/SKIN",
+        )
+        self.assertEqual(
+            [entry["mode"] for entry in boot_mode["selector_map"]],
+            [1, 2, 3, 4, 5, 6, 7, 8],
+        )
+
+    def _assert_checked_handoff_and_startup_commit(
+        self, report: dict[str, Any]
+    ) -> None:
         handoff = report["restart_handoff"]
         self.assertEqual(handoff["acquired_bot_count"], 6)
         self.assertTrue(handoff["identical_reviewed_regions_across_all_bots"])
         self.assertTrue(handoff["shared_marker_exact"])
         self.assertTrue(handoff["direct_restart_vector_match"])
-        self.assertEqual(
-            handoff["owned_app"]["producer_address"],
-            "0x082be0e4",
-        )
+        self.assertEqual(handoff["owned_app"]["producer_address"], "0x082be0e4")
         self.assertEqual(handoff["marker_consumer"]["address"], "0xb5ffff84")
+        self.assertEqual(handoff["marker_consumer"]["word_little_endian"], "0x544f4f42")
         self.assertEqual(
-            handoff["marker_consumer"]["word_little_endian"],
-            "0x544f4f42",
-        )
-        self.assertEqual(
-            handoff["owned_app"]["terminal_call"]["call_target"],
-            "0xa0000030",
+            handoff["owned_app"]["terminal_call"]["call_target"], "0xa0000030"
         )
         self.assertEqual(
             handoff["owned_app"]["operator_mode_1_completion"]["payload_actions"][
@@ -710,12 +627,10 @@ class FirmwarePackageTests(unittest.TestCase):
             "synthetic SAFE_FILE_READING route marker",
         )
         self.assertEqual(
-            handoff["reset"]["restart_vector"]["file_offset"],
-            "0x00000030",
+            handoff["reset"]["restart_vector"]["file_offset"], "0x00000030"
         )
         self.assertEqual(
-            handoff["reset"]["internal_reset_path"]["primitive_address"],
-            "0x00032b98",
+            handoff["reset"]["internal_reset_path"]["primitive_address"], "0x00032b98"
         )
         variants = handoff["version_local_variants"]
         self.assertEqual(len(variants), 2)
@@ -734,14 +649,10 @@ class FirmwarePackageTests(unittest.TestCase):
         startup_commit = report["candidate_family_startup_flash_commit"]
         self.assertEqual(startup_commit["acquired_app_count"], 6)
         self.assertTrue(
-            startup_commit[
-                "identical_reviewed_code_across_owned_and_acquired_apps"
-            ]
+            startup_commit["identical_reviewed_code_across_owned_and_acquired_apps"]
         )
         self.assertTrue(
-            startup_commit["resolved_handoff"][
-                "candidate_splash_consumer_identified"
-            ]
+            startup_commit["resolved_handoff"]["candidate_splash_consumer_identified"]
         )
         self.assertTrue(
             startup_commit["resolved_handoff"][
@@ -757,29 +668,24 @@ class FirmwarePackageTests(unittest.TestCase):
                 "/dev1/{running_app_family}/SKIN/SPLASH/",
             ],
         )
-        self.assertEqual(
-            startup_commit["shared_code_identity"]["region_count"],
-            5,
-        )
+        self.assertEqual(startup_commit["shared_code_identity"]["region_count"], 5)
         x2e_startup = [
             record
             for record in startup_commit["acquired_apps"]
             if record["family"] == "X2E"
         ]
         self.assertEqual(
-            [record["version"] for record in x2e_startup],
-            ["X2ED2001", "X2EC2001"],
+            [record["version"] for record in x2e_startup], ["X2ED2001", "X2EC2001"]
         )
         self.assertEqual(
             [record["call_chain"]["handler_address"] for record in x2e_startup],
             ["0x081e84a4", "0x081e8148"],
         )
 
+    def _assert_checked_startup_predicate(self, report: dict[str, Any]) -> None:
         establishment = report["startup_predicate_establishment"]
         self.assertEqual(establishment["acquired_bot_count"], 6)
-        self.assertTrue(
-            establishment["identical_reviewed_regions_across_all_bots"]
-        )
+        self.assertTrue(establishment["identical_reviewed_regions_across_all_bots"])
         self.assertFalse(
             establishment["owned_app"]["established_by_reachable_app_code"]
         )
@@ -815,8 +721,7 @@ class FirmwarePackageTests(unittest.TestCase):
             ],
         )
         self.assertEqual(
-            establishment["usb_loading"]["predicate_commit_stages"],
-            ["skin", "bot"],
+            establishment["usb_loading"]["predicate_commit_stages"], ["skin", "bot"]
         )
         reachability = establishment["writer_reachability"]
         self.assertEqual(reachability["writer_address"], "0x0001d164")
@@ -840,9 +745,7 @@ class FirmwarePackageTests(unittest.TestCase):
             ["skin_stage_commit", "boot_copy_commit"],
         )
         self.assertEqual(reachability["other_call_sites"], ["reset_path_clear"])
-        self.assertEqual(
-            reachability["set_value_call_sites_outside_usb_staging"], 0
-        )
+        self.assertEqual(reachability["set_value_call_sites_outside_usb_staging"], 0)
         self.assertTrue(reachability["exhaustive_reference_set"])
         self.assertIn(
             "no acquired European loader sets the predicate outside USB component staging",
@@ -855,8 +758,7 @@ class FirmwarePackageTests(unittest.TestCase):
             establishment["backup_region_table"]["window_limit"], "0xa800107f"
         )
         self.assertEqual(
-            establishment["sram_system_block"]["run_mode_field"]["offset"],
-            "0x00d4",
+            establishment["sram_system_block"]["run_mode_field"]["offset"], "0x00d4"
         )
         predicate_variants = establishment["version_local_variants"]
         self.assertEqual(len(predicate_variants), 2)
@@ -872,16 +774,10 @@ class FirmwarePackageTests(unittest.TestCase):
                 f"{bot['image_id']}/{bot['family']}"
                 for bot in predicate_variants[0]["bots"]
             ),
-            [
-                "nissan-loading/X1E",
-                "nissan-loading/X2E",
-                "nissan-loading/X3E",
-            ],
+            ["nissan-loading/X1E", "nissan-loading/X2E", "nissan-loading/X3E"],
         )
         self.assertEqual(
-            sorted(
-                record["family_root"] for record in establishment["family_staging"]
-            ),
+            sorted(record["family_root"] for record in establishment["family_staging"]),
             [
                 "/dev1/X1E",
                 "/dev1/X1E",
@@ -892,12 +788,11 @@ class FirmwarePackageTests(unittest.TestCase):
             ],
         )
 
+    def _assert_checked_boot_mode(self, report: dict[str, Any]) -> None:
         boot_mode = report["boot_mode_establishment"]
         self.assertEqual(boot_mode["acquired_bot_count"], 6)
         self.assertTrue(boot_mode["identical_reviewed_regions_across_all_bots"])
-        self.assertFalse(
-            boot_mode["owned_app"]["established_by_reachable_app_code"]
-        )
+        self.assertFalse(boot_mode["owned_app"]["established_by_reachable_app_code"])
         self.assertFalse(boot_mode["owned_app"]["setter_reachable_in_image"])
         self.assertEqual(boot_mode["owned_app"]["setter_address"], "0x082c01d8")
         self.assertEqual(boot_mode["owned_app"]["required_mode"], 1)
@@ -926,8 +821,7 @@ class FirmwarePackageTests(unittest.TestCase):
             "0x09f74810",
         )
         self.assertEqual(
-            boot_mode["program_local_state"]["loader"]["state_address"],
-            "0x13c2250c",
+            boot_mode["program_local_state"]["loader"]["state_address"], "0x13c2250c"
         )
         self.assertEqual(boot_mode["program_local_state"]["shared_addresses"], [])
         self.assertEqual(
@@ -950,9 +844,7 @@ class FirmwarePackageTests(unittest.TestCase):
                 ("0x082bce4c", "0x0001c2f4"),
             ],
         )
-        self.assertEqual(
-            boot_mode["loader_setter_reference"]["command_selector"], 20
-        )
+        self.assertEqual(boot_mode["loader_setter_reference"]["command_selector"], 20)
         self.assertEqual(
             boot_mode["loader_setter_reference"]["call_address"], "0x00029282"
         )
@@ -964,7 +856,9 @@ class FirmwarePackageTests(unittest.TestCase):
             ["0x001126ec", "0x001125ec"],
         )
         self.assertEqual(
-            sorted(record["removable_source"] for record in boot_mode["family_sources"]),
+            sorted(
+                record["removable_source"] for record in boot_mode["family_sources"]
+            ),
             [
                 "/x/X1E/SKIN",
                 "/x/X1E/SKIN",
@@ -975,6 +869,38 @@ class FirmwarePackageTests(unittest.TestCase):
             ],
         )
 
+    def test_checked_evidence_records_exact_artifacts(self) -> None:
+        report = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
+
+        self.assertEqual(report["schema_version"], 18)
+        self.assertEqual(
+            report["transport"]["archive"]["sha256"],
+            "89a72218c4bd257af9cc4e82884cc22af14a14e3c9da5f6ecd169e9c65432fd7",
+        )
+        images = {item["id"]: item for item in report["iso_sets"]}
+        self.assertEqual(
+            images["nissan-loading"]["image"]["sha256"],
+            "a9e9e283fcffc32d8a304744833e9d81faacc189d2f2c18e0a6839b7bee279f4",
+        )
+        self.assertEqual(
+            images["x2ec2001"]["image"]["sha256"],
+            "f3ed2fc8bf6f29c637b381547c0db432556f2175c34a37318ab57c4aef5cfca1",
+        )
+        self.assertEqual(
+            [item["family"] for item in images["x2ec2001"]["families"]],
+            ["X1E", "X2E", "X3E"],
+        )
+        self.assertEqual(
+            [item["app"]["version"] for item in images["x2ec2001"]["families"]],
+            ["X1EG2001", "X2EC2001", "X3E52005"],
+        )
+        self._assert_checked_iso_and_peripherals(images, report)
+        self._assert_checked_owned_and_transplant(images, report)
+        self._assert_checked_recovery_and_bot_families(images, report)
+        self._assert_checked_handoff_and_startup_commit(report)
+        self._assert_checked_startup_predicate(report)
+        self._assert_checked_boot_mode(report)
+
     def test_reads_minimal_iso_and_records_trailing_padding(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "sample.iso"
@@ -984,7 +910,9 @@ class FirmwarePackageTests(unittest.TestCase):
                 self.assertEqual(image.descriptor_types, [1, 255])
                 self.assertEqual(image.trailing_size_bytes, ISO_BLOCK_SIZE)
                 self.assertTrue(image.trailing_all_zero)
-                entry = next(item for item in image.entries if item.path == "MMAIN001.DAT")
+                entry = next(
+                    item for item in image.entries if item.path == "MMAIN001.DAT"
+                )
                 self.assertEqual(image.read_file(entry), b"payload")
                 self.assertEqual(
                     image.hash_entry(entry)["sha256"],
@@ -1106,7 +1034,7 @@ class FirmwarePackageTests(unittest.TestCase):
         }
         for offset, value in fields.items():
             data[offset : offset + len(value)] = value
-        prefix_sum = end_around_word_sum(data[:-4])
+        prefix_sum = end_around_word_sum(bytes(data[:-4]))
         struct.pack_into("<I", data, len(data) - 4, (-prefix_sum) & 0xFFFFFFFF)
 
         report = parse_app(bytes(data), "X2E", "APP0001")
@@ -1130,7 +1058,9 @@ class FirmwarePackageTests(unittest.TestCase):
             },
         )
         self.assertEqual(family_paths["component_roots"], ["APP", "CNFTBL", "LANG"])
-        self.assertTrue(report["trailing_checksum"]["valid_as_complete_descriptor_region"])
+        self.assertTrue(
+            report["trailing_checksum"]["valid_as_complete_descriptor_region"]
+        )
 
         projection = project_app_family_rebase(bytes(data), "X2E", "X2J")
         self.assertEqual(projection["family_token_replacement_count"], 8)
@@ -1218,9 +1148,7 @@ class FirmwarePackageTests(unittest.TestCase):
             [site["call_address"] for site in reachability["pool_load_sites"]],
             ["0x00031d04", "0x00031db8", "0x000329a6"],
         )
-        self.assertEqual(
-            reachability["set_value_call_sites_outside_usb_staging"], 0
-        )
+        self.assertEqual(reachability["set_value_call_sites_outside_usb_staging"], 0)
         self.assertTrue(reachability["exhaustive_reference_set"])
 
     def test_predicate_writer_rejects_an_additional_pool_word(self) -> None:
@@ -1263,7 +1191,10 @@ class FirmwarePackageTests(unittest.TestCase):
         branch = bytearray(0x400)
         struct.pack_into("<H", branch, 0x10, 0xB000 | ((0x200 - 0x10 - 4) // 2))
         self.assertEqual(
-            [site["address"] for site in find_pc_relative_branch_sites(bytes(branch), 0x200)],
+            [
+                site["address"]
+                for site in find_pc_relative_branch_sites(bytes(branch), 0x200)
+            ],
             ["0x00000010"],
         )
         self.assertEqual(find_pc_relative_branch_sites(bytes(branch), 0x204), [])
@@ -1271,7 +1202,10 @@ class FirmwarePackageTests(unittest.TestCase):
         load = bytearray(0x400)
         struct.pack_into("<H", load, 0x20, 0xD200 | ((0x100 - 0x24) // 4))
         self.assertEqual(
-            [(site["address"], site["register"]) for site in find_pool_load_sites(bytes(load), 0x100)],
+            [
+                (site["address"], site["register"])
+                for site in find_pool_load_sites(bytes(load), 0x100)
+            ],
             [("0x00000020", "r2")],
         )
         self.assertEqual(find_pool_load_sites(bytes(load), 0x104), [])

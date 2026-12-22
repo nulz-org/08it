@@ -1,68 +1,43 @@
-#!/usr/bin/env python3
 """Verify APP lifecycle seams for the descriptor-driven MFD producer."""
 
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
-import sys
-from dataclasses import dataclass
 from pathlib import Path
+import sys
 from typing import Any
 
-if __package__:
-    from .app_image import (
-        DEFAULT_MANIFEST_PATH,
-        AddressMap,
-        AppImageError,
-        hex32,
-        hex_offset,
-        load_manifest_record,
-        pc_relative_long_literal_address,
-        pc_relative_word_literal_address,
-        read_u16,
-        read_u32,
-        verify_input,
-        write_report,
-    )
-    from .app_mfd_hmi_sources import (
-        CONTENT_SLOTS,
-        SOURCE_MODE_OFFSET,
-        SOURCE_SLOT_SIZE,
-        SOURCE_TABLE_BASE,
-        SOURCE_VALUE0_OFFSET,
-        validate_specs as validate_hmi_specs,
-    )
-else:
-    from app_image import (
-        DEFAULT_MANIFEST_PATH,
-        AddressMap,
-        AppImageError,
-        hex32,
-        hex_offset,
-        load_manifest_record,
-        pc_relative_long_literal_address,
-        pc_relative_word_literal_address,
-        read_u16,
-        read_u32,
-        verify_input,
-        write_report,
-    )
-    from app_mfd_hmi_sources import (
-        CONTENT_SLOTS,
-        SOURCE_MODE_OFFSET,
-        SOURCE_SLOT_SIZE,
-        SOURCE_TABLE_BASE,
-        SOURCE_VALUE0_OFFSET,
-        validate_specs as validate_hmi_specs,
-    )
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tools.app_image import (
+    DEFAULT_MANIFEST_PATH,
+    AddressMap,
+    AppImageError,
+    hex32,
+    hex_offset,
+    load_manifest_record,
+    pc_relative_long_literal_address,
+    pc_relative_word_literal_address,
+    read_u16,
+    read_u32,
+    verify_input,
+    write_report,
+)
+from tools.app_mfd_hmi_sources import (
+    CONTENT_SLOTS,
+    SOURCE_MODE_OFFSET,
+    SOURCE_SLOT_SIZE,
+    SOURCE_TABLE_BASE,
+    SOURCE_VALUE0_OFFSET,
+)
+from tools.app_mfd_hmi_sources import validate_specs as validate_hmi_specs
 
 SCHEMA_VERSION = 6
-TARGET_APP_SHA256 = (
-    "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
-)
+TARGET_APP_SHA256 = "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
 TARGET_TICK_MS = 10
 MFD_UPDATE_PERIOD_MS = 20
 MFD_TIMER_MESSAGE_ID = 0x00A0
@@ -282,9 +257,7 @@ def verify_region(
     region = data[offset : offset + spec.size_bytes]
     actual_sha256 = hashlib.sha256(region).hexdigest()
     if actual_sha256 != spec.sha256:
-        raise AppImageError(
-            f"{spec.identifier} hash mismatch at {hex32(spec.address)}"
-        )
+        raise AppImageError(f"{spec.identifier} hash mismatch at {hex32(spec.address)}")
     return {
         "id": spec.identifier,
         "address": hex32(spec.address),
@@ -337,24 +310,29 @@ def expect_u16(
     }
 
 
+@dataclass(frozen=True)
+class WordLiteralSpec:
+    instruction_address: int
+    expected_literal_address: int
+    expected_value: int
+    description: str
+
+
 def verify_word_literal(
     data: bytes,
     mapping: AddressMap,
-    instruction_address: int,
-    expected_literal_address: int,
-    expected_value: int,
-    description: str,
+    spec: WordLiteralSpec,
 ) -> dict[str, str]:
-    opcode = read_u16(data, address_offset(mapping, instruction_address, 2))
-    literal_address = pc_relative_word_literal_address(instruction_address, opcode)
-    if literal_address != expected_literal_address:
-        raise AppImageError(f"{description} literal address mismatch")
+    opcode = read_u16(data, address_offset(mapping, spec.instruction_address, 2))
+    literal_address = pc_relative_word_literal_address(spec.instruction_address, opcode)
+    if literal_address != spec.expected_literal_address:
+        raise AppImageError(f"{spec.description} literal address mismatch")
     value = read_u16(data, address_offset(mapping, literal_address, 2))
-    if value != expected_value:
-        raise AppImageError(f"{description} literal value mismatch")
+    if value != spec.expected_value:
+        raise AppImageError(f"{spec.description} literal value mismatch")
     return {
-        "description": description,
-        "instruction_address": hex32(instruction_address),
+        "description": spec.description,
+        "instruction_address": hex32(spec.instruction_address),
         "opcode": f"0x{opcode:04x}",
         "literal_address": hex32(literal_address),
         "value": f"0x{value:04x}",
@@ -424,18 +402,12 @@ def verify_callback_contract(data: bytes, mapping: AddressMap) -> dict[str, Any]
     status_event = verify_word_literal(
         data,
         mapping,
-        0x092077D0,
-        0x092078BA,
-        0x0400,
-        "MFD callback status event",
+        WordLiteralSpec(0x092077D0, 0x092078BA, 0x0400, "MFD callback status event"),
     )
     receive_event = verify_word_literal(
         data,
         mapping,
-        0x092077E8,
-        0x092078BC,
-        0x0100,
-        "MFD callback receive event",
+        WordLiteralSpec(0x092077E8, 0x092078BC, 0x0100, "MFD callback receive event"),
     )
     ordering = [
         ("MGR_CAN read", 0x092077F2),
@@ -453,8 +425,7 @@ def verify_callback_contract(data: bytes, mapping: AddressMap) -> dict[str, Any]
     return {
         "event_checks": [status_event, receive_event],
         "native_commit_order": [
-            {"operation": name, "address": hex32(address)}
-            for name, address in ordering
+            {"operation": name, "address": hex32(address)} for name, address in ordering
         ],
         "observed_contract": (
             "The native callback copies payload and DLC, stores the same raw tick used "
@@ -468,8 +439,10 @@ def hook_records(data: bytes, mapping: AddressMap) -> list[dict[str, Any]]:
     records = []
     for hook in HOOK_POINTS:
         original = data[
-            address_offset(mapping, hook.literal_address, 4) :
-            address_offset(mapping, hook.literal_address, 4) + 4
+            address_offset(mapping, hook.literal_address, 4) : address_offset(
+                mapping, hook.literal_address, 4
+            )
+            + 4
         ]
         if read_u32(original, 0) != hook.original_target:
             raise AppImageError(f"{hook.identifier} original literal mismatch")
@@ -525,7 +498,9 @@ def analyze_app(
         raise AppImageError("raw tick getter global address mismatch")
 
     scalar_ids = [
-        item.external_id for item in CONTENT_SLOTS if item.input_behavior == "scalar_u32"
+        item.external_id
+        for item in CONTENT_SLOTS
+        if item.input_behavior == "scalar_u32"
     ]
     if len(scalar_ids) != 17:
         raise AppImageError("unexpected scalar Input Value consumer count")
@@ -603,7 +578,11 @@ def analyze_app(
             "scalar_external_ids": scalar_ids,
             "field_alignment_bytes": 4,
             "all_mode_and_value0_fields_aligned": aligned_fields,
-            "reader_call_sites": [hex32(0x091E3404), hex32(0x091E3A64), hex32(0x091E403C)],
+            "reader_call_sites": [
+                hex32(0x091E3404),
+                hex32(0x091E3A64),
+                hex32(0x091E403C),
+            ],
             "reader_context": (
                 "HMI retrieval has direct callers outside HDLMFD_Task, so task context "
                 "alone does not serialize source-table access."

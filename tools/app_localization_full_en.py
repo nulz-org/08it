@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Full English Option A localization overlay for owned X2J92044 APP.BIN.
 
 Extends the verified Option A Compact baseline (X2ED2001-aligned slots + native
@@ -26,10 +25,13 @@ import argparse
 import csv
 import hashlib
 import json
+from pathlib import Path
 import statistics
 import sys
-from pathlib import Path
-from typing import Any, Sequence
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -205,7 +207,9 @@ def load_compact_option_a_slot_table(
                 )
             jp_h16 = row["jp_sha256_16"].strip().lower()
             if len(jp_h16) != 16:
-                raise ValueError(f"{csv_path}:{row_num}: invalid jp_sha256_16 {jp_h16!r}")
+                raise ValueError(
+                    f"{csv_path}:{row_num}: invalid jp_sha256_16 {jp_h16!r}"
+                )
             en_text = unescape_csv_text(row["en_text_escaped"])
             for ch in en_text:
                 cp = ord(ch)
@@ -219,6 +223,36 @@ def load_compact_option_a_slot_table(
     return entries
 
 
+def _load_compact_payloads_from_csv(
+    x2j: bytes, compact_csv_path: Path
+) -> dict[int, bytes]:
+    overrides = load_compact_option_a_slot_table(compact_csv_path)
+    compact: dict[int, bytes] = {}
+    matched = 0
+    for slot in range(STRING_TABLE_SLOTS):
+        ptr = read_u32(x2j, X2J_JP_TABLE_VA + slot * 4)
+        if ptr == 0:
+            continue
+        jp_bytes = read_cstr_bytes(x2j, ptr)
+        if slot in overrides:
+            exp_h16, en_bytes = overrides[slot]
+            got_h16 = hashlib.sha256(jp_bytes).hexdigest()[:16]
+            if got_h16 != exp_h16:
+                raise ValueError(
+                    f"Compact slot 0x{slot:04x} JP hash mismatch: "
+                    f"{got_h16} != {exp_h16} (wrong source APP.BIN?)"
+                )
+            compact[slot] = en_bytes
+            matched += 1
+        else:
+            compact[slot] = jp_bytes
+    if matched != len(overrides):
+        raise ValueError(
+            f"Matched {matched}/{len(overrides)} compact slots in source APP.BIN"
+        )
+    return compact
+
+
 def build_compact_option_a_slot_payloads(
     x2j: bytes,
     x2e: bytes | None = None,
@@ -227,37 +261,16 @@ def build_compact_option_a_slot_payloads(
 ) -> dict[int, bytes]:
     """Build Option A Compact slot payloads from self-contained CSV or live X2ED2001."""
     if x2e is None:
-        overrides = load_compact_option_a_slot_table(compact_csv_path)
-        compact: dict[int, bytes] = {}
-        matched = 0
-        for slot in range(STRING_TABLE_SLOTS):
-            ptr = read_u32(x2j, X2J_JP_TABLE_VA + slot * 4)
-            if ptr == 0:
-                continue
-            jp_bytes = read_cstr_bytes(x2j, ptr)
-            if slot in overrides:
-                exp_h16, en_bytes = overrides[slot]
-                got_h16 = hashlib.sha256(jp_bytes).hexdigest()[:16]
-                if got_h16 != exp_h16:
-                    raise ValueError(
-                        f"Compact slot 0x{slot:04x} JP hash mismatch: "
-                        f"{got_h16} != {exp_h16} (wrong source APP.BIN?)"
-                    )
-                compact[slot] = en_bytes
-                matched += 1
-            else:
-                compact[slot] = jp_bytes
-        if matched != len(overrides):
-            raise ValueError(
-                f"Matched {matched}/{len(overrides)} compact slots in source APP.BIN"
-            )
-        return compact
+        return _load_compact_payloads_from_csv(x2j, compact_csv_path)
 
     font_jp = FdlFont(x2j, X2J_JP_FONT_VA)
     font_lat = FdlFont(x2j, X2J_PROP_FONT_VA)
     base_plan = plan_option_a_slots(x2j, x2e, font_jp, font_lat)
-    compact = dict(base_plan["slot_payloads"])
-    for slot, en_bytes in sorted(base_plan["slot_payloads"].items()):
+    raw_slots: dict[int, bytes] = {
+        int(k): bytes(v) for k, v in base_plan["slot_payloads"].items()
+    }
+    compact: dict[int, bytes] = dict(raw_slots)
+    for slot, en_bytes in sorted(raw_slots.items()):
         ptr = read_u32(x2j, X2J_JP_TABLE_VA + slot * 4)
         if ptr == 0:
             continue
@@ -274,6 +287,147 @@ def build_compact_option_a_slot_payloads(
         if all(0x20 <= b <= 0x7E or b == 0x0D for b in jp_bytes) and ratio > 1.5:
             compact[slot] = jp_bytes
     return compact
+
+
+def _translate_overlay_entry(
+    slot: int,
+    entry: dict[str, Any],
+    font_jp: FdlFont,
+    font_lat: FdlFont,
+) -> tuple[bytes, bool, int, int]:
+    jp_text = str(entry["jp_text"])
+    en_text = str(entry["en_text"])
+    if extract_printf_specifiers(jp_text) != extract_printf_specifiers(en_text):
+        raise ValueError(
+            f"printf specifier mismatch at slot 0x{slot:04x}: "
+            f"{extract_printf_specifiers(jp_text)} != {extract_printf_specifiers(en_text)}"
+        )
+    if jp_text.count("*") != en_text.count("*"):
+        raise ValueError(
+            f"wildcard '*' count mismatch at slot 0x{slot:04x}: {jp_text!r} -> {en_text!r}"
+        )
+
+    jl, jmax, _ = measure_text_px(jp_text, font_jp, font_lat, 24, proportional=True)
+    if jl == 1 and "\r" in en_text:
+        raise ValueError(
+            f"Single-line JP slot 0x{slot:04x} has CR in translation: {en_text!r}"
+        )
+
+    en_final = en_text
+    was_prewrapped = False
+    if jl >= 2:
+        _, emax, _ = measure_text_px(en_final, font_jp, font_lat, 24, proportional=True)
+        if emax > jmax and " " in en_final:
+            wrapped, changed = wrap_text_word_boundary_cr(
+                en_final, jmax, font_jp, font_lat, 24
+            )
+            if changed:
+                en_final = wrapped
+                was_prewrapped = True
+
+    for ch in en_final:
+        cp = ord(ch)
+        if (
+            cp != 0x0D
+            and font_lat.glyph_adv(cp) is None
+            and font_jp.glyph_adv(cp) is None
+        ):
+            raise ValueError(f"Missing FDL Font glyph U+{cp:04X} at slot 0x{slot:04x}")
+
+    _, emax_final, _ = measure_text_px(
+        en_final, font_jp, font_lat, 24, proportional=True
+    )
+    return en_final.encode("ascii"), was_prewrapped, jmax, emax_final
+
+
+def _apply_ui_layout_overrides(
+    x2j: bytes,
+    full_payloads: dict[int, bytes],
+    font_jp: FdlFont,
+    font_lat: FdlFont,
+) -> None:
+    for slot, override_bytes in sorted(UI_LAYOUT_SLOT_OVERRIDES.items()):
+        if slot in REGIONAL_UNIT_PRESERVE_SLOTS:
+            raise ValueError(
+                f"UI override forbidden on regional unit slot 0x{slot:04x}"
+            )
+        if slot not in full_payloads:
+            raise ValueError(f"UI override references inactive slot 0x{slot:04x}")
+        override_text = override_bytes.decode("ascii")
+        orig_ptr = read_u32(x2j, X2J_JP_TABLE_VA + slot * 4)
+        orig_jp_text = read_cstr_bytes(x2j, orig_ptr).decode("euc_jp", errors="strict")
+        if extract_printf_specifiers(orig_jp_text) != extract_printf_specifiers(
+            override_text
+        ):
+            raise ValueError(f"UI override printf mismatch at slot 0x{slot:04x}")
+        if orig_jp_text.count("*") != override_text.count("*"):
+            raise ValueError(f"UI override wildcard mismatch at slot 0x{slot:04x}")
+        for ch in override_text:
+            cp = ord(ch)
+            if cp == 0x0D:
+                continue
+            if not (0x20 <= cp <= 0x7E):
+                raise ValueError(
+                    f"UI override disallowed U+{cp:04X} at slot 0x{slot:04x}"
+                )
+            if font_lat.glyph_adv(cp) is None and font_jp.glyph_adv(cp) is None:
+                raise ValueError(
+                    f"UI override missing FDL glyph U+{cp:04X} at slot 0x{slot:04x}"
+                )
+        full_payloads[slot] = override_bytes
+
+
+def _verify_no_remaining_japanese(full_payloads: dict[int, bytes]) -> None:
+    remaining_jp_slots = [
+        slot
+        for slot, raw in full_payloads.items()
+        if slot not in REGIONAL_UNIT_PRESERVE_SLOTS
+        and contains_japanese_script(raw.decode("euc_jp", errors="replace"))
+    ]
+    if remaining_jp_slots:
+        sample = [f"0x{s:04x}" for s in remaining_jp_slots[:10]]
+        raise ValueError(
+            f"{len(remaining_jp_slots)} Japanese kana/kanji slots remain untranslated: {sample}"
+        )
+
+
+def _compute_pool_budget(x2j: bytes, full_payloads: dict[int, bytes]) -> dict[str, Any]:
+    j_ptrs = sorted(
+        {
+            read_u32(x2j, X2J_JP_TABLE_VA + i * 4)
+            for i in range(STRING_TABLE_SLOTS)
+            if read_u32(x2j, X2J_JP_TABLE_VA + i * 4) != 0
+        }
+    )
+    pool_start_va = j_ptrs[0]
+    pool_end_va = (
+        x2j.find(b"\x00", j_ptrs[-1] - APP_RUNTIME_BASE) + 1 + APP_RUNTIME_BASE
+    )
+    pool_capacity = pool_end_va - pool_start_va
+
+    unique_strings = set(full_payloads.values())
+    bp_used = sum(len(b) + 1 for b in unique_strings)
+    a4_used = sum(aligned4(len(b) + 1) for b in unique_strings)
+    bp_end_va = pool_start_va + bp_used
+    slack_before_embedded = PERSISTENT_EMBEDDED_CODE_VA - bp_end_va
+    if slack_before_embedded < 0:
+        raise ValueError(
+            f"Full EN byte-packed pool overflows EMBEDDED_CODE_VA 0x{PERSISTENT_EMBEDDED_CODE_VA:08x} "
+            f"by {-slack_before_embedded} bytes"
+        )
+    return {
+        "pool_start_va": f"0x{pool_start_va:08x}",
+        "pool_end_va": f"0x{pool_end_va:08x}",
+        "pool_capacity_bytes": pool_capacity,
+        "unique_strings_total": len(unique_strings),
+        "byte_packed_used_bytes": bp_used,
+        "byte_packed_end_va": f"0x{bp_end_va:08x}",
+        "byte_packed_headroom_bytes": pool_capacity - bp_used,
+        "persistent_embedded_code_va": f"0x{PERSISTENT_EMBEDDED_CODE_VA:08x}",
+        "slack_before_embedded_code_bytes": slack_before_embedded,
+        "aligned4_used_bytes": a4_used,
+        "aligned4_headroom_bytes": pool_capacity - a4_used,
+    }
 
 
 def build_full_en_option_a_slot_payloads(
@@ -305,69 +459,32 @@ def build_full_en_option_a_slot_payloads(
     for slot, raw in sorted(compact_payloads.items()):
         if slot in REGIONAL_UNIT_PRESERVE_SLOTS:
             orig_ptr = read_u32(x2j, X2J_JP_TABLE_VA + slot * 4)
-            orig_raw = read_cstr_bytes(x2j, orig_ptr)
-            if raw != orig_raw:
-                raise ValueError(f"Protected regional unit slot 0x{slot:04x} was mutated")
+            if raw != read_cstr_bytes(x2j, orig_ptr):
+                raise ValueError(
+                    f"Protected regional unit slot 0x{slot:04x} was mutated"
+                )
             full_payloads[slot] = raw
             preserved_regional_count += 1
             continue
 
-        if raw in dictionary:
-            entry = dictionary[raw]
-            jp_text = entry["jp_text"]
-            en_text = entry["en_text"]
-
-            if extract_printf_specifiers(jp_text) != extract_printf_specifiers(en_text):
-                raise ValueError(
-                    f"printf specifier mismatch at slot 0x{slot:04x}: "
-                    f"{extract_printf_specifiers(jp_text)} != {extract_printf_specifiers(en_text)}"
-                )
-            if jp_text.count("*") != en_text.count("*"):
-                raise ValueError(
-                    f"wildcard '*' count mismatch at slot 0x{slot:04x}: {jp_text!r} -> {en_text!r}"
-                )
-
-            jl, jmax, _ = measure_text_px(jp_text, font_jp, font_lat, 24, True)
-            if jl == 1 and "\r" in en_text:
-                raise ValueError(
-                    f"Single-line JP slot 0x{slot:04x} has CR in translation: {en_text!r}"
-                )
-
-            en_final = en_text
-            if jl >= 2:
-                _, emax, _ = measure_text_px(en_final, font_jp, font_lat, 24, True)
-                if emax > jmax and " " in en_final:
-                    wrapped, changed = wrap_text_word_boundary_cr(
-                        en_final, jmax, font_jp, font_lat, 24
-                    )
-                    if changed:
-                        en_final = wrapped
-                        if raw not in seen_unique_overlay:
-                            prewrapped_overlay_count += 1
-
-            for ch in en_final:
-                cp = ord(ch)
-                if cp == 0x0D:
-                    continue
-                if font_lat.glyph_adv(cp) is None and font_jp.glyph_adv(cp) is None:
-                    raise ValueError(
-                        f"Missing FDL Font glyph U+{cp:04X} at slot 0x{slot:04x}"
-                    )
-
-            en_bytes = en_final.encode("ascii")
-            full_payloads[slot] = en_bytes
-            used_keys.add(raw)
-            overlay_slots += 1
-
-            if raw not in seen_unique_overlay:
-                seen_unique_overlay.add(raw)
-                overlay_jp_raw_bytes += len(raw)
-                overlay_en_raw_bytes += len(en_bytes)
-                _, emax_final, _ = measure_text_px(en_final, font_jp, font_lat, 24, True)
-                if jmax > 0:
-                    overlay_ratios.append(emax_final / jmax)
-        else:
+        if raw not in dictionary:
             full_payloads[slot] = raw
+            continue
+
+        en_bytes, was_prewrapped, jmax, emax_final = _translate_overlay_entry(
+            slot, dictionary[raw], font_jp, font_lat
+        )
+        full_payloads[slot] = en_bytes
+        used_keys.add(raw)
+        overlay_slots += 1
+        if raw not in seen_unique_overlay:
+            seen_unique_overlay.add(raw)
+            if was_prewrapped:
+                prewrapped_overlay_count += 1
+            overlay_jp_raw_bytes += len(raw)
+            overlay_en_raw_bytes += len(en_bytes)
+            if jmax > 0:
+                overlay_ratios.append(emax_final / jmax)
 
     unused_keys = set(dictionary.keys()) - used_keys
     if unused_keys:
@@ -376,70 +493,16 @@ def build_full_en_option_a_slot_payloads(
             f"{len(unused_keys)} unused rows in {csv_path}; sample: {sample}"
         )
 
-    # Apply live-verified UI layout slot overrides (checked for ASCII, FDL glyphs, and placeholders).
-    for slot, override_bytes in sorted(UI_LAYOUT_SLOT_OVERRIDES.items()):
-        if slot in REGIONAL_UNIT_PRESERVE_SLOTS:
-            raise ValueError(f"UI override forbidden on regional unit slot 0x{slot:04x}")
-        if slot not in full_payloads:
-            raise ValueError(f"UI override references inactive slot 0x{slot:04x}")
-        override_text = override_bytes.decode("ascii")
-        orig_ptr = read_u32(x2j, X2J_JP_TABLE_VA + slot * 4)
-        orig_jp_text = read_cstr_bytes(x2j, orig_ptr).decode("euc_jp", errors="strict")
-        if extract_printf_specifiers(orig_jp_text) != extract_printf_specifiers(override_text):
-            raise ValueError(f"UI override printf mismatch at slot 0x{slot:04x}")
-        if orig_jp_text.count("*") != override_text.count("*"):
-            raise ValueError(f"UI override wildcard mismatch at slot 0x{slot:04x}")
-        for ch in override_text:
-            cp = ord(ch)
-            if cp == 0x0D:
-                continue
-            if not (0x20 <= cp <= 0x7E):
-                raise ValueError(f"UI override disallowed U+{cp:04X} at slot 0x{slot:04x}")
-            if font_lat.glyph_adv(cp) is None and font_jp.glyph_adv(cp) is None:
-                raise ValueError(f"UI override missing FDL glyph U+{cp:04X} at slot 0x{slot:04x}")
-        full_payloads[slot] = override_bytes
-
-    # Assert zero remaining Japanese kana/kanji across all 8,815 active slots.
-    remaining_jp_slots: list[int] = []
-    for slot, raw in full_payloads.items():
-        if slot in REGIONAL_UNIT_PRESERVE_SLOTS:
-            continue
-        txt = raw.decode("euc_jp", errors="replace")
-        if contains_japanese_script(txt):
-            remaining_jp_slots.append(slot)
-    if remaining_jp_slots:
-        sample = [f"0x{s:04x}" for s in remaining_jp_slots[:10]]
-        raise ValueError(
-            f"{len(remaining_jp_slots)} Japanese kana/kanji slots remain untranslated: {sample}"
-        )
-
-    # Measure pool usage (both byte-packed and 4-byte aligned).
-    j_ptrs = sorted(
-        {
-            read_u32(x2j, X2J_JP_TABLE_VA + i * 4)
-            for i in range(STRING_TABLE_SLOTS)
-            if read_u32(x2j, X2J_JP_TABLE_VA + i * 4) != 0
-        }
-    )
-    pool_start_va = j_ptrs[0]
-    pool_end_va = x2j.find(b"\x00", j_ptrs[-1] - APP_RUNTIME_BASE) + 1 + APP_RUNTIME_BASE
-    pool_capacity = pool_end_va - pool_start_va
-
-    unique_strings = set(full_payloads.values())
-    bp_used = sum(len(b) + 1 for b in unique_strings)
-    a4_used = sum(aligned4(len(b) + 1) for b in unique_strings)
-    bp_end_va = pool_start_va + bp_used
-    slack_before_embedded = PERSISTENT_EMBEDDED_CODE_VA - bp_end_va
-    if slack_before_embedded < 0:
-        raise ValueError(
-            f"Full EN byte-packed pool overflows EMBEDDED_CODE_VA 0x{PERSISTENT_EMBEDDED_CODE_VA:08x} "
-            f"by {-slack_before_embedded} bytes"
-        )
+    _apply_ui_layout_overrides(x2j, full_payloads, font_jp, font_lat)
+    _verify_no_remaining_japanese(full_payloads)
+    pool_budget = _compute_pool_budget(x2j, full_payloads)
 
     overlay_ratios.sort()
     n_rat = len(overlay_ratios)
     stats = {
-        "dictionary_path": str(csv_path.relative_to(ROOT)) if csv_path.is_relative_to(ROOT) else str(csv_path),
+        "dictionary_path": str(csv_path.relative_to(ROOT))
+        if csv_path.is_relative_to(ROOT)
+        else str(csv_path),
         "dictionary_sha256": sha256_bytes(csv_path.read_bytes()),
         "total_active_slots": len(full_payloads),
         "overlay_unique_strings": len(seen_unique_overlay),
@@ -462,19 +525,7 @@ def build_full_en_option_a_slot_payloads(
             "p95_ratio": round(overlay_ratios[int(0.95 * (n_rat - 1))], 3),
             "max_ratio": round(overlay_ratios[-1], 3),
         },
-        "pool_budget": {
-            "pool_start_va": f"0x{pool_start_va:08x}",
-            "pool_end_va": f"0x{pool_end_va:08x}",
-            "pool_capacity_bytes": pool_capacity,
-            "unique_strings_total": len(unique_strings),
-            "byte_packed_used_bytes": bp_used,
-            "byte_packed_end_va": f"0x{bp_end_va:08x}",
-            "byte_packed_headroom_bytes": pool_capacity - bp_used,
-            "persistent_embedded_code_va": f"0x{PERSISTENT_EMBEDDED_CODE_VA:08x}",
-            "slack_before_embedded_code_bytes": slack_before_embedded,
-            "aligned4_used_bytes": a4_used,
-            "aligned4_headroom_bytes": pool_capacity - a4_used,
-        },
+        "pool_budget": pool_budget,
     }
     return full_payloads, stats
 
@@ -491,7 +542,7 @@ def build_full_en_report(
     bp_blob, bp_meta = apply_option_a_patch(
         x2j, full_payloads, original_x2j_blob=x2j, byte_packed=True
     )
-    a4_blob, a4_meta = apply_option_a_patch(
+    _a4_blob, a4_meta = apply_option_a_patch(
         x2j, full_payloads, original_x2j_blob=x2j, byte_packed=False
     )
 
@@ -535,7 +586,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV_PATH)
     parser.add_argument("--output", type=Path, help="Write JSON evidence here")
-    parser.add_argument("--check", type=Path, help="Compare generated JSON against existing file")
+    parser.add_argument(
+        "--check", type=Path, help="Compare generated JSON against existing file"
+    )
     args = parser.parse_args(argv)
 
     report, _ = build_full_en_report(csv_path=args.csv)

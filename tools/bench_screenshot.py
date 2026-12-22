@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fast tear-free SH7770 Display Unit screenshot capture over the 08IT USB CDC console.
 
 Captures a frozen, tear-free front-buffer snapshot of a DU plane (default: Plane 1,
@@ -16,8 +15,9 @@ main HMI/MFD layer, 800 x 480 XRGB1555):
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
-import glob
+import contextlib
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 import struct
 import sys
@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.app_console_serial_adapter import (
+from tools.app_console_serial_adapter import (  # noqa: E402
     BenchConsoleError,
     BenchReadOnlyCollector,
     ByteTransport,
@@ -56,7 +56,9 @@ VX_IOCTL_VA = 0x0933FB00
 CRC32_VA = 0x0905D4E0
 FIOSETOPTIONS = 3
 OPT_TERMINAL_STOCK = 0x7F
-OPT_BINARY_LINE = 0x41  # OPT_LINE | OPT_ECHO only (disables CRMOD/TANDEM/7_BIT/ABORT/MON_TRAP)
+OPT_BINARY_LINE = (
+    0x41  # OPT_LINE | OPT_ECHO only (disables CRMOD/TANDEM/7_BIT/ABORT/MON_TRAP)
+)
 XRGB1555_TRANSPARENT_KEY = 0x7E1F
 
 
@@ -91,7 +93,7 @@ def encode_rgb888_png(rgb_bytes: bytes, width: int, height: int) -> bytes:
     )
 
 
-def pixel16_to_rgb888(
+def pixel16_to_rgb888(  # noqa: PLR0913
     buf: bytes,
     width: int,
     height: int,
@@ -131,7 +133,7 @@ def pixel16_to_rgb888(
 
 
 def find_default_device() -> str:
-    return find_default_08it_device(BenchConsoleError)
+    return str(find_default_08it_device(BenchConsoleError))
 
 
 def _read_u32_words(
@@ -140,7 +142,7 @@ def _read_u32_words(
     address: int,
     word_count: int,
     timeout_seconds: float,
-) -> list[int]:
+) -> tuple[int, ...]:
     cmd = display_call_line(address, word_count, 4)
     transport.write(_encode_console_line(cmd, b"\r"))
     frame = _read_until_root_prompt(
@@ -203,76 +205,178 @@ def _binary_read_chunk(
     return raw[p_start:p_end]
 
 
+@dataclass(frozen=True)
+class _BinaryReadRequest:
+    start_addr: int
+    total_bytes: int
+    chunk_bytes: int
+    timeout_seconds: float
+    verify_crc: bool = True
+
+
+@dataclass(frozen=True)
+class _DuPlaneGeometry:
+    ds1pr: int
+    pnmr: int
+    stride: int
+    width: int
+    height: int
+    dsas: tuple[int, int, int]
+
+
+def _recover_corrupted_chunks(
+    transport: ByteTransport,
+    req: _BinaryReadRequest,
+    out: bytearray,
+    hw_total_crc: int,
+) -> int:
+    retries = 0
+    offset = 0
+    while offset < req.total_bytes:
+        n = min(req.chunk_bytes, req.total_bytes - offset)
+        cmd_crc = (
+            f"call 0x{CRC32_VA:08x},0,0x{req.start_addr + offset:08x},{n}\n".encode(
+                "ascii"
+            )
+        )
+        transport.write(cmd_crc)
+        hw_chunk_crc = parse_call_result(
+            _read_until_prompt(transport, timeout_seconds=5.0)
+        )
+        if (zlib.crc32(out[offset : offset + n]) & 0xFFFFFFFF) != hw_chunk_crc:
+            ok = False
+            for _ in range(3):
+                retries += 1
+                chunk_data = _binary_read_chunk(
+                    transport, req.start_addr + offset, n, req.timeout_seconds
+                )
+                if (zlib.crc32(chunk_data) & 0xFFFFFFFF) == hw_chunk_crc:
+                    out[offset : offset + n] = chunk_data
+                    ok = True
+                    break
+            if not ok:
+                raise BenchConsoleError(
+                    f"CRC-32 mismatch persisted at {hex32(req.start_addr + offset)} after 3 retries"
+                )
+        offset += n
+    if (zlib.crc32(out) & 0xFFFFFFFF) != hw_total_crc:
+        raise BenchConsoleError("Final CRC-32 mismatch after chunk recovery")
+    return retries
+
+
 def _binary_read_region(
     transport: ByteTransport,
-    start_addr: int,
-    total_bytes: int,
-    chunk_bytes: int,
-    timeout_seconds: float,
-    *,
-    verify_crc: bool = True,
+    req: _BinaryReadRequest,
 ) -> tuple[bytes, int]:
     """Stream raw bytes from target RAM via ioctl(1, 3, 0x41) + write(1, addr, n),
     with optional hardware CRC-32 verification and per-chunk retry."""
     hw_total_crc = (
-        _call_u32(transport, CRC32_VA, 0, start_addr, total_bytes) if verify_crc else 0
+        _call_u32(transport, CRC32_VA, 0, req.start_addr, req.total_bytes)
+        if req.verify_crc
+        else 0
     )
 
     transport.write(
-        f"call 0x{VX_IOCTL_VA:08x},1,{FIOSETOPTIONS},0x{OPT_BINARY_LINE:02x}\r".encode("ascii")
+        f"call 0x{VX_IOCTL_VA:08x},1,{FIOSETOPTIONS},0x{OPT_BINARY_LINE:02x}\r".encode(
+            "ascii"
+        )
     )
     _read_until_prompt(transport, timeout_seconds=5.0)
 
-    out = bytearray(total_bytes)
+    out = bytearray(req.total_bytes)
     retries = 0
     try:
         offset = 0
-        while offset < total_bytes:
-            n = min(chunk_bytes, total_bytes - offset)
+        while offset < req.total_bytes:
+            n = min(req.chunk_bytes, req.total_bytes - offset)
             out[offset : offset + n] = _binary_read_chunk(
-                transport, start_addr + offset, n, timeout_seconds
+                transport, req.start_addr + offset, n, req.timeout_seconds
             )
             offset += n
 
-        if verify_crc and (zlib.crc32(out) & 0xFFFFFFFF) != hw_total_crc:
-            # Locate and re-read only corrupted chunk(s) using hardware CRC-32
-            offset = 0
-            while offset < total_bytes:
-                n = min(chunk_bytes, total_bytes - offset)
-                cmd_crc = f"call 0x{CRC32_VA:08x},0,0x{start_addr + offset:08x},{n}\n".encode("ascii")
-                transport.write(cmd_crc)
-                hw_chunk_crc = parse_call_result(_read_until_prompt(transport, timeout_seconds=5.0))
-                if (zlib.crc32(out[offset : offset + n]) & 0xFFFFFFFF) != hw_chunk_crc:
-                    ok = False
-                    for _ in range(3):
-                        retries += 1
-                        chunk_data = _binary_read_chunk(
-                            transport, start_addr + offset, n, timeout_seconds
-                        )
-                        if (zlib.crc32(chunk_data) & 0xFFFFFFFF) == hw_chunk_crc:
-                            out[offset : offset + n] = chunk_data
-                            ok = True
-                            break
-                    if not ok:
-                        raise BenchConsoleError(
-                            f"CRC-32 mismatch persisted at {hex32(start_addr + offset)} after 3 retries"
-                        )
-                offset += n
-            if (zlib.crc32(out) & 0xFFFFFFFF) != hw_total_crc:
-                raise BenchConsoleError("Final CRC-32 mismatch after chunk recovery")
+        if req.verify_crc and (zlib.crc32(out) & 0xFFFFFFFF) != hw_total_crc:
+            retries = _recover_corrupted_chunks(transport, req, out, hw_total_crc)
     finally:
         transport.write(
-            f"call 0x{VX_IOCTL_VA:08x},1,{FIOSETOPTIONS},0x{OPT_TERMINAL_STOCK:02x}\n".encode("ascii")
+            f"call 0x{VX_IOCTL_VA:08x},1,{FIOSETOPTIONS},0x{OPT_TERMINAL_STOCK:02x}\n".encode(
+                "ascii"
+            )
         )
-        try:
+        with contextlib.suppress(BenchConsoleError):
             _read_until_prompt(transport, timeout_seconds=5.0)
-        except BenchConsoleError:
-            pass
 
     return bytes(out), retries
 
 
-def capture_screenshot(
+def _read_du_plane_geometry(
+    transport: ByteTransport,
+    frames: ConsoleResponseFrameBuffer,
+    plane: int,
+) -> _DuPlaneGeometry:
+    ds1pr = _read_u32_words(transport, frames, DU_DS1PR, 1, 5.0)[0]
+    plane_base = DU_BASE + (plane + 1) * 0x100
+    regs = _read_u32_words(transport, frames, plane_base, 16, 5.0)
+    pnmr = regs[0]
+    stride = regs[1] & 0x1FF0
+    width = regs[4]
+    height = regs[5]
+    dsas = (regs[8], regs[9], regs[10])
+    if width <= 0 or height <= 0 or stride < width or dsas[0] == 0:
+        raise RuntimeError(
+            f"Invalid DU Plane {plane} geometry: pnmr={hex32(pnmr)} "
+            f"stride={stride} {width}x{height} dsa0={hex32(dsas[0])}"
+        )
+    return _DuPlaneGeometry(ds1pr, pnmr, stride, width, height, dsas)
+
+
+def _copy_frozen_plane(
+    transport: ByteTransport,
+    tmp_buf: int,
+    plane: int,
+    buf_index: int | None,
+    geom: _DuPlaneGeometry,
+) -> tuple[int, int]:
+    take_rc = _call_u32(transport, XGL_DISP_CTRL_TAKE_VA)
+    if take_rc != 0:
+        raise BenchConsoleError(f"xglDispCtrl_take failed: {take_rc}")
+    total_bytes = geom.stride * geom.height * 2
+    try:
+        if buf_index is None:
+            active_idx = _call_u32(transport, DU_GET_ACTIVE_BUF_IDX_VA, plane)
+            if active_idx not in (0, 1, 2) or geom.dsas[active_idx] == 0:
+                active_idx = 0
+        else:
+            active_idx = buf_index
+        dsa_addr = geom.dsas[active_idx]
+        uncached_src = 0xA0000000 | (dsa_addr & 0x1FFFFFFF)
+        _call_u32(transport, MEMCPY_VA, tmp_buf, uncached_src, total_bytes)
+    finally:
+        _call_u32(transport, XGL_DISP_CTRL_GIVE_VA)
+    return active_idx, dsa_addr
+
+
+def _freeze_plane_snapshot(
+    transport: ByteTransport,
+    plane: int,
+    buf_index: int | None,
+    geom: _DuPlaneGeometry,
+) -> tuple[int, int, int]:
+    total_bytes = geom.stride * geom.height * 2
+    tmp_buf = _call_u32(transport, OSM_MALLOC_VA, total_bytes)
+    if tmp_buf == 0:
+        raise BenchConsoleError(f"OSM_Malloc({total_bytes}) failed")
+    try:
+        active_idx, dsa_addr = _copy_frozen_plane(
+            transport, tmp_buf, plane, buf_index, geom
+        )
+    except Exception:
+        with contextlib.suppress(BenchConsoleError, OSError):
+            _call_u32(transport, OSM_FREE_VA, tmp_buf)
+        raise
+    return tmp_buf, active_idx, dsa_addr
+
+
+def capture_screenshot(  # noqa: PLR0913
     device_path: str | None,
     out_path: Path,
     *,
@@ -286,76 +390,46 @@ def capture_screenshot(
     resolved_dev = device_path or find_default_device()
     transport = open_serial_transport(resolved_dev, error_cls=BenchConsoleError)
     tmp_buf = 0
-    locked = False
     try:
         transport.read(8192, 0.05)
         collector = BenchReadOnlyCollector(transport, timeout_seconds=5.0)
         collector.sync_prompt()
-        frames = collector.frames
+        geom = _read_du_plane_geometry(transport, collector.frames, plane)
 
-        ds1pr = _read_u32_words(transport, frames, DU_DS1PR, 1, 5.0)[0]
-        plane_base = DU_BASE + (plane + 1) * 0x100
-        regs = _read_u32_words(transport, frames, plane_base, 16, 5.0)
-        pnmr = regs[0]
-        stride = regs[1] & 0x1FF0
-        width = regs[4]
-        height = regs[5]
-        dsas = (regs[8], regs[9], regs[10])
-        if width <= 0 or height <= 0 or stride < width or dsas[0] == 0:
-            raise RuntimeError(
-                f"Invalid DU Plane {plane} geometry: pnmr={hex32(pnmr)} "
-                f"stride={stride} {width}x{height} dsa0={hex32(dsas[0])}"
-            )
-
-        total_bytes = stride * height * 2
+        total_bytes = geom.stride * geom.height * 2
         t0 = time.monotonic()
 
         if freeze:
-            tmp_buf = _call_u32(transport, OSM_MALLOC_VA, total_bytes)
-            if tmp_buf == 0:
-                raise BenchConsoleError(f"OSM_Malloc({total_bytes}) failed")
-            take_rc = _call_u32(transport, XGL_DISP_CTRL_TAKE_VA)
-            if take_rc != 0:
-                raise BenchConsoleError(f"xglDispCtrl_take failed: {take_rc}")
-            locked = True
-            try:
-                if buf_index is None:
-                    active_idx = _call_u32(transport, DU_GET_ACTIVE_BUF_IDX_VA, plane)
-                    if active_idx not in (0, 1, 2) or dsas[active_idx] == 0:
-                        active_idx = 0
-                else:
-                    active_idx = buf_index
-                dsa_addr = dsas[active_idx]
-                uncached_src = 0xA0000000 | (dsa_addr & 0x1FFFFFFF)
-                _call_u32(transport, MEMCPY_VA, tmp_buf, uncached_src, total_bytes)
-            finally:
-                _call_u32(transport, XGL_DISP_CTRL_GIVE_VA)
-                locked = False
+            tmp_buf, active_idx, dsa_addr = _freeze_plane_snapshot(
+                transport, plane, buf_index, geom
+            )
             read_src = tmp_buf
         else:
             active_idx = 0 if buf_index is None else buf_index
-            dsa_addr = dsas[active_idx]
+            dsa_addr = geom.dsas[active_idx]
             read_src = dsa_addr
 
         raw_fb, crc_retries = _binary_read_region(
-            transport, read_src, total_bytes, chunk_bytes, timeout_seconds, verify_crc=freeze
+            transport,
+            _BinaryReadRequest(
+                start_addr=read_src,
+                total_bytes=total_bytes,
+                chunk_bytes=chunk_bytes,
+                timeout_seconds=timeout_seconds,
+                verify_crc=freeze,
+            ),
         )
         elapsed = time.monotonic() - t0
     finally:
-        if locked:
-            try:
-                _call_u32(transport, XGL_DISP_CTRL_GIVE_VA)
-            except Exception:
-                pass
         if tmp_buf != 0:
-            try:
+            with contextlib.suppress(BenchConsoleError, OSError):
                 _call_u32(transport, OSM_FREE_VA, tmp_buf)
-            except Exception:
-                pass
         transport.close()
 
-    rgb = pixel16_to_rgb888(raw_fb, width, height, stride, fmt=pixel_format)
-    png = encode_rgb888_png(rgb, width, height)
+    rgb = pixel16_to_rgb888(
+        raw_fb, geom.width, geom.height, geom.stride, fmt=pixel_format
+    )
+    png = encode_rgb888_png(rgb, geom.width, geom.height)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_bytes(png)
     return {
@@ -366,14 +440,16 @@ def capture_screenshot(
         "frozen_snapshot": freeze,
         "crc_verified": freeze,
         "crc_retries": crc_retries,
-        "ds1pr": hex32(ds1pr),
-        "pnmr": hex32(pnmr),
+        "ds1pr": hex32(geom.ds1pr),
+        "pnmr": hex32(geom.pnmr),
         "buffer_address": hex32(dsa_addr),
-        "width": width,
-        "height": height,
-        "stride_pixels": stride,
+        "width": geom.width,
+        "height": geom.height,
+        "stride_pixels": geom.stride,
         "elapsed_seconds": round(elapsed, 2),
-        "throughput_kib_s": round((total_bytes / elapsed) / 1024.0, 1) if elapsed > 0 else 0.0,
+        "throughput_kib_s": round((total_bytes / elapsed) / 1024.0, 1)
+        if elapsed > 0
+        else 0.0,
         "png_bytes": len(png),
     }
 
@@ -428,7 +504,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     if args.out is None:
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        stamp = datetime.now(tz=UTC).astimezone().strftime("%Y%m%d-%H%M%S")
         out_path = ROOT / "work" / "bench-screenshots" / f"screen-{stamp}.png"
     else:
         out_path = args.out

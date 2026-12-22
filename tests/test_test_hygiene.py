@@ -47,7 +47,7 @@ def _string_list(node: ast.AST) -> list[str] | None:
     return values
 
 
-def test_pyproject_enforces_fast_test_limits():
+def test_pyproject_enforces_fast_test_limits() -> None:
     with PYPROJECT.open("rb") as handle:
         opts = tomllib.load(handle)["tool"]["pytest"]["ini_options"]
     addopts = opts.get("addopts", [])
@@ -62,7 +62,7 @@ def test_pyproject_enforces_fast_test_limits():
     )
 
 
-def test_tests_do_not_duplicate_make_check_via_subprocess():
+def test_tests_do_not_duplicate_make_check_via_subprocess() -> None:
     violations: list[str] = []
     for path in _iter_test_files():
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -75,7 +75,7 @@ def test_tests_do_not_duplicate_make_check_via_subprocess():
             if not node.args:
                 continue
             argv = _string_list(node.args[0])
-            if not argv:
+            if argv is None or not argv:
                 continue
             duplicates_gate = argv[:2] == ["make", "check"] or any(
                 arg.endswith("run_checks.py") for arg in argv

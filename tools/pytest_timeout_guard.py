@@ -18,16 +18,20 @@ import faulthandler
 import os
 import sys
 import time
+from typing import TYPE_CHECKING
 import unittest
 
 import pytest
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
 
 TIMEOUT = pytest.StashKey[float]()
 BUDGET = pytest.StashKey[float]()
 STDERR = pytest.StashKey[int]()
 
 
-def pytest_addoption(parser):
+def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addini(
         "fast_test_timeout",
         "seconds after which a test without the slow marker dumps every thread "
@@ -42,7 +46,7 @@ def pytest_addoption(parser):
     )
 
 
-def pytest_configure(config):
+def pytest_configure(config: pytest.Config) -> None:
     timeout = float(config.getini("fast_test_timeout") or 0)
     if timeout < 0:
         raise pytest.UsageError("fast_test_timeout must not be negative")
@@ -59,17 +63,22 @@ def pytest_configure(config):
     if timeout:
         # Output capture replaces descriptor 2 during a test, and the watchdog
         # ends the process without restoring it, so it writes to a copy.
-        config.stash[STDERR] = os.dup(sys.__stderr__.fileno())
+        stderr = sys.__stderr__
+        if stderr is None:
+            raise pytest.UsageError(
+                "original stderr is unavailable for fast_test_timeout"
+            )
+        config.stash[STDERR] = os.dup(stderr.fileno())
 
 
-def pytest_unconfigure(config):
+def pytest_unconfigure(config: pytest.Config) -> None:
     if STDERR in config.stash:
         os.close(config.stash[STDERR])
         del config.stash[STDERR]
 
 
 @pytest.hookimpl(tryfirst=True)
-def pytest_collection_modifyitems(items):
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Keep graph tests serialized and avoid splitting class setUpClass across xdist workers."""
     graph_group = pytest.mark.xdist_group("graph")
     base_setup = unittest.TestCase.setUpClass.__func__
@@ -91,7 +100,7 @@ def pytest_collection_modifyitems(items):
 
 
 @pytest.hookimpl(wrapper=True)
-def pytest_runtest_call(item):
+def pytest_runtest_call(item: pytest.Item) -> Generator[None, object, object]:
     budget = item.config.stash.get(BUDGET, 0)
     if (
         not budget
@@ -112,7 +121,7 @@ def pytest_runtest_call(item):
 
 
 @pytest.hookimpl(wrapper=True)
-def pytest_runtest_protocol(item):
+def pytest_runtest_protocol(item: pytest.Item) -> Generator[None, object, object]:
     timeout = item.config.stash.get(TIMEOUT, 0)
     if not timeout or item.get_closest_marker("slow") is not None:
         return (yield)

@@ -5,16 +5,10 @@ from __future__ import annotations
 
 import json
 import struct
-import sys
-from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "tools") not in sys.path:
-    sys.path.insert(0, str(ROOT / "tools"))
-
-import app_localization_bot_contracts as mod
+from tools import app_localization_bot_contracts as mod
 
 
 def test_am_and_fm_frequency_validator_models() -> None:
@@ -95,7 +89,9 @@ def test_dcw_font_parser_and_width_model_on_owned_app() -> None:
     assert mod.dcw_char_px(ord("I"), font_jp, font_lat, 24, False) == 12
     assert mod.dcw_char_px(ord("W"), font_jp, font_lat, 24, False) == 12
 
-    lines, max_px, total_px = mod.measure_text_px("NO USB\rUSB LOGGING", font_jp, font_lat, 24, True)
+    lines, max_px, total_px = mod.measure_text_px(
+        "NO USB\rUSB LOGGING", font_jp, font_lat, 24, True
+    )
     assert lines == 2
     assert max_px == 148
     assert total_px == 82 + 148
@@ -109,13 +105,21 @@ def test_checked_evidence_report_is_up_to_date_and_consistent() -> None:
     assert opt_a["string_width_audit_at_24px"]["audited_option_a_strings"] == 5630
     assert opt_a["string_width_audit_at_24px"]["missing_glyph_count"] == 0
     assert opt_a["word_wrap_contract"]["wrap_core_non_address_diffs"] == 0
-    assert opt_a["word_wrap_contract"]["option_a_word_wrap_active_under_euc_jp"] is False
+    assert (
+        opt_a["word_wrap_contract"]["option_a_word_wrap_active_under_euc_jp"] is False
+    )
     assert len(opt_a["regional_unit_slots_to_preserve"]) == 11
 
     opt_b = checked["option_b_hardware_diff"]
     assert opt_b["compiled_tuner_band_validators"]["sys_cnf_switchable"] is False
-    assert opt_b["compiled_tuner_band_validators"]["x2j92044"]["fm_range_10khz"] == [7600, 9000]
-    assert opt_b["compiled_tuner_band_validators"]["x2ed2001"]["fm_range_10khz"] == [8750, 10800]
+    assert opt_b["compiled_tuner_band_validators"]["x2j92044"]["fm_range_10khz"] == [
+        7600,
+        9000,
+    ]
+    assert opt_b["compiled_tuner_band_validators"]["x2ed2001"]["fm_range_10khz"] == [
+        8750,
+        10800,
+    ]
 
     bot = checked["bot_dual_bank_flash"]
     assert len(bot["verified_european_bot_images"]) == 6
@@ -124,7 +128,12 @@ def test_checked_evidence_report_is_up_to_date_and_consistent() -> None:
 
     ld = checked["loading_dat_and_ecu"]
     assert len(ld["loading_dat_lifecycle"]["all_six_consumers"]) == 6
-    assert ld["pld_ecu_and_after_resolution"]["has_special_proprietary_ecu_binary_container"] is False
+    assert (
+        ld["pld_ecu_and_after_resolution"][
+            "has_special_proprietary_ecu_binary_container"
+        ]
+        is False
+    )
 
 
 def test_checked_evidence_report_matches_live_regeneration() -> None:

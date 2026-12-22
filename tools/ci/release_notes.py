@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write release notes and SHA-256 checksums for packaged 08it release assets."""
 
 from __future__ import annotations
@@ -8,12 +7,10 @@ import hashlib
 from html import escape
 from pathlib import Path
 import re
+import shutil
 import subprocess
-import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
 
 HEADINGS = ("Features", "Fixes", "Refactoring", "Docs, CI, and other changes")
 COMMIT_TYPES = {
@@ -23,14 +20,19 @@ COMMIT_TYPES = {
 }
 CONVENTIONAL_SUBJECT = re.compile(r"^([a-z]+)(?:\(([^()]+)\))?!?: (.+)$")
 
-DEFAULT_ASSETS = (
-    ("Pre-built SH-4 firmware blobs (X2J92044)", "sh4-blobs.zip"),
-)
+DEFAULT_ASSETS = (("Pre-built SH-4 firmware blobs (X2J92044)", "sh4-blobs.zip"),)
+
+
+def _git_executable() -> str:
+    git_bin = shutil.which("git")
+    if git_bin is None:
+        raise RuntimeError("git executable not found")
+    return git_bin
 
 
 def git(root: Path, *arguments: str) -> str:
-    return subprocess.check_output(
-        ["git", *arguments],
+    return subprocess.check_output(  # noqa: S603
+        [_git_executable(), *arguments],
         cwd=root,
         encoding="utf-8",
     ).strip()
@@ -38,11 +40,13 @@ def git(root: Path, *arguments: str) -> str:
 
 def previous_build(root: Path, commit: str) -> str | None:
     # Exclude tags pointing at this commit so a rerun keeps the same history boundary.
-    current_tags = git(root, "tag", "--list", "build-*", "--points-at", commit).splitlines()
+    current_tags = git(
+        root, "tag", "--list", "build-*", "--points-at", commit
+    ).splitlines()
     exclusions = [f"--exclude={tag}" for tag in current_tags]
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603
         [
-            "git",
+            _git_executable(),
             "describe",
             "--tags",
             "--first-parent",
@@ -54,8 +58,11 @@ def previous_build(root: Path, commit: str) -> str | None:
         cwd=root,
         capture_output=True,
         encoding="utf-8",
+        check=False,
     )
-    return result.stdout.strip() if result.returncode == 0 else None
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
 
 
 def markdown(text: str) -> str:
@@ -85,7 +92,7 @@ def write_release_notes(
         checksums.append(f"{digest}  {filename}")
 
     lines = [f"Build from commit `{commit}`.", ""]
-    if previous:
+    if previous is not None:
         lines.extend([f"Changes since `{previous}`.", ""])
         history = [f"{previous}..{commit}"]
     else:

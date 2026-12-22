@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verify X2J92044 LANG/VOICE binary loader contracts against European X2E
 voice packages and audit/build the native-ASCII compact Option A localization
 profile (zero >2.0x MFD overflows, disjoint stage-0 composite).
@@ -7,48 +6,36 @@ profile (zero >2.0x MFD overflows, disjoint stage-0 composite).
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
+from pathlib import Path
 import statistics
 import struct
 import sys
-from pathlib import Path
-from typing import Any, Sequence
+from typing import TYPE_CHECKING, Any
 
-if __package__:
-    from .app_localization_option_a_patch import (
-        APP_BASE,
-        OWNED_APP_ID,
-        X2ED_APP_ID,
-        X2J_JP_TABLE_VA,
-        FdlFont,
-        apply_option_a_patch,
-        load_registered_image,
-        load_verified_stage0_blob,
-        measure_text_px,
-        plan_option_a_slots,
-        read_cstr_bytes,
-        read_u32,
-        sha256_bytes,
-        verify_disjointness_and_compose_stage0,
-    )
-else:
-    from app_localization_option_a_patch import (
-        APP_BASE,
-        OWNED_APP_ID,
-        X2ED_APP_ID,
-        X2J_JP_TABLE_VA,
-        FdlFont,
-        apply_option_a_patch,
-        load_registered_image,
-        load_verified_stage0_blob,
-        measure_text_px,
-        plan_option_a_slots,
-        read_cstr_bytes,
-        read_u32,
-        sha256_bytes,
-        verify_disjointness_and_compose_stage0,
-    )
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools.app_localization_bot_contracts import (
+    OWNED_APP_ID,
+    X2ED_APP_ID,
+    FdlFont,
+    load_registered_image,
+    measure_text_px,
+    read_cstr_bytes,
+    read_u32,
+)
+from tools.app_localization_compare import X2J_JP_TABLE_VA
+from tools.app_localization_option_a_patch import (
+    apply_option_a_patch,
+    load_verified_stage0_blob,
+    plan_option_a_slots,
+    sha256_bytes,
+    verify_disjointness_and_compose_stage0,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 SCHEMA_VERSION = 1
@@ -75,11 +62,21 @@ VOICE_FILE_PATHS: dict[str, Path] = {
     "x2j_jp_tts": Path("work/hdd1-root/X2J/LANG/VOICE/JP/TTS/VSJPX001.TTS"),
     "x2j_jp_amo": Path("work/hdd1-root/X2J/LANG/VOICE/JP/VR/VRJPC001.AMO"),
     "x2j_jp_grm": Path("work/hdd1-root/X2J/LANG/VOICE/JP/VR/VRJPC001.GRM"),
-    "x2e_uk_gid": Path("work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/UK/GUIDE/VSUKX000.GID"),
-    "x2e_uk_sdb": Path("work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/UK/TTS/VSUKX001.SDB"),
-    "x2e_uk_amo": Path("work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/UK/VR/VRUK0001.AMO"),
-    "x2e_uk_grm": Path("work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/UK/VR/VRUK0001.GRM"),
-    "x2e_ru_gid": Path("work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/RU/GUIDE/VSRUX000.GID"),
+    "x2e_uk_gid": Path(
+        "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/UK/GUIDE/VSUKX000.GID"
+    ),
+    "x2e_uk_sdb": Path(
+        "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/UK/TTS/VSUKX001.SDB"
+    ),
+    "x2e_uk_amo": Path(
+        "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/UK/VR/VRUK0001.AMO"
+    ),
+    "x2e_uk_grm": Path(
+        "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/UK/VR/VRUK0001.GRM"
+    ),
+    "x2e_ru_gid": Path(
+        "work/firmware-candidates/nissan-loading-root/ZZPROG/X2E/LANG/VOICE/RU/GUIDE/VSRUX000.GID"
+    ),
 }
 
 # MFD slot range used for MFD overflow check (covers main MFD labels + ACCEL/BRAKE/ECO/DISTANCE)
@@ -96,7 +93,9 @@ def parse_voice_container(path: Path, *, root: Path = ROOT) -> dict[str, Any]:
         head = handle.read(4096)
     version = head[0:8].decode("ascii")
     date_tag = head[8:16].decode("ascii")
-    declared_size, header_size, reserved, entry_count = struct.unpack_from("<4I", head, 16)
+    declared_size, header_size, reserved, entry_count = struct.unpack_from(
+        "<4I", head, 16
+    )
     if declared_size != size:
         raise ValueError(
             f"{path}: declared container size {declared_size} != file size {size}"
@@ -147,8 +146,12 @@ def parse_voice_container(path: Path, *, root: Path = ROOT) -> dict[str, Any]:
             idx_hdr = handle.read(64)
             handle.seek(pdata_off)
             pdata_hdr = handle.read(64)
-        slots, tbl_end, lang_flag, max_groups, idx_hdr_len = struct.unpack_from("<5I", idx_hdr, 0)
-        p_cnt, p_tbl_end, p_flag, p_groups, p_unk, p_codec, p_hdr_len = struct.unpack_from("<7I", pdata_hdr, 0)
+        slots, tbl_end, lang_flag, max_groups, idx_hdr_len = struct.unpack_from(
+            "<5I", idx_hdr, 0
+        )
+        p_cnt, p_tbl_end, p_flag, p_groups, _p_unk, p_codec, p_hdr_len = (
+            struct.unpack_from("<7I", pdata_hdr, 0)
+        )
         result["gid_index_header"] = {
             "slot_count": slots,
             "slot_table_end": tbl_end,
@@ -185,7 +188,10 @@ def audit_lang_voice_contracts(x2j: bytes, root: Path = ROOT) -> dict[str, Any]:
     }
     if vfm_table["jp_guide_dir"] != "/X2J/LANG/VOICE/JP/GUIDE":
         raise ValueError("unexpected VFM JP GUIDE directory")
-    if vfm_table["jp_tts_file"] != "VSJPX001.TTS" or vfm_table["us_tts_file"] != "VSUSX001.SDB":
+    if (
+        vfm_table["jp_tts_file"] != "VSJPX001.TTS"
+        or vfm_table["us_tts_file"] != "VSUSX001.SDB"
+    ):
         raise ValueError("unexpected VFM TTS/SDB engine split")
 
     # Verify GID internal entry name resolver 0x08b636ec -> 0x0a021a80
@@ -263,8 +269,8 @@ def build_compact_option_a_polish(
             continue
         jp_text = jp_bytes.decode("euc_jp", errors="replace")
         en_text = en_bytes.decode("euc_jp", errors="replace")
-        jp_lines, jp_px, _ = measure_text_px(jp_text, font_jp, font_lat, 24)
-        en_lines, en_px, _ = measure_text_px(en_text, font_jp, font_lat, 24)
+        _jp_lines, jp_px, _ = measure_text_px(jp_text, font_jp, font_lat, 24)
+        _en_lines, en_px, _ = measure_text_px(en_text, font_jp, font_lat, 24)
         if jp_px == 0:
             continue
         ratio = en_px / jp_px
@@ -291,7 +297,9 @@ def build_compact_option_a_polish(
                     "jp_px_24": jp_px,
                     "x2ed_px_24": en_px,
                     "rejected_ratio": round(ratio, 3),
-                    "in_mfd_window": MFD_FULL_WINDOW_START <= slot <= MFD_FULL_WINDOW_END,
+                    "in_mfd_window": MFD_FULL_WINDOW_START
+                    <= slot
+                    <= MFD_FULL_WINDOW_END,
                 }
             )
             continue
@@ -346,10 +354,16 @@ def build_compact_option_a_polish(
         "compact_composite_option_a_plus_stage0_patch": {
             "deployable": False,
             "output_sha256": sha256_bytes(composite_blob),
-            "spans_strictly_disjoint": composite_meta["non_checksum_spans_strictly_disjoint"],
+            "spans_strictly_disjoint": composite_meta[
+                "non_checksum_spans_strictly_disjoint"
+            ],
             "order_commutative": composite_meta["commutative_order_verified"],
-            "min_span_separation_bytes": composite_meta["minimum_separation"]["gap_bytes"],
-            "trailing_checksum_word": composite_meta["trailing_checksum"]["stored_word"],
+            "min_span_separation_bytes": composite_meta["minimum_separation"][
+                "gap_bytes"
+            ],
+            "trailing_checksum_word": composite_meta["trailing_checksum"][
+                "stored_word"
+            ],
         },
     }
 
@@ -357,7 +371,9 @@ def build_compact_option_a_polish(
 def build_voice_and_compact_report(root: Path = ROOT) -> dict[str, Any]:
     x2j_meta, x2j = load_registered_image(OWNED_APP_ID)
     x2e_meta, x2e = load_registered_image(X2ED_APP_ID)
-    stage0_blob = load_verified_stage0_blob(root / "refs" / "app-mfd-ram-module-evidence.json")
+    stage0_blob = load_verified_stage0_blob(
+        root / "refs" / "app-mfd-ram-module-evidence.json"
+    )
     font_jp = FdlFont(x2j, 0x080CD024)
     font_lat = FdlFont(x2j, 0x081E023D)
 
@@ -386,7 +402,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         description="Verify LANG/VOICE contracts and build compact Option A polish evidence."
     )
     parser.add_argument("--output", type=Path, help="Write JSON evidence here")
-    parser.add_argument("--check", type=Path, help="Compare generated JSON against existing file")
+    parser.add_argument(
+        "--check", type=Path, help="Compare generated JSON against existing file"
+    )
     args = parser.parse_args(argv)
 
     report = build_voice_and_compact_report(ROOT)

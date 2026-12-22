@@ -12,24 +12,22 @@ import os
 from pathlib import Path
 import stat
 import struct
+from typing import TYPE_CHECKING, Any
 import zipfile
-import zlib
 
 import pytest
 
 from tools import build_firmware as bf
 from tools import install as inst
-from tools.app_mfd_persistent_bundle import (
-    APP_RUNTIME_BASE,
-    EMBEDDED_MFD1_VA,
-)
-from tools.app_mfd_stage1 import DEFAULT_STAGE1_MFD1, TARGET_APP_SHA256
+from tools.app_mfd_stage1 import DEFAULT_STAGE1_MFD1
 from tools.bench_serial_flash import (
-    EXPECTED_APP_SIZE,
     PROBE_TARGET_BIN,
     Sfr1Response,
     crc32_u32,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,7 +37,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # ---------------------------------------------------------------------------
 
 
-def _make_fake_blobs_workspace(root: Path, *, include_carplay: bool = False) -> dict[str, bytes]:
+def _make_fake_blobs_workspace(
+    root: Path, *, include_carplay: bool = False
+) -> dict[str, bytes]:
     """Populate a temporary workspace root with synthetic SH-4 blobs + MFD1."""
     blobs: dict[str, bytes] = {}
     for idx, spec in enumerate(bf.iter_modules(include_carplay=include_carplay)):
@@ -80,7 +80,9 @@ class _FakeSfl1Client:
         self.live_image = live_image
         self.probe_calls: list[int] = []
 
-    def probe(self, target: int = PROBE_TARGET_BIN, *, timeout_seconds: float = 90.0) -> tuple[int, int]:
+    def probe(
+        self, target: int = PROBE_TARGET_BIN, *, timeout_seconds: float = 90.0
+    ) -> tuple[int, int]:
         self.probe_calls.append(target)
         return len(self.live_image), crc32_u32(self.live_image)
 
@@ -118,9 +120,13 @@ def test_sh4_modules_manifest_integrity() -> None:
     for spec in all_specs:
         assert spec.id not in ids, f"Duplicate module id: {spec.id}"
         ids.add(spec.id)
-        assert spec.output_path not in outputs, f"Duplicate output path: {spec.output_path}"
+        assert spec.output_path not in outputs, (
+            f"Duplicate output path: {spec.output_path}"
+        )
         outputs.add(spec.output_path)
-        assert spec.archive_name not in archives, f"Duplicate archive name: {spec.archive_name}"
+        assert spec.archive_name not in archives, (
+            f"Duplicate archive name: {spec.archive_name}"
+        )
         archives.add(spec.archive_name)
         assert spec.source not in sources, f"Duplicate source: {spec.source}"
         sources.add(spec.source)
@@ -129,21 +135,27 @@ def test_sh4_modules_manifest_integrity() -> None:
         assert src_file.is_file(), f"Missing SH-4 assembly source: {spec.source}"
         assert spec.source.suffix == ".s"
         assert 0 <= spec.origin_va < spec.end_va <= 0xFFFFFFFF
-        assert spec.origin_va % 2 == 0, f"{spec.id}: unaligned origin {spec.origin_va:#x}"
+        assert spec.origin_va % 2 == 0, (
+            f"{spec.id}: unaligned origin {spec.origin_va:#x}"
+        )
         assert spec.end_va % 2 == 0, f"{spec.id}: unaligned end {spec.end_va:#x}"
         assert len(spec.fill_pattern) == 4
         bytes.fromhex(spec.fill_pattern)
         assert spec.trim_mode in ("fixed", "trim_zero_u32", "used_align4")
 
 
-def test_list_cli_outputs_valid_manifest_json(capsys: pytest.CaptureFixture[str]) -> None:
+def test_list_cli_outputs_valid_manifest_json(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     rc = bf.main(["--list"])
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["module_count"] == 12
     assert len(payload["modules"]) == 12
     assert all(m["source_exists"] for m in payload["modules"])
-    assert any(m["id"] == "carplay_streamer" and not m["optional"] for m in payload["modules"])
+    assert any(
+        m["id"] == "carplay_streamer" and not m["optional"] for m in payload["modules"]
+    )
     assert payload["mfd1_container"]["archive_name"] == "MFD1"
 
     rc_cp = bf.main(["--list", "--include-carplay"])
@@ -202,7 +214,9 @@ def test_package_blobs_and_blobs_dir_roundtrip(tmp_path: Path) -> None:
         zf.extractall(extracted)
     with bf.resolved_blobs_context(extracted, root=fake_root) as resolved:
         assert resolved.manifest is not None
-        assert resolved.path_for("mfd_ui").read_bytes() == expected_blobs["app-mfd-ui.bin"]
+        assert (
+            resolved.path_for("mfd_ui").read_bytes() == expected_blobs["app-mfd-ui.bin"]
+        )
 
 
 def test_package_blobs_with_carplay_and_missing_error(tmp_path: Path) -> None:
@@ -214,7 +228,9 @@ def test_package_blobs_with_carplay_and_missing_error(tmp_path: Path) -> None:
         bf.package_blobs(tmp_path / "fail.zip", include_carplay=True, root=fake_root)
 
     _make_fake_blobs_workspace(fake_root, include_carplay=True)
-    pkg = bf.package_blobs(tmp_path / "with-cp.zip", include_carplay=True, root=fake_root)
+    pkg = bf.package_blobs(
+        tmp_path / "with-cp.zip", include_carplay=True, root=fake_root
+    )
     assert pkg["file_count"] == 13
     assert "app-carplay-streamer.bin" in pkg["manifest"]["files"]
 
@@ -234,33 +250,41 @@ def test_blobs_dir_rejects_sha256_tamper_and_missing_files(tmp_path: Path) -> No
     raw[0] ^= 0xFF
     target.write_bytes(bytes(raw))
 
-    with pytest.raises(bf.BuildError, match="SHA-256 mismatch"):
-        with bf.resolved_blobs_context(extracted, root=fake_root):
-            pass
+    with (
+        pytest.raises(bf.BuildError, match="SHA-256 mismatch"),
+        bf.resolved_blobs_context(extracted, root=fake_root),
+    ):
+        pass
 
     # Tamper inside a zip archive -> SHA-256 rejection
     tampered_zip = tmp_path / "tampered.zip"
     with zipfile.ZipFile(tampered_zip, "w") as zf:
         for item in sorted(extracted.iterdir()):
             zf.write(item, item.name)
-    with pytest.raises(bf.BuildError, match="SHA-256 mismatch"):
-        with bf.resolved_blobs_context(tampered_zip, root=fake_root):
-            pass
+    with (
+        pytest.raises(bf.BuildError, match="SHA-256 mismatch"),
+        bf.resolved_blobs_context(tampered_zip, root=fake_root),
+    ):
+        pass
 
     # Remove a manifest-listed file -> missing blob rejection
     target.unlink()
-    with pytest.raises(bf.BuildError, match="is missing: app-mfd-ui.bin"):
-        with bf.resolved_blobs_context(extracted, root=fake_root):
-            pass
+    with (
+        pytest.raises(bf.BuildError, match=r"is missing: app-mfd-ui\.bin"),
+        bf.resolved_blobs_context(extracted, root=fake_root),
+    ):
+        pass
 
 
 def test_blobs_zip_rejects_path_traversal(tmp_path: Path) -> None:
     evil_zip = tmp_path / "evil.zip"
     with zipfile.ZipFile(evil_zip, "w") as zf:
         zf.writestr("../escape.bin", b"pwned")
-    with pytest.raises(bf.BuildError, match="path traversal"):
-        with bf.resolved_blobs_context(evil_zip):
-            pass
+    with (
+        pytest.raises(bf.BuildError, match="path traversal"),
+        bf.resolved_blobs_context(evil_zip),
+    ):
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -268,63 +292,14 @@ def test_blobs_zip_rejects_path_traversal(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _patch_installer_mocks(
+def _patch_build_and_flash_mocks(
     monkeypatch: pytest.MonkeyPatch,
+    state: dict[str, Any],
     *,
-    live_image: bytes,
     target_image: bytes,
     out_dir: Path,
-    blobs_zip: Path,
-    classify_override: dict[str, str] | None = None,
-) -> dict[str, object]:
-    """Wire deterministic mocks for serial transport, SFL1, build_firmware, and reboot."""
-    state: dict[str, object] = {
-        "transport": None,
-        "client": None,
-        "dump_calls": 0,
-        "build_calls": [],
-        "flash_calls": [],
-        "exit_calls": 0,
-        "exit_keep_ui": [],
-        "reboot_calls": 0,
-    }
-
-    monkeypatch.setattr(inst, "find_default_08it_device", lambda err_cls=Exception: "/dev/cu.usbmodemMOCK08IT")
-
-    def _fake_open(port: str, **kwargs):
-        tr = _FakeTransport()
-        state["transport"] = tr
-        return tr
-
-    monkeypatch.setattr(inst, "open_serial_transport", _fake_open)
-
-    def _fake_stage(transport, stager_blob, *, miniloader_blob=None, progress_cb=None):
-        client = _FakeSfl1Client(live_image)
-        state["client"] = client
-        return 0x0E100000, client, Sfr1Response(cmd=0, seq=0, status=0, val0=0x00010000, val1=1024)
-
-    monkeypatch.setattr(inst, "stage_and_enter_sfl1", _fake_stage)
-
-    def _fake_dump(client, out_path: Path, **kwargs):
-        state["dump_calls"] = int(state["dump_calls"]) + 1
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_bytes(client.live_image)
-        return {"out_path": str(out_path), "size_bytes": len(client.live_image)}
-
-    monkeypatch.setattr(inst, "dump_base_app", _fake_dump)
-
-    def _fake_exit(transport, client, alloc_va: int, *, keep_ui: bool = False) -> int:
-        state["exit_calls"] = int(state["exit_calls"]) + 1
-        state["exit_keep_ui"].append(keep_ui)
-        return 0
-
-    monkeypatch.setattr(inst, "exit_and_free_sfl1", _fake_exit)
-
-    def _fake_reboot(transport) -> None:
-        state["reboot_calls"] = int(state["reboot_calls"]) + 1
-
-    monkeypatch.setattr(inst, "trigger_normal_reboot", _fake_reboot)
-
+    classify_override: dict[str, str] | None,
+) -> None:
     def _fake_build(
         *,
         app_path: Path,
@@ -332,7 +307,7 @@ def _patch_installer_mocks(
         output_dir: Path = out_dir,
         blobs_dir: Path | None = None,
         full_en: bool = True,
-        **kwargs,
+        **_kwargs: object,
     ) -> dict[str, object]:
         state["build_calls"].append(
             {
@@ -352,9 +327,14 @@ def _patch_installer_mocks(
             "trailing_checksum_valid": True,
         }
 
-    monkeypatch.setattr(inst, "build_firmware", _fake_build)
-
-    def _fake_flash(client, target_bytes: bytes, *, base_candidates=(), stage_only=False, **kwargs):
+    def _fake_flash(
+        client: _FakeSfl1Client,
+        target_bytes: bytes,
+        *,
+        base_candidates: Sequence[Path] = (),
+        stage_only: bool = False,
+        **_kwargs: object,
+    ) -> dict[str, object]:
         state["flash_calls"].append(
             {
                 "target_size": len(target_bytes),
@@ -369,13 +349,16 @@ def _patch_installer_mocks(
             "promoted": promoted,
         }
 
+    monkeypatch.setattr(inst, "build_firmware", _fake_build)
     monkeypatch.setattr(inst, "execute_flash_session", _fake_flash)
-    monkeypatch.setattr(inst, "DEFAULT_LAST_FLASHED_CACHE", out_dir / "last-flashed-cache.bin")
+    monkeypatch.setattr(
+        inst, "DEFAULT_LAST_FLASHED_CACHE", out_dir / "last-flashed-cache.bin"
+    )
 
     if classify_override is not None:
         orig_classify = inst.classify_app_image
 
-        def _wrapped_classify(data: bytes) -> dict[str, object]:
+        def _wrapped_classify(data: bytes) -> dict[str, Any]:
             res = orig_classify(data)
             sha = res["sha256"]
             if sha in classify_override:
@@ -384,6 +367,87 @@ def _patch_installer_mocks(
 
         monkeypatch.setattr(inst, "classify_app_image", _wrapped_classify)
 
+
+def _patch_installer_mocks(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    live_image: bytes,
+    target_image: bytes,
+    out_dir: Path,
+    classify_override: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Wire deterministic mocks for serial transport, SFL1, build_firmware, and reboot."""
+    state: dict[str, Any] = {
+        "transport": None,
+        "client": None,
+        "dump_calls": 0,
+        "build_calls": [],
+        "flash_calls": [],
+        "exit_calls": 0,
+        "exit_keep_ui": [],
+        "reboot_calls": 0,
+    }
+
+    monkeypatch.setattr(
+        inst,
+        "find_default_08it_device",
+        lambda _error_cls=Exception: "/dev/cu.usbmodemMOCK08IT",
+    )
+
+    def _fake_open(port: str, **_kwargs: object) -> _FakeTransport:
+        tr = _FakeTransport()
+        state["transport"] = tr
+        return tr
+
+    def _fake_stage(
+        transport: _FakeTransport,
+        stager_blob: bytes,
+        *,
+        miniloader_blob: bytes | None = None,
+        progress_cb: object = None,
+    ) -> tuple[int, _FakeSfl1Client, Sfr1Response]:
+        client = _FakeSfl1Client(live_image)
+        state["client"] = client
+        return (
+            0x0E100000,
+            client,
+            Sfr1Response(cmd=0, seq=0, status=0, val0=0x00010000, val1=1024),
+        )
+
+    def _fake_dump(
+        client: _FakeSfl1Client, out_path: Path, **_kwargs: object
+    ) -> dict[str, object]:
+        state["dump_calls"] = int(state["dump_calls"]) + 1
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(client.live_image)
+        return {"out_path": str(out_path), "size_bytes": len(client.live_image)}
+
+    def _fake_exit(
+        transport: _FakeTransport,
+        client: _FakeSfl1Client,
+        alloc_va: int,
+        *,
+        keep_ui: bool = False,
+    ) -> int:
+        state["exit_calls"] = int(state["exit_calls"]) + 1
+        state["exit_keep_ui"].append(keep_ui)
+        return 0
+
+    def _fake_reboot(transport: _FakeTransport) -> None:
+        state["reboot_calls"] = int(state["reboot_calls"]) + 1
+
+    monkeypatch.setattr(inst, "open_serial_transport", _fake_open)
+    monkeypatch.setattr(inst, "stage_and_enter_sfl1", _fake_stage)
+    monkeypatch.setattr(inst, "dump_base_app", _fake_dump)
+    monkeypatch.setattr(inst, "exit_and_free_sfl1", _fake_exit)
+    monkeypatch.setattr(inst, "trigger_normal_reboot", _fake_reboot)
+    _patch_build_and_flash_mocks(
+        monkeypatch,
+        state,
+        target_image=target_image,
+        out_dir=out_dir,
+        classify_override=classify_override,
+    )
     return state
 
 
@@ -405,7 +469,6 @@ def test_install_backup_only_and_cache_reuse(
         live_image=live_img,
         target_image=target_img,
         out_dir=out_dir,
-        blobs_zip=blobs_zip,
         classify_override={hashlib.sha256(live_img).hexdigest(): "stock_x2j92044"},
     )
 
@@ -470,7 +533,6 @@ def test_install_full_mocked_usb_cdc_flash_and_reboot(
         live_image=live_img,
         target_image=target_img,
         out_dir=out_dir,
-        blobs_zip=blobs_zip,
         classify_override={hashlib.sha256(live_img).hexdigest(): "stock_x2j92044"},
     )
 
@@ -515,7 +577,6 @@ def test_install_dry_run_stage_only_and_confirm_decline(
         live_image=live_img,
         target_image=target_img,
         out_dir=out_dir,
-        blobs_zip=blobs_zip,
         classify_override={hashlib.sha256(live_img).hexdigest(): "stock_x2j92044"},
     )
 
@@ -583,7 +644,6 @@ def test_install_refuses_unrecognized_firmware_and_preserves_backup(
         live_image=unknown_img,
         target_image=target_img,
         out_dir=out_dir,
-        blobs_zip=blobs_zip,
     )
 
     with pytest.raises(inst.InstallError) as exc_info:
@@ -630,8 +690,9 @@ def test_install_detects_already_patched_cleanly(
         live_image=patched_img,
         target_image=target_img,
         out_dir=out_dir,
-        blobs_zip=blobs_zip,
-        classify_override={hashlib.sha256(patched_img).hexdigest(): "already_patched_x2j92044"},
+        classify_override={
+            hashlib.sha256(patched_img).hexdigest(): "already_patched_x2j92044"
+        },
     )
     monkeypatch.setattr(inst, "_find_local_stock_backup", lambda _bd, root=ROOT: None)
 
@@ -655,8 +716,14 @@ def test_install_missing_blobs_without_ghidra_gives_clear_guidance(
     (empty_root / "configs").mkdir(parents=True)
     (empty_root / "configs" / "custom-mfd.toml").write_text("# cfg\n", encoding="utf-8")
 
-    monkeypatch.setattr(inst, "check_ghidra_available", lambda _r=ROOT: (False, "no ghidra"))
-    monkeypatch.setattr(inst, "find_default_08it_device", lambda err_cls=Exception: "/dev/cu.usbmodemMOCK")
+    monkeypatch.setattr(
+        inst, "check_ghidra_available", lambda _r=ROOT: (False, "no ghidra")
+    )
+    monkeypatch.setattr(
+        inst,
+        "find_default_08it_device",
+        lambda _error_cls=Exception: "/dev/cu.usbmodemMOCK",
+    )
 
     with pytest.raises(inst.InstallError) as exc_info:
         inst.run_installer(
@@ -716,17 +783,20 @@ def test_github_actions_release_workflow_structure() -> None:
         "SHA256SUMS.txt",
         "gh release create",
     ):
-        assert required_token in text, f"release-artifacts.yml missing {required_token!r}"
+        assert required_token in text, (
+            f"release-artifacts.yml missing {required_token!r}"
+        )
 
 
-def test_trim_assembled_blob_used_align4_uses_listing_high_water(tmp_path: Path) -> None:
+def test_trim_assembled_blob_used_align4_uses_listing_high_water(
+    tmp_path: Path,
+) -> None:
     spec = bf.module_by_id("serial_flasher")
     raw = bytes((i * 7 + 3) & 0xFF for i in range(600))
     lst = tmp_path / "sfl.lst"
     # Simulate .align holes: used=500, but final 5-byte glyph sits at 0x01FA..0x01FE (high_water=511 -> align4=512)
     lst.write_text(
-        "00000000 00090009 nop\n"
-        "000001fa 0102030405 .byte ...\n",
+        "00000000 00090009 nop\n000001fa 0102030405 .byte ...\n",
         encoding="utf-8",
     )
     trimmed = bf._trim_assembled_blob(
@@ -739,7 +809,9 @@ def test_trim_assembled_blob_used_align4_uses_listing_high_water(tmp_path: Path)
     assert trimmed == raw[:512]
 
 
-def test_unrecognized_guidance_includes_resolve_target_input_flag(tmp_path: Path) -> None:
+def test_unrecognized_guidance_includes_resolve_target_input_flag(
+    tmp_path: Path,
+) -> None:
     msg = inst._format_unrecognized_guidance(
         {
             "pld_family": "X2E",

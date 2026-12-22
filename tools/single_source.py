@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check executable constants and registry bindings against their machine owners."""
 
 from __future__ import annotations
@@ -10,19 +9,32 @@ from pathlib import Path
 import re
 import sys
 import tomllib
+from typing import TYPE_CHECKING, Any, TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.mfd_abi import AbiError, validate_abi
-from tools.memgraph.model import (
+from tools.memgraph.model import (  # noqa: E402
     ENTITY_SOURCE_FIELDS,
     FUNCTION_SOURCE_FIELDS,
-    GraphModelError,
     RELATIONSHIP_SOURCE_FIELDS,
+    GraphModelError,
     read_registry,
 )
+from tools.mfd_abi import AbiError, validate_abi  # noqa: E402
+
+if TYPE_CHECKING:
+    from tools.memgraph.model import FirmwareImage
+
+
+class SingleSourceSummary(TypedDict):
+    memgraph_version: str
+    bolt_port: str
+    ghidra_version: str
+    locked_programs: list[str]
+    mfd_abi: dict[str, int]
+
 
 COMPOSE = "tools/memgraph/docker-compose.yml"
 LOADER = "tools/memgraph/loader.py"
@@ -45,7 +57,10 @@ def _text(root: Path, rel: str) -> str:
 
 
 def _single(root: Path, rel: str, pattern: str) -> str:
-    found = re.findall(pattern, _text(root, rel), re.MULTILINE)
+    found = [
+        str(match.group(1))
+        for match in re.finditer(pattern, _text(root, rel), re.MULTILINE)
+    ]
     if len(found) != 1:
         raise SourceError(
             f"{rel} carries {len(found)} values matching {pattern!r}, "
@@ -120,6 +135,55 @@ def _count_csv_rows(path: Path, expected_fields: list[str]) -> int:
         raise SourceError(f"cannot read {path}: {error}") from error
 
 
+def _check_projection_row(
+    root: Path,
+    row: dict[str, Any],
+    images: dict[str, FirmwareImage],
+    expected_ghidra: str,
+    seen: set[str],
+) -> str:
+    program_id = row.get("program_id")
+    if not isinstance(program_id, str) or program_id in seen:
+        raise SourceError(f"{LOCKS}: missing or duplicate program_id {program_id!r}")
+    seen.add(program_id)
+
+    if program_id not in images:
+        raise SourceError(f"{LOCKS}: {program_id!r} is absent from {REGISTRY}")
+    image = images[program_id]
+    if image.role != "executable":
+        raise SourceError(f"{LOCKS}: {program_id!r} is not executable in {REGISTRY}")
+    if row.get("program_sha256") != image.sha256:
+        raise SourceError(
+            f"{LOCKS}: {program_id} program_sha256 differs from {REGISTRY}"
+        )
+    if row.get("ghidra_version") != expected_ghidra:
+        raise SourceError(
+            f"{LOCKS}: {program_id} ghidra_version is {row.get('ghidra_version')!r}, "
+            f"{HEADLESS} pins {expected_ghidra!r}"
+        )
+
+    prefix = root / image.definitions
+    counts = (
+        ("reviewed_function_count", ".functions.csv", FUNCTION_SOURCE_FIELDS),
+        ("entity_count", ".entities.csv", ENTITY_SOURCE_FIELDS),
+        (
+            "semantic_relationship_count",
+            ".relationships.csv",
+            RELATIONSHIP_SOURCE_FIELDS,
+        ),
+    )
+    for field, suffix, expected_header in counts:
+        csv_path = prefix.with_suffix(suffix)
+        actual = _count_csv_rows(csv_path, expected_header)
+        locked = row.get(field)
+        if actual != locked:
+            raise SourceError(
+                f"{LOCKS}: {program_id} {field} is {locked}, "
+                f"but {csv_path.relative_to(root)} has {actual} rows"
+            )
+    return program_id
+
+
 def check_projection_locks(root: Path = ROOT) -> list[str]:
     expected_ghidra = ghidra_version(root)
     try:
@@ -137,46 +201,10 @@ def check_projection_locks(root: Path = ROOT) -> list[str]:
     if not isinstance(rows, list) or not rows:
         raise SourceError(f"{LOCKS}: projection must be a nonempty table array")
 
-    checked: list[str] = []
     seen: set[str] = set()
-    for row in rows:
-        program_id = row.get("program_id")
-        if not isinstance(program_id, str) or program_id in seen:
-            raise SourceError(f"{LOCKS}: missing or duplicate program_id {program_id!r}")
-        seen.add(program_id)
-
-        if program_id not in images:
-            raise SourceError(f"{LOCKS}: {program_id!r} is absent from {REGISTRY}")
-        image = images[program_id]
-        if image.role != "executable":
-            raise SourceError(f"{LOCKS}: {program_id!r} is not executable in {REGISTRY}")
-        if row.get("program_sha256") != image.sha256:
-            raise SourceError(
-                f"{LOCKS}: {program_id} program_sha256 differs from {REGISTRY}"
-            )
-        if row.get("ghidra_version") != expected_ghidra:
-            raise SourceError(
-                f"{LOCKS}: {program_id} ghidra_version is {row.get('ghidra_version')!r}, "
-                f"{HEADLESS} pins {expected_ghidra!r}"
-            )
-
-        prefix = root / image.definitions
-        counts = (
-            ("reviewed_function_count", ".functions.csv", FUNCTION_SOURCE_FIELDS),
-            ("entity_count", ".entities.csv", ENTITY_SOURCE_FIELDS),
-            ("semantic_relationship_count", ".relationships.csv", RELATIONSHIP_SOURCE_FIELDS),
-        )
-        for field, suffix, expected_header in counts:
-            csv_path = prefix.with_suffix(suffix)
-            actual = _count_csv_rows(csv_path, expected_header)
-            locked = row.get(field)
-            if actual != locked:
-                raise SourceError(
-                    f"{LOCKS}: {program_id} {field} is {locked}, "
-                    f"but {csv_path.relative_to(root)} has {actual} rows"
-                )
-        checked.append(program_id)
-    return checked
+    return [
+        _check_projection_row(root, row, images, expected_ghidra, seen) for row in rows
+    ]
 
 
 def check_ci_ghidra_pin(root: Path = ROOT) -> str:
@@ -190,14 +218,14 @@ def check_ci_ghidra_pin(root: Path = ROOT) -> str:
     return ci_ghidra
 
 
-def check_mfd_abi(root: Path = ROOT) -> dict[str, object]:
+def check_mfd_abi(root: Path = ROOT) -> dict[str, int]:
     try:
         return validate_abi(root / MFD_ABI)
     except (AbiError, OSError, tomllib.TOMLDecodeError) as error:
         raise SourceError(f"{MFD_ABI}: {error}") from error
 
 
-def check_all(root: Path = ROOT) -> dict[str, object]:
+def check_all(root: Path = ROOT) -> SingleSourceSummary:
     mage, _lab = check_memgraph_compose_pins(root)
     port = check_graph_endpoints(root)
     ghidra = ghidra_version(root)

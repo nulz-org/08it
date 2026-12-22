@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import json
-import unittest
 from pathlib import Path
+import unittest
 
 from tools.app_sh4_core_bot_contracts import DEFAULT_APP_PATH, DEFAULT_BOT_PATH
 from tools.app_usb_console_runtime_contracts import (
@@ -19,7 +19,6 @@ from tools.app_usb_console_runtime_contracts import (
     HMI_SOURCE_TABLE_SLOTS,
     analyze_contracts,
 )
-
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT_PATH = ROOT / DEFAULT_OUTPUT_PATH
@@ -55,13 +54,25 @@ class AppUsbConsoleRuntimeContractsTests(unittest.TestCase):
             len(cdc["activation_entry_points"]["all_u32_refs_in_app"]),
             len(EXPECTED_CONSOLE_MODE_REFS),
         )
-        self.assertTrue(cdc["same_boot_hotswap_verdict"]["stage1_mfm1_mfdp_preserved_across_usb_to_cdc"])
+        self.assertTrue(
+            cdc["same_boot_hotswap_verdict"][
+                "stage1_mfm1_mfdp_preserved_across_usb_to_cdc"
+            ]
+        )
 
     def test_production_console_strap_and_usb_bypass(self) -> None:
         console = self.report["production_console_gates"]
         self.assertEqual(console["hardware_strap_register"], "0xb80f0022")
-        self.assertTrue(console["mmu_text_protection_strap"]["sys_hw_init_312b_identical_between_app_and_bot"])
-        self.assertFalse(console["mmu_text_protection_strap"]["production_mmu_text_write_protection_enabled"])
+        self.assertTrue(
+            console["mmu_text_protection_strap"][
+                "sys_hw_init_312b_identical_between_app_and_bot"
+            ]
+        )
+        self.assertFalse(
+            console["mmu_text_protection_strap"][
+                "production_mmu_text_write_protection_enabled"
+            ]
+        )
         shell = console["sys_shell_production_availability"]
         self.assertTrue(shell["spawned_on_production_units"])
         self.assertTrue(shell["usb_cdc_bypasses_serial_strap_disable"])

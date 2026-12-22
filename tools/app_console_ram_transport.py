@@ -1,24 +1,23 @@
-#!/usr/bin/env python3
 """Generate a bounded xanavi console transcript for exact RAM staging."""
 
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
+from pathlib import Path
 import re
 import sys
+from typing import TYPE_CHECKING, Any
 import zlib
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Sequence
 
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 SCHEMA_VERSION = 1
 UINT32_LIMIT = 1 << 32
-TARGET_APP_SHA256 = (
-    "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
-)
+TARGET_APP_SHA256 = "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
 COMMAND_TABLE_SHA256 = (
     "d9ecc788014256e1adb45ff53babd7c66586282b768e93c9b4c0a69a4816fb30"
 )
@@ -99,10 +98,11 @@ class MemoryWriteSession:
 
     def lines(self) -> list[str]:
         digits = self.access_width_bytes * 2
-        result = [
+        header = (
             f"{MEMORY_COMMAND} {hex32(self.destination_address)},"
             f"{self.access_width_bytes}"
-        ]
+        )
+        result = [header]
         result.extend(f"{value:0{digits}x}" for value in self.values)
         result.append(MEMORY_MODE_TERMINATOR)
         return result
@@ -111,9 +111,7 @@ class MemoryWriteSession:
         return {
             "payload_offset": self.payload_offset,
             "destination_address": hex32(self.destination_address),
-            "end_address_exclusive": hex_exclusive_boundary(
-                self.end_address_exclusive
-            ),
+            "end_address_exclusive": hex_exclusive_boundary(self.end_address_exclusive),
             "access_width_bytes": self.access_width_bytes,
             "item_count": len(self.values),
             "size_bytes": self.size_bytes,
@@ -267,9 +265,32 @@ def render_transcript(
 
 
 MEMORY_START_PATTERN = re.compile(r"^m (0x[0-9a-f]{8}),(1|4)$")
-CALL_PATTERN = re.compile(
-    r"^call 0x[0-9a-f]{8}(?:,(?:0|0x[0-9a-f]{8})){1,10}$"
-)
+CALL_PATTERN = re.compile(r"^call 0x[0-9a-f]{8}(?:,(?:0|0x[0-9a-f]{8})){1,10}$")
+
+
+def _apply_memory_value(
+    memory: dict[int, int],
+    current_address: int,
+    current_width: int,
+    line: str,
+    line_number: int,
+) -> int:
+    expected_digits = current_width * 2
+    if re.fullmatch(rf"[0-9a-f]{{{expected_digits}}}", line) is None:
+        raise ConsoleRamTransportError(
+            f"invalid memory value on line {line_number}: {line!r}"
+        )
+    value = int(line, 16)
+    for byte_index in range(current_width):
+        address = current_address + byte_index
+        if address >= UINT32_LIMIT:
+            raise ConsoleRamTransportError("memory write wraps address space")
+        if address in memory:
+            raise ConsoleRamTransportError(
+                f"duplicate memory write at {hex32(address)}"
+            )
+        memory[address] = (value >> (byte_index * 8)) & 0xFF
+    return current_address + current_width
 
 
 def replay_transcript(transcript: str) -> ReplayedTranscript:
@@ -303,22 +324,9 @@ def replay_transcript(transcript: str) -> ReplayedTranscript:
             current_width = 0
             continue
 
-        expected_digits = current_width * 2
-        if re.fullmatch(rf"[0-9a-f]{{{expected_digits}}}", line) is None:
-            raise ConsoleRamTransportError(
-                f"invalid memory value on line {line_number}: {line!r}"
-            )
-        value = int(line, 16)
-        for byte_index in range(current_width):
-            address = current_address + byte_index
-            if address >= UINT32_LIMIT:
-                raise ConsoleRamTransportError("memory write wraps address space")
-            if address in memory:
-                raise ConsoleRamTransportError(
-                    f"duplicate memory write at {hex32(address)}"
-                )
-            memory[address] = (value >> (byte_index * 8)) & 0xFF
-        current_address += current_width
+        current_address = _apply_memory_value(
+            memory, current_address, current_width, line, line_number
+        )
 
     if current_address is not None:
         raise ConsoleRamTransportError("unterminated interactive memory session")
@@ -334,8 +342,7 @@ def verify_generated_transport(
 ) -> ReplayedTranscript:
     replayed = replay_transcript(transcript)
     expected_memory = {
-        destination_address + index: value
-        for index, value in enumerate(payload)
+        destination_address + index: value for index, value in enumerate(payload)
     }
     if replayed.memory != expected_memory:
         raise ConsoleRamTransportError(
@@ -344,9 +351,7 @@ def verify_generated_transport(
 
     expected_calls = [crc32_call_line(destination_address, len(payload))]
     if executable:
-        expected_calls.append(
-            cache_sync_call_line(destination_address, len(payload))
-        )
+        expected_calls.append(cache_sync_call_line(destination_address, len(payload)))
     if replayed.calls != tuple(expected_calls):
         raise ConsoleRamTransportError("verification call sequence mismatch")
     return replayed
@@ -386,9 +391,7 @@ def generate_transport(
     payload_sha256 = hashlib.sha256(payload).hexdigest()
     payload_crc32 = zlib.crc32(payload) & 0xFFFFFFFF
     signed_crc32 = (
-        payload_crc32
-        if payload_crc32 < 0x80000000
-        else payload_crc32 - UINT32_LIMIT
+        payload_crc32 if payload_crc32 < 0x80000000 else payload_crc32 - UINT32_LIMIT
     )
     transcript_bytes = transcript.encode("ascii")
     manifest = {
@@ -410,9 +413,7 @@ def generate_transport(
         },
         "destination": {
             "start_address": hex32(destination_address),
-            "end_address_exclusive": hex_exclusive_boundary(
-                end_address_exclusive
-            ),
+            "end_address_exclusive": hex_exclusive_boundary(end_address_exclusive),
             "allowed_start_address": hex32(allowed_start),
             "allowed_end_address_exclusive": hex_exclusive_boundary(
                 allowed_end_exclusive
@@ -423,23 +424,17 @@ def generate_transport(
             "word_access_width_bytes": 4,
             "edge_access_width_bytes": 1,
             "memory_mode_terminator": MEMORY_MODE_TERMINATOR,
-            "write_sessions": [
-                session.manifest_record() for session in sessions
-            ],
+            "write_sessions": [session.manifest_record() for session in sessions],
         },
         "verification": {
             "replayed_byte_count": len(replayed.memory),
             "replayed_payload_sha256": hashlib.sha256(
                 bytes(
                     replayed.memory[address]
-                    for address in range(
-                        destination_address, end_address_exclusive
-                    )
+                    for address in range(destination_address, end_address_exclusive)
                 )
             ).hexdigest(),
-            "crc32_call": crc32_call_line(
-                destination_address, len(payload)
-            ),
+            "crc32_call": crc32_call_line(destination_address, len(payload)),
             "expected_crc32_unsigned": payload_crc32,
             "expected_crc32_signed": signed_crc32,
             "expected_crc32_console_output": (

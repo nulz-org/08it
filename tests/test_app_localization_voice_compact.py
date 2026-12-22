@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
@@ -43,12 +42,22 @@ def test_voice_and_compact_evidence_structure() -> None:
 
     polish = evidence["option_a_compact_polish"]
     assert polish["preserved_native_ascii_count"] == 24
-    assert polish["mfd_full_window_0x1fd0_0x2090"]["zero_mfd_overflows_gt_2_00x"] is True
+    assert (
+        polish["mfd_full_window_0x1fd0_0x2090"]["zero_mfd_overflows_gt_2_00x"] is True
+    )
     assert polish["compact_width_audit_at_24px"]["max_ratio"] < 6.5
     assert polish["compact_standalone_option_a_patch"]["deployable"] is False
     assert polish["compact_composite_option_a_plus_stage0_patch"]["deployable"] is False
-    assert polish["compact_composite_option_a_plus_stage0_patch"]["spans_strictly_disjoint"] is True
-    assert polish["compact_composite_option_a_plus_stage0_patch"]["order_commutative"] is True
+    assert (
+        polish["compact_composite_option_a_plus_stage0_patch"][
+            "spans_strictly_disjoint"
+        ]
+        is True
+    )
+    assert (
+        polish["compact_composite_option_a_plus_stage0_patch"]["order_commutative"]
+        is True
+    )
 
 
 @pytest.mark.slow

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Cross-platform serial transport (Windows, macOS, Linux) for 08IT USB CDC.
 
 Auto-discovers the 08IT Hitachi USB CDC-ACM interface (VID 0x04A4, PID 0x0083)
@@ -8,13 +7,16 @@ serial device patterns when VID/PID metadata is unavailable.
 
 from __future__ import annotations
 
+import contextlib
 import glob
 import os
-from pathlib import Path
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Protocol
 
 import serial
 from serial.tools import list_ports
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 USB_CDC_VID = 0x04A4
 USB_CDC_PID = 0x0083
@@ -69,7 +71,7 @@ def discover_08it_serial_ports() -> list[str]:
 
     try:
         ports = list(list_ports.comports())
-    except Exception:
+    except (OSError, serial.SerialException, RuntimeError):
         ports = []
 
     for info in sorted(ports, key=lambda p: p.device or ""):
@@ -85,7 +87,7 @@ def discover_08it_serial_ports() -> list[str]:
 
     if os.name == "posix":
         for pat in _POSIX_PATTERNS:
-            for path in sorted(glob.glob(pat)):
+            for path in sorted(glob.glob(pat)):  # noqa: PTH207
                 if path not in seen:
                     seen.add(path)
                     fallback.append(path)
@@ -104,12 +106,26 @@ def find_default_08it_device(error_cls: type[Exception] = SerialTransportError) 
     return ports[0]
 
 
+class SerialLike(Protocol):
+    """Minimal subset of `serial.Serial` used by `PySerialTransport`."""
+
+    @property
+    def in_waiting(self) -> int: ...
+
+    timeout: float | None
+
+    def read(self, size: int = 1, /) -> bytes: ...
+    def write(self, data: bytes | memoryview, /) -> int | None: ...
+    def flush(self) -> None: ...
+    def close(self) -> None: ...
+
+
 class PySerialTransport:
     """Cross-platform raw serial transport backed by pyserial."""
 
     def __init__(
         self,
-        ser: serial.Serial,
+        ser: SerialLike,
         *,
         error_cls: type[Exception] = SerialTransportError,
     ) -> None:
@@ -126,7 +142,7 @@ class PySerialTransport:
         write_timeout: float = 5.0,
         flush_input: bool = True,
         error_cls: type[Exception] = SerialTransportError,
-    ) -> "PySerialTransport":
+    ) -> PySerialTransport:
         try:
             ser = serial.Serial(
                 port=str(device_path),
@@ -189,14 +205,10 @@ class PySerialTransport:
         if self._closed:
             return
         self._closed = True
-        try:
+        with contextlib.suppress(serial.SerialException, OSError):
             self._ser.flush()
-        except (serial.SerialException, OSError):
-            pass
-        try:
+        with contextlib.suppress(serial.SerialException, OSError):
             self._ser.close()
-        except (serial.SerialException, OSError):
-            pass
 
 
 def open_serial_transport(

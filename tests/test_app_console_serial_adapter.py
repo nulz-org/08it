@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+import contextlib
+from dataclasses import dataclass
 import hashlib
 import json
 import os
+from pathlib import Path
 import sys
 import threading
+from typing import TYPE_CHECKING
 import zlib
-from pathlib import Path
-from typing import Any, Sequence
 
 import pytest
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 if sys.platform != "win32":
     import pty
@@ -85,15 +90,20 @@ def render_display_response(
             else:
                 fields.append(" " * digits)
         ascii_text = ascii_bytes.decode("ascii")
-        lines.append(
-            f"{line_address:08x}:  "
-            + " ".join(fields)
-            + f"   *{ascii_text}*"
-        )
+        lines.append(f"{line_address:08x}:  " + " ".join(fields) + f"   *{ascii_text}*")
         line_address += 16
     if value_index != len(values):
         raise ConsoleResponseSessionError("synthetic display omitted values")
     return "\n".join(lines) + f"\n\n{ROOT_PROMPT}"
+
+
+@dataclass(frozen=True)
+class _PtyConsoleOptions:
+    echo: bool = True
+    fragment_bytes: int = 37
+    corrupt_crc_at: int | None = None
+    drop_after_commands: int | None = None
+    inject_async_log: bool = False
 
 
 class _PtyFakeConsole:
@@ -103,19 +113,16 @@ class _PtyFakeConsole:
         self,
         memory: dict[int, bytes],
         *,
-        echo: bool = True,
-        fragment_bytes: int = 37,
-        corrupt_crc_at: int | None = None,
-        drop_after_commands: int | None = None,
-        inject_async_log: bool = False,
+        options: _PtyConsoleOptions | None = None,
     ) -> None:
+        opts = options or _PtyConsoleOptions()
         self.master_fd, self.slave_fd = pty.openpty()
         self.memory = dict(memory)
-        self.echo = echo
-        self.fragment_bytes = fragment_bytes
-        self.corrupt_crc_at = corrupt_crc_at
-        self.drop_after_commands = drop_after_commands
-        self.inject_async_log = inject_async_log
+        self.echo = opts.echo
+        self.fragment_bytes = opts.fragment_bytes
+        self.corrupt_crc_at = opts.corrupt_crc_at
+        self.drop_after_commands = opts.drop_after_commands
+        self.inject_async_log = opts.inject_async_log
         self._stop = threading.Event()
         self.commands_seen: list[str] = []
         self._in_mem_mode = False
@@ -131,10 +138,8 @@ class _PtyFakeConsole:
         self._stop.set()
         self._thread.join(timeout=2.0)
         for fd in (self.master_fd, self.slave_fd):
-            try:
+            with contextlib.suppress(OSError):
                 os.close(fd)
-            except OSError:
-                pass
 
     def _read_mem(self, address: int, size: int) -> bytes:
         for base, blob in self.memory.items():
@@ -166,15 +171,42 @@ class _PtyFakeConsole:
         for idx in range(0, len(wire), self.fragment_bytes):
             os.write(self.master_fd, wire[idx : idx + self.fragment_bytes])
 
+    def _handle_mem_mode_line(self, line: str) -> bytes:
+        if line.lower() == "q":
+            self._in_mem_mode = False
+            return ("\n\n" + ROOT_PROMPT).encode("ascii")
+        val = int(line, 16)
+        self._write_mem(self._mem_addr, val.to_bytes(self._mem_width, "little"))
+        self._mem_addr += self._mem_width
+        return render_memory_prompt(self._mem_addr, self._mem_width, 0).encode("ascii")
+
+    def _handle_display_command(self, line: str, prefix_log: bytes) -> bytes:
+        parts = [p.strip() for p in line[2:].split(",")]
+        addr = int(parts[0], 0)
+        count = int(parts[1], 0)
+        width = int(parts[2], 0)
+        raw = self._read_mem(addr, count * width)
+        vals = [
+            int.from_bytes(raw[i : i + width], "little")
+            for i in range(0, len(raw), width)
+        ]
+        return prefix_log + render_display_response(addr, vals, width).encode("ascii")
+
+    def _handle_call_command(self, line: str, prefix_log: bytes) -> bytes:
+        parts = [int(p.strip(), 0) for p in line[5:].split(",")]
+        fn = parts[0]
+        if fn == CRC32_FUNCTION_ADDRESS:
+            seed, addr, size = parts[1], parts[2], parts[3]
+            data = self._read_mem(addr, size)
+            crc = zlib.crc32(data, seed) & 0xFFFFFFFF
+            if self.corrupt_crc_at is not None and addr == self.corrupt_crc_at:
+                crc ^= 0x00000001
+            return prefix_log + render_call_response(crc).encode("ascii")
+        return render_call_response(0).encode("ascii")
+
     def _handle_line(self, line: str) -> bytes:
         if self._in_mem_mode:
-            if line.lower() == "q":
-                self._in_mem_mode = False
-                return ("\n\n" + ROOT_PROMPT).encode("ascii")
-            val = int(line, 16)
-            self._write_mem(self._mem_addr, val.to_bytes(self._mem_width, "little"))
-            self._mem_addr += self._mem_width
-            return render_memory_prompt(self._mem_addr, self._mem_width, 0).encode("ascii")
+            return self._handle_mem_mode_line(line)
 
         if not line:
             return ("\n" + ROOT_PROMPT).encode("ascii")
@@ -183,35 +215,19 @@ class _PtyFakeConsole:
         prefix_log = b"[ASYNC] MGR_CAN tick ok\n" if self.inject_async_log else b""
 
         if line.startswith("d "):
-            parts = [p.strip() for p in line[2:].split(",")]
-            addr = int(parts[0], 0)
-            count = int(parts[1], 0)
-            width = int(parts[2], 0)
-            raw = self._read_mem(addr, count * width)
-            vals = [
-                int.from_bytes(raw[i : i + width], "little")
-                for i in range(0, len(raw), width)
-            ]
-            return prefix_log + render_display_response(addr, vals, width).encode("ascii")
+            return self._handle_display_command(line, prefix_log)
 
         if line.startswith("m "):
             parts = [p.strip() for p in line[2:].split(",")]
             self._mem_addr = int(parts[0], 0)
             self._mem_width = int(parts[1], 0)
             self._in_mem_mode = True
-            return render_memory_prompt(self._mem_addr, self._mem_width, 0).encode("ascii")
+            return render_memory_prompt(self._mem_addr, self._mem_width, 0).encode(
+                "ascii"
+            )
 
         if line.startswith("call "):
-            parts = [int(p.strip(), 0) for p in line[5:].split(",")]
-            fn = parts[0]
-            if fn == CRC32_FUNCTION_ADDRESS:
-                seed, addr, size = parts[1], parts[2], parts[3]
-                data = self._read_mem(addr, size)
-                crc = zlib.crc32(data, seed) & 0xFFFFFFFF
-                if self.corrupt_crc_at is not None and addr == self.corrupt_crc_at:
-                    crc ^= 0x00000001
-                return prefix_log + render_call_response(crc).encode("ascii")
-            return render_call_response(0).encode("ascii")
+            return self._handle_call_command(line, prefix_log)
 
         return (f"OK:{line}\n\n{ROOT_PROMPT}").encode("ascii")
 
@@ -287,7 +303,9 @@ def test_read_only_guard_rejects_write_commands(forbidden: str) -> None:
 
 
 def test_flash_dump_plan_validation() -> None:
-    valid = FlashDumpPlan("test", NOR_FLASH_BASE, 16384, chunk_bytes=4096, sector_bytes=8192)
+    valid = FlashDumpPlan(
+        "test", NOR_FLASH_BASE, 16384, chunk_bytes=4096, sector_bytes=8192
+    )
     summary = valid.summary()
     assert summary["chunk_count"] == 4
     assert summary["crc32_verification_calls"] == 2
@@ -296,19 +314,26 @@ def test_flash_dump_plan_validation() -> None:
     with pytest.raises(BenchConsoleError):
         FlashDumpPlan("bad_align", NOR_FLASH_BASE + 4, 4096).validate()
     with pytest.raises(BenchConsoleError):
-        FlashDumpPlan("bad_chunk", NOR_FLASH_BASE, 4096, chunk_bytes=16384, sector_bytes=16384).validate()
+        FlashDumpPlan(
+            "bad_chunk", NOR_FLASH_BASE, 4096, chunk_bytes=16384, sector_bytes=16384
+        ).validate()
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX PTY test")
 def test_pty_read_only_telemetry_collector() -> None:
     memory = {
-        STRAP_REGISTER_ADDR: (0x0047).to_bytes(2, "little"),  # (~0x0047)&0x38 = 0x38, brk bit6 = 1
+        STRAP_REGISTER_ADDR: (0x0047).to_bytes(
+            2, "little"
+        ),  # (~0x0047)&0x38 = 0x38, brk bit6 = 1
         APP_BOOT_MODE_ADDR: (1).to_bytes(4, "little"),
         MGR_CAN_HANDLE_COUNT_ADDR: (42).to_bytes(4, "little"),
         BOT_BANK0_FAMILY_ADDR: b"X2J\x00",
         BOT_BANK1_CMPL_ADDR: b"CMPL",
     }
-    peer = _PtyFakeConsole(memory, echo=True, fragment_bytes=29, inject_async_log=True)
+    peer = _PtyFakeConsole(
+        memory,
+        options=_PtyConsoleOptions(echo=True, fragment_bytes=29, inject_async_log=True),
+    )
     peer.start()
     transport = PosixTtyTransport(peer.slave_fd, owns_fd=False, configure_raw=True)
     try:
@@ -331,15 +356,21 @@ def test_pty_read_only_telemetry_collector() -> None:
 def test_pty_flash_dumper_resume_and_crc_verification(tmp_path: Path) -> None:
     # 16 KiB synthetic flash region with 2 sectors of 8 KiB and 4 KiB chunks
     payload = bytes((i * 37 + 11) & 0xFF for i in range(16384))
-    plan = FlashDumpPlan("mini_bot", NOR_FLASH_BASE, len(payload), chunk_bytes=4096, sector_bytes=8192)
+    plan = FlashDumpPlan(
+        "mini_bot", NOR_FLASH_BASE, len(payload), chunk_bytes=4096, sector_bytes=8192
+    )
     out_file = tmp_path / "x2j-bot.bin"
 
     # First run drops connection after sector 0 completes (2 chunks + 1 CRC = 3 commands)
-    peer1 = _PtyFakeConsole({NOR_FLASH_BASE: payload}, drop_after_commands=4)
+    peer1 = _PtyFakeConsole(
+        {NOR_FLASH_BASE: payload}, options=_PtyConsoleOptions(drop_after_commands=4)
+    )
     peer1.start()
     transport1 = PosixTtyTransport(peer1.slave_fd, owns_fd=False, configure_raw=True)
     try:
-        dumper1 = BenchFlashDumper(transport1, timeout_seconds=0.35, max_chunk_retries=1)
+        dumper1 = BenchFlashDumper(
+            transport1, timeout_seconds=0.35, max_chunk_retries=1
+        )
         with pytest.raises(BenchConsoleError):
             dumper1.dump_region(plan, out_file)
     finally:
@@ -349,7 +380,10 @@ def test_pty_flash_dumper_resume_and_crc_verification(tmp_path: Path) -> None:
     assert out_file.with_suffix(".bin.checkpoint.json").is_file()
 
     # Second run resumes cleanly from offset 8192 and verifies whole-region CRC-32
-    peer2 = _PtyFakeConsole({NOR_FLASH_BASE: payload}, echo=True, fragment_bytes=53, inject_async_log=True)
+    peer2 = _PtyFakeConsole(
+        {NOR_FLASH_BASE: payload},
+        options=_PtyConsoleOptions(echo=True, fragment_bytes=53, inject_async_log=True),
+    )
     peer2.start()
     transport2 = PosixTtyTransport(peer2.slave_fd, owns_fd=False, configure_raw=True)
     try:
@@ -368,8 +402,13 @@ def test_pty_flash_dumper_resume_and_crc_verification(tmp_path: Path) -> None:
 @pytest.mark.skipif(sys.platform == "win32", reason="POSIX PTY test")
 def test_pty_flash_dumper_detects_crc_mismatch(tmp_path: Path) -> None:
     payload = bytes(range(256)) * 32  # 8 KiB
-    plan = FlashDumpPlan("bad_crc", NOR_FLASH_BASE, len(payload), chunk_bytes=4096, sector_bytes=8192)
-    peer = _PtyFakeConsole({NOR_FLASH_BASE: payload}, corrupt_crc_at=NOR_FLASH_BASE)
+    plan = FlashDumpPlan(
+        "bad_crc", NOR_FLASH_BASE, len(payload), chunk_bytes=4096, sector_bytes=8192
+    )
+    peer = _PtyFakeConsole(
+        {NOR_FLASH_BASE: payload},
+        options=_PtyConsoleOptions(corrupt_crc_at=NOR_FLASH_BASE),
+    )
     peer.start()
     transport = PosixTtyTransport(peer.slave_fd, owns_fd=False, configure_raw=True)
     try:
@@ -397,7 +436,10 @@ def test_pty_flash_dumper_skips_blank_ff_sectors(tmp_path: Path) -> None:
     out_file = tmp_path / "mixed.bin"
     progress_events: list[tuple[int, int]] = []
 
-    peer = _PtyFakeConsole({NOR_FLASH_BASE: payload}, echo=True, fragment_bytes=47)
+    peer = _PtyFakeConsole(
+        {NOR_FLASH_BASE: payload},
+        options=_PtyConsoleOptions(echo=True, fragment_bytes=47),
+    )
     peer.start()
     transport = PosixTtyTransport(peer.slave_fd, owns_fd=False, configure_raw=True)
     try:
@@ -458,4 +500,3 @@ def test_arg_parser_prom_config_and_dump_options() -> None:
     )
     assert custom.chunk_bytes == 2048
     assert custom.timeout == 45.5
-

@@ -3,30 +3,67 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 import shutil
 import struct
-from pathlib import Path
+from typing import TYPE_CHECKING, Any, cast
+import zlib
 
 import pytest
 
+from tools.app_mfd_stage1 import DEFAULT_STAGE1_MFD1
 from tools.app_mfd_toml_compiler import (
     DEFAULT_TOML_COMPILER_BIN,
     EXPECTED_TOML_COMPILER_SHA256,
     TOML_COMPILER_SIZE,
+    TOML_COMPILER_VA,
     load_toml_compiler_blob,
     run_toml_compiler_in_qemu,
     sha256_bytes,
+)
+from tools.app_mfd_v6_config_module import (
+    DEFAULT_V6_CODE_BIN,
+    INPUT_VALUE_TABLE_VA,
+    V6_CONFIG_USB_PATH,
+    V6_EXT_INPUT_PTR_VA,
+    V6_HDD_CFG_PATH,
+    V6_HDD_LAY_PATH,
+    V6_RT_BASE_VA,
+    V6_TOML_OVERRIDE_VA,
+    V6_USB_BIN_PATH,
+    V6_USB_TOML_PATH,
+    _V6AbiHooks,
+    build_v6_mfdm,
 )
 from tools.mfd_config import (
     COMP_OP_AVG,
     DESC_FLAG_BIG_ENDIAN,
     DESC_FLAG_COMPUTED,
     DESC_FLAG_NO_PUBLISH,
+    UI_STRING_TABLE_VA,
     compile_mfd_config_toml,
     encode_mfd_text,
     evaluate_descriptor_fixed_point,
-    parse_mfdc,
 )
+from tools.mfd_config import parse_mfdc as _raw_parse_mfdc
+from tools.qemu_sh4_execution import (
+    CONTROL_BASE,
+    REGISTER_SR,
+    RETURN_SENTINEL,
+    SPECIAL_SEEDS,
+    STAGE1_BUFFER,
+    STAGE1_CALLBACK,
+    STAGE1_ENTRY,
+    QemuProcess,
+    install_hooks,
+    require_registers_preserved,
+    run_with_hooks,
+    seed_registers,
+    u32,
+)
+
+if TYPE_CHECKING:
+    from tools.qemu_sh4_execution import GdbRemote
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BASE_TOML = ROOT / "configs" / "custom-mfd.toml"
@@ -47,13 +84,212 @@ def _require_toml_compiler_qemu() -> str:
     return qemu_bin
 
 
-def _decode_str_table(parsed: dict) -> dict[int, bytes]:
-    pool: bytes = parsed["str_pool"]
+def parse_mfdc(blob: bytes) -> dict[str, Any]:
+    return cast("dict[str, Any]", _raw_parse_mfdc(blob))
+
+
+def _decode_str_table(parsed: dict[str, Any]) -> dict[int, bytes]:
+    pool = parsed["str_pool"]
+    assert isinstance(pool, bytes)
     out: dict[int, bytes] = {}
     for sid, off in parsed["str_binds"]:
         end = pool.index(0, off)
         out[sid] = pool[off:end]
     return out
+
+
+def _r32(rem: GdbRemote, va: int) -> int:
+    return struct.unpack("<I", rem.read_memory(va, 4))[0]
+
+
+def _seed_app_globals(
+    rem: GdbRemote,
+    mfd1: bytes,
+    base_mfdc: bytes,
+    compiler_blob: bytes,
+    *,
+    clear_override: bool = False,
+) -> None:
+    rem.write_memory(CONTROL_BASE, bytes(0x1000))
+    rem.write_memory(STAGE1_BUFFER, mfd1)
+    rem.write_memory(INPUT_VALUE_TABLE_VA, bytes(33 * 12))
+    rem.write_memory(UI_STRING_TABLE_VA + 0x4580 * 4, bytes(0x700 * 4))
+    rem.write_memory(0x0A170CE8, struct.pack("<I", 1))
+    rem.write_memory(0x0A171788, struct.pack("<I", 4))
+    rem.write_memory(0x0C821DFC, bytes(11 * 28))
+    rem.write_memory(
+        0x09990D3C, struct.pack("<III", 0x091EF698, 0x091EF830, 0x091EFCC0)
+    )
+    for va, val in (
+        (0x09EFD9DC, 0x091E72A8),
+        (0x09EFD9F4, 0x091E7560),
+        (0x09EFDA18, 0x091E7648),
+        (0x09EFDA30, 0x091E7648),
+        (0x09EFDA48, 0x091E7684),
+        (0x09EFC82C, 0x091E22C4),
+        (0x09EFC838, 0x091E22C4),
+        (0x09EFC844, 0x091E22C4),
+        (0x098A4E68, 0x08A89824),
+        (0x098A4F28, 0x08A89C0C),
+        (0x091E3BF8, 0x091E6F98),
+        (0x091E3C20, 0x091E7E88),
+        (0x091E3C28, 0x08A9A59C),
+        (0x0CBFEBA4, 0),
+    ):
+        rem.write_memory(va, struct.pack("<I", val))
+    for va, hval in (
+        (0x0A170CE4, 33),
+        (0x091E3250, 0x3100),
+        (0x091E36C8, 0x880A),
+        (0x091E3732, 0x880B),
+        (0x091E3848, 0x880B),
+        (0x091E42BE, 0x880A),
+        (0x091E42D0, 0x880B),
+    ):
+        rem.write_memory(va, struct.pack("<H", hval))
+    for row_i, sc_id in enumerate((1, 2, 5, 6, 7, 8, 9, 10, 11, 3, 4)):
+        rem.write_memory(
+            0x0A171B32 + row_i * 16, struct.pack("<8H", sc_id, 0, 0, 0, 0, 0, 0, 0)
+        )
+    # Place embedded default MFDC at 0x098D9300 and native TOML compiler at 0x098DB800
+    rem.write_memory(0x098D9300, base_mfdc)
+    rem.write_memory(TOML_COMPILER_VA, compiler_blob)
+    if clear_override:
+        rem.write_memory(V6_TOML_OVERRIDE_VA, struct.pack("<I", 0))
+
+
+def _boot_stage1_v6(remote: GdbRemote, hooks: _V6AbiHooks, prefix: str) -> None:
+    for suffix, arg4 in (("init", 0), ("load", 1), ("act", 0)):
+        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: arg4, 5: CONTROL_BASE})
+        run_with_hooks(remote, hooks, f"{prefix}_{suffix}")
+
+
+def _assert_e2e_case1_egt(
+    rc1: int,
+    blob1: bytes,
+    base_blob: bytes,
+    base_parsed: dict[str, Any],
+    occupied_sid: int,
+) -> None:
+    assert rc1 > len(base_blob)
+    assert rc1 == len(blob1)
+    p1 = parse_mfdc(blob1)
+    assert 0x6F8 in p1["can_ids"]
+    assert list(p1["can_ids"]) == sorted(set(p1["can_ids"]))
+    assert len(p1["descriptors"]) == len(base_parsed["descriptors"]) + 1
+
+    max_base_cid = max(es.content_id for es in base_parsed["ext_slots"])
+    egt_cid = max_base_cid + 1
+    egt_desc = p1["descriptors"][-1]
+    assert egt_desc.can_id == 0x6F8
+    assert egt_desc.target_ext_id == egt_cid + 1
+    assert egt_desc.flags & DESC_FLAG_BIG_ENDIAN
+    assert not (egt_desc.flags & DESC_FLAG_NO_PUBLISH)
+    assert egt_desc.timeout_ticks == 150
+
+    payload_880c = struct.pack(">H", 9200) + b"\x00" * 6
+    valid, val = evaluate_descriptor_fixed_point(egt_desc, payload_880c)
+    assert valid is True
+    assert val == 880
+
+    strs1 = _decode_str_table(p1)
+    assert occupied_sid not in strs1
+    egt_vm = next(v for v in p1["view_metas"] if v.content_id == egt_cid)
+    assert strs1[egt_vm.title_sid] == b"EGT B1"
+    assert strs1[egt_vm.picker_sid] == b"Exhaust Temp B1"
+    assert strs1[egt_vm.unit_sid] == encode_mfd_text("°C")
+    assert (egt_vm.min_val, egt_vm.max_val, egt_vm.warn_high, egt_vm.warn_low) == (
+        200,
+        1000,
+        880,
+        -0x80000000,
+    )
+
+    egt_ext = next(es for es in p1["ext_slots"] if es.content_id == egt_cid)
+    for idx, expected in (
+        (0, float(egt_cid)),
+        (1, 200.0),
+        (2, 1000.0),
+        (3, 200.0),
+        (4, 880.0),
+        (7, 200.0),
+        (8, 1000.0),
+    ):
+        assert math.isclose(egt_ext.scale[idx], expected, rel_tol=1e-5)
+    assert strs1[egt_ext.res[2]] == b"200"
+    assert strs1[egt_ext.res[6]] == b"1000"
+    assert (egt_ext.res[7], egt_ext.res[8], egt_ext.res[11]) == (
+        0xFFFFFFFF,
+        0xFFFFFFFF,
+        0xFFFFFFFF,
+    )
+
+    pg4 = p1["page_defs"][3]
+    assert pg4.layout_kind == 1
+    assert (pg4.cids[1], pg4.views[1]) == (egt_cid, 2)
+    assert (pg4.cids[2], pg4.views[2]) == (45, 1)
+    assert (pg4.cids[6], pg4.views[6]) == (44, 3)
+
+
+def _assert_e2e_cases2_to_8(
+    results: list[tuple[int, bytes]], base_parsed: dict[str, Any]
+) -> None:
+    max_base_cid = max(es.content_id for es in base_parsed["ext_slots"])
+    rc2, blob2 = results[1]
+    assert rc2 > 0
+    p2 = parse_mfdc(blob2)
+    assert 0x5A0 in p2["can_ids"]
+    assert list(p2["can_ids"]) == sorted(set(p2["can_ids"]))
+    for d_old, d_new in zip(
+        base_parsed["descriptors"], p2["descriptors"], strict=False
+    ):
+        assert d_old.can_id == d_new.can_id
+    fp_ext = next(es for es in p2["ext_slots"] if es.content_id == max_base_cid + 1)
+    strs2 = _decode_str_table(p2)
+    assert strs2[fp_ext.res[2]] == b"0"
+    assert fp_ext.res[3] == 0xFFFFFFFF
+    assert strs2[fp_ext.res[4]] == b"300"
+    assert fp_ext.res[5] == 0xFFFFFFFF
+    assert strs2[fp_ext.res[6]] == b"600"
+
+    rc3, blob3 = results[2]
+    assert rc3 > 0
+    p3 = parse_mfdc(blob3)
+    d_b1, d_b2, d_avg = p3["descriptors"][-3:]
+    assert d_b1.flags & DESC_FLAG_NO_PUBLISH
+    assert d_b2.flags & DESC_FLAG_NO_PUBLISH
+    assert d_avg.flags & DESC_FLAG_COMPUTED
+    assert not (d_avg.flags & DESC_FLAG_NO_PUBLISH)
+    assert d_avg.can_id_idx == COMP_OP_AVG
+    base_d_cnt = len(base_parsed["descriptors"])
+    assert (d_avg.start_byte, d_avg.start_bit) == (base_d_cnt, base_d_cnt + 1)
+    avg_cid = max_base_cid + 1
+    avg_vm = next(v for v in p3["view_metas"] if v.content_id == avg_cid)
+    assert (
+        avg_vm.fmt,
+        avg_vm.min_val,
+        avg_vm.max_val,
+        avg_vm.warn_low,
+        avg_vm.warn_high,
+    ) == (2, 1000, 10000, 1500, 9000)
+    avg_ext = next(es for es in p3["ext_slots"] if es.content_id == avg_cid)
+    for idx, expected in ((1, 1000.0), (2, 10000.0), (3, 1500.0), (4, 9000.0)):
+        assert math.isclose(avg_ext.scale[idx], expected, rel_tol=1e-5)
+
+    rc4, blob4 = results[3]
+    assert rc4 > 0
+    p4 = parse_mfdc(blob4)
+    strs4 = _decode_str_table(p4)
+    afr_vm = next(v for v in p4["view_metas"] if v.content_id == 45)
+    assert strs4[afr_vm.title_sid] == b"WIDEBAND"
+    assert afr_vm.warn_high == 152
+    afr_ext = next(es for es in p4["ext_slots"] if es.content_id == 45)
+    assert math.isclose(afr_ext.scale[4], 152.0, rel_tol=1e-5)
+
+    assert results[4] == (0, b"")
+    assert results[5] == (-2, b"")
+    assert results[6] == (-3, b"")
+    assert results[7] == (-1, b"")
 
 
 def test_toml_compiler_binary_identity() -> None:
@@ -206,264 +442,20 @@ can_id = 0x6F8
     ]
 
     results = run_toml_compiler_in_qemu(cases)
-
-    # --- Verify Case 1: EGT B1 on 0x6F8 + UTF-8 °C + occupied SID skip + Page 4 ---
     rc1, blob1 = results[0]
-    assert rc1 > len(base_blob)
-    assert rc1 == len(blob1)
-    p1 = parse_mfdc(blob1)
-    assert 0x6F8 in p1["can_ids"]
-    assert list(p1["can_ids"]) == sorted(set(p1["can_ids"]))
-    assert len(p1["descriptors"]) == len(base_parsed["descriptors"]) + 1
-
-    # New ext_slot auto-allocated right after highest base ext_slot (50 -> 51)
-    max_base_cid = max(es.content_id for es in base_parsed["ext_slots"])
-    egt_cid = max_base_cid + 1
-    egt_desc = p1["descriptors"][-1]
-    assert egt_desc.can_id == 0x6F8
-    assert egt_desc.target_ext_id == egt_cid + 1
-    assert egt_desc.flags & DESC_FLAG_BIG_ENDIAN
-    assert not (egt_desc.flags & DESC_FLAG_NO_PUBLISH)
-    assert egt_desc.timeout_ticks == 150  # 1500 ms -> 150 ticks
-
-    # Evaluate raw CAN frame 0x6F8: raw u16 BE = 9200 -> 9200 * 0.1 - 40 = 880 °C
-    payload_880c = struct.pack(">H", 9200) + b"\x00" * 6
-    valid, val = evaluate_descriptor_fixed_point(egt_desc, payload_880c)
-    assert valid is True
-    assert val == 880
-
-    # Check string bindings (occupied_sid was skipped, UTF-8 °C -> 0xA1 0xEE)
-    strs1 = _decode_str_table(p1)
-    assert occupied_sid not in strs1
-    egt_vm = next(v for v in p1["view_metas"] if v.content_id == egt_cid)
-    assert strs1[egt_vm.title_sid] == b"EGT B1"
-    assert strs1[egt_vm.picker_sid] == b"Exhaust Temp B1"
-    assert strs1[egt_vm.unit_sid] == encode_mfd_text("°C")
-    assert egt_vm.min_val == 200
-    assert egt_vm.max_val == 1000
-    assert egt_vm.warn_high == 880
-    assert egt_vm.warn_low == -0x80000000
-
-    # Check ext_slot IEEE-754 scale & tick placement
-    egt_ext = next(es for es in p1["ext_slots"] if es.content_id == egt_cid)
-    assert math.isclose(egt_ext.scale[0], float(egt_cid), rel_tol=1e-5)
-    assert math.isclose(egt_ext.scale[1], 200.0, rel_tol=1e-5)
-    assert math.isclose(egt_ext.scale[2], 1000.0, rel_tol=1e-5)
-    assert math.isclose(egt_ext.scale[3], 200.0, rel_tol=1e-5)  # defaulted warn_low -> min
-    assert math.isclose(egt_ext.scale[4], 880.0, rel_tol=1e-5)
-    assert math.isclose(egt_ext.scale[7], 200.0, rel_tol=1e-5)
-    assert math.isclose(egt_ext.scale[8], 1000.0, rel_tol=1e-5)
-    assert strs1[egt_ext.res[2]] == b"200"
-    assert strs1[egt_ext.res[6]] == b"1000"
-    assert egt_ext.res[7] == 0xFFFFFFFF  # unused tick slot 5
-    assert egt_ext.res[8] == 0xFFFFFFFF  # unused tick slot 6
-    assert egt_ext.res[11] == 0xFFFFFFFF  # unused unit2_sid
-
-    # Check Page 4 (scene index 3) override
-    pg4 = p1["page_defs"][3]
-    assert pg4.layout_kind == 1  # 6small
-    assert pg4.cids[1] == egt_cid
-    assert pg4.views[1] == 2  # numeric
-    assert pg4.cids[2] == 45  # afr_avg
-    assert pg4.views[2] == 1  # dial
-    assert pg4.cids[6] == 44  # battery_v
-    assert pg4.views[6] == 3  # eco_bar
-
-    # --- Verify Case 2: Sorted insertion of CAN ID 0x5A0 + base descriptor remap ---
-    rc2, blob2 = results[1]
-    assert rc2 > 0
-    p2 = parse_mfdc(blob2)
-    assert 0x5A0 in p2["can_ids"]
-    assert list(p2["can_ids"]) == sorted(set(p2["can_ids"]))
-    # Verify every original base descriptor kept its exact CAN ID after shift
-    for d_old, d_new in zip(base_parsed["descriptors"], p2["descriptors"]):
-        assert d_old.can_id == d_new.can_id
-    fp_ext = next(es for es in p2["ext_slots"] if es.content_id == max_base_cid + 1)
-    # 3 ticks pattern: indices (0, 2, 4) -> res[2], res[4], res[6] populated; res[3], res[5] = 0xFFFFFFFF
-    strs2 = _decode_str_table(p2)
-    assert strs2[fp_ext.res[2]] == b"0"
-    assert fp_ext.res[3] == 0xFFFFFFFF
-    assert strs2[fp_ext.res[4]] == b"300"
-    assert fp_ext.res[5] == 0xFFFFFFFF
-    assert strs2[fp_ext.res[6]] == b"600"
-
-    # --- Verify Case 3: Computed dual-bank average (dec1 -> *10 scale) ---
-    rc3, blob3 = results[2]
-    assert rc3 > 0
-    p3 = parse_mfdc(blob3)
-    d_b1, d_b2, d_avg = p3["descriptors"][-3:]
-    assert d_b1.flags & DESC_FLAG_NO_PUBLISH
-    assert d_b2.flags & DESC_FLAG_NO_PUBLISH
-    assert d_avg.flags & DESC_FLAG_COMPUTED
-    assert not (d_avg.flags & DESC_FLAG_NO_PUBLISH)
-    assert d_avg.can_id_idx == COMP_OP_AVG
-    base_d_cnt = len(base_parsed["descriptors"])
-    assert d_avg.start_byte == base_d_cnt      # src_a_idx = egt_b1
-    assert d_avg.start_bit == base_d_cnt + 1   # src_b_idx = egt_b2
-    # dec1 -> display-scaled by 10!
-    avg_cid = max_base_cid + 1
-    avg_vm = next(v for v in p3["view_metas"] if v.content_id == avg_cid)
-    assert avg_vm.fmt == 2  # DIAL_FMT_DEC1
-    assert avg_vm.min_val == 1000
-    assert avg_vm.max_val == 10000
-    assert avg_vm.warn_low == 1500
-    assert avg_vm.warn_high == 9000
-    avg_ext = next(es for es in p3["ext_slots"] if es.content_id == avg_cid)
-    assert math.isclose(avg_ext.scale[1], 1000.0, rel_tol=1e-5)
-    assert math.isclose(avg_ext.scale[2], 10000.0, rel_tol=1e-5)
-    assert math.isclose(avg_ext.scale[3], 1500.0, rel_tol=1e-5)
-    assert math.isclose(avg_ext.scale[4], 9000.0, rel_tol=1e-5)
-
-    # --- Verify Case 4: Override existing custom slot (afr_avg, cid 45) ---
-    rc4, blob4 = results[3]
-    assert rc4 > 0
-    p4 = parse_mfdc(blob4)
-    strs4 = _decode_str_table(p4)
-    afr_vm = next(v for v in p4["view_metas"] if v.content_id == 45)
-    assert strs4[afr_vm.title_sid] == b"WIDEBAND"
-    assert afr_vm.warn_high == 152  # dec1 -> 15.2 * 10
-    afr_ext = next(es for es in p4["ext_slots"] if es.content_id == 45)
-    assert math.isclose(afr_ext.scale[4], 152.0, rel_tol=1e-5)
-
-    # --- Verify Case 5..8: Reset & Error codes ---
-    assert results[4] == (0, b"")
-    assert results[5] == (-2, b"")
-    assert results[6] == (-3, b"")
-    assert results[7] == (-1, b"")
+    _assert_e2e_case1_egt(rc1, blob1, base_blob, base_parsed, occupied_sid)
+    _assert_e2e_cases2_to_8(results, base_parsed)
 
 
-def test_track3_usb_toml_hdd_cache_and_mfdl_qemu() -> None:
-    """End-to-end QEMU test: USB /x/MFD/config.toml -> HDD MFDCFG.bin -> cold-boot new CAN ID 0x6F8 + MFDL."""
-    import zlib
-    from tools.app_mfd_v6_config_module import (
-        DEFAULT_V6_CODE_BIN,
-        INPUT_VALUE_TABLE_VA,
-        V6_CONFIG_USB_PATH,
-        V6_EXT_INPUT_PTR_VA,
-        V6_HDD_CFG_PATH,
-        V6_HDD_LAY_PATH,
-        V6_RT_BASE_VA,
-        V6_USB_TOML_PATH,
-        _V6AbiHooks,
-        build_v6_mfdm,
-    )
-    from tools.app_mfd_stage1 import DEFAULT_STAGE1_MFD1
-    from tools.qemu_sh4_execution import (
-        CONTROL_BASE,
-        REGISTER_SR,
-        RETURN_SENTINEL,
-        SPECIAL_SEEDS,
-        STAGE1_BUFFER,
-        STAGE1_CALLBACK,
-        STAGE1_ENTRY,
-        QemuProcess,
-        install_hooks,
-        require_registers_preserved,
-        run_with_hooks,
-        seed_registers,
-        u32,
-    )
-    from tools.app_mfd_toml_compiler import TOML_COMPILER_VA
-    from tools.mfd_config import UI_STRING_TABLE_VA
-
-    qemu_bin = _require_toml_compiler_qemu()
-    code_path = ROOT / DEFAULT_V6_CODE_BIN
-    mfd1_path = ROOT / DEFAULT_STAGE1_MFD1
-    if not code_path.is_file() or not mfd1_path.is_file():
-        pytest.skip("Assembled MFDM or MFD1 blob not present")
-
-    compiled = compile_mfd_config_toml(DEFAULT_BASE_TOML)
-    mfdm = build_v6_mfdm(compiled.can_ids, code_path=code_path)
-    mfd1 = mfd1_path.read_bytes()
-    compiler_blob = load_toml_compiler_blob(DEFAULT_TOML_COMPILER_BIN)
-    svc_va = CONTROL_BASE + 0x50
-
-    # Build a valid legacy MFDLAY.dat v2 (magic "MFDL") with distinct sentinel cid=7 on Page 1 slot 1
-    pal_words = [0] * 77
-    pal_words[1] = 7  # Page 1 slot 1 = boost (7)
-    views_bytes = bytes([0] * 77) + b"\x00\x00\x00"
-    titles_bytes = bytes(220) + bytes(20)
-    body = struct.pack("<77I", *pal_words) + views_bytes + titles_bytes
-    assert len(body) == 628
-    crc_leg = zlib.crc32(body) & 0xFFFFFFFF
-    legacy_mfdlay = struct.pack("<4I", 0x4C44464D, 2, crc_leg, 0) + body
-    assert len(legacy_mfdlay) == 644
-
-    def _r32(rem, va: int) -> int:
-        return struct.unpack("<I", rem.read_memory(va, 4))[0]
-
-    def _seed_app_globals(rem) -> None:
-        rem.write_memory(CONTROL_BASE, bytes(0x1000))
-        rem.write_memory(STAGE1_BUFFER, mfd1)
-        rem.write_memory(INPUT_VALUE_TABLE_VA, bytes(33 * 12))
-        rem.write_memory(UI_STRING_TABLE_VA + 0x4580 * 4, bytes(0x700 * 4))
-        rem.write_memory(0x0A170CE8, struct.pack("<I", 1))
-        rem.write_memory(0x0A171788, struct.pack("<I", 4))
-        rem.write_memory(0x0C821DFC, bytes(11 * 28))
-        rem.write_memory(0x09990D3C, struct.pack("<III", 0x091EF698, 0x091EF830, 0x091EFCC0))
-        rem.write_memory(0x09EFD9DC, struct.pack("<I", 0x091E72A8))
-        rem.write_memory(0x09EFD9F4, struct.pack("<I", 0x091E7560))
-        rem.write_memory(0x09EFDA18, struct.pack("<I", 0x091E7648))
-        rem.write_memory(0x09EFDA30, struct.pack("<I", 0x091E7648))
-        rem.write_memory(0x09EFDA48, struct.pack("<I", 0x091E7684))
-        rem.write_memory(0x09EFC82C, struct.pack("<I", 0x091E22C4))
-        rem.write_memory(0x09EFC838, struct.pack("<I", 0x091E22C4))
-        rem.write_memory(0x09EFC844, struct.pack("<I", 0x091E22C4))
-        rem.write_memory(0x098A4E68, struct.pack("<I", 0x08A89824))
-        rem.write_memory(0x098A4F28, struct.pack("<I", 0x08A89C0C))
-        rem.write_memory(0x091E3BF8, struct.pack("<I", 0x091E6F98))
-        rem.write_memory(0x091E3C20, struct.pack("<I", 0x091E7E88))
-        rem.write_memory(0x091E3C28, struct.pack("<I", 0x08A9A59C))
-        rem.write_memory(0x0A170CE4, struct.pack("<H", 33))
-        rem.write_memory(0x0CBFEBA4, struct.pack("<I", 0))
-        rem.write_memory(0x091E3250, struct.pack("<H", 0x3100))
-        rem.write_memory(0x091E36C8, struct.pack("<H", 0x880A))
-        rem.write_memory(0x091E3732, struct.pack("<H", 0x880B))
-        rem.write_memory(0x091E3848, struct.pack("<H", 0x880B))
-        rem.write_memory(0x091E42BE, struct.pack("<H", 0x880A))
-        rem.write_memory(0x091E42D0, struct.pack("<H", 0x880B))
-        for row_i, sc_id in enumerate((1, 2, 5, 6, 7, 8, 9, 10, 11, 3, 4)):
-            rem.write_memory(0x0A171B32 + row_i * 16, struct.pack("<8H", sc_id, 0, 0, 0, 0, 0, 0, 0))
-        # Place embedded default MFDC at 0x098D9300 and native TOML compiler at 0x098DB800
-        rem.write_memory(0x098D9300, compiled.binary)
-        rem.write_memory(TOML_COMPILER_VA, compiler_blob)
-
-    with QemuProcess(qemu_bin) as (remote, _supported):
-        install_hooks(remote)
-        remote.insert_breakpoint(0x0933FAA0)
-        remote.write_memory(0x0933FAA0, b"\x09\x00\x09\x00")
-        remote.insert_breakpoint(RETURN_SENTINEL)
-        remote.write_memory(RETURN_SENTINEL, b"\x09\x00\x09\x00")
-        remote.write_register(REGISTER_SR, SPECIAL_SEEDS[REGISTER_SR])
-        _seed_app_globals(remote)
-
-        hooks = _V6AbiHooks(
-            {
-                "/x/MFDM": mfdm,
-                V6_CONFIG_USB_PATH: compiled.binary,
-                V6_HDD_LAY_PATH: legacy_mfdlay,
-            },
-            tick=1000,
-        )
-
-        # 1. Cold boot -> activates MFDM + worker tick loads legacy MFDLAY.dat ("MFDL") fallback
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-        run_with_hooks(remote, hooks, "tr3_init")
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 1, 5: CONTROL_BASE})
-        run_with_hooks(remote, hooks, "tr3_load")
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-        run_with_hooks(remote, hooks, "tr3_activate")
-        assert _r32(remote, CONTROL_BASE + 0x4C) == len(compiled.can_ids)
-        # First live worker tick triggers deferred HDD layout load (probes MFDLAY.A/.B -> fallback MFDLAY.dat!)
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-        run_with_hooks(remote, hooks, "tr3_worker_lay")
-        assert _r32(remote, 0x0C821DFC + 4) == 7, "Legacy MFDLAY.dat (MFDL) fallback did not load Page 1 slot 1"
-
-        active_base = _r32(remote, CONTROL_BASE + 0x10)
-        active_event = _r32(remote, CONTROL_BASE + 0x14)
-
-        # 2. Live USB /x/MFD/config.toml on ALREADY-SUBSCRIBED CAN ID 0x6F0 + [pages."4"] override
-        toml_live = """
+def _run_tr3_usb_reload_phase(
+    remote: GdbRemote,
+    hooks: _V6AbiHooks,
+    svc_va: int,
+    active_base: int,
+    active_event: int,
+) -> bytes:
+    # 2. Live USB /x/MFD/config.toml on ALREADY-SUBSCRIBED CAN ID 0x6F0 + [pages."4"] override
+    toml_live = """
 [signal.oil_kpa]
 can_id = 0x6F0
 start_byte = 0
@@ -484,25 +476,30 @@ digital_format = "int"
 layout = "6small"
 slots = ["oil_kpa:numeric", "afr_avg:dial", "water_temp:numeric", "eng_oil_temp:numeric", "active_map:numeric", "battery_v:numeric"]
 """
-        hooks.files[V6_USB_TOML_PATH] = toml_live.encode("utf-8")
-        seed_registers(remote, pc=active_event, arguments={4: 4, 5: active_base, 6: svc_va, 7: CONTROL_BASE})
-        _stop, regs = run_with_hooks(remote, hooks, "tr3_usb_toml_live")
-        require_registers_preserved(regs, special=False, scenario="tr3_usb_toml_live")
-        assert u32(regs[0]) == 0, f"Live USB TOML reload failed: r0={regs[0]:#x}, err={_r32(remote, V6_RT_BASE_VA + 0x1C):#x}"
-        assert V6_HDD_CFG_PATH in hooks.files
-        cached_live = parse_mfdc(hooks.files[V6_HDD_CFG_PATH])
-        assert max(es.content_id for es in cached_live["ext_slots"]) == 51
+    hooks.files[V6_USB_TOML_PATH] = toml_live.encode("utf-8")
+    seed_registers(
+        remote,
+        pc=active_event,
+        arguments={4: 4, 5: active_base, 6: svc_va, 7: CONTROL_BASE},
+    )
+    _stop, regs = run_with_hooks(remote, hooks, "tr3_usb_toml_live")
+    require_registers_preserved(regs, special=False, scenario="tr3_usb_toml_live")
+    assert u32(regs[0]) == 0, (
+        f"Live USB TOML reload failed: r0={regs[0]:#x}, err={_r32(remote, V6_RT_BASE_VA + 0x1C):#x}"
+    )
+    assert V6_HDD_CFG_PATH in hooks.files
+    cached_live = parse_mfdc(hooks.files[V6_HDD_CFG_PATH])
+    assert max(es.content_id for es in cached_live["ext_slots"]) == 51
 
-        # Next worker tick swaps pending_hot_cfg AND applies [pages."4"] live diff!
-        hooks.set_tick(1150)
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-        run_with_hooks(remote, hooks, "tr3_worker_swap_live")
-        assert _r32(remote, V6_RT_BASE_VA + 0x0C) == 2
-        assert _r32(remote, 0x0C821DFC + 3 * 28 + 4) == 51, "Page 4 slot 1 did not live-update to cid 51"
-        assert _r32(remote, 0x0C821DFC + 4) == 7, "Untouched Page 1 was clobbered by Page 4 diff"
+    hooks.set_tick(1150)
+    seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
+    run_with_hooks(remote, hooks, "tr3_worker_swap_live")
+    assert _r32(remote, V6_RT_BASE_VA + 0x0C) == 2
+    assert _r32(remote, 0x0C821DFC + 3 * 28 + 4) == 51
+    assert _r32(remote, 0x0C821DFC + 4) == 7
 
-        # 3. USB /x/MFD/config.toml adding BRAND-NEW CAN ID 0x6FA (EGT) -> saves MFDCFG.bin on HDD, returns -1/err=6
-        toml_egt = """
+    # 3. USB /x/MFD/config.toml adding BRAND-NEW CAN ID 0x6FA (EGT) -> saves MFDCFG.bin, returns -1/err=6
+    toml_egt = """
 [signal.egt_b1]
 can_id = 0x6FA
 start_byte = 0
@@ -520,63 +517,133 @@ scale_max = 1000.0
 warn_high = 880.0
 digital_format = "int"
 """
-        # Expire deferred free first (tick 1300 > 1150 + 100)
-        hooks.set_tick(1300)
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-        run_with_hooks(remote, hooks, "tr3_worker_expire_def")
+    hooks.set_tick(1300)
+    seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
+    run_with_hooks(remote, hooks, "tr3_worker_expire_def")
 
-        hooks.files[V6_USB_TOML_PATH] = toml_egt.encode("utf-8")
-        seed_registers(remote, pc=active_event, arguments={4: 4, 5: active_base, 6: svc_va, 7: CONTROL_BASE})
-        _stop, regs = run_with_hooks(remote, hooks, "tr3_usb_toml_new_can")
-        require_registers_preserved(regs, special=False, scenario="tr3_usb_toml_new_can")
-        assert u32(regs[0]) == 0xFFFFFFFF
-        assert _r32(remote, V6_RT_BASE_VA + 0x1C) == 6
-        hdd_egt_blob = hooks.files[V6_HDD_CFG_PATH]
-        hdd_egt_parsed = parse_mfdc(hdd_egt_blob)
-        assert 0x6FA in hdd_egt_parsed["can_ids"]
+    hooks.files[V6_USB_TOML_PATH] = toml_egt.encode("utf-8")
+    seed_registers(
+        remote,
+        pc=active_event,
+        arguments={4: 4, 5: active_base, 6: svc_va, 7: CONTROL_BASE},
+    )
+    _stop, regs = run_with_hooks(remote, hooks, "tr3_usb_toml_new_can")
+    require_registers_preserved(regs, special=False, scenario="tr3_usb_toml_new_can")
+    assert u32(regs[0]) == 0xFFFFFFFF
+    assert _r32(remote, V6_RT_BASE_VA + 0x1C) == 6
+    hdd_egt_blob = hooks.files[V6_HDD_CFG_PATH]
+    assert 0x6FA in parse_mfdc(hdd_egt_blob)["can_ids"]
+    return hdd_egt_blob
 
-        # 4. Simulated cold boot with MFDCFG.bin on HDD -> PREPARE syncs 0x6FA into MFM1 -> Stage 1 subscribes 17 IDs!
-        _seed_app_globals(remote)
-        reboot_hooks = _V6AbiHooks(
+
+def _run_tr3_reboot_and_reset_phase(
+    remote: GdbRemote,
+    mfdm: bytes,
+    compiled_can_count: int,
+    compiled_binary: bytes,
+    hdd_egt_blob: bytes,
+) -> None:
+    svc_va = CONTROL_BASE + 0x50
+    reboot_hooks = _V6AbiHooks(
+        {
+            "/x/MFDM": mfdm,
+            V6_CONFIG_USB_PATH: compiled_binary,
+            V6_HDD_CFG_PATH: hdd_egt_blob,
+        },
+        tick=2000,
+    )
+    _boot_stage1_v6(remote, reboot_hooks, "tr3_reboot")
+
+    reg_cnt_after = _r32(remote, CONTROL_BASE + 0x4C)
+    assert reg_cnt_after == compiled_can_count + 1
+    reg_ids_after = struct.unpack(
+        f"<{reg_cnt_after}H",
+        remote.read_memory(CONTROL_BASE + 0xB0, reg_cnt_after * 2),
+    )
+    assert 0x6FA in reg_ids_after
+
+    reboot_hooks.can_payload = struct.pack(">H", 9200) + b"\x00" * 6
+    seed_registers(
+        remote, pc=STAGE1_CALLBACK, arguments={4: 1, 5: 0x6FA, 6: 0x0100, 7: 0}
+    )
+    run_with_hooks(remote, reboot_hooks, "tr3_reboot_cb_6fa")
+    seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
+    run_with_hooks(remote, reboot_hooks, "tr3_reboot_worker_6fa")
+    ext_in_ptr = _r32(remote, V6_EXT_INPUT_PTR_VA)
+    egt_status, egt_val = struct.unpack(
+        "<Ii", remote.read_memory(ext_in_ptr + (51 - 34) * 12, 8)
+    )
+    assert egt_status == 2 and egt_val == 880
+
+    active_base2 = _r32(remote, CONTROL_BASE + 0x10)
+    active_event2 = _r32(remote, CONTROL_BASE + 0x14)
+    reboot_hooks.files[V6_USB_TOML_PATH] = b"[mfd]\nreset_hdd_config = true\n"
+    seed_registers(
+        remote,
+        pc=active_event2,
+        arguments={4: 4, 5: active_base2, 6: svc_va, 7: CONTROL_BASE},
+    )
+    _stop, regs = run_with_hooks(remote, reboot_hooks, "tr3_reset_hdd")
+    require_registers_preserved(regs, special=False, scenario="tr3_reset_hdd")
+    assert u32(regs[0]) == 0
+    assert reboot_hooks.files[V6_HDD_CFG_PATH] == b""
+    assert _r32(remote, V6_RT_BASE_VA + 0x04) != 0
+
+
+def test_track3_usb_toml_hdd_cache_and_mfdl_qemu() -> None:
+    """End-to-end QEMU test: USB /x/MFD/config.toml -> HDD MFDCFG.bin -> cold-boot new CAN ID 0x6F8 + MFDL."""
+    qemu_bin = _require_toml_compiler_qemu()
+    code_path = ROOT / DEFAULT_V6_CODE_BIN
+    mfd1_path = ROOT / DEFAULT_STAGE1_MFD1
+    if not code_path.is_file() or not mfd1_path.is_file():
+        pytest.skip("Assembled MFDM or MFD1 blob not present")
+
+    compiled = compile_mfd_config_toml(DEFAULT_BASE_TOML)
+    mfdm = build_v6_mfdm(compiled.can_ids, code_path=code_path)
+    mfd1 = mfd1_path.read_bytes()
+    compiler_blob = load_toml_compiler_blob(DEFAULT_TOML_COMPILER_BIN)
+    svc_va = CONTROL_BASE + 0x50
+
+    pal_words = [0] * 77
+    pal_words[1] = 7
+    body = struct.pack("<77I", *pal_words) + bytes(80) + bytes(240)
+    assert len(body) == 628
+    crc_leg = zlib.crc32(body) & 0xFFFFFFFF
+    legacy_mfdlay = struct.pack("<4I", 0x4C44464D, 2, crc_leg, 0) + body
+    assert len(legacy_mfdlay) == 644
+
+    with QemuProcess(qemu_bin) as (remote, _supported):
+        install_hooks(remote)
+        remote.insert_breakpoint(0x0933FAA0)
+        remote.write_memory(0x0933FAA0, b"\x09\x00\x09\x00")
+        remote.insert_breakpoint(RETURN_SENTINEL)
+        remote.write_memory(RETURN_SENTINEL, b"\x09\x00\x09\x00")
+        remote.write_register(REGISTER_SR, SPECIAL_SEEDS[REGISTER_SR])
+        _seed_app_globals(remote, mfd1, compiled.binary, compiler_blob)
+
+        hooks = _V6AbiHooks(
             {
                 "/x/MFDM": mfdm,
                 V6_CONFIG_USB_PATH: compiled.binary,
-                V6_HDD_CFG_PATH: hdd_egt_blob,
+                V6_HDD_LAY_PATH: legacy_mfdlay,
             },
-            tick=2000,
+            tick=1000,
         )
+        _boot_stage1_v6(remote, hooks, "tr3")
+        assert _r32(remote, CONTROL_BASE + 0x4C) == len(compiled.can_ids)
         seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-        run_with_hooks(remote, reboot_hooks, "tr3_reboot_init")
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 1, 5: CONTROL_BASE})
-        run_with_hooks(remote, reboot_hooks, "tr3_reboot_load")
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-        run_with_hooks(remote, reboot_hooks, "tr3_reboot_activate")
+        run_with_hooks(remote, hooks, "tr3_worker_lay")
+        assert _r32(remote, 0x0C821DFC + 4) == 7
 
-        reg_cnt_after = _r32(remote, CONTROL_BASE + 0x4C)
-        assert reg_cnt_after == len(compiled.can_ids) + 1
-        reg_ids_after = struct.unpack(f"<{reg_cnt_after}H", remote.read_memory(CONTROL_BASE + 0xB0, reg_cnt_after * 2))
-        assert 0x6FA in reg_ids_after, f"0x6FA not synced into Stage 1 CAN subscriptions: {reg_ids_after}"
-
-        # Feed live 0x6FA CAN frame (raw 9200 BE -> 9200 * 0.1 - 40 = 880 C) -> verify EXT_INPUT_VALUE[51-34]!
-        reboot_hooks.can_payload = struct.pack(">H", 9200) + b"\x00" * 6
-        seed_registers(remote, pc=STAGE1_CALLBACK, arguments={4: 1, 5: 0x6FA, 6: 0x0100, 7: 0})
-        run_with_hooks(remote, reboot_hooks, "tr3_reboot_cb_6fa")
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-        run_with_hooks(remote, reboot_hooks, "tr3_reboot_worker_6fa")
-        ext_in_ptr = _r32(remote, V6_EXT_INPUT_PTR_VA)
-        egt_status, egt_val = struct.unpack("<Ii", remote.read_memory(ext_in_ptr + (51 - 34) * 12, 8))
-        assert egt_status == 2 and egt_val == 880, f"Live 0x6FA EGT mismatch: status={egt_status}, val={egt_val}"
-
-        # 5. USB /x/MFD/config.toml with reset_hdd_config = true -> truncates MFDCFG.bin & restores default MFDC!
-        active_base2 = _r32(remote, CONTROL_BASE + 0x10)
-        active_event2 = _r32(remote, CONTROL_BASE + 0x14)
-        reboot_hooks.files[V6_USB_TOML_PATH] = b"[mfd]\nreset_hdd_config = true\n"
-        seed_registers(remote, pc=active_event2, arguments={4: 4, 5: active_base2, 6: svc_va, 7: CONTROL_BASE})
-        _stop, regs = run_with_hooks(remote, reboot_hooks, "tr3_reset_hdd")
-        require_registers_preserved(regs, special=False, scenario="tr3_reset_hdd")
-        assert u32(regs[0]) == 0
-        assert reboot_hooks.files[V6_HDD_CFG_PATH] == b"", "reset_hdd_config did not truncate MFDCFG.bin!"
-        assert _r32(remote, V6_RT_BASE_VA + 0x04) != 0, "reset_hdd_config did not stage default MFDC for hot-swap!"
+        active_base = _r32(remote, CONTROL_BASE + 0x10)
+        active_event = _r32(remote, CONTROL_BASE + 0x14)
+        hdd_egt_blob = _run_tr3_usb_reload_phase(
+            remote, hooks, svc_va, active_base, active_event
+        )
+        _seed_app_globals(remote, mfd1, compiled.binary, compiler_blob)
+        _run_tr3_reboot_and_reset_phase(
+            remote, mfdm, len(compiled.can_ids), compiled.binary, hdd_egt_blob
+        )
 
 
 def test_toml_compiler_audit_regression_guards() -> None:
@@ -627,7 +694,9 @@ digital_format = "dec1"
 [slot.tm_oil_pres]
 signal = "sig_after_a"
 """
-    res, out_bin = run_toml_compiler_in_qemu([{"toml": toml_src, "base_mfdc": base_compiled.binary}])[0]
+    res, out_bin = run_toml_compiler_in_qemu(
+        [{"toml": toml_src, "base_mfdc": base_compiled.binary}]
+    )[0]
     assert res > 0, f"TOML compiler rejected valid regression test TOML: res={res}"
     parsed = parse_mfdc(out_bin)
 
@@ -652,12 +721,18 @@ signal = "sig_after_a"
     #    PLUS dedicated NO_PUBLISH intermediate (in_mult=100 -> scale_fp=3200) for [computed.avg_pre]!
     #    sig_after_b gets dedicated NO_PUBLISH intermediate (in_mult=100 -> scale_fp=400)!
     new_descs = parsed["descriptors"][len(base_compiled.descriptors) :]
-    desc_a = [d for d in new_descs if d.target_ext_id == 52][0]  # cid 51 + 1
-    desc_a_oil = [d for d in new_descs if d.target_ext_id == 6][0]  # cid 5 (tm_oil_pres) + 1
+    desc_a = next(d for d in new_descs if d.target_ext_id == 52)  # cid 51 + 1
+    desc_a_oil = next(
+        d for d in new_descs if d.target_ext_id == 6
+    )  # cid 5 (tm_oil_pres) + 1
     nopub_raw = [d for d in new_descs if d.target_ext_id == 0 and (d.flags & 0x10) == 0]
-    desc_comp = [d for d in new_descs if (d.flags & 0x10) != 0][0]
-    assert desc_a.scale_fp == 320, f"6-digit scale_fp mismatch for 0.000488*10: {desc_a}"
-    assert desc_a_oil.scale_fp == 320, f"2nd slot inherited dec1 scale_fp mismatch: {desc_a_oil}"
+    desc_comp = next(d for d in new_descs if (d.flags & 0x10) != 0)
+    assert desc_a.scale_fp == 320, (
+        f"6-digit scale_fp mismatch for 0.000488*10: {desc_a}"
+    )
+    assert desc_a_oil.scale_fp == 320, (
+        f"2nd slot inherited dec1 scale_fp mismatch: {desc_a_oil}"
+    )
     assert sorted(d.scale_fp for d in nopub_raw) == [400, 3200]
     # 5. [computed] declared before [signal] resolved exact NO_PUBLISH intermediate indices (not display slots!)
     assert desc_comp.start_byte >= len(base_compiled.descriptors)
@@ -731,14 +806,17 @@ slots = [
 layout = "6small"
 slots = ["water_temp:numeric"]
 """
-    res, out_bin = run_toml_compiler_in_qemu([{"toml": toml_ok, "base_mfdc": base_compiled.binary}])[0]
+    res, out_bin = run_toml_compiler_in_qemu(
+        [{"toml": toml_ok, "base_mfdc": base_compiled.binary}]
+    )[0]
     assert res > 0, f"Expected valid TOML compile, got rc={res}"
     parsed = parse_mfdc(out_bin)
     ext_by_cid = {es.content_id: es for es in parsed["ext_slots"]}
-    vm_by_cid = {vm.content_id: vm for vm in parsed["view_metas"]}
 
     # Numeric-prefix names got auto-allocated cids (51, 52), did NOT corrupt cid=2 or can_ids[]!
-    assert 51 in ext_by_cid and 52 in ext_by_cid and 53 in ext_by_cid and 63 in ext_by_cid
+    assert (
+        51 in ext_by_cid and 52 in ext_by_cid and 53 in ext_by_cid and 63 in ext_by_cid
+    )
     assert list(parsed["can_ids"]) == sorted(set(parsed["can_ids"]))
     assert 0x6F8 in parsed["can_ids"]
     # New slot without explicit digital_format (02_sensor=52, cid63=63, auto_after_63=53) got dial_fmt=1 (INT)!
@@ -749,11 +827,21 @@ slots = ["water_temp:numeric"]
     # Both 100_psi (cid=51 -> ext_id=52, dec2) and 02_sensor (cid=52 -> ext_id=53, int) got descriptors
     # with preserved bit_length=12 and fractional valid/clamp bounds!
     new_descs = parsed["descriptors"][len(base_compiled.descriptors) :]
-    d51 = [d for d in new_descs if d.target_ext_id == 52][0]
-    d52 = [d for d in new_descs if d.target_ext_id == 53][0]
+    d51 = next(d for d in new_descs if d.target_ext_id == 52)
+    d52 = next(d for d in new_descs if d.target_ext_id == 53)
     assert d51.bit_length == 12 and d52.bit_length == 12
-    assert (d51.valid_min, d51.valid_max, d51.clamp_min, d51.clamp_max) == (-95, 250, -90, 225)
-    assert (d52.valid_min, d52.valid_max, d52.clamp_min, d52.clamp_max) == (-1, 3, -1, 2)
+    assert (d51.valid_min, d51.valid_max, d51.clamp_min, d51.clamp_max) == (
+        -95,
+        250,
+        -90,
+        225,
+    )
+    assert (d52.valid_min, d52.valid_max, d52.clamp_min, d52.clamp_max) == (
+        -1,
+        3,
+        -1,
+        2,
+    )
     # afr_avg (cid=34) scale_min/scale_max override preserved base warn_low/warn_high (110.0, 158.0)!
     assert abs(ext_by_cid[34].scale[1] - 90.0) < 0.1
     assert abs(ext_by_cid[34].scale[2] - 190.0) < 0.1
@@ -780,46 +868,89 @@ slots = ["water_temp:numeric"]
         '[signal.oob_bf]\ncan_id = 0x6F0\nstart_byte = 7\ntype = "U16"\n',
         '[slot.bad_lsub]\ntitle = "X"\nlayout_subtype = 6\n',
     ]
-    results = run_toml_compiler_in_qemu([{"toml": t, "base_mfdc": base_compiled.binary} for t in bad_cases])
+    results = run_toml_compiler_in_qemu(
+        [{"toml": t, "base_mfdc": base_compiled.binary} for t in bad_cases]
+    )
     for idx, (rc, _buf) in enumerate(results):
-        assert rc < 0, f"Bad case #{idx} unexpectedly compiled with rc={rc}: {bad_cases[idx]!r}"
+        assert rc < 0, (
+            f"Bad case #{idx} unexpectedly compiled with rc={rc}: {bad_cases[idx]!r}"
+        )
+
+
+def _run_invalid_usb_bin_rejections(
+    remote: GdbRemote,
+    hooks_17: _V6AbiHooks,
+    compiled_binary: bytes,
+    blob_17: bytes,
+    bad_blob: bytes,
+) -> None:
+    active_base = _r32(remote, CONTROL_BASE + 0x10)
+    active_event = _r32(remote, CONTROL_BASE + 0x14)
+    svc_va = CONTROL_BASE + 0x50
+
+    def _send_reload(tag: str) -> list[int]:
+        seed_registers(
+            remote,
+            pc=active_event,
+            arguments={4: 4, 5: active_base, 6: svc_va, 7: CONTROL_BASE},
+        )
+        _stop, regs = run_with_hooks(remote, hooks_17, tag)
+        return regs
+
+    # 2. Oversized >= 16 KB USB config.toml rejected without falling back to config.bin
+    hooks_17.files.pop(V6_CONFIG_USB_PATH, None)
+    hooks_17.files[V6_USB_TOML_PATH] = b"# pad\n" * 3000
+    hooks_17.files[V6_USB_BIN_PATH] = compiled_binary
+    regs = _send_reload("oversized_toml")
+    assert u32(regs[0]) == 0xFFFFFFFF
+    assert _r32(remote, 0x0ECCD630 + 0x1C) == 2
+    assert hooks_17.files[V6_HDD_CFG_PATH] == blob_17
+
+    # 3a. Descriptor bitfield OOB
+    hooks_17.files.pop(V6_USB_TOML_PATH)
+    hooks_17.files[V6_USB_BIN_PATH] = bad_blob
+    assert u32(_send_reload("bad_usb_bin")[0]) == 0xFFFFFFFF
+    assert hooks_17.files[V6_HDD_CFG_PATH] == blob_17
+
+    # 3b/3c/3c-2. OOB ui_sids, view_meta title_sid, ext_slot.res[9] title SID -> err=5
+    for tag, hdr_off, rel_off, fmt, bad_val in (
+        ("bad_ui_sid", 0x84, 17 * 2, "<H", 0xFFFF),
+        ("bad_vm_sid", 0x78, 4, "<H", 0xFFFF),
+        ("bad_es_res_sid", 0x34, 0x58, "<I", 0x00100000),
+    ):
+        mut = bytearray(compiled_binary)
+        sec_off = struct.unpack_from("<I", mut, hdr_off)[0]
+        struct.pack_into(fmt, mut, sec_off + rel_off, bad_val)
+        struct.pack_into("<I", mut, 0x0C, zlib.crc32(mut[0x10:]) & 0xFFFFFFFF)
+        hooks_17.files[V6_USB_BIN_PATH] = bytes(mut)
+        assert u32(_send_reload(tag)[0]) == 0xFFFFFFFF
+        assert _r32(remote, 0x0ECCD630 + 0x1C) == 5
+
+    # 3d. Hot-reload disabling FLAG_PHASE_B_VIEWS restores stock hooks and clears hdd_loaded
+    assert _r32(remote, 0x09990D3C) != 0x091EF698
+    no_pb = bytearray(compiled_binary)
+    old_flags = struct.unpack_from("<I", no_pb, 0x10)[0]
+    struct.pack_into("<I", no_pb, 0x10, old_flags & ~0x20)
+    pd_off = struct.unpack_from("<I", no_pb, 0x80)[0]
+    no_pb[pd_off] ^= 1
+    struct.pack_into("<I", no_pb, 0x0C, zlib.crc32(no_pb[0x10:]) & 0xFFFFFFFF)
+    hooks_17.files[V6_USB_BIN_PATH] = bytes(no_pb)
+    assert u32(_send_reload("reload_disable_pb")[0]) == 0
+    seed_registers(
+        remote,
+        pc=active_event,
+        arguments={4: 2, 5: active_base, 6: svc_va, 7: CONTROL_BASE},
+    )
+    run_with_hooks(remote, hooks_17, "worker_disable_pb")
+    assert _r32(remote, 0x09990D3C) == 0x091EF698
+    assert _r32(remote, 0x091E3C28) == 0x08A9A59C
+    heap_buf = _r32(remote, 0x0ECCD630 + 0x10)
+    assert remote.read_memory(heap_buf + 0x455C, 1)[0] == 0
 
 
 def test_track3_mfdm_17_can_ids_and_invalid_cfg_isolation() -> None:
     """Verify 17-CAN-ID cold boot, rejection of oversized >=16KB TOML, and zero MFM1/HDD corruption on invalid MFDC."""
-    import shutil
-    import zlib
-    from tools.app_mfd_toml_compiler import TOML_COMPILER_VA
-    from tools.app_mfd_v6_config_module import (
-        DEFAULT_V6_CODE_BIN,
-        INPUT_VALUE_TABLE_VA,
-        V6_CONFIG_USB_PATH,
-        V6_HDD_CFG_PATH,
-        V6_TOML_OVERRIDE_VA,
-        V6_USB_BIN_PATH,
-        V6_USB_TOML_PATH,
-        _V6AbiHooks,
-        build_v6_mfdm,
-    )
-    from tools.app_mfd_stage1 import DEFAULT_STAGE1_MFD1
-    from tools.qemu_sh4_execution import (
-        CONTROL_BASE,
-        REGISTER_SR,
-        RETURN_SENTINEL,
-        SPECIAL_SEEDS,
-        STAGE1_BUFFER,
-        STAGE1_BUFFER,
-        STAGE1_ENTRY,
-        QemuProcess,
-        install_hooks,
-        run_with_hooks,
-        seed_registers,
-        u32,
-    )
-    from tools.mfd_config import UI_STRING_TABLE_VA
-
     qemu_bin = _require_toml_compiler_qemu()
-
     code_path = ROOT / DEFAULT_V6_CODE_BIN
     mfd1_path = ROOT / DEFAULT_STAGE1_MFD1
     if not code_path.is_file() or not mfd1_path.is_file():
@@ -830,46 +961,6 @@ def test_track3_mfdm_17_can_ids_and_invalid_cfg_isolation() -> None:
     mfd1 = mfd1_path.read_bytes()
     compiler_blob = load_toml_compiler_blob(DEFAULT_TOML_COMPILER_BIN)
 
-    def _r32(rem, va: int) -> int:
-        return struct.unpack("<I", rem.read_memory(va, 4))[0]
-
-    def _seed_app_globals(rem) -> None:
-        rem.write_memory(CONTROL_BASE, bytes(0x1000))
-        rem.write_memory(STAGE1_BUFFER, mfd1)
-        rem.write_memory(INPUT_VALUE_TABLE_VA, bytes(33 * 12))
-        rem.write_memory(UI_STRING_TABLE_VA + 0x4580 * 4, bytes(0x700 * 4))
-        rem.write_memory(0x0A170CE8, struct.pack("<I", 1))
-        rem.write_memory(0x0A171788, struct.pack("<I", 4))
-        rem.write_memory(0x0C821DFC, bytes(11 * 28))
-        rem.write_memory(0x09990D3C, struct.pack("<III", 0x091EF698, 0x091EF830, 0x091EFCC0))
-        rem.write_memory(0x09EFD9DC, struct.pack("<I", 0x091E72A8))
-        rem.write_memory(0x09EFD9F4, struct.pack("<I", 0x091E7560))
-        rem.write_memory(0x09EFDA18, struct.pack("<I", 0x091E7648))
-        rem.write_memory(0x09EFDA30, struct.pack("<I", 0x091E7648))
-        rem.write_memory(0x09EFDA48, struct.pack("<I", 0x091E7684))
-        rem.write_memory(0x09EFC82C, struct.pack("<I", 0x091E22C4))
-        rem.write_memory(0x09EFC838, struct.pack("<I", 0x091E22C4))
-        rem.write_memory(0x09EFC844, struct.pack("<I", 0x091E22C4))
-        rem.write_memory(0x098A4E68, struct.pack("<I", 0x08A89824))
-        rem.write_memory(0x098A4F28, struct.pack("<I", 0x08A89C0C))
-        rem.write_memory(0x091E3BF8, struct.pack("<I", 0x091E6F98))
-        rem.write_memory(0x091E3C20, struct.pack("<I", 0x091E7E88))
-        rem.write_memory(0x091E3C28, struct.pack("<I", 0x08A9A59C))
-        rem.write_memory(0x0A170CE4, struct.pack("<H", 33))
-        rem.write_memory(0x0CBFEBA4, struct.pack("<I", 0))
-        rem.write_memory(0x091E3250, struct.pack("<H", 0x3100))
-        rem.write_memory(0x091E36C8, struct.pack("<H", 0x880A))
-        rem.write_memory(0x091E3732, struct.pack("<H", 0x880B))
-        rem.write_memory(0x091E3848, struct.pack("<H", 0x880B))
-        rem.write_memory(0x091E42BE, struct.pack("<H", 0x880A))
-        rem.write_memory(0x091E42D0, struct.pack("<H", 0x880B))
-        for row_i, sc_id in enumerate((1, 2, 5, 6, 7, 8, 9, 10, 11, 3, 4)):
-            rem.write_memory(0x0A171B32 + row_i * 16, struct.pack("<8H", sc_id, 0, 0, 0, 0, 0, 0, 0))
-        rem.write_memory(0x098D9300, compiled.binary)
-        rem.write_memory(TOML_COMPILER_VA, compiler_blob)
-        rem.write_memory(V6_TOML_OVERRIDE_VA, struct.pack("<I", 0))
-
-    # Build a valid 17-CAN-ID config (15 default + 0x6F8 + 0x6F9 = 17 MAX_CAN_IDS!)
     toml_17 = """
 [signal.egt_b1]
 can_id = 0x6F8
@@ -903,15 +994,16 @@ scale_min = 200.0
 scale_max = 1000.0
 digital_format = "int"
 """
-    res17, blob_17 = run_toml_compiler_in_qemu([{"toml": toml_17, "base_mfdc": compiled.binary}])[0]
+    res17, blob_17 = run_toml_compiler_in_qemu(
+        [{"toml": toml_17, "base_mfdc": compiled.binary}]
+    )[0]
     assert res17 > 0
     assert len(parse_mfdc(blob_17)["can_ids"]) == 17
 
-    # Build a malformed MFDC (valid CRC-32, but descriptor 0 has start_byte=7, bit_length=16 -> OOB!)
     bad_buf = bytearray(compiled.binary)
     descs_off = struct.unpack_from("<I", bad_buf, 0x20)[0]
-    bad_buf[descs_off + 2] = 7   # start_byte = 7
-    bad_buf[descs_off + 4] = 16  # bit_length = 16 -> 7 + 2 = 9 > 8!
+    bad_buf[descs_off + 2] = 7
+    bad_buf[descs_off + 4] = 16
     struct.pack_into("<I", bad_buf, 0x0C, zlib.crc32(bad_buf[0x10:]) & 0xFFFFFFFF)
     bad_blob = bytes(bad_buf)
 
@@ -923,145 +1015,98 @@ digital_format = "int"
         remote.write_memory(RETURN_SENTINEL, b"\x09\x00\x09\x00")
         remote.write_register(REGISTER_SR, SPECIAL_SEEDS[REGISTER_SR])
 
-        # 1. Cold boot with 17-CAN-ID MFDCFG.bin -> Stage 1 MUST subscribe all 17 CAN IDs!
-        _seed_app_globals(remote)
+        # 1. Cold boot with 17-CAN-ID MFDCFG.bin -> Stage 1 subscribes all 17 CAN IDs
+        _seed_app_globals(
+            remote, mfd1, compiled.binary, compiler_blob, clear_override=True
+        )
         hooks_17 = _V6AbiHooks(
-            {"/x/MFDM": mfdm, V6_CONFIG_USB_PATH: compiled.binary, V6_HDD_CFG_PATH: blob_17},
+            {
+                "/x/MFDM": mfdm,
+                V6_CONFIG_USB_PATH: compiled.binary,
+                V6_HDD_CFG_PATH: blob_17,
+            },
             tick=1000,
         )
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-        run_with_hooks(remote, hooks_17, "c17_init")
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 1, 5: CONTROL_BASE})
-        run_with_hooks(remote, hooks_17, "c17_load")
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-        run_with_hooks(remote, hooks_17, "c17_act")
+        _boot_stage1_v6(remote, hooks_17, "c17")
         reg_cnt = _r32(remote, CONTROL_BASE + 0x4C)
-        assert reg_cnt == 17, f"Expected 17 subscribed CAN IDs on cold boot, got {reg_cnt}"
-        reg_ids = struct.unpack(f"<{reg_cnt}H", remote.read_memory(CONTROL_BASE + 0xB0, reg_cnt * 2))
+        assert reg_cnt == 17
+        reg_ids = struct.unpack(
+            f"<{reg_cnt}H", remote.read_memory(CONTROL_BASE + 0xB0, reg_cnt * 2)
+        )
         assert 0x6F8 in reg_ids and 0x6F9 in reg_ids
 
-        # 2. Oversized >= 16 KB USB config.toml MUST be rejected (no silent truncation, and MUST NOT
-        #    fall back to /x/MFD/config.bin when config.toml exists with an oversize error!)
-        active_base = _r32(remote, CONTROL_BASE + 0x10)
-        active_event = _r32(remote, CONTROL_BASE + 0x14)
-        svc_va = CONTROL_BASE + 0x50
-        hooks_17.files.pop(V6_CONFIG_USB_PATH, None)
-        hooks_17.files[V6_USB_TOML_PATH] = b"# pad\n" * 3000  # 18,000 B > 16,383 B
-        hooks_17.files[V6_USB_BIN_PATH] = compiled.binary   # must NOT fall back here!
-        seed_registers(remote, pc=active_event, arguments={4: 4, 5: active_base, 6: svc_va, 7: CONTROL_BASE})
-        _stop, regs = run_with_hooks(remote, hooks_17, "oversized_toml")
-        assert u32(regs[0]) == 0xFFFFFFFF
-        assert _r32(remote, 0x0ECCD630 + 0x1C) == 2  # ERR_READ / OVERSIZE preserved
-        assert hooks_17.files[V6_HDD_CFG_PATH] == blob_17, "Oversized TOML corrupted MFDCFG.bin!"
-
-        # 3. Malformed USB config.bin (descriptor OOB, ui_sids OOB, view_meta SID OOB) MUST be rejected!
-        hooks_17.files.pop(V6_USB_TOML_PATH)
-        # 3a. Descriptor bitfield OOB
-        hooks_17.files[V6_USB_BIN_PATH] = bad_blob
-        seed_registers(remote, pc=active_event, arguments={4: 4, 5: active_base, 6: svc_va, 7: CONTROL_BASE})
-        _stop, regs = run_with_hooks(remote, hooks_17, "bad_usb_bin")
-        assert u32(regs[0]) == 0xFFFFFFFF
-        assert hooks_17.files[V6_HDD_CFG_PATH] == blob_17, "Invalid config.bin overwrote MFDCFG.bin before validation!"
-
-        # 3b. Arbitrary OOB ui_sids[17] = 0xFFFF MUST be rejected by v6_validate_sections (err=5)!
-        bad_uisid = bytearray(compiled.binary)
-        ui_off = struct.unpack_from("<I", bad_uisid, 0x84)[0]
-        struct.pack_into("<H", bad_uisid, ui_off + 17 * 2, 0xFFFF)
-        struct.pack_into("<I", bad_uisid, 0x0C, zlib.crc32(bad_uisid[0x10:]) & 0xFFFFFFFF)
-        hooks_17.files[V6_USB_BIN_PATH] = bytes(bad_uisid)
-        seed_registers(remote, pc=active_event, arguments={4: 4, 5: active_base, 6: svc_va, 7: CONTROL_BASE})
-        _stop, regs = run_with_hooks(remote, hooks_17, "bad_ui_sid")
-        assert u32(regs[0]) == 0xFFFFFFFF
-        assert _r32(remote, 0x0ECCD630 + 0x1C) == 5
-
-        # 3c. Out-of-bounds view_meta[0].title_sid = 0xFFFF MUST be rejected (err=5)!
-        bad_vmsid = bytearray(compiled.binary)
-        vm_off = struct.unpack_from("<I", bad_vmsid, 0x78)[0]
-        struct.pack_into("<H", bad_vmsid, vm_off + 4, 0xFFFF)
-        struct.pack_into("<I", bad_vmsid, 0x0C, zlib.crc32(bad_vmsid[0x10:]) & 0xFFFFFFFF)
-        hooks_17.files[V6_USB_BIN_PATH] = bytes(bad_vmsid)
-        seed_registers(remote, pc=active_event, arguments={4: 4, 5: active_base, 6: svc_va, 7: CONTROL_BASE})
-        _stop, regs = run_with_hooks(remote, hooks_17, "bad_vm_sid")
-        assert u32(regs[0]) == 0xFFFFFFFF
-        assert _r32(remote, 0x0ECCD630 + 0x1C) == 5
-
-        # 3c-2. Out-of-bounds ext_slot[0].res[9] (title SID) = 0x00100000 MUST be rejected (err=5)!
-        bad_essid = bytearray(compiled.binary)
-        es_off = struct.unpack_from("<I", bad_essid, 0x34)[0]
-        struct.pack_into("<I", bad_essid, es_off + 0x58, 0x00100000)
-        struct.pack_into("<I", bad_essid, 0x0C, zlib.crc32(bad_essid[0x10:]) & 0xFFFFFFFF)
-        hooks_17.files[V6_USB_BIN_PATH] = bytes(bad_essid)
-        seed_registers(remote, pc=active_event, arguments={4: 4, 5: active_base, 6: svc_va, 7: CONTROL_BASE})
-        _stop, regs = run_with_hooks(remote, hooks_17, "bad_es_res_sid")
-        assert u32(regs[0]) == 0xFFFFFFFF
-        assert _r32(remote, 0x0ECCD630 + 0x1C) == 5
-
-        # 3d. Hot-reload disabling FLAG_PHASE_B_VIEWS (bit 5 = 0x20) with changed page_defs MUST cleanly
-        #     restore stock hooks AND keep 0x0A171B32 restored (hdd_loaded cleared so v6_tr3_refresh_changed_pages
-        #     does NOT re-unlock editable table or overwrite MFDLAY.dat!)
-        assert _r32(remote, 0x09990D3C) != 0x091EF698  # Phase B hook currently installed
-        no_pb = bytearray(compiled.binary)
-        old_flags = struct.unpack_from("<I", no_pb, 0x10)[0]
-        struct.pack_into("<I", no_pb, 0x10, old_flags & ~0x20)
-        pd_off = struct.unpack_from("<I", no_pb, 0x80)[0]
-        no_pb[pd_off] ^= 1  # mutate page_defs so v6_tr3_refresh_changed_pages would fire if hdd_loaded != 0!
-        struct.pack_into("<I", no_pb, 0x0C, zlib.crc32(no_pb[0x10:]) & 0xFFFFFFFF)
-        hooks_17.files[V6_USB_BIN_PATH] = bytes(no_pb)
-        seed_registers(remote, pc=active_event, arguments={4: 4, 5: active_base, 6: svc_va, 7: CONTROL_BASE})
-        _stop, regs = run_with_hooks(remote, hooks_17, "reload_disable_pb")
-        assert u32(regs[0]) == 0
-        # Trigger worker event 2 to apply the staged config
-        seed_registers(remote, pc=active_event, arguments={4: 2, 5: active_base, 6: svc_va, 7: CONTROL_BASE})
-        run_with_hooks(remote, hooks_17, "worker_disable_pb")
-        assert _r32(remote, 0x09990D3C) == 0x091EF698, "Phase B L0 hook was NOT restored when FLAG_PHASE_B_VIEWS cleared!"
-        assert _r32(remote, 0x091E3C28) == 0x08A9A59C, "Track 2 perf hook was NOT restored when FLAG_PHASE_B_VIEWS cleared!"
-        heap_buf = _r32(remote, 0x0ECCD630 + 0x10)
-        assert remote.read_memory(heap_buf + 0x455C, 1)[0] == 0, "hdd_loaded was NOT cleared on Phase B restore!"
+        _run_invalid_usb_bin_rejections(
+            remote, hooks_17, compiled.binary, blob_17, bad_blob
+        )
 
         # 3e. Verify fr_torque (cid=10) is Special-only (0x10) while active_map (cid=50) has universal views (0x2F)
         vm_by_cid = {vm.content_id: vm for vm in compiled.view_metas}
         assert vm_by_cid[10].capabilities == 0x10
         assert vm_by_cid[50].capabilities == 0x2F and vm_by_cid[50].fmt == 5
 
-        # 4. Cold boot with malformed MFDCFG.bin on HDD MUST cleanly fall back to factory MFDC without corrupting MFM1!
-        _seed_app_globals(remote)
+        # 4. Cold boot with malformed MFDCFG.bin on HDD falls back to factory MFDC
+        _seed_app_globals(
+            remote, mfd1, compiled.binary, compiler_blob, clear_override=True
+        )
         hooks_bad = _V6AbiHooks(
-            {"/x/MFDM": mfdm, V6_CONFIG_USB_PATH: compiled.binary, V6_HDD_CFG_PATH: bad_blob},
+            {
+                "/x/MFDM": mfdm,
+                V6_CONFIG_USB_PATH: compiled.binary,
+                V6_HDD_CFG_PATH: bad_blob,
+            },
             tick=2000,
         )
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-        run_with_hooks(remote, hooks_bad, "bad_hdd_init")
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 1, 5: CONTROL_BASE})
-        run_with_hooks(remote, hooks_bad, "bad_hdd_load")
-        seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-        run_with_hooks(remote, hooks_bad, "bad_hdd_act")
-        assert _r32(remote, CONTROL_BASE + 0x4C) == len(compiled.can_ids), "Factory fallback failed after bad MFDCFG.bin!"
+        _boot_stage1_v6(remote, hooks_bad, "bad_hdd")
+        assert _r32(remote, CONTROL_BASE + 0x4C) == len(compiled.can_ids)
+
+
+def _cross_validate_mfdc_in_qemu(
+    qemu_bin: str, base_can_ids: tuple[int, ...], base_blob: bytes, out_ok: bytes
+) -> None:
+    code_path = ROOT / DEFAULT_V6_CODE_BIN
+    mfd1_path = ROOT / DEFAULT_STAGE1_MFD1
+    if not (code_path.is_file() and mfd1_path.is_file()):
+        return
+    mfdm = build_v6_mfdm(base_can_ids, code_path=code_path)
+    mfd1 = mfd1_path.read_bytes()
+    with QemuProcess(qemu_bin) as (remote, _caps):
+        install_hooks(remote)
+        remote.insert_breakpoint(0x0933FAA0)
+        remote.write_memory(0x0933FAA0, b"\x09\x00\x09\x00")
+        remote.insert_breakpoint(RETURN_SENTINEL)
+        remote.write_memory(RETURN_SENTINEL, b"\x09\x00\x09\x00")
+        remote.write_register(REGISTER_SR, SPECIAL_SEEDS[REGISTER_SR])
+        remote.write_memory(CONTROL_BASE, bytes(0x200))
+        remote.write_memory(STAGE1_BUFFER, mfd1)
+        remote.write_memory(0x0ECCD500, bytes(0x900))
+        remote.write_memory(UI_STRING_TABLE_VA + 0x4580 * 4, bytes(0x400 * 4))
+        remote.write_memory(0x0A170880, bytes(12 * 32))
+        remote.write_memory(0x0A171B32, bytes(0x40))
+        remote.write_memory(
+            0x09990D3C, struct.pack("<III", 0x091EF698, 0x091EF8BC, 0x091EFCC0)
+        )
+        remote.write_memory(0x091E3C28, struct.pack("<I", 0x08A9A59C))
+        hooks = _V6AbiHooks(
+            {"/x/MFDM": mfdm, V6_USB_BIN_PATH: base_blob},
+            tick=1000,
+        )
+        _boot_stage1_v6(remote, hooks, "xval")
+        hooks.files[V6_USB_BIN_PATH] = out_ok
+        active_base = _r32(remote, CONTROL_BASE + 0x10)
+        active_event = _r32(remote, CONTROL_BASE + 0x14)
+        seed_registers(
+            remote,
+            pc=active_event,
+            arguments={4: 4, 5: active_base, 6: CONTROL_BASE + 0x50, 7: CONTROL_BASE},
+        )
+        _stop, regs = run_with_hooks(remote, hooks, "xval_usb_reload")
+        assert u32(regs[0]) == 0, (
+            f"MFDM rejected TOML-compiled MFDC! last_err={_r32(remote, 0x0ECCD630 + 0x1C)}"
+        )
 
 
 def test_toml_compiler_third_pass_audit_guards() -> None:
     """Verify all third-pass audit fixes in SH-4 TOML compiler + cross-validation by live MFDM in QEMU."""
-    from tools.app_mfd_v6_config_module import (
-        DEFAULT_V6_CODE_BIN,
-        V6_USB_BIN_PATH,
-        _V6AbiHooks,
-        build_v6_mfdm,
-    )
-    from tools.app_mfd_stage1 import DEFAULT_STAGE1_MFD1
-    from tools.qemu_sh4_execution import (
-        CONTROL_BASE,
-        REGISTER_SR,
-        RETURN_SENTINEL,
-        SPECIAL_SEEDS,
-        STAGE1_BUFFER,
-        STAGE1_ENTRY,
-        QemuProcess,
-        install_hooks,
-        run_with_hooks,
-        seed_registers,
-        u32,
-    )
-    from tools.mfd_config import UI_STRING_TABLE_VA
-
     qemu_bin = _require_toml_compiler_qemu()
     base_compiled = compile_mfd_config_toml(DEFAULT_BASE_TOML)
     base_blob = base_compiled.binary
@@ -1072,7 +1117,7 @@ def test_toml_compiler_third_pass_audit_guards() -> None:
     #    [slot.0x10] non-hijack, layout="small6", stock names (none/accel_g/time_log), and ":g" guard!
     toml_ok = (
         "\ufeff"
-        + """
+        """
 [mfd]
 default_timeout_ms = 1500
 preload_can_ids = [
@@ -1152,35 +1197,35 @@ slots = [
         # start_bit + bit_length > 32 (4 + 32 = 36 > 32)
         '[signal.s]\ncan_id = 0x6F0\nstart_byte = 0\nstart_bit = 4\nbit_length = 32\ntype = "S32"\n',
         # Scientific notation 1e-3 rejected (not silently parsed as 1.0!)
-        '[signal.s]\ncan_id = 0x6F0\nscale = 1e-3\n',
+        "[signal.s]\ncan_id = 0x6F0\nscale = 1e-3\n",
         # Underscore separator 10_000 rejected (not silently parsed as 10!)
-        '[slot.s]\nscale_min = 0\nscale_max = 10_000\n',
+        "[slot.s]\nscale_min = 0\nscale_max = 10_000\n",
         # Hex prefix in Q16 float rejected
-        '[signal.s]\ncan_id = 0x6F0\nscale = 0x10.5\n',
+        "[signal.s]\ncan_id = 0x6F0\nscale = 0x10.5\n",
         # 32-bit integer overflow rejected
-        '[signal.s]\ncan_id = 4294967396\n',
+        "[signal.s]\ncan_id = 4294967396\n",
         # Unclosed ticks array at EOF
         '[slot.s]\nticks = ["0", "100"\n',
         # Unclosed page slots array at EOF
         '[pages."4"]\nslots = ["water_temp:numeric"\n',
         # Unclosed ignored multiline array at EOF
-        '[mfd]\npreload_can_ids = [0x180\n',
+        "[mfd]\npreload_can_ids = [0x180\n",
         # Empty section name
-        '[signal]\ncan_id = 0x6F0\n',
+        "[signal]\ncan_id = 0x6F0\n",
         '[slot.]\ntitle = "X"\n',
         # Invalid content_id = 64
-        '[slot.bad]\ncontent_id = 64\n',
+        "[slot.bad]\ncontent_id = 64\n",
         # Unknown signal reference in [slot.*]
         '[slot.dead]\nsignal = "no_such_sig"\n',
         # Duplicate content_id across two [slot.*] sections
-        '[slot.d1]\ncontent_id = 55\n[slot.d2]\ncontent_id = 55\n',
+        "[slot.d1]\ncontent_id = 55\n[slot.d2]\ncontent_id = 55\n",
         # default_timeout_ms out of [10..655350]
-        '[mfd]\ndefault_timeout_ms = -100\n',
-        '[mfd]\ndefault_timeout_ms = 5\n',
+        "[mfd]\ndefault_timeout_ms = -100\n",
+        "[mfd]\ndefault_timeout_ms = 5\n",
         # scale_max <= scale_min (div-by-0 guard)
-        '[slot.zero_span]\nscale_min = 100.0\nscale_max = 100.0\n',
+        "[slot.zero_span]\nscale_min = 100.0\nscale_max = 100.0\n",
         # valid_min > valid_max
-        '[signal.inv]\ncan_id = 0x6F0\nvalid_min = 100.0\nvalid_max = 50.0\n',
+        "[signal.inv]\ncan_id = 0x6F0\nvalid_min = 100.0\nvalid_max = 50.0\n",
         # Silent digital_format change on base slot without re-binding signal
         '[slot.afr_avg]\ndigital_format = "int"\n',
         # Invalid byte_order
@@ -1200,12 +1245,14 @@ slots = [
 
     # Verify U08/S08 reset: egt_b1 had S08 -> U08 & big -> little, so flags must have SIGNED=0 and BIG_ENDIAN=0
     new_descs = parsed["descriptors"][len(base_compiled.descriptors) :]
-    d_b1_disp = [d for d in new_descs if d.target_ext_id == 52][0]
+    d_b1_disp = next(d for d in new_descs if d.target_ext_id == 52)
     assert d_b1_disp.bit_length == 8
-    assert (d_b1_disp.flags & 0x03) == 0, f"Expected unsigned little-endian, got flags={d_b1_disp.flags:#x}"
+    assert (d_b1_disp.flags & 0x03) == 0, (
+        f"Expected unsigned little-endian, got flags={d_b1_disp.flags:#x}"
+    )
     # Verify computed egt_avg uses 100x NO_PUBLISH intermediates & divides scale_fp by 100:
     # mult=10 (dec1) / in_mult=100 -> round(65536*10/100) = 6554!
-    d_comp = [d for d in new_descs if (d.flags & 0x10) != 0][0]
+    d_comp = next(d for d in new_descs if (d.flags & 0x10) != 0)
     assert parsed["descriptors"][d_comp.start_byte].target_ext_id == 0
     assert parsed["descriptors"][d_comp.start_bit].target_ext_id == 0
     assert parsed["descriptors"][d_comp.start_byte].scale_fp == 6553600  # 1.0 * 100
@@ -1228,50 +1275,9 @@ slots = [
 
     # All bad cases must be rejected (< 0)
     for idx, (rc, _blob) in enumerate(results[1:]):
-        assert rc < 0, f"Bad case #{idx} unexpectedly succeeded with rc={rc}: {bad_cases[idx]!r}"
+        assert rc < 0, (
+            f"Bad case #{idx} unexpectedly succeeded with rc={rc}: {bad_cases[idx]!r}"
+        )
 
     # 3. Cross-validate SH-4 TOML compiler output directly through live MFDM v6_validate_cfg_buf in QEMU!
-    qemu_bin = shutil.which("qemu-system-sh4")
-    code_path = ROOT / DEFAULT_V6_CODE_BIN
-    mfd1_path = ROOT / DEFAULT_STAGE1_MFD1
-    if qemu_bin and code_path.is_file() and mfd1_path.is_file():
-        mfdm = build_v6_mfdm(base_compiled.can_ids, code_path=code_path)
-        mfd1 = mfd1_path.read_bytes()
-        with QemuProcess(qemu_bin) as (remote, _caps):
-            install_hooks(remote)
-            remote.insert_breakpoint(0x0933FAA0)
-            remote.write_memory(0x0933FAA0, b"\x09\x00\x09\x00")
-            remote.insert_breakpoint(RETURN_SENTINEL)
-            remote.write_memory(RETURN_SENTINEL, b"\x09\x00\x09\x00")
-            remote.write_register(REGISTER_SR, SPECIAL_SEEDS[REGISTER_SR])
-            remote.write_memory(CONTROL_BASE, bytes(0x200))
-            remote.write_memory(STAGE1_BUFFER, mfd1)
-            remote.write_memory(0x0ECCD500, bytes(0x900))
-            remote.write_memory(UI_STRING_TABLE_VA + 0x4580 * 4, bytes(0x400 * 4))
-            remote.write_memory(0x0A170880, bytes(12 * 32))
-            remote.write_memory(0x0A171B32, bytes(0x40))
-            remote.write_memory(0x09990D3C, struct.pack("<III", 0x091EF698, 0x091EF8BC, 0x091EFCC0))
-            remote.write_memory(0x091E3C28, struct.pack("<I", 0x08A9A59C))
-            hooks = _V6AbiHooks(
-                {"/x/MFDM": mfdm, V6_USB_BIN_PATH: base_blob},
-                tick=1000,
-            )
-            seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-            run_with_hooks(remote, hooks, "xval_init")
-            seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 1, 5: CONTROL_BASE})
-            run_with_hooks(remote, hooks, "xval_load")
-            seed_registers(remote, pc=STAGE1_ENTRY, arguments={4: 0, 5: CONTROL_BASE})
-            run_with_hooks(remote, hooks, "xval_act")
-            hooks.files[V6_USB_BIN_PATH] = out_ok
-            active_base = struct.unpack("<I", remote.read_memory(CONTROL_BASE + 0x10, 4))[0]
-            active_event = struct.unpack("<I", remote.read_memory(CONTROL_BASE + 0x14, 4))[0]
-            seed_registers(
-                remote,
-                pc=active_event,
-                arguments={4: 4, 5: active_base, 6: CONTROL_BASE + 0x50, 7: CONTROL_BASE},
-            )
-            _stop, regs = run_with_hooks(remote, hooks, "xval_usb_reload")
-            assert u32(regs[0]) == 0, f"MFDM rejected TOML-compiled MFDC! last_err={struct.unpack('<I', remote.read_memory(0x0ECCD630 + 0x1C, 4))[0]}"
-
-
-
+    _cross_validate_mfdc_in_qemu(qemu_bin, base_compiled.can_ids, base_blob, out_ok)

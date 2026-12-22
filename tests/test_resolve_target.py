@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import re
 import tomllib
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from tools.patch_template import load_target_map, main as patch_template_main, rewrite_assembly
+from tools.patch_template import (
+    load_target_map,
+    rewrite_assembly,
+)
+from tools.patch_template import main as patch_template_main
 from tools.resolve_target import (
     FIRMWARE_IMAGES_PATH,
     LOCAL_APP_IMAGES,
@@ -21,17 +25,19 @@ from tools.resolve_target import (
     check_all_tracked_targets,
     format_target_toml,
     load_signatures,
-    main as resolve_target_main,
     resolve_app_image,
 )
+from tools.resolve_target import main as resolve_target_main
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 SFL1_ASM_PATH = ROOT / "patches" / "app-serial-flasher.s"
 MRL1_ASM_PATH = ROOT / "patches" / "app-serial-miniloader.s"
 ALL_RELEASES = tuple(rel for rel, _ in LOCAL_APP_IMAGES)
-EU_RELEASES = tuple(rel for rel in ALL_RELEASES if rel != "X2J92044")
 
 
-def _load_firmware_registry() -> dict[str, dict]:
+def _load_firmware_registry() -> dict[str, dict[str, Any]]:
     with FIRMWARE_IMAGES_PATH.open("rb") as stream:
         doc = tomllib.load(stream)
     return {
@@ -57,6 +63,45 @@ def test_signatures_database_offline_contract() -> None:
 def test_all_tracked_targets_pass_offline_check() -> None:
     ok, errors = check_all_tracked_targets(TARGETS_DIR)
     assert ok, f"offline target check failed: {errors}"
+
+
+def _assert_target_layout_invariants(
+    release: str, doc: dict[str, Any], img: dict[str, Any], st: dict[str, Any]
+) -> None:
+    caves = doc["caves"]
+    lay = doc["layout"]
+    assert lay["fixed_ram_va"] == img["bss_end"]
+    if release == "X2J92044":
+        assert st["support_tier"] == "hardware_verified"
+        assert st["layer2_struct_delta"] is False
+        assert lay["fixed_ram_va"] == 0x0ECCD510
+        assert lay["input_value_slots"] == 33
+        assert lay["scene_count"] == 11
+        assert lay["mtrinfo_size_bytes"] == 124
+        assert lay["hdlmfd_curr_gps_offset"] == 0x90
+        assert caves["stage0_nop_cave"]["start_va"] == 0x082D9680
+        assert caves["vmenu_tts_tail"]["present"] is True
+        assert caves["vmenu_tts_tail"]["size_bytes"] == 395104
+        assert doc["unresolved"] == {}
+    else:
+        assert st["support_tier"] == "experimental_qemu"
+        assert st["layer2_struct_delta"] is True
+        assert caves["vmenu_tts_tail"]["present"] is False
+        assert doc["unresolved"] == {"Vmenu_IFC_chkUSBMedia": "absent"}
+        if release in ("X2ED2001", "X3E82004", "X1EH2001"):
+            assert lay["fixed_ram_va"] == 0x0E1043E0
+            assert lay["input_value_slots"] == 33
+            assert lay["scene_count"] == 11
+            assert lay["mtrinfo_size_bytes"] == 152
+            assert lay["hdlmfd_curr_gps_offset"] == 0x90
+            assert caves["stage0_nop_cave"]["start_va"] == 0x081EAA80
+        else:
+            assert lay["fixed_ram_va"] == 0x0E2BB3D0
+            assert lay["input_value_slots"] == 36
+            assert lay["scene_count"] == 12
+            assert lay["mtrinfo_size_bytes"] == 156
+            assert lay["hdlmfd_curr_gps_offset"] == 0x94
+            assert caves["stage0_nop_cave"]["start_va"] == 0x081EA680
 
 
 @pytest.mark.parametrize("release", ALL_RELEASES)
@@ -99,41 +144,7 @@ def test_tracked_target_matches_registry_and_invariants(release: str) -> None:
         caves["index_str_pool"]["size_bytes"] + caves["index_ptr_table"]["size_bytes"]
     )
     assert 165_000 <= index_total <= 180_000
-
-    # Support tier, layout deltas, and VMENU absence in EU 2014 builds
-    lay = doc["layout"]
-    assert lay["fixed_ram_va"] == img["bss_end"]
-    if release == "X2J92044":
-        assert st["support_tier"] == "hardware_verified"
-        assert st["layer2_struct_delta"] is False
-        assert lay["fixed_ram_va"] == 0x0ECCD510
-        assert lay["input_value_slots"] == 33
-        assert lay["scene_count"] == 11
-        assert lay["mtrinfo_size_bytes"] == 124
-        assert lay["hdlmfd_curr_gps_offset"] == 0x90
-        assert caves["stage0_nop_cave"]["start_va"] == 0x082D9680
-        assert caves["vmenu_tts_tail"]["present"] is True
-        assert caves["vmenu_tts_tail"]["size_bytes"] == 395104
-        assert doc["unresolved"] == {}
-    else:
-        assert st["support_tier"] == "experimental_qemu"
-        assert st["layer2_struct_delta"] is True
-        assert caves["vmenu_tts_tail"]["present"] is False
-        assert doc["unresolved"] == {"Vmenu_IFC_chkUSBMedia": "absent"}
-        if release in ("X2ED2001", "X3E82004", "X1EH2001"):
-            assert lay["fixed_ram_va"] == 0x0E1043E0
-            assert lay["input_value_slots"] == 33
-            assert lay["scene_count"] == 11
-            assert lay["mtrinfo_size_bytes"] == 152
-            assert lay["hdlmfd_curr_gps_offset"] == 0x90
-            assert caves["stage0_nop_cave"]["start_va"] == 0x081EAA80
-        else:
-            assert lay["fixed_ram_va"] == 0x0E2BB3D0
-            assert lay["input_value_slots"] == 36
-            assert lay["scene_count"] == 12
-            assert lay["mtrinfo_size_bytes"] == 156
-            assert lay["hdlmfd_curr_gps_offset"] == 0x94
-            assert caves["stage0_nop_cave"]["start_va"] == 0x081EA680
+    _assert_target_layout_invariants(release, doc, img, st)
 
 
 @pytest.mark.parametrize(("rel_a", "rel_b"), PARITY_PAIRS)
@@ -166,7 +177,8 @@ def test_patch_template_x2j92044_identity_noop() -> None:
 
 
 @pytest.mark.parametrize(
-    "release", ("X2ED2001", "X3E82004", "X1EH2001", "X2EC2001", "X3E52005", "X1EG2001")
+    "release",
+    ["X2ED2001", "X3E82004", "X1EH2001", "X2EC2001", "X3E52005", "X1EG2001"],
 )
 def test_patch_template_rewrites_sfl1_and_mrl1_cleanly(release: str) -> None:
     ref_doc = load_target_map("X2J92044", targets_dir=TARGETS_DIR)
@@ -201,7 +213,9 @@ def test_patch_template_rewrites_sfl1_and_mrl1_cleanly(release: str) -> None:
     assert mrl_rep.summary_dict()["replaced_symbol_count"] == 3
     for sym in ("ioctl", "read", "write"):
         assert f"0x{dst_doc['sfl1_primitives'][sym]:08X}" in mrl_rep.rewritten_source
-        assert f"0x{ref_doc['sfl1_primitives'][sym]:08X}" not in mrl_rep.rewritten_source
+        assert (
+            f"0x{ref_doc['sfl1_primitives'][sym]:08X}" not in mrl_rep.rewritten_source
+        )
 
 
 def _extract_byte_stream(asm_source: str) -> bytes:
@@ -257,7 +271,9 @@ def test_patch_template_rewritten_byte_streams_and_cli(tmp_path: Path) -> None:
         ):
             assert f".long 0x{dst_doc['sfl1_primitives'][sym]:08X}" in rendered_sfl
             if dst_doc["sfl1_primitives"][sym] != ref_doc["sfl1_primitives"][sym]:
-                assert f".long 0x{ref_doc['sfl1_primitives'][sym]:08X}" not in rendered_sfl
+                assert (
+                    f".long 0x{ref_doc['sfl1_primitives'][sym]:08X}" not in rendered_sfl
+                )
 
     assert resolve_target_main(["--check"]) == 0
 
@@ -265,19 +281,16 @@ def test_patch_template_rewritten_byte_streams_and_cli(tmp_path: Path) -> None:
 def test_patch_template_at_sym_placeholders_and_fixed_ram_relocation() -> None:
     ref_doc = load_target_map("X2J92044", targets_dir=TARGETS_DIR)
     dst_doc = load_target_map("X2EC2001", targets_dir=TARGETS_DIR)
-    template = "\n".join(
-        [
-            ".org 0x082D9680",
-            "mov.l r8,@-r15",
-            "mov.l @r1,r0",
-            "jsr @r1",
-            "mov.l @r15+,r8",
-            ".long @OSM_Malloc",
-            ".long @INPUT_VALUE_TABLE",
-            ".long 0x0ECCD560",
-            ".long @Vmenu_IFC_chkUSBMedia",
-            "",
-        ]
+    template = (
+        ".org 0x082D9680\n"
+        "mov.l r8,@-r15\n"
+        "mov.l @r1,r0\n"
+        "jsr @r1\n"
+        "mov.l @r15+,r8\n"
+        ".long @OSM_Malloc\n"
+        ".long @INPUT_VALUE_TABLE\n"
+        ".long 0x0ECCD560\n"
+        ".long @Vmenu_IFC_chkUSBMedia\n"
     )
     rep = rewrite_assembly(template, dst_doc, ref_doc, rewrite_org=True)
     # SH-4 register indirect operands are untouched
@@ -286,10 +299,18 @@ def test_patch_template_at_sym_placeholders_and_fixed_ram_relocation() -> None:
     assert "jsr @r1" in rep.rewritten_source
     assert "mov.l @r15+,r8" in rep.rewritten_source
     # .org stage0_nop_cave relocated
-    assert f".org 0x{dst_doc['caves']['stage0_nop_cave']['start_va']:08X}" in rep.rewritten_source
+    assert (
+        f".org 0x{dst_doc['caves']['stage0_nop_cave']['start_va']:08X}"
+        in rep.rewritten_source
+    )
     # @SYM substituted
-    assert f".long 0x{dst_doc['sfl1_primitives']['OSM_Malloc']:08X}" in rep.rewritten_source
-    assert f".long 0x{dst_doc['globals']['INPUT_VALUE_TABLE']:08X}" in rep.rewritten_source
+    assert (
+        f".long 0x{dst_doc['sfl1_primitives']['OSM_Malloc']:08X}"
+        in rep.rewritten_source
+    )
+    assert (
+        f".long 0x{dst_doc['globals']['INPUT_VALUE_TABLE']:08X}" in rep.rewritten_source
+    )
     # fixed_ram + 0x50 relocated from 0x0ECCD510+0x50 -> 0x0E2BB3D0+0x50
     assert ".long 0x0E2BB420" in rep.rewritten_source
     # Absent EU symbol reported cleanly as unresolved
@@ -300,9 +321,7 @@ def test_patch_template_at_sym_placeholders_and_fixed_ram_relocation() -> None:
 @pytest.mark.slow
 def test_live_reresolution_reproduces_tracked_tomls() -> None:
     missing = [
-        rel_path
-        for _, rel_path in LOCAL_APP_IMAGES
-        if not (ROOT / rel_path).is_file()
+        rel_path for _, rel_path in LOCAL_APP_IMAGES if not (ROOT / rel_path).is_file()
     ]
     if missing:
         pytest.skip(f"local APP images absent under work/: {missing[0]}")

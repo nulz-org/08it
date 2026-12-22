@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 import struct
 import unittest
-from pathlib import Path
 
 from tools.app_image import AddressMap, AppImageError
 from tools.app_mfd_parameter_hooks import (
@@ -20,7 +20,6 @@ from tools.app_mfd_parameter_hooks import (
     verify_long_load,
     verify_region,
 )
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_PATH = ROOT / "refs" / "app-mfd-parameter-hooks-evidence.json"
@@ -152,9 +151,7 @@ class AppMfdParameterHooksTests(unittest.TestCase):
             "reject without file input",
         )
         self.assertTrue(
-            report["selected_stage0_relation"][
-                "first_stage1_call_before_publication"
-            ]
+            report["selected_stage0_relation"]["first_stage1_call_before_publication"]
         )
         self.assertEqual(
             report["selected_stage0_relation"]["candidate_output_sha256"],

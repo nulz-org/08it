@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 import struct
 import tempfile
 import unittest
 import zlib
-from pathlib import Path
 
 from tools.graphics_extract import (
     GraphicsExtractionError,
@@ -86,7 +86,9 @@ class GraphicsExtractTests(unittest.TestCase):
         self.assertEqual(result["summary"]["unique_images"], 2)
         images = result["images"]
         self.assertEqual(images[0]["source_offset"], len(prefix))
-        self.assertEqual(images[1]["source_offset"], len(prefix) + len(first) + len(gap))
+        self.assertEqual(
+            images[1]["source_offset"], len(prefix) + len(first) + len(gap)
+        )
         self.assertEqual((images[0]["width"], images[0]["height"]), (1, 1))
         self.assertEqual(images[0]["color_type"], 6)
         self.assertEqual(

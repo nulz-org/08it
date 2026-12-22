@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import json
-import unittest
 from pathlib import Path
+import unittest
 
 from tools.app_sh4_core_bot_contracts import (
     APP_REGIONS,
@@ -18,7 +18,6 @@ from tools.app_sh4_core_bot_contracts import (
     STOCK_HEAP_SIZE,
     analyze_contracts,
 )
-
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT_PATH = ROOT / DEFAULT_OUTPUT_PATH
@@ -74,21 +73,32 @@ class AppSh4CoreBotContractsTests(unittest.TestCase):
         heap = self.report["heap_and_image_header"]
         self.assertEqual(heap["stock_system_partition_bytes"], STOCK_HEAP_SIZE)
         self.assertEqual(heap["reserved_system_partition_bytes"], RESERVED_HEAP_SIZE)
-        self.assertEqual(heap["stock_system_partition_bytes"] - heap["reserved_system_partition_bytes"], 4096)
+        self.assertEqual(
+            heap["stock_system_partition_bytes"]
+            - heap["reserved_system_partition_bytes"],
+            4096,
+        )
         self.assertEqual(heap["prm_tbl_top"]["text_end"], "0x09f63f70")
         self.assertEqual(heap["prm_tbl_top"]["bss_start"], "0x0a1cf3d0")
         self.assertEqual(heap["prm_tbl_top"]["bss_end"], "0x0eccd510")
 
         budget = self.report["mfm1_cycle_budget"]
         self.assertLess(
-            budget["worker_20ms_worst_case"]["n12_safe_targets"]["conservative_percent_of_20ms_tick"],
+            budget["worker_20ms_worst_case"]["n12_safe_targets"][
+                "conservative_percent_of_20ms_tick"
+            ],
             1.0,
         )
         self.assertLess(
-            budget["worker_20ms_worst_case"]["n17_wire_ceiling"]["conservative_percent_of_20ms_tick"],
+            budget["worker_20ms_worst_case"]["n17_wire_ceiling"][
+                "conservative_percent_of_20ms_tick"
+            ],
             1.0,
         )
-        self.assertEqual(budget["validation_worst_case"]["mfm1_65536b_crc32"]["instructions"], 655_360)
+        self.assertEqual(
+            budget["validation_worst_case"]["mfm1_65536b_crc32"]["instructions"],
+            655_360,
+        )
 
     def test_bot0001_integrity_zzattrib_exhaustion_and_mode2_routing(self) -> None:
         bot = self.report["bot0001_app_loader_integrity"]
@@ -98,12 +108,17 @@ class AppSh4CoreBotContractsTests(unittest.TestCase):
         self.assertEqual(bot["launch_handoff"]["read_entry_p2"], "0x00032980")
 
         zz = self.report["zzattrib_exhaustion"]
-        self.assertEqual(zz["total_aligned_literal_refs_in_app"], len(EXPECTED_ZZATTRIB_REFS))
+        self.assertEqual(
+            zz["total_aligned_literal_refs_in_app"], len(EXPECTED_ZZATTRIB_REFS)
+        )
         self.assertEqual(zz["bytes_2_to_7_consumers_in_app"], 0)
 
         mode2 = self.report["mode_2_cross_family_tails"]
         self.assertEqual(mode2["total_selectors"], PLD_PATH_SELECTOR_COUNT)
-        self.assertEqual(mode2["installed_family_selector_count"], len(EXPECTED_INSTALLED_FAMILY_SELECTORS))
+        self.assertEqual(
+            mode2["installed_family_selector_count"],
+            len(EXPECTED_INSTALLED_FAMILY_SELECTORS),
+        )
         self.assertEqual(
             mode2["installed_family_selector_count"]
             + mode2["candidate_family_selector_count"]

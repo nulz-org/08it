@@ -21,10 +21,7 @@ pytest = ["tests"]
 [[subsystem]]
 name = "tools"
 paths = [
-    "tools/*.py",
-    "tools/ci/*.py",
-    "tools/ghidra/*.py",
-    "tools/memgraph/*.py",
+    "tools/**/*.py",
 ]
 pytest = ["tests"]
 

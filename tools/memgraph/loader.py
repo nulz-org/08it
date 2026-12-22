@@ -1,31 +1,30 @@
-#!/usr/bin/env python3
 """Load one preflighted 08IT projection into a project-scoped Memgraph."""
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import hashlib
 from pathlib import Path
-from typing import Any, Iterable, Iterator
+import sys
+from typing import TYPE_CHECKING, Any, LiteralString, cast
 
-if __package__:
-    from .model import (
-        CALL_EXPORT_FIELDS,
-        RELATIONSHIP_TYPES,
-        XREF_EXPORT_FIELDS,
-        Claim,
-        GraphModelError,
-        Projection,
-    )
-else:
-    from model import (  # type: ignore
-        CALL_EXPORT_FIELDS,
-        RELATIONSHIP_TYPES,
-        XREF_EXPORT_FIELDS,
-        Claim,
-        GraphModelError,
-        Projection,
-    )
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from tools.memgraph.model import (
+    CALL_EXPORT_FIELDS,
+    RELATIONSHIP_TYPES,
+    XREF_EXPORT_FIELDS,
+    Claim,
+    GraphModelError,
+    Projection,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator
+
+    from neo4j import Driver, Session
 
 
 DEFAULT_BOLT = "bolt://127.0.0.1:7688"
@@ -35,7 +34,9 @@ class GraphLoadError(RuntimeError):
     """A live graph write or post-load audit failed."""
 
 
-def _batches(rows: Iterable[dict[str, Any]], size: int) -> Iterator[list[dict[str, Any]]]:
+def _batches(
+    rows: Iterable[dict[str, Any]], size: int
+) -> Iterator[list[dict[str, Any]]]:
     batch: list[dict[str, Any]] = []
     for row in rows:
         batch.append(row)
@@ -50,7 +51,9 @@ def _csv_rows(path: Path, fields: list[str]) -> Iterator[dict[str, str]]:
     try:
         stream = path.open(newline="", encoding="utf-8")
     except OSError as error:
-        raise GraphLoadError(f"cannot read preflighted export {path}: {error}") from error
+        raise GraphLoadError(
+            f"cannot read preflighted export {path}: {error}"
+        ) from error
     with stream:
         reader = csv.DictReader(stream)
         if reader.fieldnames != fields:
@@ -58,13 +61,11 @@ def _csv_rows(path: Path, fields: list[str]) -> Iterator[dict[str, str]]:
         for row in reader:
             if None in row or any(value is None for value in row.values()):
                 raise GraphLoadError(f"{path}: export row changed after preflight")
-            yield row
+            yield {str(key): str(value) for key, value in row.items()}
 
 
 def _anchor_id(program_id: str, kind: str, value: str) -> str:
-    digest = hashlib.sha256(
-        f"{program_id}\0{kind}\0{value}".encode("utf-8")
-    ).hexdigest()
+    digest = hashlib.sha256(f"{program_id}\0{kind}\0{value}".encode()).hexdigest()
     return f"anchor/{digest}"
 
 
@@ -84,18 +85,14 @@ def _claim_row(claim: Claim, projection: Projection) -> dict[str, Any]:
         "source_row": claim.source_row,
         "subject_node_key": _node_key(claim.subject_kind, claim.subject_key),
         "object_node_key": (
-            _node_key(claim.object_kind, claim.object_key)
-            if claim.object_kind
-            else ""
+            _node_key(claim.object_kind, claim.object_key) if claim.object_kind else ""
         ),
-        "evidence": ";".join(
-            f"{token.kind}:{token.value}" for token in claim.evidence
-        ),
+        "evidence": ";".join(f"{token.kind}:{token.value}" for token in claim.evidence),
     }
 
 
-def _run_indexes(session: Any) -> None:
-    statements = (
+def _run_indexes(session: Session) -> None:
+    statements: tuple[LiteralString, ...] = (
         "CREATE INDEX ON :Program(id)",
         "CREATE INDEX ON :SemanticNode(program_id)",
         "CREATE INDEX ON :SemanticNode(node_key)",
@@ -112,14 +109,12 @@ def _run_indexes(session: Any) -> None:
         "CREATE INDEX ON :EvidenceAnchor(program_id, id)",
     )
     for statement in statements:
-        try:
+        # Memgraph raises a database error when an identical index already exists.
+        with contextlib.suppress(Exception):
             session.run(statement).consume()
-        except Exception:
-            # Memgraph reports an error when an identical index already exists.
-            pass
 
 
-def _load_structure(session: Any, projection: Projection, batch_size: int) -> None:
+def _load_structure(session: Session, projection: Projection, batch_size: int) -> None:
     image = projection.image
     print("[1/6] Replace the program-owned graph scope", flush=True)
     session.run(
@@ -234,7 +229,10 @@ def _load_structure(session: Any, projection: Projection, batch_size: int) -> No
             program_id=image.id,
         ).consume()
         loaded_calls += len(batch)
-        if loaded_calls % 100000 < len(batch) or loaded_calls == projection.export.call_count:
+        if (
+            loaded_calls % 100000 < len(batch)
+            or loaded_calls == projection.export.call_count
+        ):
             print(
                 f"      calls {loaded_calls}/{projection.export.call_count}",
                 flush=True,
@@ -272,21 +270,20 @@ def _load_structure(session: Any, projection: Projection, batch_size: int) -> No
             rows=batch,
         ).consume()
         loaded_xrefs += len(batch)
-        if loaded_xrefs % 200000 < len(batch) or loaded_xrefs == projection.export.xref_count:
+        if (
+            loaded_xrefs % 200000 < len(batch)
+            or loaded_xrefs == projection.export.xref_count
+        ):
             print(
                 f"      xrefs {loaded_xrefs}/{projection.export.xref_count}",
                 flush=True,
             )
 
 
-def _load_semantics(session: Any, projection: Projection, batch_size: int) -> None:
+def _load_entities_and_relationships(
+    session: Session, projection: Projection, batch_size: int
+) -> None:
     program_id = projection.image.id
-    print(
-        f"[5/6] Load {len(projection.entities)} entities, "
-        f"{len(projection.relationships)} relationships, and "
-        f"{len(projection.claims)} claims",
-        flush=True,
-    )
     entity_rows = [
         {
             **row,
@@ -331,21 +328,27 @@ def _load_semantics(session: Any, projection: Projection, batch_size: int) -> No
             }
         )
     for relationship_type, rows in sorted(by_type.items()):
+        rel_query = cast(
+            "LiteralString",
+            f"""
+            UNWIND $rows AS r
+            MATCH (a:SemanticNode {{program_id:r.program_id, node_key:r.src_node_key}})
+            MATCH (b:SemanticNode {{program_id:r.program_id, node_key:r.dst_node_key}})
+            CREATE (a)-[:{relationship_type} {{
+                claim_id:r.claim_id,
+                semantics:r.semantics,
+                confidence:r.confidence
+            }}]->(b)
+            """,
+        )
         for batch in _batches(rows, batch_size):
-            session.run(
-                f"""
-                UNWIND $rows AS r
-                MATCH (a:SemanticNode {{program_id:r.program_id, node_key:r.src_node_key}})
-                MATCH (b:SemanticNode {{program_id:r.program_id, node_key:r.dst_node_key}})
-                CREATE (a)-[:{relationship_type} {{
-                    claim_id:r.claim_id,
-                    semantics:r.semantics,
-                    confidence:r.confidence
-                }}]->(b)
-                """,
-                rows=batch,
-            ).consume()
+            session.run(rel_query, rows=batch).consume()
 
+
+def _load_claims_and_anchors(
+    session: Session, projection: Projection, batch_size: int
+) -> None:
+    program_id = projection.image.id
     claim_rows = [_claim_row(claim, projection) for claim in projection.claims]
     for batch in _batches(claim_rows, batch_size):
         session.run(
@@ -449,14 +452,25 @@ def _load_semantics(session: Any, projection: Projection, batch_size: int) -> No
         ).consume()
 
 
-def _single_count(session: Any, query: str, program_id: str) -> int:
+def _load_semantics(session: Session, projection: Projection, batch_size: int) -> None:
+    print(
+        f"[5/6] Load {len(projection.entities)} entities, "
+        f"{len(projection.relationships)} relationships, and "
+        f"{len(projection.claims)} claims",
+        flush=True,
+    )
+    _load_entities_and_relationships(session, projection, batch_size)
+    _load_claims_and_anchors(session, projection, batch_size)
+
+
+def _single_count(session: Session, query: LiteralString, program_id: str) -> int:
     record = session.run(query, program_id=program_id).single()
     if record is None:
         raise GraphLoadError("Memgraph count query returned no row")
     return int(record["count"])
 
 
-def audit_live_projection(session: Any, projection: Projection) -> dict[str, int]:
+def audit_live_projection(session: Session, projection: Projection) -> dict[str, int]:
     program_id = projection.image.id
     print("[6/6] Audit live counts and projection identity", flush=True)
     expected = {
@@ -507,8 +521,7 @@ def audit_live_projection(session: Any, projection: Projection) -> dict[str, int
             f"live projection inventory differs: actual={actual}, expected={expected}"
         )
     record = session.run(
-        "MATCH (p:Program {id:$program_id}) "
-        "RETURN p.projection_sha256 AS digest",
+        "MATCH (p:Program {id:$program_id}) RETURN p.projection_sha256 AS digest",
         program_id=program_id,
     ).single()
     if record is None or record["digest"] != projection.projection_sha256:
@@ -525,11 +538,12 @@ def load_projection(
     if batch_size <= 0:
         raise GraphLoadError("batch_size must be positive")
     try:
-        from neo4j import GraphDatabase
+        from neo4j import GraphDatabase  # noqa: PLC0415
     except ImportError as error:
         raise GraphLoadError(
             "the neo4j Python driver is required for live ingestion"
         ) from error
+    driver: Driver | None = None
     try:
         driver = GraphDatabase.driver(bolt, auth=("", ""))
         driver.verify_connectivity()
@@ -543,5 +557,5 @@ def load_projection(
             raise
         raise GraphLoadError(f"Memgraph ingestion failed: {error}") from error
     finally:
-        if "driver" in locals():
+        if driver is not None:
             driver.close()

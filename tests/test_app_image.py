@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 import struct
 import tempfile
 import unittest
-from pathlib import Path
 
 from tools.app_image import (
     CODE_POINTER_PREFIX,
@@ -69,9 +69,7 @@ class AppImageTests(unittest.TestCase):
         for offset, value in strings.items():
             data[offset : offset + len(value)] = value
 
-        data[0x500:0x510] = bytes.fromhex(
-            "03d112600e4003df03d01a210b401e41"
-        )
+        data[0x500:0x510] = bytes.fromhex("03d112600e4003df03d01a210b401e41")
         struct.pack_into("<I", data, 0x510, sr_source)
         struct.pack_into("<I", data, 0x514, base)
         struct.pack_into("<I", data, 0x518, initializer)

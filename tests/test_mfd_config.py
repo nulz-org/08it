@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
-import struct
 from pathlib import Path
+import struct
+from typing import Any, cast
+import zlib
 
 import pytest
 
 from tools.app_console_serial_adapter import DEFAULT_APP_PATH
 from tools.app_localization_compare import X2J_IDX_TABLE_VA, X2J_JP_TABLE_VA
+from tools.bench_can_trc_player import detect_v2_multiplexed_6f0
 from tools.mfd_config import (
     ACTIVE_RESOURCES_BASE_VA,
     ACTIVE_SCALES_BASE_VA,
-    BIPOLAR_GRAPH_AXIS_VAS,
     DESC_FLAG_COMPUTED,
     DESC_FLAG_LOOKUP_MAP,
     DESC_FLAG_NO_PUBLISH,
@@ -22,13 +24,17 @@ from tools.mfd_config import (
     FLAG_STRIP_FUEL_ECO,
     FREE_STRING_ID_POOL,
     SLOT_KIND_GFORCE_RING_F32,
-    UNIPOLAR_GRAPH_AXIS_VAS,
     MfdConfigError,
     compile_mfd_config_toml,
     evaluate_descriptor_fixed_point,
-    parse_mfdc,
     q16_to_f32_bits,
 )
+from tools.mfd_config import parse_mfdc as _raw_parse_mfdc
+
+
+def parse_mfdc(blob: bytes) -> dict[str, Any]:
+    return cast("dict[str, Any]", _raw_parse_mfdc(blob))
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TOML = ROOT / "configs" / "custom-mfd.toml"
@@ -39,9 +45,14 @@ def test_compile_default_custom_mfd_toml_and_roundtrip() -> None:
     parsed = parse_mfdc(compiled.binary)
 
     assert parsed["size_bytes"] == len(compiled.binary)
-    assert parsed["size_bytes"] < 12288  # fits comfortably in reclaimed INDEX cave (19,440 B)
+    assert (
+        parsed["size_bytes"] < 12288
+    )  # fits comfortably in reclaimed INDEX cave (19,440 B)
     assert len(parsed["view_metas"]) >= 25
-    assert all(vm.min_sid > 0 and vm.mid_sid > 0 and vm.max_sid > 0 for vm in parsed["view_metas"])
+    assert all(
+        vm.min_sid > 0 and vm.mid_sid > 0 and vm.max_sid > 0
+        for vm in parsed["view_metas"]
+    )
     assert len(parsed["page_defs"]) == 11
     assert len(parsed["ui_sids"]) == 28
     # Page 3 (scene 3, idx 2) populated with 6-small preset (no empty Fuel Eco page)
@@ -50,26 +61,36 @@ def test_compile_default_custom_mfd_toml_and_roundtrip() -> None:
     assert compiled.flags & FLAG_STRIP_FUEL_ECO
     assert compiled.new_subcpu_rx_count == 13
     assert len(compiled.can_ids) == 16
-    assert len(compiled.ext_slots) >= 18  # Stage 2/Phase A/B custom dials + Speed(8) dial scale
-    assert any(es.content_id == 50 and es.name == "active_map" for es in compiled.ext_slots)
+    assert (
+        len(compiled.ext_slots) >= 18
+    )  # Stage 2/Phase A/B custom dials + Speed(8) dial scale
+    assert any(
+        es.content_id == 50 and es.name == "active_map" for es in compiled.ext_slots
+    )
     assert sum(1 for e in compiled.ext_slots if e.content_id >= 34) >= 16
     ext_cids = [es.content_id for es in parsed["ext_slots"]]
     assert ext_cids == sorted(ext_cids)
     assert {8, 34, 45, 50}.issubset(ext_cids)
-    assert 10 not in ext_cids  # fr_torque (cid=10) is Special-only [0..50]; active_map (cid=50) holds universal 1..5 views!
+    assert (
+        10 not in ext_cids
+    )  # fr_torque (cid=10) is Special-only [0..50]; active_map (cid=50) holds universal 1..5 views!
     assert parsed["dial_fmt"][5] == DIAL_FMT_DEC1  # tm_oil_pres -> AFR B1 (dec1)
     assert parsed["dial_fmt"][7] == DIAL_FMT_SIGNED_INT  # boost -> IGN TIMING
     assert parsed["dial_fmt"][2] == DIAL_FMT_INT  # water_temp
     assert parsed["dial_fmt"][34] == DIAL_FMT_DEC1  # Stage 2 AFR B2 (dec1)
-    assert parsed["dial_fmt"][35] == DIAL_FMT_INT   # Stage 2 MAF FLOW (int)
+    assert parsed["dial_fmt"][35] == DIAL_FMT_INT  # Stage 2 MAF FLOW (int)
     assert parsed["dial_fmt"][44] == DIAL_FMT_DEC1  # Battery V moved out of Fuel Eco
     assert parsed["dial_fmt"][45] == DIAL_FMT_DEC1  # Computed AFR AVG
 
     # Verify scale & title patches hit exact verified RAM tables
     patch_map = dict(compiled.ram_patches)
     # internal 5 (ext 6, tm_oil_pres -> AFR B1 10.0..18.0 x10 = 100.0..180.0)
-    afr_scale_min = struct.unpack("<f", struct.pack("<I", patch_map[ACTIVE_SCALES_BASE_VA + 5 * 0x24 + 4]))[0]
-    afr_scale_max = struct.unpack("<f", struct.pack("<I", patch_map[ACTIVE_SCALES_BASE_VA + 5 * 0x24 + 8]))[0]
+    afr_scale_min = struct.unpack(
+        "<f", struct.pack("<I", patch_map[ACTIVE_SCALES_BASE_VA + 5 * 0x24 + 4])
+    )[0]
+    afr_scale_max = struct.unpack(
+        "<f", struct.pack("<I", patch_map[ACTIVE_SCALES_BASE_VA + 5 * 0x24 + 8])
+    )[0]
     assert afr_scale_min == pytest.approx(100.0)
     assert afr_scale_max == pytest.approx(180.0)
     # Active resource index 8 is internal 5 (tm_oil_pres): word 9 is title, word 10 is unit
@@ -82,58 +103,90 @@ def test_compile_default_custom_mfd_toml_and_roundtrip() -> None:
     boost_sub = patch_map[ACTIVE_RESOURCES_BASE_VA + 7 * 0x30 + 1 * 4]
     assert boost_sub == 2
     boost_ticks = [
-        compiled.string_map[patch_map[ACTIVE_RESOURCES_BASE_VA + 7 * 0x30 + (2 + i) * 4]]
+        compiled.string_map[
+            patch_map[ACTIVE_RESOURCES_BASE_VA + 7 * 0x30 + (2 + i) * 4]
+        ]
         for i in range(7)
     ]
     assert boost_ticks == [b"-10", b"0", b"10", b"20", b"30", b"40", b"50"]
 
     # Verify Speed (ext 9), Gear (ext 21), and all 5 real G-force slots (ext 16..20) exist
-    pub_exts = {d.target_ext_id for d in compiled.descriptors if not (d.flags & DESC_FLAG_NO_PUBLISH)}
+    pub_exts = {
+        d.target_ext_id
+        for d in compiled.descriptors
+        if not (d.flags & DESC_FLAG_NO_PUBLISH)
+    }
     assert {9, 16, 17, 18, 19, 20, 21}.issubset(pub_exts)
     assert 14 not in pub_exts  # fuel_flow stripped!
 
 
 def test_fixed_point_evaluator_matches_physical_values_and_graphs() -> None:
     compiled = compile_mfd_config_toml(DEFAULT_TOML)
-    by_ext = {d.target_ext_id: d for d in compiled.descriptors if not (d.flags & DESC_FLAG_NO_PUBLISH)}
+    by_ext = {
+        d.target_ext_id: d
+        for d in compiled.descriptors
+        if not (d.flags & DESC_FLAG_NO_PUBLISH)
+    }
 
     # 0x551 coolant: raw 0x80 (128) - 40 = 88 C
-    ok, val = evaluate_descriptor_fixed_point(by_ext[3], bytes([0x80, 0, 0, 0, 0, 0, 0, 0]))
+    ok, val = evaluate_descriptor_fixed_point(
+        by_ext[3], bytes([0x80, 0, 0, 0, 0, 0, 0, 0])
+    )
     assert ok and val == 88
 
     # 0x6F3 AFR B1: raw 7350 (0x1CB6) * 0.002 = 14.700 -> dec1 = 147
-    ok, val = evaluate_descriptor_fixed_point(by_ext[6], struct.pack(">HHHBb", 7350, 7350, 0, 0, 2))
+    ok, val = evaluate_descriptor_fixed_point(
+        by_ext[6], struct.pack(">HHHBb", 7350, 7350, 0, 0, 2)
+    )
     assert ok and val == 147
 
     # 0x6F3 Active Map: M1 (raw 0) -> 0, M3 (raw 2) -> 25, M5 (raw 4) -> 50 on [0..50] bar
-    ok1, val1 = evaluate_descriptor_fixed_point(by_ext[11], bytes([0, 0, 0, 0, 0, 0, 0, 0]))
-    ok3, val3 = evaluate_descriptor_fixed_point(by_ext[11], bytes([0, 0, 0, 0, 0, 0, 0, 2]))
-    ok5, val5 = evaluate_descriptor_fixed_point(by_ext[11], bytes([0, 0, 0, 0, 0, 0, 0, 4]))
+    ok1, val1 = evaluate_descriptor_fixed_point(
+        by_ext[11], bytes([0, 0, 0, 0, 0, 0, 0, 0])
+    )
+    ok3, val3 = evaluate_descriptor_fixed_point(
+        by_ext[11], bytes([0, 0, 0, 0, 0, 0, 0, 2])
+    )
+    ok5, val5 = evaluate_descriptor_fixed_point(
+        by_ext[11], bytes([0, 0, 0, 0, 0, 0, 0, 4])
+    )
     assert (ok1, val1) == (True, 0)
     assert (ok3, val3) == (True, 25)
     assert (ok5, val5) == (True, 50)
 
     # 0x6F0 Final Timing: signed -5 deg (0xFB) and +24 deg (0x18)
-    ok, val = evaluate_descriptor_fixed_point(by_ext[8], bytes([0, 0, 0, 0x80, 0, 0xFB, 0, 0]))
+    ok, val = evaluate_descriptor_fixed_point(
+        by_ext[8], bytes([0, 0, 0, 0x80, 0, 0xFB, 0, 0])
+    )
     assert ok and val == -5
-    ok, val = evaluate_descriptor_fixed_point(by_ext[8], bytes([0, 0, 0, 0x80, 0, 0x18, 0, 0]))
+    ok, val = evaluate_descriptor_fixed_point(
+        by_ext[8], bytes([0, 0, 0, 0x80, 0, 0x18, 0, 0])
+    )
     assert ok and val == 24
 
     # 0x6F0 Engine Load: 0x80 (128) * 0.78125 = 100 %
-    ok, val = evaluate_descriptor_fixed_point(by_ext[5], bytes([0, 0, 0, 0x80, 0, 0x18, 0, 0]))
+    ok, val = evaluate_descriptor_fixed_point(
+        by_ext[5], bytes([0, 0, 0, 0x80, 0, 0x18, 0, 0])
+    )
     assert ok and val == 100
 
     # 0x6F7 Battery V (Stage 2 content_id 44 -> ext 45): raw 178 * 0.08 = 14.24 V -> dec1 = 142
-    ok, val = evaluate_descriptor_fixed_point(by_ext[45], bytes([75, 142, 178, 0, 0, 0, 0, 0]))
+    ok, val = evaluate_descriptor_fixed_point(
+        by_ext[45], bytes([75, 142, 178, 0, 0, 0, 0, 0])
+    )
     assert ok and val == 142
 
     # 0x280 Speed -> ext 9 packed_pair: 79.12 km/h -> 7912
-    ok, val = evaluate_descriptor_fixed_point(by_ext[9], bytes([0, 0, 0, 0, 0x1E, 0xE8, 0, 0]))
+    ok, val = evaluate_descriptor_fixed_point(
+        by_ext[9], bytes([0, 0, 0, 0, 0x1E, 0xE8, 0, 0])
+    )
     assert ok and val == 7912
 
     # 0x2A0 Lat G -> ext 19 bipolar graph [-1.5..+1.5] G: raw 0x8064 (+100 above 0x8000) -> -0.400 G
     assert by_ext[19].slot_kind == SLOT_KIND_GFORCE_RING_F32
-    ok, bits = evaluate_descriptor_fixed_point(by_ext[19], bytes([0xFF, 0x80, 0x64, 0x80, 0x00, 0xFE]))
+    ok, bits = evaluate_descriptor_fixed_point(
+        by_ext[19], bytes([0xFF, 0x80, 0x64, 0x80, 0x00, 0xFE])
+    )
     assert ok
     fval = struct.unpack("<f", struct.pack("<I", bits))[0]
     assert fval == pytest.approx(-0.400, abs=1e-3)
@@ -209,7 +262,9 @@ def test_free_string_id_pool_strictly_null_in_stock_app() -> None:
         assert jp_ptr == 0 and idx_ptr == 0
 
 
-def test_compiler_hardening_rejects_u32_5byte_and_subcpu_overflow(tmp_path: Path) -> None:
+def test_compiler_hardening_rejects_u32_5byte_and_subcpu_overflow(
+    tmp_path: Path,
+) -> None:
     bad_u32 = tmp_path / "bad_u32.toml"
     bad_u32.write_text(
         """
@@ -292,7 +347,6 @@ signal = "huge_u16"
     good = compile_mfd_config_toml(DEFAULT_TOML)
     bad_sec = bytearray(good.binary)
     struct.pack_into("<I", bad_sec, 0x1C, 0xFFFFFFFC)
-    import zlib
     struct.pack_into("<I", bad_sec, 0x0C, zlib.crc32(bad_sec[0x10:]) & 0xFFFFFFFF)
     with pytest.raises(MfdConfigError, match="Invalid MFDC section offset"):
         parse_mfdc(bytes(bad_sec))
@@ -313,7 +367,9 @@ signal = "huge_u16"
         parse_mfdc(bytes(bad_wc))
 
 
-def test_packed_slot_guard_strategy_validation_and_clip_rounding(tmp_path: Path) -> None:
+def test_packed_slot_guard_strategy_validation_and_clip_rounding(
+    tmp_path: Path,
+) -> None:
     for packed_slot in ("fuel_range", "gear", "steering"):
         p = tmp_path / f"bad_{packed_slot}.toml"
         p.write_text(
@@ -371,7 +427,7 @@ timeout_ms = 700000
 """,
         encoding="utf-8",
     )
-    with pytest.raises(MfdConfigError, match="timeout_ms must be in 10..655350"):
+    with pytest.raises(MfdConfigError, match=r"timeout_ms must be in 10\.\.655350"):
         compile_mfd_config_toml(bad_tmo)
 
     bad_strat = tmp_path / "bad_strat.toml"
@@ -410,7 +466,9 @@ digital_format = "dec1"
     )
     comp = compile_mfd_config_toml(stft_toml)
     pmap = dict(comp.ram_patches)
-    clip_max_f = struct.unpack("<f", struct.pack("<I", pmap[ACTIVE_SCALES_BASE_VA + 2 * 0x24 + 8 * 4]))[0]
+    clip_max_f = struct.unpack(
+        "<f", struct.pack("<I", pmap[ACTIVE_SCALES_BASE_VA + 2 * 0x24 + 8 * 4])
+    )[0]
     assert clip_max_f == 280.0
     assert comp.descriptors[0].valid_max == 280
 
@@ -481,19 +539,32 @@ graph_ticks = ["0", "80", "160"]
         return comp.string_map[pmap[va]].decode("ascii")
 
     # Small CORNERING G (TIMING GRAPH): left (-10) -> mid (20) -> right (50)
-    assert (label_at(0x0A173A08), label_at(0x0A1739E4), label_at(0x0A173A2C)) == ("-10", "20", "50")
+    assert (label_at(0x0A173A08), label_at(0x0A1739E4), label_at(0x0A173A2C)) == (
+        "-10",
+        "20",
+        "50",
+    )
     # Big CORNERING G 1.5G zoom: -10, 0, 20, 40, 50
-    assert [label_at(va) for va in (0x0A174080, 0x0A1740A4, 0x0A1740EC, 0x0A174134, 0x0A174158)] == [
-        "-10", "0", "20", "40", "50"
-    ]
+    assert [
+        label_at(va)
+        for va in (0x0A174080, 0x0A1740A4, 0x0A1740EC, 0x0A174134, 0x0A174158)
+    ] == ["-10", "0", "20", "40", "50"]
     # Small ACCEL/BRAKING G (LOAD GRAPH): bottom (0) -> mid (80) -> top (160)
-    assert (label_at(0x0A175FEC), label_at(0x0A175FC8), label_at(0x0A176010)) == ("0", "80", "160")
+    assert (label_at(0x0A175FEC), label_at(0x0A175FC8), label_at(0x0A176010)) == (
+        "0",
+        "80",
+        "160",
+    )
     # Big ACCEL/BRAKING G 1.5G zoom (requires whitelist >= 0x0A1766A0): bottom (0) -> mid (80) -> top (160)
-    assert (label_at(0x0A1765F8), label_at(0x0A1765D4), label_at(0x0A176664)) == ("0", "80", "160")
+    assert (label_at(0x0A1765F8), label_at(0x0A1765D4), label_at(0x0A176664)) == (
+        "0",
+        "80",
+        "160",
+    )
     # Big ABSOLUTE G (AFR GRAPH) 1.5G zoom: bottom (10) -> 12.7 -> 15.3 -> top (18)
-    assert [label_at(va) for va in (0x0A174CEC, 0x0A174D10, 0x0A174D58, 0x0A174D7C)] == [
-        "10", "12.7", "15.3", "18"
-    ]
+    assert [
+        label_at(va) for va in (0x0A174CEC, 0x0A174D10, 0x0A174D58, 0x0A174D7C)
+    ] == ["10", "12.7", "15.3", "18"]
 
 
 def test_stage2_custom_slots_auto_id_scenes_and_limits(tmp_path: Path) -> None:
@@ -578,10 +649,9 @@ signal = "s1"
 
     # 31 custom slots (> 30 max) must fail
     many_lines = [
-        "[mfd]\nschema_version = 2\n[signal.s1]\ncan_id = 0x6F1\nbit_length = 8\n"
+        "[mfd]\nschema_version = 2\n[signal.s1]\ncan_id = 0x6F1\nbit_length = 8\n",
+        *(f'[slot.c_{i}]\nsignal = "s1"\n' for i in range(31)),
     ]
-    for i in range(31):
-        many_lines.append(f'[slot.c_{i}]\nsignal = "s1"\n')
     many_path = tmp_path / "many.toml"
     many_path.write_text("".join(many_lines), encoding="utf-8")
     with pytest.raises(MfdConfigError, match="exceeded maximum 30"):
@@ -673,9 +743,6 @@ signal = "x"
 
 def test_mfd_config_third_pass_audit_guards(tmp_path: Path) -> None:
     """Verify ext_slot.res SID bounds, compile-time (cid, view, slot_size), default accel/steering VMs, and v2 detector."""
-    import zlib
-    from tools.bench_can_trc_player import detect_v2_multiplexed_6f0
-
     # 1. Default MFDC includes Accel Pedal (cid=9, CAP_DIAL) and Steering (cid=21, CAP_SPECIAL) view_metas
     compiled = compile_mfd_config_toml(ROOT / "configs" / "custom-mfd.toml")
     vm_by_cid = {vm.content_id: vm for vm in compiled.view_metas}
@@ -693,7 +760,9 @@ def test_mfd_config_third_pass_audit_guards(tmp_path: Path) -> None:
     # 3. Compile-time [pages.*] rejects incompatible (cid, view, is_big) pairs
     bad_graph = tmp_path / "bad_graph.toml"
     bad_graph.write_text(
-        '[mfd]\nschema_version = 2\ncatalog = "' + str(ROOT / "configs" / "signals-catalog.toml") + '"\n'
+        '[mfd]\nschema_version = 2\ncatalog = "'
+        + str(ROOT / "configs" / "signals-catalog.toml")
+        + '"\n'
         '[slot.water_temp]\nsignal = "nissan.coolant_temp"\n'
         '[pages."2"]\nlayout = "6small"\nslots = ["water_temp:graph", "none", "none", "none", "none", "none"]\n',
         encoding="utf-8",
@@ -703,7 +772,9 @@ def test_mfd_config_third_pass_audit_guards(tmp_path: Path) -> None:
 
     bad_trq = tmp_path / "bad_trq.toml"
     bad_trq.write_text(
-        '[mfd]\nschema_version = 2\ncatalog = "' + str(ROOT / "configs" / "signals-catalog.toml") + '"\n'
+        '[mfd]\nschema_version = 2\ncatalog = "'
+        + str(ROOT / "configs" / "signals-catalog.toml")
+        + '"\n'
         '[slot.water_temp]\nsignal = "nissan.coolant_temp"\n'
         '[pages."1"]\nlayout = "big_2small"\nslots = ["water_temp:torque_bar", "none", "none"]\n',
         encoding="utf-8",
@@ -713,7 +784,9 @@ def test_mfd_config_third_pass_audit_guards(tmp_path: Path) -> None:
 
     bad_fr = tmp_path / "bad_fr.toml"
     bad_fr.write_text(
-        '[mfd]\nschema_version = 2\ncatalog = "' + str(ROOT / "configs" / "signals-catalog.toml") + '"\n'
+        '[mfd]\nschema_version = 2\ncatalog = "'
+        + str(ROOT / "configs" / "signals-catalog.toml")
+        + '"\n'
         '[slot.fr_torque]\nsignal = "jk08a.active_map"\n'
         '[pages."1"]\nlayout = "big_2small"\nslots = ["fr_torque:dial", "none", "none"]\n',
         encoding="utf-8",
@@ -723,9 +796,14 @@ def test_mfd_config_third_pass_audit_guards(tmp_path: Path) -> None:
 
     # 4. detect_v2_multiplexed_6f0 must NOT misclassify a v3 0x6F0-only capture (seq8 has nibbles 11..15!)
     trc_v3 = tmp_path / "v3_only_6f0.trc"
-    lines = [";$FILEVERSION=1.1", ";$STARTTIME=0.0"]
-    for seq in range(32):
-        lines.append(f"  {seq+1})  {seq*20.0:.1f}  Rx  06F0  8  {seq:02X} 00 00 00 00 00 00 00")
+    lines = [
+        ";$FILEVERSION=1.1",
+        ";$STARTTIME=0.0",
+        *(
+            f"  {seq + 1})  {seq * 20.0:.1f}  Rx  06F0  8  {seq:02X} 00 00 00 00 00 00 00"
+            for seq in range(32)
+        ),
+    ]
     trc_v3.write_text("\n".join(lines) + "\n", encoding="utf-8")
     assert detect_v2_multiplexed_6f0(trc_v3) is False
 
@@ -735,7 +813,17 @@ def test_coolant_temp_rejects_open_circuit_zero_and_ff() -> None:
     desc = next(d for d in compiled.descriptors if d.target_ext_id == 3)
     assert desc.valid_min == -39
     assert desc.valid_max == 200
-    assert evaluate_descriptor_fixed_point(desc, bytes([0x00, 0, 0, 0, 0, 0, 0, 0]))[0] is False
-    assert evaluate_descriptor_fixed_point(desc, bytes([0xFF, 0, 0, 0, 0, 0, 0, 0]))[0] is False
-    assert evaluate_descriptor_fixed_point(desc, bytes([0x01, 0, 0, 0, 0, 0, 0, 0])) == (True, -39)
-    assert evaluate_descriptor_fixed_point(desc, bytes([0x82, 0, 0, 0, 0, 0, 0, 0])) == (True, 90)
+    assert (
+        evaluate_descriptor_fixed_point(desc, bytes([0x00, 0, 0, 0, 0, 0, 0, 0]))[0]
+        is False
+    )
+    assert (
+        evaluate_descriptor_fixed_point(desc, bytes([0xFF, 0, 0, 0, 0, 0, 0, 0]))[0]
+        is False
+    )
+    assert evaluate_descriptor_fixed_point(
+        desc, bytes([0x01, 0, 0, 0, 0, 0, 0, 0])
+    ) == (True, -39)
+    assert evaluate_descriptor_fixed_point(
+        desc, bytes([0x82, 0, 0, 0, 0, 0, 0, 0])
+    ) == (True, 90)

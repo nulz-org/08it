@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+
 import pytest
 
 from tools.mfd_abi import ABI_PATH, AbiError, load_abi, validate_abi

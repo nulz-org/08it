@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verify the X2J92044 CNFTBL validation/transform contract and decode CONF08_*.BIN.
 
 Recovers and checks:
@@ -44,7 +43,7 @@ SYS_CNF_BUFFER_SIZE = 0x07B6
 SYS_CNF_METADATA_VA = 0x09624FB0
 
 # Exact 38-item file-to-SYS_CNF mapping recovered from FUN_08d7ee30.
-# Tuple: (data_id, file_offset, syscnf_offset, size_bytes)
+# Each entry holds data_id, file_offset, syscnf_offset, and size_bytes.
 CNFTBL_TRANSFORM_MAP: tuple[tuple[int, int, int, int], ...] = (
     (0, 0x010, 0x000, 1),
     (1, 0x011, 0x002, 2),
@@ -106,9 +105,13 @@ def sha256_bytes(data: bytes) -> str:
 def cnftbl_checksum(data: bytes) -> int:
     """Exact FUN_08d7ee04 -> FUN_082bcd14 -> FUN_082bcdec checksum."""
     if len(data) != CONF08_FILE_SIZE:
-        raise ValueError(f"Expected {CONF08_FILE_SIZE}-byte CONF08 file, got {len(data)}")
+        raise ValueError(
+            f"Expected {CONF08_FILE_SIZE}-byte CONF08 file, got {len(data)}"
+        )
     # FUN_082bcdec sums the first (0x07bc - 4) = 0x07b8 bytes (494 u32 words) with end-around carry.
-    ea_prefix = end_around_word_sum(data[CONF08_PAYLOAD_START : CONF08_CHECKSUM_OFFSET - 4])
+    ea_prefix = end_around_word_sum(
+        data[CONF08_PAYLOAD_START : CONF08_CHECKSUM_OFFSET - 4]
+    )
     # FUN_082bcd14 adds the 495th u32 word (0x07c8..0x07cb) modulo 2^32 without final carry.
     last_word = struct.unpack_from("<I", data, CONF08_CHECKSUM_OFFSET - 4)[0]
     return (ea_prefix + last_word) & 0xFFFFFFFF
@@ -116,7 +119,9 @@ def cnftbl_checksum(data: bytes) -> int:
 
 def validate_conf08(data: bytes) -> dict[str, Any]:
     if len(data) != CONF08_FILE_SIZE:
-        raise ValueError(f"Expected {CONF08_FILE_SIZE}-byte CONF08 file, got {len(data)}")
+        raise ValueError(
+            f"Expected {CONF08_FILE_SIZE}-byte CONF08 file, got {len(data)}"
+        )
     computed = cnftbl_checksum(data)
     stored = struct.unpack_from("<I", data, CONF08_CHECKSUM_OFFSET)[0]
     return {
@@ -129,16 +134,22 @@ def validate_conf08(data: bytes) -> dict[str, Any]:
 def transform_conf08_to_syscnf(data: bytes) -> bytes:
     """Exact FUN_08d7ee30 file-to-SYS_CNF 0x07d0 -> 0x07b6 transformation."""
     if len(data) != CONF08_FILE_SIZE:
-        raise ValueError(f"Expected {CONF08_FILE_SIZE}-byte CONF08 file, got {len(data)}")
+        raise ValueError(
+            f"Expected {CONF08_FILE_SIZE}-byte CONF08 file, got {len(data)}"
+        )
     out = bytearray(SYS_CNF_BUFFER_SIZE)
     for _did, file_off, syscnf_off, size in CNFTBL_TRANSFORM_MAP:
         out[syscnf_off : syscnf_off + size] = data[file_off : file_off + size]
     return bytes(out)
 
 
-def extract_syscnf_names_from_app(app_blob: bytes, base: int = BASE_ADDRESS) -> tuple[dict[int, str], dict[int, str]]:
+def extract_syscnf_names_from_app(
+    app_blob: bytes, base: int = BASE_ADDRESS
+) -> tuple[dict[int, str], dict[int, str]]:
     chunk = app_blob[0x09625B50 - base : 0x09626180 - base]
-    text = "\n".join(s.decode("ascii", errors="replace") for s in chunk.split(b"\x00") if s)
+    text = "\n".join(
+        s.decode("ascii", errors="replace") for s in chunk.split(b"\x00") if s
+    )
     data_ids: dict[int, str] = {}
     block_ids: dict[int, str] = {}
     section = None
@@ -162,11 +173,15 @@ def extract_syscnf_names_from_app(app_blob: bytes, base: int = BASE_ADDRESS) -> 
             elif section == "block":
                 block_ids[idx] = label
     if len(data_ids) != 38 or len(block_ids) != 5:
-        raise ValueError(f"Unexpected embedded SYS_CNF dictionary counts: data={len(data_ids)} block={len(block_ids)}")
+        raise ValueError(
+            f"Unexpected embedded SYS_CNF dictionary counts: data={len(data_ids)} block={len(block_ids)}"
+        )
     return data_ids, block_ids
 
 
-def verify_app_cnftbl_contract(app_blob: bytes, base: int = BASE_ADDRESS) -> dict[str, Any]:
+def verify_app_cnftbl_contract(
+    app_blob: bytes, base: int = BASE_ADDRESS
+) -> dict[str, Any]:
     # 1. Verify code regions & exact constants.
     regions_spec = [
         ("cnftbl_selector", 0x08D7E99E, 160),
@@ -198,10 +213,26 @@ def verify_app_cnftbl_contract(app_blob: bytes, base: int = BASE_ADDRESS) -> dic
         raise ValueError("CNFTBL validator constants mismatch")
 
     # Check exact transformer literal pool constants (0x08d7f0b6..0x08d7f0d4).
-    xform_u16 = [struct.unpack_from("<H", app_blob, va - base)[0] for va in range(0x08D7F0B6, 0x08D7F0CA, 2)]
-    expected_u16 = [0x0190, 0x0206, 0x0207, 0x0208, 0x0209, 0x020A, 0x0380, 0x058A, 0x0226, 0x07B0]
+    xform_u16 = [
+        struct.unpack_from("<H", app_blob, va - base)[0]
+        for va in range(0x08D7F0B6, 0x08D7F0CA, 2)
+    ]
+    expected_u16 = [
+        0x0190,
+        0x0206,
+        0x0207,
+        0x0208,
+        0x0209,
+        0x020A,
+        0x0380,
+        0x058A,
+        0x0226,
+        0x07B0,
+    ]
     if xform_u16 != expected_u16:
-        raise ValueError(f"CNFTBL transformer u16 literals mismatch: {xform_u16} != {expected_u16}")
+        raise ValueError(
+            f"CNFTBL transformer u16 literals mismatch: {xform_u16} != {expected_u16}"
+        )
     bcopy_va = struct.unpack_from("<I", app_blob, 0x08D7F0CC - base)[0]
     pred_va = struct.unpack_from("<I", app_blob, 0x08D7F0D0 - base)[0]
     mirror_ptr_va = struct.unpack_from("<I", app_blob, 0x08D7F0D4 - base)[0]
@@ -209,10 +240,18 @@ def verify_app_cnftbl_contract(app_blob: bytes, base: int = BASE_ADDRESS) -> dic
         raise ValueError("CNFTBL transformer function/buffer pointers mismatch")
 
     # 2. Cross-check CNFTBL_TRANSFORM_MAP against the 38-record SYS_CNF metadata table at 0x09624fb0.
-    _, default_base, config_base = struct.unpack_from("<III", app_blob, SYS_CNF_METADATA_VA - base)
+    _, default_base, config_base = struct.unpack_from(
+        "<III", app_blob, SYS_CNF_METADATA_VA - base
+    )
     for did, _foff, doff, sz in CNFTBL_TRANSFORM_MAP:
-        m_sz, m_def, m_cfg = struct.unpack_from("<III", app_blob, SYS_CNF_METADATA_VA - base + did * 12)
-        if m_sz != sz or (m_def - default_base) != doff or (m_cfg - config_base) != doff:
+        m_sz, m_def, m_cfg = struct.unpack_from(
+            "<III", app_blob, SYS_CNF_METADATA_VA - base + did * 12
+        )
+        if (
+            m_sz != sz
+            or (m_def - default_base) != doff
+            or (m_cfg - config_base) != doff
+        ):
             raise ValueError(
                 f"Transform map entry {did} disagrees with SYS_CNF metadata at 0x{SYS_CNF_METADATA_VA:08x}"
             )
@@ -225,7 +264,13 @@ def verify_app_cnftbl_contract(app_blob: bytes, base: int = BASE_ADDRESS) -> dic
             "payload_start_offset": f"0x{CONF08_PAYLOAD_START:02x}",
             "payload_size_bytes": CONF08_PAYLOAD_SIZE,
             "checksum_offset": f"0x{CONF08_CHECKSUM_OFFSET:04x}",
-            "call_chain": ["0x08d7ee04", "0x082c5a74", "0x082bccf8", "0x082bcd14", "0x082bcdec"],
+            "call_chain": [
+                "0x08d7ee04",
+                "0x082c5a74",
+                "0x082bccf8",
+                "0x082bcd14",
+                "0x082bcdec",
+            ],
             "algorithm": "32-bit little-endian end-around-carry word sum over 494 words [0x10..0x7c8) plus plain mod-2^32 addition of word 495 [0x7c8..0x7cc), compared against stored u32_le at 0x7cc",
         },
         "transform_contract": {
@@ -243,7 +288,8 @@ def verify_app_cnftbl_contract(app_blob: bytes, base: int = BASE_ADDRESS) -> dic
             "non_factory_mirror_skip_value": "0x18",
             "non_factory_mirror_buffer_ptr_va": f"0x{mirror_ptr_va:08x}",
             "non_factory_mirrored_data_ids": [
-                {"data_id": did, "name": data_id_names[did]} for did in NON_FACTORY_CONFIG_MIRROR_IDS
+                {"data_id": did, "name": data_id_names[did]}
+                for did in NON_FACTORY_CONFIG_MIRROR_IDS
             ],
             "field_map": [
                 {
@@ -297,7 +343,9 @@ def decode_conf08_file(data: bytes, data_id_names: dict[int, str]) -> dict[str, 
                             "declared_compressed_bytes": zlen,
                             "decompressed_bytes": len(decompressed),
                             "decompressed_sha256": sha256_bytes(decompressed),
-                            "trailing_padding_all_zero": all(b == 0 for b in chunk[2 + zlen :]),
+                            "trailing_padding_all_zero": all(
+                                b == 0 for b in chunk[2 + zlen :]
+                            ),
                         }
                     except zlib.error:
                         pass
@@ -321,11 +369,16 @@ def build_report(root: Path = ROOT) -> dict[str, Any]:
     app_path = verify_image(app_img, root=root)
     app_blob = app_path.read_bytes()
 
-    manifest = json.loads((root / "refs" / "mk4050gac-hdd1-manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads(
+        (root / "refs" / "mk4050gac-hdd1-manifest.json").read_text(encoding="utf-8")
+    )
     manifest_by_path = {entry["path"]: entry for entry in manifest["files"]}
 
     contract = verify_app_cnftbl_contract(app_blob)
-    data_id_names = {int(f["data_id"]): f["name"] for f in contract["transform_contract"]["field_map"]}
+    data_id_names = {
+        int(f["data_id"]): f["name"]
+        for f in contract["transform_contract"]["field_map"]
+    }
 
     decoded_files: dict[str, Any] = {}
     raw_by_name: dict[str, bytes] = {}
@@ -335,14 +388,20 @@ def build_report(root: Path = ROOT) -> dict[str, Any]:
         expected_sha = manifest_by_path[rel_path]["sha256"]
         actual_sha = sha256_bytes(raw)
         if actual_sha != expected_sha:
-            raise ValueError(f"Manifest SHA-256 mismatch for {rel_path}: {actual_sha} != {expected_sha}")
+            raise ValueError(
+                f"Manifest SHA-256 mismatch for {rel_path}: {actual_sha} != {expected_sha}"
+            )
         raw_by_name[name] = raw
         decoded_files[name] = decode_conf08_file(raw, data_id_names)
 
     m3h = raw_by_name["CONF08_M3H.BIN"]
     prem = raw_by_name["CONF08_PREMIUM.BIN"]
     m3h_prem_payload_diffs = [
-        {"file_offset": f"0x{i:03x}", "m3h": f"0x{m3h[i]:02x}", "premium": f"0x{prem[i]:02x}"}
+        {
+            "file_offset": f"0x{i:03x}",
+            "m3h": f"0x{m3h[i]:02x}",
+            "premium": f"0x{prem[i]:02x}",
+        }
         for i in range(CONF08_PAYLOAD_START, CONF08_CHECKSUM_OFFSET)
         if m3h[i] != prem[i]
     ]
@@ -370,8 +429,12 @@ def build_report(root: Path = ROOT) -> dict[str, Any]:
         "contract": contract,
         "decoded_conf08_files": decoded_files,
         "cross_file_findings": {
-            "all_five_checksums_valid": all(f["checksum"]["valid"] for f in decoded_files.values()),
-            "all_five_reserved_gaps_zero": all(f["reserved_gap_all_zero"] for f in decoded_files.values()),
+            "all_five_checksums_valid": all(
+                f["checksum"]["valid"] for f in decoded_files.values()
+            ),
+            "all_five_reserved_gaps_zero": all(
+                f["reserved_gap_all_zero"] for f in decoded_files.values()
+            ),
             "all_five_vehicle_type_unset_0xffff": all(
                 f["items"]["1"]["value_hex"] == "0xffff" for f in decoded_files.values()
             ),
@@ -390,8 +453,12 @@ def build_report(root: Path = ROOT) -> dict[str, Any]:
                 len({f["items"]["30"]["sha256"] for f in decoded_files.values()}) == 1
             ),
             "all_five_handsfree_zlib_decompressed_556_bytes": all(
-                f["items"]["36"].get("zlib_embedded", {}).get("decompressed_bytes") == 556
-                and f["items"]["36"].get("zlib_embedded", {}).get("trailing_padding_all_zero") is True
+                f["items"]["36"].get("zlib_embedded", {}).get("decompressed_bytes")
+                == 556
+                and f["items"]["36"]
+                .get("zlib_embedded", {})
+                .get("trailing_padding_all_zero")
+                is True
                 for f in decoded_files.values()
             ),
             "differing_data_ids": differing_data_ids,
@@ -407,8 +474,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Verify CNFTBL validation/transform contract and decode HDD1 CONF08_*.BIN files."
     )
-    parser.add_argument("--output", type=Path, help="Write deterministic JSON evidence report.")
-    parser.add_argument("--check", type=Path, help="Check an existing JSON report matches exactly.")
+    parser.add_argument(
+        "--output", type=Path, help="Write deterministic JSON evidence report."
+    )
+    parser.add_argument(
+        "--check", type=Path, help="Check an existing JSON report matches exactly."
+    )
     args = parser.parse_args(argv)
 
     report = build_report(ROOT)

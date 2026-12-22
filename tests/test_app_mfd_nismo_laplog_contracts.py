@@ -65,7 +65,9 @@ def test_status_word_0x05f0_and_hmi_reducer_equivalence_and_boundaries() -> None
     assert reduce_hmi_status(clean) == 0
 
     # Bit 8 (NO USB) precedence over Bit 10 (USB FULL) and Bits 4..7 (cf_err_info)
-    no_usb_cf = encode_hdlmfd_status(cf_insert_st=2, media_type=6, cf_remain_bytes=0, cf_err_info=9)
+    no_usb_cf = encode_hdlmfd_status(
+        cf_insert_st=2, media_type=6, cf_remain_bytes=0, cf_err_info=9
+    )
     assert (no_usb_cf & 0x0100) == 0x0100
     assert (no_usb_cf & 0x0400) == 0x0400
     assert (no_usb_cf & 0x00F0) == 0x0090
@@ -122,12 +124,42 @@ def test_ui_bindings_banners_popups_and_gate_absence() -> None:
     assert ui["footer_menu_item_binding"]["ui_string"]["string_id"] == "0x1fd4"
     assert ui["footer_menu_item_binding"]["ui_string"]["text_jp"] == "詳細ログ出力"
 
-    assert select_time_logger_usb_banner(lap_log_sw=0, reduced_status=0x17, recording_active=1) is None
-    assert select_time_logger_usb_banner(lap_log_sw=1, reduced_status=0x17, recording_active=0) == "NO USB"
-    assert select_time_logger_usb_banner(lap_log_sw=1, reduced_status=0x19, recording_active=0) == "USB FULL"
-    assert select_time_logger_usb_banner(lap_log_sw=1, reduced_status=0x00, recording_active=1) == "USB LOGGING"
-    assert select_time_logger_usb_banner(lap_log_sw=1, reduced_status=0x00, recording_active=0) is None
-    assert select_time_logger_usb_banner(lap_log_sw=1, reduced_status=0x28, recording_active=1) is None
+    assert (
+        select_time_logger_usb_banner(
+            lap_log_sw=0, reduced_status=0x17, recording_active=1
+        )
+        is None
+    )
+    assert (
+        select_time_logger_usb_banner(
+            lap_log_sw=1, reduced_status=0x17, recording_active=0
+        )
+        == "NO USB"
+    )
+    assert (
+        select_time_logger_usb_banner(
+            lap_log_sw=1, reduced_status=0x19, recording_active=0
+        )
+        == "USB FULL"
+    )
+    assert (
+        select_time_logger_usb_banner(
+            lap_log_sw=1, reduced_status=0x00, recording_active=1
+        )
+        == "USB LOGGING"
+    )
+    assert (
+        select_time_logger_usb_banner(
+            lap_log_sw=1, reduced_status=0x00, recording_active=0
+        )
+        is None
+    )
+    assert (
+        select_time_logger_usb_banner(
+            lap_log_sw=1, reduced_status=0x28, recording_active=1
+        )
+        is None
+    )
 
     popups = ui["async_error_popups"]["by_error_factor"]
     assert popups["23_0x17"]["string_id"] == "0x2171"
@@ -136,7 +168,9 @@ def test_ui_bindings_banners_popups_and_gate_absence() -> None:
     assert popups["default_transfer_error"]["string_id"] == "0x217a"
 
     assert len(ui["nismo_gate_audit"]) == 5
-    assert all(cb["regional_or_can_gate_found"] is False for cb in ui["nismo_gate_audit"])
+    assert all(
+        cb["regional_or_can_gate_found"] is False for cb in ui["nismo_gate_audit"]
+    )
 
 
 def test_hdlmfd_file_error_isolation_and_mtrinfo_persistence() -> None:

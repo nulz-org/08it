@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate 4-bit AA RLE OEM font tables and XRGB1555 LUTs for patches/app-serial-flasher.s.
 
 Usage:
@@ -8,11 +7,25 @@ Without --write, prints summary statistics. With --write, updates the
 BEGIN_GENERATED_OEM_FONT .. END_GENERATED_OEM_FONT section inside
 patches/app-serial-flasher.s in place.
 """
+
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import TypedDict
+
 from PIL import Image, ImageDraw, ImageFont
+
+
+class GlyphEntry(TypedDict):
+    ch: int
+    w: int
+    h: int
+    xoff: int
+    yoff: int
+    adv: int
+    rle: bytes
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ASM_PATH = ROOT / "patches" / "app-serial-flasher.s"
@@ -84,17 +97,25 @@ def rle_encode_glyph(grid: list[list[int]]) -> bytes:
     return bytes(out)
 
 
-def build_atlas(font_path: str, size: int, charset: str) -> list[dict]:
+def build_atlas(font_path: str, size: int, charset: str) -> list[GlyphEntry]:
     font = ImageFont.truetype(font_path, size=size)
     ascent, descent = font.getmetrics()
-    entries: list[dict] = []
+    entries: list[GlyphEntry] = []
     for ch in sorted(set(charset), key=ord):
         code = ord(ch)
         assert 0x20 <= code <= 0x7E
-        adv = int(round(font.getlength(ch)))
+        adv = round(font.getlength(ch))
         if ch == " ":
             entries.append(
-                {"ch": code, "w": 0, "h": 0, "xoff": 0, "yoff": 0, "adv": adv, "rle": b""}
+                {
+                    "ch": code,
+                    "w": 0,
+                    "h": 0,
+                    "xoff": 0,
+                    "yoff": 0,
+                    "adv": adv,
+                    "rle": b"",
+                }
             )
             continue
         pad = 8
@@ -104,17 +125,28 @@ def build_atlas(font_path: str, size: int, charset: str) -> list[dict]:
         bbox = im.getbbox()
         if bbox is None:
             entries.append(
-                {"ch": code, "w": 0, "h": 0, "xoff": 0, "yoff": 0, "adv": adv, "rle": b""}
+                {
+                    "ch": code,
+                    "w": 0,
+                    "h": 0,
+                    "xoff": 0,
+                    "yoff": 0,
+                    "adv": adv,
+                    "rle": b"",
+                }
             )
             continue
         x0, y0, x1, y1 = bbox
         gw, gh = x1 - x0, y1 - y0
         xoff = x0 - pad
         yoff = y0 - pad
-        assert -128 <= xoff <= 127 and -128 <= yoff <= 127
-        assert 0 <= gw <= 64 and 0 <= gh <= 64
+        assert -128 <= xoff <= 127
+        assert -128 <= yoff <= 127
+        assert 0 <= gw <= 64
+        assert 0 <= gh <= 64
+        pixels = im.tobytes()
         grid = [
-            [(im.getpixel((x, y)) * 15 + 127) // 255 for x in range(x0, x1)]
+            [(pixels[y * cw + x] * 15 + 127) // 255 for x in range(x0, x1)]
             for y in range(y0, y1)
         ]
         entries.append(
@@ -131,7 +163,9 @@ def build_atlas(font_path: str, size: int, charset: str) -> list[dict]:
     return entries
 
 
-def emit_font_asm(label: str, desc: str, entries: list[dict]) -> tuple[list[str], int]:
+def emit_font_asm(
+    label: str, desc: str, entries: list[GlyphEntry]
+) -> tuple[list[str], int]:
     lines = [
         f"// {desc} ({len(entries)} glyphs)",
         ".align 4",
@@ -181,8 +215,12 @@ def generate_asm_block(font_path: str) -> tuple[str, dict[str, int]]:
 
     title_entries = build_atlas(font_path, TITLE_SIZE, "".join(TITLE_STRINGS))
     body_entries = build_atlas(font_path, BODY_SIZE, "".join(BODY_STRINGS))
-    t_lines, t_bytes = emit_font_asm("sfl_ui_font_title", f"OEM Title Font {TITLE_SIZE}px", title_entries)
-    b_lines, b_bytes = emit_font_asm("sfl_ui_font_body", f"OEM Body Font {BODY_SIZE}px", body_entries)
+    t_lines, t_bytes = emit_font_asm(
+        "sfl_ui_font_title", f"OEM Title Font {TITLE_SIZE}px", title_entries
+    )
+    b_lines, b_bytes = emit_font_asm(
+        "sfl_ui_font_body", f"OEM Body Font {BODY_SIZE}px", body_entries
+    )
     lines.extend(t_lines)
     lines.extend(b_lines)
     lines.append("// END_GENERATED_OEM_FONT")
