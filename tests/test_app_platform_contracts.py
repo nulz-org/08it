@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import json
-import unittest
 from pathlib import Path
+import unittest
 
 from tools.app_platform_contracts import DEFAULT_OUTPUT, build_report
 
@@ -86,7 +86,9 @@ class AppPlatformContractsTests(unittest.TestCase):
         self.assertEqual(sheet["visible_title"]["text_jp"], "エコスコア")
         self.assertEqual(sheet["history_sheet"]["resource_id"], "0x01a011d1")
         self.assertEqual(sheet["history_sheet"]["visible_title"]["string_id"], "0x21c3")
-        self.assertEqual(sheet["history_sheet"]["visible_title"]["text_jp"], "エコスコア履歴")
+        self.assertEqual(
+            sheet["history_sheet"]["visible_title"]["text_jp"], "エコスコア履歴"
+        )
         self.assertIn("SHOWS", sheet["polarity"])
 
         pls = vt["iom_sns_filter_pls"]

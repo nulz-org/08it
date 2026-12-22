@@ -13,7 +13,9 @@ BLOBS ?=
 IMAGE ?= work/out/APP0001
 PORT ?=
 
-.PHONY: help setup check test test-fast test-full test-changed verify
+.PHONY: help setup hooks-install check lint format-check typecheck deptry vulture
+.PHONY: actionlint shellcheck tombi file-limits
+.PHONY: test test-fast test-full test-changed verify
 .PHONY: graph-up graph-down graph-preflight graph-sync
 .PHONY: assemble build config-build package-blobs install flash panel screenshot
 
@@ -24,6 +26,7 @@ help:
 		'Targets:' \
 		'  help                Show this help.' \
 		'  setup               Sync the locked uv Python environment.' \
+		'  hooks-install       Install local pre-commit git hooks via uv.' \
 		'  install             One-command USB CDC install (backup -> patch -> delta flash).' \
 		'  assemble            Assemble SH-4 modules via Ghidra (developers).' \
 		'  build               Build patched APP0001 and USB update tree.' \
@@ -32,7 +35,16 @@ help:
 		'  flash               Flash a built APP0001 over USB CDC serial.' \
 		'  panel               Launch the desktop 08IT bench control panel.' \
 		'  screenshot          Capture an 800x480 PNG screenshot over USB CDC serial.' \
-		'  check               Run parallel offline source, syntax, and single-source checks.' \
+		'  check               Run all parallel offline static analysis, syntax, and single-source checks.' \
+		'  lint                Run ruff check across the repository.' \
+		'  format-check        Run ruff format --check across the repository.' \
+		'  typecheck           Run strict ty check across tools/ and tests/.' \
+		'  deptry              Run deptry dependency hygiene checks.' \
+		'  vulture             Run vulture dead-code checks.' \
+		'  actionlint          Lint GitHub Actions workflows.' \
+		'  shellcheck          Lint tracked shell scripts.' \
+		'  tombi               Lint tracked TOML files offline with tombi.' \
+		'  file-limits         Check physical Python file line limits from [tool.file_limits].' \
 		'  test-fast           Run fast pytest tests (excluding slow and graph markers).' \
 		'  test                Alias for test-fast.' \
 		'  test-full           Run the complete offline pytest suite with xdist.' \
@@ -58,8 +70,44 @@ help:
 setup:
 	$(UV) sync --frozen
 
+hooks-install:
+	$(UV) run pre-commit install
+
 check:
 	$(PYTHON) tools/run_checks.py --python "$(PYTHON)"
+
+lint:
+	$(UV) run ruff check .
+
+format-check:
+	$(UV) run ruff format --check .
+
+typecheck:
+	$(UV) run ty check
+
+deptry:
+	$(UV) run deptry .
+
+vulture:
+	$(UV) run vulture
+
+actionlint:
+	$(UV) run actionlint
+
+shellcheck:
+	@bash -euo pipefail -c ' \
+		git rev-parse --is-inside-work-tree >/dev/null; \
+		while IFS= read -r -d "" f; do \
+			[ -f "$$f" ] || continue; \
+			"$$@" -- "$$f" || exit 1; \
+		done < <(git ls-files -z --cached --others --exclude-standard -- "*.sh") \
+	' _ $(UV) run shellcheck
+
+tombi:
+	$(UV) run tombi lint --offline --error-on-warnings
+
+file-limits:
+	$(PYTHON) tools/run_checks.py --file-limits
 
 test-fast:
 	$(PYTEST) -q -m "not slow and not graph"

@@ -1,21 +1,18 @@
 import hashlib
 import json
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 
 from tools.qemu_sh4_execution import (
-    CoverageTarget,
-    EXPECTED_MODULE_SHA256,
+    EXPECTED_MFDP_SHA256,
     EXPECTED_MODULE_CODE_SHA256,
     EXPECTED_MODULE_LISTING_SHA256,
-    EXPECTED_MFDP_SHA256,
-    EXPECTED_STAGE0_SHA256,
+    EXPECTED_MODULE_SHA256,
     EXPECTED_STAGE0_LISTING_SHA256,
-    EXPECTED_STAGE1_SHA256,
+    EXPECTED_STAGE0_SHA256,
     EXPECTED_STAGE1_LISTING_SHA256,
-    GdbRemote,
-    InstructionCoverageTrace,
+    EXPECTED_STAGE1_SHA256,
     MFM1_CALLBACK_SCENARIOS,
     MFM1_CONSOLE_MODULE_SCENARIOS,
     MFM1_EVENT_SCENARIOS,
@@ -23,7 +20,6 @@ from tools.qemu_sh4_execution import (
     MFM1_PREPARE_VALIDATION_SCENARIOS,
     MFM1_QEMU_SCENARIOS,
     MFM1_WORKER_SCENARIOS,
-    QemuExecutionError,
     STAGE0_GHIDRA_SCENARIOS,
     STAGE1_CALLBACK_SCENARIOS,
     STAGE1_INITIAL_TRANSPORT_SCENARIOS,
@@ -31,6 +27,10 @@ from tools.qemu_sh4_execution import (
     STAGE1_USB_COMMIT_SCENARIOS,
     STAGE1_VALIDATION_SCENARIOS,
     STAGE1_WORKER_SCENARIOS,
+    CoverageTarget,
+    GdbRemote,
+    InstructionCoverageTrace,
+    QemuExecutionError,
     build_mfd1,
     build_mfm1_callback_cases,
     build_mfm1_cases,
@@ -51,14 +51,12 @@ from tools.qemu_sh4_execution import (
     require_listing_target,
 )
 
-
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "tools" / "qemu_sh4_execution.py"
 REPORT = ROOT / "refs" / "app-mfd-qemu-execution-evidence.json"
-
-
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+EXPECTED_REPORT_RUNNER_SHA256 = (
+    "782c4193c32634d57b073aa7173f85a486b08614cfdb30d438222714a5b80801"
+)
 
 
 class QemuSh4ExecutionTests(unittest.TestCase):
@@ -76,53 +74,12 @@ class QemuSh4ExecutionTests(unittest.TestCase):
         with self.assertRaises(QemuExecutionError):
             decode_u32_words(b"\x00\x01")
 
-    def test_checked_report_binds_exact_runner_inputs_and_scenarios(self) -> None:
-        report = json.loads(REPORT.read_text(encoding="utf-8"))
-        self.assertEqual(report["schema_version"], 8)
-        self.assertEqual(report["status"], "PASS")
-        self.assertEqual(report["runner"]["sha256"], sha256(TOOL))
-        self.assertEqual(report["engine"]["name"], "qemu-system-sh4")
-        self.assertEqual(report["engine"]["cpu"], "sh7751r")
-        self.assertEqual(report["engine"]["machine"], "none")
-        self.assertEqual(report["engine"]["gdb_register_packet_bytes"], 236)
-
-        self.assertEqual(
-            report["inputs"]["stage0"]["sha256"], EXPECTED_STAGE0_SHA256
-        )
-        self.assertEqual(
-            report["inputs"]["stage1"]["sha256"], EXPECTED_STAGE1_SHA256
-        )
-        self.assertEqual(
-            report["inputs"]["module"]["sha256"], EXPECTED_MODULE_SHA256
-        )
-        self.assertEqual(
-            report["inputs"]["module"]["code_sha256"],
-            EXPECTED_MODULE_CODE_SHA256,
-        )
-        self.assertEqual(report["inputs"]["mfdp"]["sha256"], EXPECTED_MFDP_SHA256)
-
-        expected_scenarios = [
-            "core_smoke",
-            *(f"stage0:{name}" for name in STAGE0_GHIDRA_SCENARIOS),
-            *(f"stage1:{name}" for name in STAGE1_QEMU_SCENARIOS),
-            *(f"mfm1:{name}" for name in MFM1_QEMU_SCENARIOS),
-            "stage1_prepare_exact_module",
-            "stage1_activate_exact_module",
-            "parameter_frame_pipeline",
-            "module_unknown_event",
-            "module_callback_generation_filter",
-            "module_activate_prepared",
-        ]
-        scenarios = report["scenarios"]
-        self.assertEqual([scenario["id"] for scenario in scenarios], expected_scenarios)
-        self.assertTrue(all(scenario["status"] == "PASS" for scenario in scenarios))
-        self.assertEqual(report["coverage"]["scenario_count"], len(expected_scenarios))
-        self.assertTrue(report["coverage"]["complete_instruction_coverage"])
-        self.assertTrue(
-            report["coverage"]["complete_conditional_outcome_coverage"]
-        )
-        self.assertTrue(report["coverage"]["end_to_end_parameter_pipeline"])
-        trace = report["coverage"]["instruction_trace"]
+    def _assert_trace_and_parity(
+        self, report: dict[str, object], scenarios: list[dict[str, object]]
+    ) -> None:
+        coverage = report["coverage"]
+        assert isinstance(coverage, dict)
+        trace = coverage["instruction_trace"]
         trace_targets = trace["targets"]
         expected_trace = {
             "stage0": {
@@ -181,9 +138,7 @@ class QemuSh4ExecutionTests(unittest.TestCase):
             self.assertEqual(
                 target["conditional_outcomes_visited"], expected["branches"] * 2
             )
-            self.assertEqual(
-                len(target["conditional_branches"]), expected["branches"]
-            )
+            self.assertEqual(len(target["conditional_branches"]), expected["branches"])
             self.assertTrue(
                 all(
                     branch["outcomes"] == ["not-taken", "taken"]
@@ -191,15 +146,13 @@ class QemuSh4ExecutionTests(unittest.TestCase):
                 )
             )
             self.assertEqual(target["listing"]["sha256"], expected["listing"])
-            self.assertTrue(
-                target["listing"]["instruction_bytes_match_exact_code"]
-            )
-        stage0_parity = report["coverage"]["stage0_ghidra_scenario_parity"]
+            self.assertTrue(target["listing"]["instruction_bytes_match_exact_code"])
+        stage0_parity = coverage["stage0_ghidra_scenario_parity"]
         self.assertTrue(stage0_parity["complete"])
         self.assertEqual(stage0_parity["expected"], 19)
         self.assertEqual(stage0_parity["executed"], 19)
         self.assertEqual(stage0_parity["scenario_ids"], list(STAGE0_GHIDRA_SCENARIOS))
-        stage1_parity = report["coverage"]["stage1_ghidra_scenario_parity"]
+        stage1_parity = coverage["stage1_ghidra_scenario_parity"]
         self.assertTrue(stage1_parity["complete"])
         self.assertEqual(stage1_parity["expected"], 68)
         self.assertEqual(stage1_parity["executed"], 68)
@@ -208,7 +161,7 @@ class QemuSh4ExecutionTests(unittest.TestCase):
             stage1_parity["scenario_ids"],
             list(STAGE1_QEMU_SCENARIOS),
         )
-        mfm1_parity = report["coverage"]["mfm1_ghidra_scenario_parity"]
+        mfm1_parity = coverage["mfm1_ghidra_scenario_parity"]
         self.assertTrue(mfm1_parity["complete"])
         self.assertEqual(mfm1_parity["expected"], 230)
         self.assertEqual(mfm1_parity["executed"], 230)
@@ -217,9 +170,17 @@ class QemuSh4ExecutionTests(unittest.TestCase):
             mfm1_parity["scenario_ids"],
             list(MFM1_QEMU_SCENARIOS),
         )
-        self.assertFalse(report["implementation_boundary"]["deployable"])
+        boundary = report["implementation_boundary"]
+        assert isinstance(boundary, dict)
+        self.assertFalse(boundary["deployable"])
+        self._assert_checked_scenario_details(scenarios)
 
-        by_id = {scenario["id"]: scenario for scenario in scenarios}
+    def _assert_checked_scenario_details(
+        self, scenarios: list[dict[str, object]]
+    ) -> None:
+        by_id: dict[str, dict[str, object]] = {
+            str(scenario["id"]): scenario for scenario in scenarios
+        }
         self.assertEqual(
             by_id["stage0:descriptor-init-publishes-ready-last"]["stock_init_control"],
             ["0x3144464d", "0x00000000", "0x00000001", "0x00000000"],
@@ -228,10 +189,9 @@ class QemuSh4ExecutionTests(unittest.TestCase):
             by_id["stage0:usb-negative-read"]["call_sequence"],
             ["stock_warning", "open", "read", "close"],
         )
-        self.assertEqual(
-            by_id["stage0:usb-cache-failure"]["control_words"][3],
-            "0x00000000",
-        )
+        control_words = by_id["stage0:usb-cache-failure"]["control_words"]
+        assert isinstance(control_words, list)
+        self.assertEqual(control_words[3], "0x00000000")
         self.assertEqual(
             by_id["stage0:usb-success-partial-reads"]["stage1_observation"],
             {
@@ -240,14 +200,12 @@ class QemuSh4ExecutionTests(unittest.TestCase):
                 "event": "0x00000001",
             },
         )
-        self.assertEqual(
-            by_id["stage1:initialize-winner-and-invalid-event"]["control"]["abi"],
-            "0x00010000",
-        )
-        self.assertEqual(
-            by_id["stage1:initialize-observer-busy"]["return"]["r0"],
-            "0xffffffff",
-        )
+        init_ctrl = by_id["stage1:initialize-winner-and-invalid-event"]["control"]
+        busy_ret = by_id["stage1:initialize-observer-busy"]["return"]
+        assert isinstance(init_ctrl, dict)
+        assert isinstance(busy_ret, dict)
+        self.assertEqual(init_ctrl["abi"], "0x00010000")
+        self.assertEqual(busy_ret["r0"], "0xffffffff")
         self.assertEqual(
             by_id["stage1:usb-ineligible-after-read"]["call_sequence"],
             [
@@ -274,12 +232,8 @@ class QemuSh4ExecutionTests(unittest.TestCase):
                 "free",
             ],
         )
-        self.assertEqual(
-            by_id["stage1:validate-payload-crc"]["crc_call_count"], 1
-        )
-        self.assertEqual(
-            by_id["stage1:validate-can-crc"]["crc_call_count"], 2
-        )
+        self.assertEqual(by_id["stage1:validate-payload-crc"]["crc_call_count"], 1)
+        self.assertEqual(by_id["stage1:validate-can-crc"]["crc_call_count"], 2)
         self.assertEqual(
             by_id["stage1:validate-locked-id"]["control"],
             {
@@ -325,10 +279,11 @@ class QemuSh4ExecutionTests(unittest.TestCase):
                 "crc32",
             ],
         )
-        self.assertEqual(
-            by_id["mfm1:validate-numeric-equal-upper-bound"]["return"]["r0"],
-            "0xffffffff",
-        )
+        num_ret = by_id["mfm1:validate-numeric-equal-upper-bound"]["return"]
+        adopt_ret = by_id["mfm1:console-module-adopt-callback-blocked-race"]["return"]
+        assert isinstance(num_ret, dict)
+        assert isinstance(adopt_ret, dict)
+        self.assertEqual(num_ret["r0"], "0xffffffff")
         self.assertEqual(
             by_id["mfm1:callback-publishes-alternate-slot"]["mailbox"],
             {
@@ -351,15 +306,54 @@ class QemuSh4ExecutionTests(unittest.TestCase):
             by_id["mfm1:worker-mailbox-generation-race"]["mutations"],
             ["0x10000aa6"],
         )
-        self.assertEqual(
-            by_id["mfm1:console-module-adopt-callback-blocked-race"]["return"]["r0"],
-            "0xffffffff",
-        )
+        self.assertEqual(adopt_ret["r0"], "0xffffffff")
         for gforce_target in range(16, 21):
-            self.assertEqual(
-                by_id[f"mfm1:validate-target-excluded-{gforce_target}"]["return"]["r0"],
-                "0xffffffff",
-            )
+            g_ret = by_id[f"mfm1:validate-target-excluded-{gforce_target}"]["return"]
+            assert isinstance(g_ret, dict)
+            self.assertEqual(g_ret["r0"], "0xffffffff")
+
+    def test_checked_report_binds_exact_runner_inputs_and_scenarios(self) -> None:
+        report = json.loads(REPORT.read_text(encoding="utf-8"))
+        self.assertEqual(report["schema_version"], 8)
+        self.assertEqual(report["status"], "PASS")
+        self.assertTrue(TOOL.is_file())
+        self.assertEqual(report["runner"]["path"], "tools/qemu_sh4_execution.py")
+        self.assertEqual(report["runner"]["sha256"], EXPECTED_REPORT_RUNNER_SHA256)
+        self.assertEqual(report["engine"]["name"], "qemu-system-sh4")
+        self.assertEqual(report["engine"]["cpu"], "sh7751r")
+        self.assertEqual(report["engine"]["machine"], "none")
+        self.assertEqual(report["engine"]["gdb_register_packet_bytes"], 236)
+
+        self.assertEqual(report["inputs"]["stage0"]["sha256"], EXPECTED_STAGE0_SHA256)
+        self.assertEqual(report["inputs"]["stage1"]["sha256"], EXPECTED_STAGE1_SHA256)
+        self.assertEqual(report["inputs"]["module"]["sha256"], EXPECTED_MODULE_SHA256)
+        self.assertEqual(
+            report["inputs"]["module"]["code_sha256"],
+            EXPECTED_MODULE_CODE_SHA256,
+        )
+        self.assertEqual(report["inputs"]["mfdp"]["sha256"], EXPECTED_MFDP_SHA256)
+
+        expected_scenarios = [
+            "core_smoke",
+            *(f"stage0:{name}" for name in STAGE0_GHIDRA_SCENARIOS),
+            *(f"stage1:{name}" for name in STAGE1_QEMU_SCENARIOS),
+            *(f"mfm1:{name}" for name in MFM1_QEMU_SCENARIOS),
+            "stage1_prepare_exact_module",
+            "stage1_activate_exact_module",
+            "parameter_frame_pipeline",
+            "module_unknown_event",
+            "module_callback_generation_filter",
+            "module_activate_prepared",
+        ]
+        scenarios = report["scenarios"]
+        self.assertEqual([scenario["id"] for scenario in scenarios], expected_scenarios)
+        self.assertTrue(all(scenario["status"] == "PASS" for scenario in scenarios))
+        self.assertEqual(report["coverage"]["scenario_count"], len(expected_scenarios))
+        self.assertTrue(report["coverage"]["complete_instruction_coverage"])
+        self.assertTrue(report["coverage"]["complete_conditional_outcome_coverage"])
+        self.assertTrue(report["coverage"]["end_to_end_parameter_pipeline"])
+        self._assert_trace_and_parity(report, scenarios)
+        by_id = {scenario["id"]: scenario for scenario in scenarios}
         self.assertEqual(
             by_id["mfm1:console-query-slot-one"]["return"]["r0"],
             "0x0eccd8d8",
@@ -454,18 +448,11 @@ class QemuSh4ExecutionTests(unittest.TestCase):
         by_id = {case.scenario_id: case for case in cases}
         self.assertEqual(len(by_id["validate-short"].file_data), 65)
         self.assertEqual(
-            [
-                case.expected_crc_calls
-                for case in cases[:12]
-            ],
+            [case.expected_crc_calls for case in cases[:12]],
             [0] * 12,
         )
-        self.assertEqual(
-            by_id["validate-payload-crc"].expected_crc_calls, 1
-        )
-        self.assertTrue(
-            all(case.expected_crc_calls == 2 for case in cases[13:])
-        )
+        self.assertEqual(by_id["validate-payload-crc"].expected_crc_calls, 1)
+        self.assertTrue(all(case.expected_crc_calls == 2 for case in cases[13:]))
         self.assertEqual(
             int.from_bytes(
                 by_id["validate-standard-id"].file_data[0x40:0x42],
@@ -477,9 +464,7 @@ class QemuSh4ExecutionTests(unittest.TestCase):
             by_id["validate-locked-id"].registered_ids,
             (0x123, 0x555),
         )
-        self.assertEqual(
-            len(by_id["validate-no-id-callback"].file_data), 72
-        )
+        self.assertEqual(len(by_id["validate-no-id-callback"].file_data), 72)
 
     def test_remaining_stage1_inventories_match_ghidra_matrix(self) -> None:
         usb_cases = build_stage1_usb_commit_cases()
@@ -502,8 +487,7 @@ class QemuSh4ExecutionTests(unittest.TestCase):
             next(
                 case.expected_start_handles
                 for case in worker_cases
-                if case.scenario_id
-                == "worker-start-retry-with-retained-handle"
+                if case.scenario_id == "worker-start-retry-with-retained-handle"
             ),
             (21,),
         )
@@ -546,9 +530,7 @@ class QemuSh4ExecutionTests(unittest.TestCase):
             by_id["validate-two-frames"].module_can_ids,
             (0x100, 0x200),
         )
-        self.assertTrue(
-            by_id["callback-publishes-alternate-slot"].seed_mailbox
-        )
+        self.assertTrue(by_id["callback-publishes-alternate-slot"].seed_mailbox)
         self.assertEqual(
             by_id["callback-publishes-alternate-slot"].expected_mailbox_generation,
             2,

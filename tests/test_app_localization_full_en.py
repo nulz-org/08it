@@ -3,11 +3,18 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
-from tools.app_localization_bot_contracts import REGIONAL_UNIT_PRESERVE_SLOTS, read_cstr_bytes, read_u32
+if TYPE_CHECKING:
+    from pathlib import Path
+
+from tools.app_localization_bot_contracts import (
+    REGIONAL_UNIT_PRESERVE_SLOTS,
+    read_cstr_bytes,
+    read_u32,
+)
 from tools.app_localization_compare import STRING_TABLE_SLOTS, X2J_JP_TABLE_VA
 from tools.app_localization_full_en import (
     DEFAULT_CSV_PATH,
@@ -19,7 +26,11 @@ from tools.app_localization_full_en import (
     load_jdm_en_translations,
     unescape_csv_text,
 )
-from tools.app_localization_option_a_patch import DEFAULT_X2E_APP, DEFAULT_X2J_APP, extract_printf_specifiers
+from tools.app_localization_option_a_patch import (
+    DEFAULT_X2E_APP,
+    DEFAULT_X2J_APP,
+    extract_printf_specifiers,
+)
 
 
 def test_csv_escape_roundtrip() -> None:
@@ -59,14 +70,23 @@ def test_checked_full_en_evidence_contracts() -> None:
     assert overlay["overlay_raw_byte_delta"] < 0
     assert overlay["pool_budget"]["slack_before_embedded_code_bytes"] > 10_000
     assert evidence["standalone_byte_packed_patch"]["zero_code_bytes_modified"] is True
-    assert evidence["standalone_byte_packed_patch"]["trailing_checksum"]["valid"] is True
+    assert (
+        evidence["standalone_byte_packed_patch"]["trailing_checksum"]["valid"] is True
+    )
     assert evidence["standalone_aligned4_patch"]["zero_code_bytes_modified"] is True
     assert evidence["standalone_aligned4_patch"]["trailing_checksum"]["valid"] is True
 
 
+def _is_readable_file(path: Path) -> bool:
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
+
 @pytest.mark.slow
 @pytest.mark.skipif(
-    not (DEFAULT_X2J_APP.is_file() and DEFAULT_X2E_APP.is_file()),
+    not (_is_readable_file(DEFAULT_X2J_APP) and _is_readable_file(DEFAULT_X2E_APP)),
     reason="local APP images absent",
 )
 def test_live_full_en_build_matches_checked_evidence() -> None:
@@ -87,10 +107,14 @@ def test_live_full_en_build_matches_checked_evidence() -> None:
             assert raw == read_cstr_bytes(x2j, orig_ptr)
             continue
         txt = raw.decode("euc_jp", errors="replace")
-        assert not contains_japanese_script(txt), f"Japanese script left at slot 0x{slot:04x}: {txt!r}"
+        assert not contains_japanese_script(txt), (
+            f"Japanese script left at slot 0x{slot:04x}: {txt!r}"
+        )
 
     # Verify specific high-visibility JDM slots and live bench UI layout overrides.
-    full_payloads, _ = build_full_en_option_a_slot_payloads(x2j, DEFAULT_X2E_APP.read_bytes())
+    full_payloads, _ = build_full_en_option_a_slot_payloads(
+        x2j, DEFAULT_X2E_APP.read_bytes()
+    )
     assert full_payloads[0x000C] == b"Warning"
     assert full_payloads[0x2174] == b"Do not remove USB memory"
     assert full_payloads[0x219B] == b"Turn Circuit Mode OFF?"

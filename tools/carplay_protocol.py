@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Canonical Python reference model for the CP08 v1 USB 2.0 HS Bulk protocol.
 
 Mirrors `tools/carplay-gadget/cp08_proto.h` and `docs/carplay-usb-protocol.md` for offline
@@ -9,7 +8,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import struct
-from typing import Union
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 USB_VID = 0x1209
 USB_PID = 0x0817
@@ -137,25 +139,27 @@ class StatusPacket:
     rx_frames: int
 
 
-Cp08Packet = Union[
-    VideoRectPacket,
-    AudioPcmPacket,
-    CtrlPacket,
-    TouchPacket,
-    KeyPacket,
-    EncoderPacket,
-    StatusPacket,
-]
+Cp08Packet = (
+    VideoRectPacket
+    | AudioPcmPacket
+    | CtrlPacket
+    | TouchPacket
+    | KeyPacket
+    | EncoderPacket
+    | StatusPacket
+)
 
 
 def _pack_frame(pkt_type: int, flags: int, seq: int, payload: bytes) -> bytes:
     total = HDR_BYTES + len(payload)
     if total > MAX_PACKET_BYTES:
         raise ValueError(f"CP08 packet exceeds {MAX_PACKET_BYTES} B: {total}")
-    return struct.pack(_HDR_FMT, CP08_MAGIC, pkt_type, flags, seq, len(payload)) + payload
+    return (
+        struct.pack(_HDR_FMT, CP08_MAGIC, pkt_type, flags, seq, len(payload)) + payload
+    )
 
 
-def encode_video_rect(
+def encode_video_rect(  # noqa: PLR0913
     x: int,
     y: int,
     w: int,
@@ -169,7 +173,9 @@ def encode_video_rect(
         raise ValueError(f"Video rect out of bounds: ({x}, {y}, {w}, {h})")
     expected = w * h * 2
     if len(pixels) != expected:
-        raise ValueError(f"Pixel length mismatch: expected {expected}, got {len(pixels)}")
+        raise ValueError(
+            f"Pixel length mismatch: expected {expected}, got {len(pixels)}"
+        )
     flags = FLAG_EOF if eof else 0
     payload = struct.pack(_VIDEO_FMT, x, y, w, h) + pixels
     return _pack_frame(PKT_VIDEO_RECT, flags, seq, payload)
@@ -177,7 +183,9 @@ def encode_video_rect(
 
 def encode_full_frame_bands(frame_rgb565: bytes, *, start_seq: int = 0) -> list[bytes]:
     if len(frame_rgb565) != FRAME_BYTES:
-        raise ValueError(f"Full frame must be {FRAME_BYTES} bytes, got {len(frame_rgb565)}")
+        raise ValueError(
+            f"Full frame must be {FRAME_BYTES} bytes, got {len(frame_rgb565)}"
+        )
     row_bytes = SCREEN_W * 2
     packets: list[bytes] = []
     for idx in range(BAND_COUNT):
@@ -243,6 +251,85 @@ def encode_status(
     return _pack_frame(PKT_STATUS, 0, seq, payload)
 
 
+def _decode_video_rect(seq: int, flags: int, payload: bytes) -> VideoRectPacket:
+    if len(payload) < VIDEO_SUBHDR_BYTES:
+        raise ValueError("Truncated video rect header")
+    x, y, w, h = struct.unpack_from(_VIDEO_FMT, payload, 0)
+    pixels = payload[VIDEO_SUBHDR_BYTES:]
+    if w == 0 or h == 0 or x + w > SCREEN_W or y + h > SCREEN_H:
+        raise ValueError(f"Video rect out of bounds: ({x}, {y}, {w}, {h})")
+    if len(pixels) != w * h * 2:
+        raise ValueError(f"Video pixel length mismatch: {len(pixels)} != {w * h * 2}")
+    return VideoRectPacket(seq=seq, flags=flags, x=x, y=y, w=w, h=h, pixels=pixels)
+
+
+def _decode_audio_pcm(seq: int, flags: int, payload: bytes) -> AudioPcmPacket:
+    if len(payload) < AUDIO_SUBHDR_BYTES + 4:
+        raise ValueError("Truncated audio packet")
+    audio_format, _res = struct.unpack_from(_AUDIO_FMT, payload, 0)
+    pcm = payload[AUDIO_SUBHDR_BYTES:]
+    if audio_format not in VALID_AUDIO_FORMATS:
+        raise ValueError(f"Invalid audio format: {audio_format}")
+    if len(pcm) > MAX_PCM_BYTES or len(pcm) % 4 != 0:
+        raise ValueError(f"Invalid PCM payload length: {len(pcm)}")
+    return AudioPcmPacket(seq=seq, flags=flags, audio_format=audio_format, pcm=pcm)
+
+
+def _decode_ctrl(seq: int, flags: int, payload: bytes) -> CtrlPacket:
+    if len(payload) != 8:
+        raise ValueError(f"Invalid ctrl payload length: {len(payload)}")
+    cmd, arg = struct.unpack(_CTRL_FMT, payload)
+    return CtrlPacket(seq=seq, flags=flags, cmd=cmd, arg=arg)
+
+
+def _decode_touch(seq: int, flags: int, payload: bytes) -> TouchPacket:
+    if len(payload) != 12:
+        raise ValueError(f"Invalid touch payload length: {len(payload)}")
+    state, x, y, ts = struct.unpack(_TOUCH_FMT, payload)
+    return TouchPacket(seq=seq, flags=flags, state=state, x=x, y=y, ts=ts)
+
+
+def _decode_key(seq: int, flags: int, payload: bytes) -> KeyPacket:
+    if len(payload) != 12:
+        raise ValueError(f"Invalid key payload length: {len(payload)}")
+    code, state, ts = struct.unpack(_KEY_FMT, payload)
+    return KeyPacket(seq=seq, flags=flags, code=code, state=state, ts=ts)
+
+
+def _decode_encoder(seq: int, flags: int, payload: bytes) -> EncoderPacket:
+    if len(payload) != 12:
+        raise ValueError(f"Invalid encoder payload length: {len(payload)}")
+    code, direct, pulse = struct.unpack(_ENC_FMT, payload)
+    return EncoderPacket(seq=seq, flags=flags, code=code, direct=direct, pulse=pulse)
+
+
+def _decode_status(seq: int, flags: int, payload: bytes) -> StatusPacket:
+    if len(payload) != 16:
+        raise ValueError(f"Invalid status payload length: {len(payload)}")
+    visible, impose_active, audio_format, rx_frames = struct.unpack(
+        _STATUS_FMT, payload
+    )
+    return StatusPacket(
+        seq=seq,
+        flags=flags,
+        visible=visible,
+        impose_active=impose_active,
+        audio_format=audio_format,
+        rx_frames=rx_frames,
+    )
+
+
+_PACKET_DECODERS: dict[int, Callable[[int, int, bytes], Cp08Packet]] = {
+    PKT_VIDEO_RECT: _decode_video_rect,
+    PKT_AUDIO_PCM: _decode_audio_pcm,
+    PKT_CTRL: _decode_ctrl,
+    PKT_TOUCH: _decode_touch,
+    PKT_KEY: _decode_key,
+    PKT_ENCODER: _decode_encoder,
+    PKT_STATUS: _decode_status,
+}
+
+
 def decode_packet(raw: bytes) -> Cp08Packet:
     if len(raw) < HDR_BYTES or len(raw) > MAX_PACKET_BYTES:
         raise ValueError(f"Invalid CP08 packet size: {len(raw)}")
@@ -253,65 +340,7 @@ def decode_packet(raw: bytes) -> Cp08Packet:
         raise ValueError(
             f"CP08 payload length mismatch: header={payload_len}, actual={len(raw) - HDR_BYTES}"
         )
-    payload = raw[HDR_BYTES:]
-
-    if pkt_type == PKT_VIDEO_RECT:
-        if len(payload) < VIDEO_SUBHDR_BYTES:
-            raise ValueError("Truncated video rect header")
-        x, y, w, h = struct.unpack_from(_VIDEO_FMT, payload, 0)
-        pixels = payload[VIDEO_SUBHDR_BYTES:]
-        if w == 0 or h == 0 or x + w > SCREEN_W or y + h > SCREEN_H:
-            raise ValueError(f"Video rect out of bounds: ({x}, {y}, {w}, {h})")
-        if len(pixels) != w * h * 2:
-            raise ValueError(f"Video pixel length mismatch: {len(pixels)} != {w * h * 2}")
-        return VideoRectPacket(seq=seq, flags=flags, x=x, y=y, w=w, h=h, pixels=pixels)
-
-    if pkt_type == PKT_AUDIO_PCM:
-        if len(payload) < AUDIO_SUBHDR_BYTES + 4:
-            raise ValueError("Truncated audio packet")
-        audio_format, _res = struct.unpack_from(_AUDIO_FMT, payload, 0)
-        pcm = payload[AUDIO_SUBHDR_BYTES:]
-        if audio_format not in VALID_AUDIO_FORMATS:
-            raise ValueError(f"Invalid audio format: {audio_format}")
-        if len(pcm) > MAX_PCM_BYTES or len(pcm) % 4 != 0:
-            raise ValueError(f"Invalid PCM payload length: {len(pcm)}")
-        return AudioPcmPacket(seq=seq, flags=flags, audio_format=audio_format, pcm=pcm)
-
-    if pkt_type == PKT_CTRL:
-        if len(payload) != 8:
-            raise ValueError(f"Invalid ctrl payload length: {len(payload)}")
-        cmd, arg = struct.unpack(_CTRL_FMT, payload)
-        return CtrlPacket(seq=seq, flags=flags, cmd=cmd, arg=arg)
-
-    if pkt_type == PKT_TOUCH:
-        if len(payload) != 12:
-            raise ValueError(f"Invalid touch payload length: {len(payload)}")
-        state, x, y, ts = struct.unpack(_TOUCH_FMT, payload)
-        return TouchPacket(seq=seq, flags=flags, state=state, x=x, y=y, ts=ts)
-
-    if pkt_type == PKT_KEY:
-        if len(payload) != 12:
-            raise ValueError(f"Invalid key payload length: {len(payload)}")
-        code, state, ts = struct.unpack(_KEY_FMT, payload)
-        return KeyPacket(seq=seq, flags=flags, code=code, state=state, ts=ts)
-
-    if pkt_type == PKT_ENCODER:
-        if len(payload) != 12:
-            raise ValueError(f"Invalid encoder payload length: {len(payload)}")
-        code, direct, pulse = struct.unpack(_ENC_FMT, payload)
-        return EncoderPacket(seq=seq, flags=flags, code=code, direct=direct, pulse=pulse)
-
-    if pkt_type == PKT_STATUS:
-        if len(payload) != 16:
-            raise ValueError(f"Invalid status payload length: {len(payload)}")
-        visible, impose_active, audio_format, rx_frames = struct.unpack(_STATUS_FMT, payload)
-        return StatusPacket(
-            seq=seq,
-            flags=flags,
-            visible=visible,
-            impose_active=impose_active,
-            audio_format=audio_format,
-            rx_frames=rx_frames,
-        )
-
-    raise ValueError(f"Unknown CP08 packet type: 0x{pkt_type:04x}")
+    decoder = _PACKET_DECODERS.get(pkt_type)
+    if decoder is None:
+        raise ValueError(f"Unknown CP08 packet type: 0x{pkt_type:04x}")
+    return decoder(seq, flags, raw[HDR_BYTES:])

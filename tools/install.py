@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Cross-platform one-command 08IT firmware installer over USB CDC-ACM.
 
 Works on Windows, macOS, and Linux. After connecting USB to the 08IT unit and
@@ -18,39 +17,47 @@ entering the debug console (`PUSHAUDIO x3 -> MAP x3 -> PUSHAUDIO x3`), runs:
 
 from __future__ import annotations
 
-import argparse
-from datetime import datetime, timezone
+import contextlib
+from dataclasses import dataclass
 import json
-import os
 from pathlib import Path
-import shutil
-import stat
-import struct
 import sys
 import time
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.app_mfd_persistent_bundle import (
-    APP_RUNTIME_BASE,
-    EMBEDDED_CODE_VA,
-    EMBEDDED_MFD1_VA,
-    STAGE0_WORKER_ENTRY,
-    WORKER_HOOK_LITERAL_VA,
+from tools._install.cli import build_arg_parser as _build_arg_parser  # noqa: E402
+from tools._install.helpers import (  # noqa: E402
+    DEFAULT_BACKUP_DIR,
+    DEFAULT_OUT_DIR,
+    FlashPromptSpec,
+    InstallError,
+    cache_last_flashed,
+    classify_app_image,
+    default_confirm,
+    format_flash_prompt,
+    write_backup_receipt,
 )
-from tools.app_mfd_stage1 import TARGET_APP_SHA256
-from tools.app_update_path import trailing_checksum_observation
-from tools.bench_serial_flash import (
+from tools._install.helpers import (  # noqa: E402
+    find_local_stock_backup as _find_local_stock_backup,
+)
+from tools._install.helpers import (  # noqa: E402
+    format_unrecognized_guidance as _format_unrecognized_guidance,
+)
+from tools._install.helpers import (  # noqa: E402
+    make_readonly as _make_readonly,
+)
+from tools.bench_serial_flash import (  # noqa: E402
     DEFAULT_LAST_FLASHED_CACHE,
     DEFAULT_STOCK_BASE,
-    EXPECTED_APP_SIZE,
     PROBE_TARGET_BIN,
     SRAM_SET_REBOOT_MODE_VA,
     SYS_REBOOT_VA,
     SerialFlashError,
+    Sfl1Client,
     _call_u32,
     crc32_u32,
     dump_base_app,
@@ -59,10 +66,9 @@ from tools.bench_serial_flash import (
     hex32,
     load_miniloader_blob,
     load_serial_flasher_blob,
-    sha256_bytes,
     stage_and_enter_sfl1,
 )
-from tools.build_firmware import (
+from tools.build_firmware import (  # noqa: E402
     BUILD_REQUIRED_IDS,
     FLASHER_REQUIRED_IDS,
     BuildError,
@@ -72,23 +78,58 @@ from tools.build_firmware import (
     resolve_default_config_toml,
     resolved_blobs_context,
 )
-from tools.serial_transport import (
+from tools.serial_transport import (  # noqa: E402
     ByteTransport,
     SerialTransportError,
     find_default_08it_device,
     open_serial_transport,
 )
 
-DEFAULT_BACKUP_DIR = ROOT / "work" / "backups"
-DEFAULT_OUT_DIR = ROOT / "work" / "out"
+if TYPE_CHECKING:
+    import argparse
+    from collections.abc import Callable
+
+__all__ = [
+    "DEFAULT_BACKUP_DIR",
+    "DEFAULT_LAST_FLASHED_CACHE",
+    "DEFAULT_OUT_DIR",
+    "DEFAULT_STOCK_BASE",
+    "ROOT",
+    "InstallError",
+    "build_arg_parser",
+    "build_firmware",
+    "check_ghidra_available",
+    "classify_app_image",
+    "dump_base_app",
+    "execute_flash_session",
+    "exit_and_free_sfl1",
+    "find_default_08it_device",
+    "main",
+    "open_serial_transport",
+    "run_installer",
+    "stage_and_enter_sfl1",
+    "trigger_normal_reboot",
+    "write_backup_receipt",
+]
 
 
-class InstallError(RuntimeError):
-    """Raised when installation cannot safely proceed."""
-
-    def __init__(self, message: str, *, exit_code: int = 1) -> None:
-        super().__init__(message)
-        self.exit_code = exit_code
+@dataclass(frozen=True)
+class _InstallContext:
+    port: str | None
+    app_path: Path | None
+    config_path: Path
+    blobs_dir: Path | None
+    backup_dir: Path
+    out_dir: Path
+    backup_only: bool
+    dry_run: bool
+    stage_only: bool
+    no_reboot: bool
+    no_en: bool
+    yes: bool
+    log: Callable[[str], None]
+    confirm: Callable[[str], bool]
+    root: Path
 
 
 def trigger_normal_reboot(transport: ByteTransport) -> None:
@@ -96,112 +137,6 @@ def trigger_normal_reboot(transport: ByteTransport) -> None:
     _call_u32(transport, SRAM_SET_REBOOT_MODE_VA, 0)
     transport.write(f"call {hex32(SYS_REBOOT_VA)}\r".encode("ascii"))
     time.sleep(0.2)
-
-
-def classify_app_image(app_bytes: bytes) -> dict[str, Any]:
-    """Identify an APP.BIN image as stock X2J92044, already-patched Layer 2, or unrecognized."""
-    size = len(app_bytes)
-    sha = sha256_bytes(app_bytes)
-    crc = crc32_u32(app_bytes)
-    family = (
-        app_bytes[0x110:0x113].decode("ascii", errors="replace")
-        if size >= 0x113
-        else ""
-    )
-    ver_text = (
-        app_bytes[0x160:0x170].split(b"\x00", 1)[0].decode("ascii", errors="replace")
-        if size >= 0x170
-        else ""
-    )
-    chk_valid = False
-    if size >= 8 and size % 4 == 0:
-        try:
-            chk = trailing_checksum_observation(app_bytes)
-            chk_valid = bool(chk["valid_as_complete_descriptor_region"])
-        except Exception:
-            chk_valid = False
-
-    if sha == TARGET_APP_SHA256:
-        status = "stock_x2j92044"
-    else:
-        patched = False
-        if size == EXPECTED_APP_SIZE and family == "X2J":
-            mfd1_off = EMBEDDED_MFD1_VA - APP_RUNTIME_BASE
-            worker_off = WORKER_HOOK_LITERAL_VA - APP_RUNTIME_BASE
-            has_mfd1 = app_bytes[mfd1_off : mfd1_off + 4] == b"MFD1"
-            worker_lit = struct.unpack_from("<I", app_bytes, worker_off)[0]
-            if has_mfd1 or worker_lit in (EMBEDDED_CODE_VA, STAGE0_WORKER_ENTRY):
-                patched = True
-        status = "already_patched_x2j92044" if patched else "unrecognized"
-
-    return {
-        "status": status,
-        "size_bytes": size,
-        "sha256": sha,
-        "crc32": hex32(crc),
-        "pld_family": family,
-        "pld_version": ver_text,
-        "trailing_checksum_valid": chk_valid,
-    }
-
-
-def _make_readonly(path: Path) -> None:
-    try:
-        if os.name == "nt":
-            os.chmod(path, stat.S_IREAD)
-        else:
-            os.chmod(path, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
-    except OSError:
-        pass
-
-
-def write_backup_receipt(
-    backup_path: Path,
-    info: dict[str, Any],
-    *,
-    source_port: str | None = None,
-) -> Path:
-    """Write a JSON SHA-256 receipt alongside a saved APP.BIN backup."""
-    receipt_path = backup_path.with_name(backup_path.name + ".sha256.json")
-    receipt = {
-        "filename": backup_path.name,
-        "path": str(backup_path),
-        "size_bytes": info["size_bytes"],
-        "crc32": info["crc32"],
-        "sha256": info["sha256"],
-        "pld_family": info["pld_family"],
-        "pld_version": info["pld_version"],
-        "trailing_checksum_valid": info["trailing_checksum_valid"],
-        "classification": info["status"],
-        "source_port": source_port,
-        "saved_at_utc": datetime.now(timezone.utc).isoformat(),
-    }
-    receipt_path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
-    return receipt_path
-
-
-def _find_local_stock_backup(backup_dir: Path, *, root: Path = ROOT) -> Path | None:
-    """Search backup_dir and DEFAULT_STOCK_BASE for a verified stock X2J92044 image."""
-    candidates: list[Path] = []
-    if backup_dir.is_dir():
-        candidates.extend(sorted(backup_dir.glob("*.bin")))
-    candidates.append(root / "work" / "hdd1-root" / "X2J" / "APP" / "APP.BIN")
-    candidates.append(DEFAULT_STOCK_BASE)
-
-    seen: set[Path] = set()
-    for path in candidates:
-        try:
-            resolved = path.resolve()
-        except OSError:
-            continue
-        if resolved in seen or not resolved.is_file():
-            continue
-        seen.add(resolved)
-        if resolved.stat().st_size != EXPECTED_APP_SIZE:
-            continue
-        if sha256_bytes(resolved.read_bytes()) == TARGET_APP_SHA256:
-            return resolved
-    return None
 
 
 def _ensure_required_blobs(
@@ -229,7 +164,9 @@ def _ensure_required_blobs(
 
     ghidra_ok, ghidra_detail = check_ghidra_available(root)
     if ghidra_ok:
-        log(f"[blobs] Missing {', '.join(missing)}; auto-assembling via Ghidra ({ghidra_detail})...")
+        log(
+            f"[blobs] Missing {', '.join(missing)}; auto-assembling via Ghidra ({ghidra_detail})..."
+        )
         try:
             assemble_all(app_path=app_path, root=root)
         except BuildError as exc:
@@ -268,39 +205,8 @@ def _load_flasher_blobs(
     return stager, miniloader
 
 
-def _default_confirm(prompt_text: str) -> bool:
-    try:
-        answer = input(prompt_text).strip().lower()
-    except EOFError:
-        return False
-    return answer in ("y", "yes")
-
-
-def _format_unrecognized_guidance(
-    info: dict[str, Any],
-    backup_path: Path | None,
-) -> str:
-    target_ref = str(backup_path) if backup_path is not None else "<path/to/APP.BIN>"
-    backup_note = (
-        f"Your read-only backup was preserved intact at: {backup_path}\n"
-        if backup_path is not None
-        else ""
-    )
-    return (
-        "Unrecognized firmware image; refusing to patch or flash.\n"
-        f"  Detected: family={info['pld_family']!r}, version={info['pld_version']!r}, "
-        f"size={info['size_bytes']:,} B, CRC-32={info['crc32']}, "
-        f"SHA-256={info['sha256']}\n"
-        f"  Supported full Layer 2 + EN stock target: X2J92044 "
-        f"(SHA-256 {TARGET_APP_SHA256[:16]}...)\n"
-        f"{backup_note}"
-        "Next step: inspect and port offsets for this firmware revision using:\n"
-        f"  uv run python tools/resolve_target.py --input {target_ref}"
-    )
-
-
 def _dump_or_reuse_backup(
-    client: Any,
+    client: Sfl1Client,
     backup_dir: Path,
     *,
     port: str,
@@ -355,7 +261,7 @@ def _resolve_build_source(
     log: Callable[[str], None],
     root: Path = ROOT,
 ) -> Path | None:
-    """Validate firmware identity and return stock X2J92044 path for building (or None if already patched without stock backup)."""
+    """Validate firmware identity and return stock X2J92044 path for building."""
     status = info["status"]
     if status == "stock_x2j92044":
         log(f"[verify] Verified stock X2J92044 APP.BIN ({info['sha256'][:16]}...).")
@@ -377,7 +283,318 @@ def _resolve_build_source(
     raise InstallError(_format_unrecognized_guidance(info, source_path), exit_code=2)
 
 
-def run_installer(
+def _finalize_promoted_flash(
+    transport: ByteTransport,
+    target_path: Path,
+    *,
+    no_reboot: bool,
+    log: Callable[[str], None],
+) -> bool:
+    cache_last_flashed(target_path, DEFAULT_LAST_FLASHED_CACHE)
+    if no_reboot:
+        return False
+    log("[reboot] Clearing SRAM boot mode (0) and triggering clean normal reboot...")
+    trigger_normal_reboot(transport)
+    return True
+
+
+def _build_local_app(
+    ctx: _InstallContext,
+    app_path: Path,
+    required_blobs: tuple[str, ...],
+) -> tuple[dict[str, Any], Path | None, dict[str, Any] | None]:
+    if not app_path.is_file():
+        raise InstallError(f"Source APP.BIN not found: {app_path}")
+    info = classify_app_image(app_path.read_bytes())
+    build_source = _resolve_build_source(
+        info, app_path, backup_dir=ctx.backup_dir, log=ctx.log, root=ctx.root
+    )
+    if build_source is None:
+        return info, None, None
+    _ensure_required_blobs(
+        required_blobs,
+        blobs_dir=ctx.blobs_dir,
+        app_path=build_source,
+        log=ctx.log,
+        root=ctx.root,
+    )
+    summary = build_firmware(
+        app_path=build_source,
+        config_path=ctx.config_path,
+        output_dir=ctx.out_dir,
+        blobs_dir=ctx.blobs_dir,
+        full_en=not ctx.no_en,
+        root=ctx.root,
+    )
+    return info, build_source, summary
+
+
+def _run_offline_dry_run(ctx: _InstallContext, app_path: Path) -> dict[str, Any]:
+    info, _build_source, build_summary = _build_local_app(
+        ctx, app_path, (*BUILD_REQUIRED_IDS, "mfd1")
+    )
+    if build_summary is None:
+        return {
+            "action": "already_patched",
+            "firmware": info,
+            "flashed": False,
+            "rebooted": False,
+        }
+    ctx.log(
+        f"[dry-run] Built {build_summary['output_app']} "
+        f"({build_summary['size_bytes']:,} B, CRC-32 {build_summary['crc32']}); "
+        "skipping flash."
+    )
+    return {
+        "action": "dry_run",
+        "firmware": info,
+        "build": build_summary,
+        "flashed": False,
+        "rebooted": False,
+    }
+
+
+def _run_explicit_app_flash(ctx: _InstallContext, app_path: Path) -> dict[str, Any]:
+    info, build_source, build_summary = _build_local_app(
+        ctx, app_path, (*BUILD_REQUIRED_IDS, "mfd1", *FLASHER_REQUIRED_IDS)
+    )
+    if build_source is None or build_summary is None:
+        return {
+            "action": "already_patched",
+            "firmware": info,
+            "flashed": False,
+            "rebooted": False,
+        }
+    target_path = Path(build_summary["output_app"])
+    target_bytes = target_path.read_bytes()
+
+    resolved_port = ctx.port or find_default_08it_device(InstallError)
+    if not ctx.yes:
+        prompt = format_flash_prompt(
+            FlashPromptSpec(
+                resolved_port=resolved_port,
+                target_path=target_path,
+                target_size=len(target_bytes),
+                build_summary=build_summary,
+                stage_only=ctx.stage_only,
+                no_reboot=ctx.no_reboot,
+            )
+        )
+        if not ctx.confirm(prompt):
+            ctx.log("[abort] Flashing cancelled by user.")
+            return {
+                "action": "aborted_by_user",
+                "port": resolved_port,
+                "firmware": info,
+                "build": build_summary,
+                "flashed": False,
+                "rebooted": False,
+            }
+
+    stager_blob, miniloader_blob = _load_flasher_blobs(
+        blobs_dir=ctx.blobs_dir, app_path=build_source, log=ctx.log, root=ctx.root
+    )
+    ctx.log(f"[open] Connecting to 08IT USB CDC on {resolved_port}...")
+    transport = open_serial_transport(resolved_port, error_cls=InstallError)
+    rebooted = False
+    try:
+        alloc_va, client, _ready = stage_and_enter_sfl1(
+            transport, stager_blob, miniloader_blob=miniloader_blob
+        )
+        promoted_for_reboot = False
+        try:
+            flash_report = execute_flash_session(
+                client,
+                target_bytes,
+                base_candidates=[
+                    app_path,
+                    build_source,
+                    DEFAULT_LAST_FLASHED_CACHE,
+                    DEFAULT_STOCK_BASE,
+                ],
+                stage_only=ctx.stage_only,
+                log=ctx.log,
+            )
+            promoted_for_reboot = bool(
+                flash_report.get("promoted") and not ctx.no_reboot
+            )
+        finally:
+            rc = exit_and_free_sfl1(
+                transport, client, alloc_va, keep_ui=promoted_for_reboot
+            )
+            ctx.log(f"[exit] SFL1 exited cleanly (rc={rc}), stager RAM freed.")
+
+        if flash_report.get("promoted"):
+            rebooted = _finalize_promoted_flash(
+                transport, target_path, no_reboot=ctx.no_reboot, log=ctx.log
+            )
+    finally:
+        transport.close()
+
+    return {
+        "action": flash_report["action"],
+        "port": resolved_port,
+        "firmware": info,
+        "build": build_summary,
+        "flash": flash_report,
+        "flashed": bool(flash_report.get("promoted")),
+        "rebooted": rebooted,
+    }
+
+
+@dataclass(frozen=True)
+class _BackupState:
+    port: str
+    backup_path: Path
+    receipt_path: Path
+    reused: bool
+    info: dict[str, Any]
+
+    def result(
+        self,
+        action: str,
+        *,
+        build_summary: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "action": action,
+            "port": self.port,
+            "backup_path": str(self.backup_path),
+            "receipt_path": str(self.receipt_path),
+            "backup_reused": self.reused,
+            "firmware": self.info,
+            "flashed": False,
+            "rebooted": False,
+        }
+        if build_summary is not None:
+            payload["build"] = build_summary
+        return payload
+
+
+def _run_live_probe_install(ctx: _InstallContext) -> dict[str, Any]:
+    resolved_port = ctx.port or find_default_08it_device(InstallError)
+    stager_blob, miniloader_blob = _load_flasher_blobs(
+        blobs_dir=ctx.blobs_dir, app_path=ctx.app_path, log=ctx.log, root=ctx.root
+    )
+    ctx.log(f"[open] Connecting to 08IT USB CDC on {resolved_port}...")
+    transport = open_serial_transport(resolved_port, error_cls=InstallError)
+    alloc_va = 0
+    active_client: Sfl1Client | None = None
+    try:
+        alloc_va, client, _ready = stage_and_enter_sfl1(
+            transport, stager_blob, miniloader_blob=miniloader_blob
+        )
+        active_client = client
+
+        backup_path, receipt_path, _live_bytes, info, reused = _dump_or_reuse_backup(
+            client, ctx.backup_dir, port=resolved_port, log=ctx.log
+        )
+        backup = _BackupState(
+            port=resolved_port,
+            backup_path=backup_path,
+            receipt_path=receipt_path,
+            reused=reused,
+            info=info,
+        )
+        if ctx.backup_only:
+            return backup.result("backup_only")
+
+        build_source = _resolve_build_source(
+            info, backup_path, backup_dir=ctx.backup_dir, log=ctx.log, root=ctx.root
+        )
+        if build_source is None:
+            return backup.result("already_patched")
+
+        _ensure_required_blobs(
+            (*BUILD_REQUIRED_IDS, "mfd1"),
+            blobs_dir=ctx.blobs_dir,
+            app_path=build_source,
+            log=ctx.log,
+            root=ctx.root,
+        )
+        build_summary = build_firmware(
+            app_path=build_source,
+            config_path=ctx.config_path,
+            output_dir=ctx.out_dir,
+            blobs_dir=ctx.blobs_dir,
+            full_en=not ctx.no_en,
+            root=ctx.root,
+        )
+        target_path = Path(build_summary["output_app"])
+        target_bytes = target_path.read_bytes()
+
+        if ctx.dry_run:
+            ctx.log(
+                f"[dry-run] Built {target_path} ({len(target_bytes):,} B, "
+                f"CRC-32 {build_summary['crc32']}); skipping flash."
+            )
+            return backup.result("dry_run", build_summary=build_summary)
+
+        if not ctx.yes:
+            prompt = format_flash_prompt(
+                FlashPromptSpec(
+                    resolved_port=resolved_port,
+                    target_path=target_path,
+                    target_size=len(target_bytes),
+                    build_summary=build_summary,
+                    stage_only=ctx.stage_only,
+                    no_reboot=ctx.no_reboot,
+                    backup_path=backup_path,
+                )
+            )
+            if not ctx.confirm(prompt):
+                ctx.log("[abort] Flashing cancelled by user.")
+                return backup.result("aborted_by_user", build_summary=build_summary)
+
+        flash_report = execute_flash_session(
+            client,
+            target_bytes,
+            base_candidates=[
+                backup_path,
+                build_source,
+                DEFAULT_LAST_FLASHED_CACHE,
+                DEFAULT_STOCK_BASE,
+            ],
+            stage_only=ctx.stage_only,
+            log=ctx.log,
+        )
+
+        promoted_for_reboot = bool(flash_report.get("promoted") and not ctx.no_reboot)
+        rc = exit_and_free_sfl1(
+            transport, client, alloc_va, keep_ui=promoted_for_reboot
+        )
+        active_client = None
+        ctx.log(f"[exit] SFL1 exited cleanly (rc={rc}), stager RAM freed.")
+
+        rebooted = False
+        if flash_report.get("promoted"):
+            rebooted = _finalize_promoted_flash(
+                transport, target_path, no_reboot=ctx.no_reboot, log=ctx.log
+            )
+
+        return {
+            "action": flash_report["action"],
+            "port": resolved_port,
+            "backup_path": str(backup_path),
+            "receipt_path": str(receipt_path),
+            "backup_reused": reused,
+            "firmware": info,
+            "build": build_summary,
+            "flash": flash_report,
+            "flashed": bool(flash_report.get("promoted")),
+            "rebooted": rebooted,
+        }
+    finally:
+        if active_client is not None:
+            with contextlib.suppress(
+                SerialFlashError, SerialTransportError, OSError, RuntimeError
+            ):
+                rc = exit_and_free_sfl1(transport, active_client, alloc_va)
+                ctx.log(f"[exit] SFL1 exited cleanly (rc={rc}), stager RAM freed.")
+        transport.close()
+
+
+def run_installer(  # noqa: PLR0913
     *,
     port: str | None = None,
     app_path: Path | None = None,
@@ -396,402 +613,40 @@ def run_installer(
     root: Path = ROOT,
 ) -> dict[str, Any]:
     """Execute the end-to-end backup, validate, build, flash, and reboot workflow."""
-    confirm = confirm_fn if confirm_fn is not None else _default_confirm
-    cfg_path = config_path if config_path is not None else resolve_default_config_toml(root)
-
-    # Path 1: Offline dry-run when --app is supplied explicitly (no USB hardware needed)
-    if app_path is not None and dry_run and not backup_only:
-        if not app_path.is_file():
-            raise InstallError(f"Source APP.BIN not found: {app_path}")
-        app_bytes = app_path.read_bytes()
-        info = classify_app_image(app_bytes)
-        build_source = _resolve_build_source(
-            info, app_path, backup_dir=backup_dir, log=log, root=root
-        )
-        if build_source is None:
-            return {
-                "action": "already_patched",
-                "firmware": info,
-                "flashed": False,
-                "rebooted": False,
-            }
-        _ensure_required_blobs(
-            (*BUILD_REQUIRED_IDS, "mfd1"),
-            blobs_dir=blobs_dir,
-            app_path=build_source,
-            log=log,
-            root=root,
-        )
-        build_summary = build_firmware(
-            app_path=build_source,
-            config_path=cfg_path,
-            output_dir=out_dir,
-            blobs_dir=blobs_dir,
-            full_en=not no_en,
-            root=root,
-        )
-        log(
-            f"[dry-run] Built {build_summary['output_app']} "
-            f"({build_summary['size_bytes']:,} B, CRC-32 {build_summary['crc32']}); "
-            "skipping flash."
-        )
-        return {
-            "action": "dry_run",
-            "firmware": info,
-            "build": build_summary,
-            "flashed": False,
-            "rebooted": False,
-        }
-
-    # Path 2: Explicit --app + live flashing (validate and build BEFORE touching head unit)
-    if app_path is not None and not backup_only:
-        if not app_path.is_file():
-            raise InstallError(f"Source APP.BIN not found: {app_path}")
-        app_bytes = app_path.read_bytes()
-        info = classify_app_image(app_bytes)
-        build_source = _resolve_build_source(
-            info, app_path, backup_dir=backup_dir, log=log, root=root
-        )
-        if build_source is None:
-            return {
-                "action": "already_patched",
-                "firmware": info,
-                "flashed": False,
-                "rebooted": False,
-            }
-        _ensure_required_blobs(
-            (*BUILD_REQUIRED_IDS, "mfd1", *FLASHER_REQUIRED_IDS),
-            blobs_dir=blobs_dir,
-            app_path=build_source,
-            log=log,
-            root=root,
-        )
-        build_summary = build_firmware(
-            app_path=build_source,
-            config_path=cfg_path,
-            output_dir=out_dir,
-            blobs_dir=blobs_dir,
-            full_en=not no_en,
-            root=root,
-        )
-        target_path = Path(build_summary["output_app"])
-        target_bytes = target_path.read_bytes()
-
-        resolved_port = port or find_default_08it_device(InstallError)
-        if not yes:
-            mode_desc = "stage-only (APP.TMP)" if stage_only else "commit APP.BIN + APP.BAK"
-            reboot_desc = "no" if (no_reboot or stage_only) else "yes (normal reboot)"
-            prompt = (
-                f"\nReady to flash 08IT on {resolved_port}:\n"
-                f"  Image:   {target_path} ({len(target_bytes):,} B)\n"
-                f"  CRC-32:  {build_summary['crc32']}\n"
-                f"  SHA-256: {build_summary['sha256']}\n"
-                f"  Mode:    {mode_desc}\n"
-                f"  Reboot:  {reboot_desc}\n"
-                "Proceed with flashing? [y/N]: "
-            )
-            if not confirm(prompt):
-                log("[abort] Flashing cancelled by user.")
-                return {
-                    "action": "aborted_by_user",
-                    "port": resolved_port,
-                    "firmware": info,
-                    "build": build_summary,
-                    "flashed": False,
-                    "rebooted": False,
-                }
-
-        stager_blob, miniloader_blob = _load_flasher_blobs(
-            blobs_dir=blobs_dir, app_path=build_source, log=log, root=root
-        )
-        log(f"[open] Connecting to 08IT USB CDC on {resolved_port}...")
-        transport = open_serial_transport(resolved_port, error_cls=InstallError)
-        rebooted = False
-        try:
-            alloc_va, client, _ready = stage_and_enter_sfl1(
-                transport, stager_blob, miniloader_blob=miniloader_blob
-            )
-            promoted_for_reboot = False
-            try:
-                flash_report = execute_flash_session(
-                    client,
-                    target_bytes,
-                    base_candidates=[
-                        app_path,
-                        build_source,
-                        DEFAULT_LAST_FLASHED_CACHE,
-                        DEFAULT_STOCK_BASE,
-                    ],
-                    stage_only=stage_only,
-                    log=log,
-                )
-                promoted_for_reboot = bool(flash_report.get("promoted") and not no_reboot)
-            finally:
-                rc = exit_and_free_sfl1(
-                    transport, client, alloc_va, keep_ui=promoted_for_reboot
-                )
-                log(f"[exit] SFL1 exited cleanly (rc={rc}), stager RAM freed.")
-
-            if flash_report.get("promoted"):
-                try:
-                    DEFAULT_LAST_FLASHED_CACHE.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(target_path, DEFAULT_LAST_FLASHED_CACHE)
-                except OSError:
-                    pass
-                if not no_reboot:
-                    log("[reboot] Clearing SRAM boot mode (0) and triggering clean normal reboot...")
-                    trigger_normal_reboot(transport)
-                    rebooted = True
-        finally:
-            transport.close()
-
-        return {
-            "action": flash_report["action"],
-            "port": resolved_port,
-            "firmware": info,
-            "build": build_summary,
-            "flash": flash_report,
-            "flashed": bool(flash_report.get("promoted")),
-            "rebooted": rebooted,
-        }
-
-    # Path 3: Live USB CDC auto-probe -> read-only backup -> validate -> build -> flash
-    resolved_port = port or find_default_08it_device(InstallError)
-    stager_blob, miniloader_blob = _load_flasher_blobs(
-        blobs_dir=blobs_dir, app_path=app_path, log=log, root=root
+    ctx = _InstallContext(
+        port=port,
+        app_path=app_path,
+        config_path=(
+            config_path
+            if config_path is not None
+            else resolve_default_config_toml(root)
+        ),
+        blobs_dir=blobs_dir,
+        backup_dir=backup_dir,
+        out_dir=out_dir,
+        backup_only=backup_only,
+        dry_run=dry_run,
+        stage_only=stage_only,
+        no_reboot=no_reboot,
+        no_en=no_en,
+        yes=yes,
+        log=log,
+        confirm=confirm_fn if confirm_fn is not None else default_confirm,
+        root=root,
     )
-    log(f"[open] Connecting to 08IT USB CDC on {resolved_port}...")
-    transport = open_serial_transport(resolved_port, error_cls=InstallError)
-    sfl1_active = False
-    alloc_va = 0
-    client: Any = None
-    rebooted = False
-    try:
-        alloc_va, client, _ready = stage_and_enter_sfl1(
-            transport, stager_blob, miniloader_blob=miniloader_blob
-        )
-        sfl1_active = True
 
-        backup_path, receipt_path, _live_bytes, info, reused = _dump_or_reuse_backup(
-            client, backup_dir, port=resolved_port, log=log
-        )
-
-        if backup_only:
-            return {
-                "action": "backup_only",
-                "port": resolved_port,
-                "backup_path": str(backup_path),
-                "receipt_path": str(receipt_path),
-                "backup_reused": reused,
-                "firmware": info,
-                "flashed": False,
-                "rebooted": False,
-            }
-
-        build_source = _resolve_build_source(
-            info, backup_path, backup_dir=backup_dir, log=log, root=root
-        )
-        if build_source is None:
-            return {
-                "action": "already_patched",
-                "port": resolved_port,
-                "backup_path": str(backup_path),
-                "receipt_path": str(receipt_path),
-                "backup_reused": reused,
-                "firmware": info,
-                "flashed": False,
-                "rebooted": False,
-            }
-
-        _ensure_required_blobs(
-            (*BUILD_REQUIRED_IDS, "mfd1"),
-            blobs_dir=blobs_dir,
-            app_path=build_source,
-            log=log,
-            root=root,
-        )
-        build_summary = build_firmware(
-            app_path=build_source,
-            config_path=cfg_path,
-            output_dir=out_dir,
-            blobs_dir=blobs_dir,
-            full_en=not no_en,
-            root=root,
-        )
-        target_path = Path(build_summary["output_app"])
-        target_bytes = target_path.read_bytes()
-
-        if dry_run:
-            log(
-                f"[dry-run] Built {target_path} ({len(target_bytes):,} B, "
-                f"CRC-32 {build_summary['crc32']}); skipping flash."
-            )
-            return {
-                "action": "dry_run",
-                "port": resolved_port,
-                "backup_path": str(backup_path),
-                "receipt_path": str(receipt_path),
-                "backup_reused": reused,
-                "firmware": info,
-                "build": build_summary,
-                "flashed": False,
-                "rebooted": False,
-            }
-
-        if not yes:
-            mode_desc = "stage-only (APP.TMP)" if stage_only else "commit APP.BIN + APP.BAK"
-            reboot_desc = "no" if (no_reboot or stage_only) else "yes (normal reboot)"
-            prompt = (
-                f"\nReady to flash 08IT on {resolved_port}:\n"
-                f"  Backup:  {backup_path}\n"
-                f"  Image:   {target_path} ({len(target_bytes):,} B)\n"
-                f"  CRC-32:  {build_summary['crc32']}\n"
-                f"  SHA-256: {build_summary['sha256']}\n"
-                f"  Mode:    {mode_desc}\n"
-                f"  Reboot:  {reboot_desc}\n"
-                "Proceed with flashing? [y/N]: "
-            )
-            if not confirm(prompt):
-                log("[abort] Flashing cancelled by user.")
-                return {
-                    "action": "aborted_by_user",
-                    "port": resolved_port,
-                    "backup_path": str(backup_path),
-                    "receipt_path": str(receipt_path),
-                    "backup_reused": reused,
-                    "firmware": info,
-                    "build": build_summary,
-                    "flashed": False,
-                    "rebooted": False,
-                }
-
-        flash_report = execute_flash_session(
-            client,
-            target_bytes,
-            base_candidates=[
-                backup_path,
-                build_source,
-                DEFAULT_LAST_FLASHED_CACHE,
-                DEFAULT_STOCK_BASE,
-            ],
-            stage_only=stage_only,
-            log=log,
-        )
-
-        promoted_for_reboot = bool(flash_report.get("promoted") and not no_reboot)
-        rc = exit_and_free_sfl1(
-            transport, client, alloc_va, keep_ui=promoted_for_reboot
-        )
-        sfl1_active = False
-        log(f"[exit] SFL1 exited cleanly (rc={rc}), stager RAM freed.")
-
-        if flash_report.get("promoted"):
-            try:
-                DEFAULT_LAST_FLASHED_CACHE.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(target_path, DEFAULT_LAST_FLASHED_CACHE)
-            except OSError:
-                pass
-            if not no_reboot:
-                log("[reboot] Clearing SRAM boot mode (0) and triggering clean normal reboot...")
-                trigger_normal_reboot(transport)
-                rebooted = True
-
-        return {
-            "action": flash_report["action"],
-            "port": resolved_port,
-            "backup_path": str(backup_path),
-            "receipt_path": str(receipt_path),
-            "backup_reused": reused,
-            "firmware": info,
-            "build": build_summary,
-            "flash": flash_report,
-            "flashed": bool(flash_report.get("promoted")),
-            "rebooted": rebooted,
-        }
-    finally:
-        if sfl1_active and client is not None:
-            try:
-                rc = exit_and_free_sfl1(transport, client, alloc_va)
-                log(f"[exit] SFL1 exited cleanly (rc={rc}), stager RAM freed.")
-            except Exception:
-                pass
-        transport.close()
+    if app_path is not None and dry_run and not backup_only:
+        return _run_offline_dry_run(ctx, app_path)
+    if app_path is not None and not backup_only:
+        return _run_explicit_app_flash(ctx, app_path)
+    return _run_live_probe_install(ctx)
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(
-        description=(
-            "One-command 08IT firmware installer over USB CDC-ACM "
-            "(auto-detect -> backup -> validate -> build -> delta flash -> reboot)."
-        )
+    return _build_arg_parser(
+        default_backup_dir=DEFAULT_BACKUP_DIR,
+        default_out_dir=DEFAULT_OUT_DIR,
     )
-    p.add_argument(
-        "--port",
-        default=None,
-        help="Serial port (default: auto-detect VID:PID 04A4:0083)",
-    )
-    p.add_argument(
-        "--app",
-        type=Path,
-        default=None,
-        help="Path to local stock APP.BIN (if omitted, probes & dumps live unit backup over USB CDC)",
-    )
-    p.add_argument(
-        "--config",
-        type=Path,
-        default=None,
-        help="Path to declarative MFD TOML config (default: configs/custom-mfd.toml)",
-    )
-    p.add_argument(
-        "--blobs-dir",
-        type=Path,
-        default=None,
-        help="Directory or .zip of prebuilt SH-4 blobs (allows install without Ghidra/JDK)",
-    )
-    p.add_argument(
-        "--backup-dir",
-        type=Path,
-        default=DEFAULT_BACKUP_DIR,
-        help=f"Directory for read-only APP.BIN backups (default: {DEFAULT_BACKUP_DIR})",
-    )
-    p.add_argument(
-        "--out-dir",
-        type=Path,
-        default=DEFAULT_OUT_DIR,
-        help=f"Directory for built APP0001 and USB update tree (default: {DEFAULT_OUT_DIR})",
-    )
-    p.add_argument(
-        "--backup-only",
-        action="store_true",
-        help="Only dump/verify the live APP.BIN backup and exit without building or flashing",
-    )
-    p.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Backup/validate and build APP0001 without flashing the head unit",
-    )
-    p.add_argument(
-        "--stage-only",
-        action="store_true",
-        help="Stage and verify APP.TMP on HDD1 without promoting to APP.BIN",
-    )
-    p.add_argument(
-        "--no-reboot",
-        action="store_true",
-        help="Skip automatic normal reboot after flashing",
-    )
-    p.add_argument(
-        "--no-en",
-        action="store_true",
-        help="Use Option A Compact localization instead of Full EN overlay",
-    )
-    p.add_argument(
-        "--yes",
-        "-y",
-        action="store_true",
-        help="Skip interactive confirmation prompt before flashing",
-    )
-    return p
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -814,7 +669,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     except (InstallError, SerialFlashError, SerialTransportError, BuildError) as exc:
         print(f"error: {exc}", file=sys.stderr)
-        return getattr(exc, "exit_code", 1)
+        return exc.exit_code if isinstance(exc, InstallError) else 1
 
     print(json.dumps(report, indent=2))
     return 0

@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import struct
+
 import pytest
 
 from tools.bench_serial_flash import (
@@ -39,7 +40,6 @@ from tools.bench_serial_flash import (
     SFR1_MAGIC_BYTES,
     CopyOp,
     SerialFlashError,
-    Sfl1Client,
     WriteOp,
     _make_valid_eac_image,
     apply_delta_ops,
@@ -77,7 +77,6 @@ class _MockTargetTransport:
         self.cache_synced: list[tuple[int, int]] = []
         self.mode = "console"  # "console" | "mem" | "mrl1" | "sfl1"
         self.mem_cursor = 0
-        self.mem_base = 0
         self.mrl_dst = 0
         self.mrl_rem = 0
         self.rx_out = bytearray()
@@ -86,7 +85,6 @@ class _MockTargetTransport:
         self.dst_buf: bytearray | None = None
         self.src_data: bytes | None = None
         self.verified_crc: int | None = None
-        self.verified_size: int | None = None
         self.inject_crc_once = inject_crc_error_once_on_cmd
 
     def _emit_sfr1(self, cmd: int, seq: int, status: int, val0: int, val1: int) -> None:
@@ -133,77 +131,135 @@ class _MockTargetTransport:
         del self.rx_out[:n]
         return chunk
 
+    def close(self) -> None:
+        return None
+
+    def _handle_mem_line(self, s: str) -> None:
+        if s == "q":
+            self.mode = "console"
+            self.rx_out.extend(b"q\r\nxanavi>")
+            return
+        val = int(s, 16)
+        off = self.mem_cursor - self.alloc_va
+        struct.pack_into("<I", self.ram[self.alloc_va], off, val)
+        self.mem_cursor += 4
+        self.rx_out.extend(f"{s}\r\n{self.mem_cursor:08x}:  00000000-".encode("ascii"))
+
+    def _handle_call_line(self, s: str) -> bool:
+        parts = [int(tok, 0) for tok in s[5:].split(",")]
+        fn, args = parts[0], parts[1:]
+        if fn == OSM_MALLOC_VA:
+            self.ram[self.alloc_va] = bytearray(args[0])
+            ret = self.alloc_va
+            self.rx_out.extend(
+                f"{s}\r\nvalue = {ret}, = 0x{ret:x}\r\nxanavi>".encode("ascii")
+            )
+        elif fn == OSM_FREE_VA:
+            self.freed.append(args[0])
+            self.rx_out.extend(f"{s}\r\nvalue = 0, = 0x0\r\nxanavi>".encode("ascii"))
+        elif fn == CRC32_VA:
+            seed, addr, length = args[0], args[1], args[2]
+            off = addr - self.alloc_va
+            crc = crc32_u32(bytes(self.ram[self.alloc_va][off : off + length]), seed)
+            signed_crc = crc if crc < 0x80000000 else crc - (1 << 32)
+            self.rx_out.extend(
+                f"{s}\r\nvalue = {signed_crc}, = 0x{crc:x}\r\nxanavi>".encode("ascii")
+            )
+        elif fn == CACHE_TEXT_UPDATE_VA:
+            self.cache_synced.append((args[0], args[1]))
+            self.rx_out.extend(f"{s}\r\nvalue = 0, = 0x0\r\nxanavi>".encode("ascii"))
+        elif fn == self.alloc_va + MINILOADER_OFFSET_IN_ALLOC:
+            self.mrl_dst, self.mrl_rem = args[0], args[1]
+            self.mode = "mrl1"
+            self.rx_out.extend(f"{s}\r\n".encode("ascii") + MINILOADER_READY_TOKEN)
+        elif (
+            fn == self.alloc_va
+            and args[0] == SFL1_MAGIC_U32
+            and args[1] == self.alloc_va
+        ):
+            self.mode = "sfl1"
+            self.rx_out.extend(f"{s}\r\n".encode("ascii"))
+            self._emit_sfr1(CMD_READY, 0, 0, PROTOCOL_VERSION, MAX_WRITE_CHUNK)
+        else:
+            return False
+        return True
+
     def _handle_console_line(self, line: str) -> None:
         s = line.strip()
         if self.mode == "mem":
-            if s == "q":
-                self.mode = "console"
-                self.rx_out.extend(b"q\r\nxanavi>")
-                return
-            val = int(s, 16)
-            off = self.mem_cursor - self.alloc_va
-            struct.pack_into("<I", self.ram[self.alloc_va], off, val)
-            self.mem_cursor += 4
-            self.rx_out.extend(f"{s}\r\n{self.mem_cursor:08x}:  00000000-".encode("ascii"))
+            self._handle_mem_line(s)
             return
-
         if s == "":
             self.rx_out.extend(b"\r\nxanavi>")
             return
-
         m_match = re.match(r"^m 0x([0-9a-f]+),4$", s)
         if m_match:
             addr = int(m_match.group(1), 16)
             self.mode = "mem"
-            self.mem_base = addr
             self.mem_cursor = addr
             self.rx_out.extend(f"{s}\r\n{addr:08x}:  00000000-".encode("ascii"))
             return
-
-        if s.startswith("call "):
-            parts = [int(tok, 0) for tok in s[5:].split(",")]
-            fn = parts[0]
-            args = parts[1:]
-            if fn == OSM_MALLOC_VA:
-                size = args[0]
-                self.ram[self.alloc_va] = bytearray(size)
-                ret = self.alloc_va
-                self.rx_out.extend(f"{s}\r\nvalue = {ret}, = 0x{ret:x}\r\nxanavi>".encode("ascii"))
-                return
-            if fn == OSM_FREE_VA:
-                self.freed.append(args[0])
-                self.rx_out.extend(f"{s}\r\nvalue = 0, = 0x0\r\nxanavi>".encode("ascii"))
-                return
-            if fn == CRC32_VA:
-                seed, addr, length = args[0], args[1], args[2]
-                off = addr - self.alloc_va
-                crc = crc32_u32(bytes(self.ram[self.alloc_va][off : off + length]), seed)
-                signed_crc = crc if crc < 0x80000000 else crc - (1 << 32)
-                self.rx_out.extend(
-                    f"{s}\r\nvalue = {signed_crc}, = 0x{crc:x}\r\nxanavi>".encode("ascii")
-                )
-                return
-            if fn == CACHE_TEXT_UPDATE_VA:
-                self.cache_synced.append((args[0], args[1]))
-                self.rx_out.extend(f"{s}\r\nvalue = 0, = 0x0\r\nxanavi>".encode("ascii"))
-                return
-            if fn == self.alloc_va + MINILOADER_OFFSET_IN_ALLOC:
-                self.mrl_dst = args[0]
-                self.mrl_rem = args[1]
-                self.mode = "mrl1"
-                self.rx_out.extend(f"{s}\r\n".encode("ascii") + MINILOADER_READY_TOKEN)
-                return
-            if fn == self.alloc_va and args[0] == SFL1_MAGIC_U32 and args[1] == self.alloc_va:
-                self.mode = "sfl1"
-                self.rx_out.extend(f"{s}\r\n".encode("ascii"))
-                self._emit_sfr1(CMD_READY, 0, 0, PROTOCOL_VERSION, MAX_WRITE_CHUNK)
-                return
-
+        if s.startswith("call ") and self._handle_call_line(s):
+            return
         raise AssertionError(f"Unexpected console line: {line!r}")
+
+    def _handle_sfl1_cmd(
+        self, cmd: int, seq: int, arg0: int, arg1: int, payload: bytes
+    ) -> None:
+        if cmd == CMD_PROBE:
+            path = {
+                0: "/dev1/X2J/APP/APP.BIN",
+                1: "/dev1/X2J/APP/APP.BAK",
+                2: "/dev1/X2J/APP/APP.TMP",
+            }[arg0]
+            data = bytes(self.files[path])
+            self._emit_sfr1(cmd, seq, 0, len(data), crc32_u32(data))
+        elif cmd == CMD_OPEN_TMP:
+            self.dst_buf = bytearray()
+            self.src_data = bytes(self.files["/dev1/X2J/APP/APP.BIN"]) if arg0 else None
+            self.verified_crc = None
+            self._emit_sfr1(cmd, seq, 0, 10, 11 if arg0 else 0xFFFFFFFF)
+        elif cmd == CMD_COPY_BASE:
+            assert self.dst_buf is not None and self.src_data is not None
+            self.dst_buf.extend(self.src_data[arg0 : arg0 + arg1])
+            self._emit_sfr1(cmd, seq, 0, len(self.dst_buf), arg0 + arg1)
+        elif cmd == CMD_WRITE_DATA:
+            assert self.dst_buf is not None
+            self.dst_buf.extend(payload)
+            self._emit_sfr1(cmd, seq, 0, len(self.dst_buf), len(payload))
+        elif cmd == CMD_CLOSE_AND_VERIFY_TMP:
+            assert self.dst_buf is not None
+            self.files["/dev1/X2J/APP/APP.TMP"] = bytearray(self.dst_buf)
+            tmp = bytes(self.dst_buf)
+            self.dst_buf = None
+            self.src_data = None
+            assert len(tmp) == arg0 and crc32_u32(tmp) == arg1
+            self.verified_crc = crc32_u32(tmp)
+            self._emit_sfr1(cmd, seq, 0, self.verified_crc, 0)
+        elif cmd == CMD_PROMOTE:
+            assert arg0 == self.verified_crc and arg1 == PROMOTE_COMMIT_MAGIC
+            tmp = self.files.pop("/dev1/X2J/APP/APP.TMP")
+            self.files["/dev1/X2J/APP/APP.BIN"] = bytearray(tmp)
+            self.files["/dev1/X2J/APP/APP.BAK"] = bytearray(tmp)
+            self.verified_crc = None
+            self._emit_sfr1(cmd, seq, 0, 6, arg0)
+        elif cmd == CMD_READ_BASE:
+            data = bytes(self.files["/dev1/X2J/APP/APP.BIN"])
+            chunk = data[arg0 : arg0 + arg1]
+            self._emit_sfr1(cmd, seq, 0, len(chunk), crc32_u32(chunk))
+            self.rx_out.extend(chunk)
+        elif cmd == CMD_QUIT:
+            self._emit_sfr1(cmd, seq, 0, 0, 0)
+            self.mode = "console"
+            self.rx_out.extend(b"value = 0, = 0x0\r\nxanavi>")
+        else:
+            raise AssertionError(f"Unhandled mock SFL1 cmd={cmd}")
 
     def _process_sfl1(self) -> None:
         while len(self.sfl_in) >= 24:
-            magic, cmd, seq, arg0, arg1, plen, wcrc = struct.unpack_from("<4sHHIIII", self.sfl_in, 0)
+            magic, cmd, seq, arg0, arg1, plen, wcrc = struct.unpack_from(
+                "<4sHHIIII", self.sfl_in, 0
+            )
             assert magic == SFL1_MAGIC_BYTES
             if len(self.sfl_in) < 24 + plen:
                 return
@@ -216,52 +272,7 @@ class _MockTargetTransport:
                 self.inject_crc_once = None
                 self._emit_sfr1(cmd, seq, ERR_CRC, 0, wcrc)
                 continue
-
-            if cmd == CMD_PROBE:
-                path = {0: "/dev1/X2J/APP/APP.BIN", 1: "/dev1/X2J/APP/APP.BAK", 2: "/dev1/X2J/APP/APP.TMP"}[arg0]
-                data = bytes(self.files[path])
-                self._emit_sfr1(cmd, seq, 0, len(data), crc32_u32(data))
-            elif cmd == CMD_OPEN_TMP:
-                self.dst_buf = bytearray()
-                self.src_data = bytes(self.files["/dev1/X2J/APP/APP.BIN"]) if arg0 else None
-                self.verified_crc = None
-                self._emit_sfr1(cmd, seq, 0, 10, 11 if arg0 else 0xFFFFFFFF)
-            elif cmd == CMD_COPY_BASE:
-                assert self.dst_buf is not None and self.src_data is not None
-                self.dst_buf.extend(self.src_data[arg0 : arg0 + arg1])
-                self._emit_sfr1(cmd, seq, 0, len(self.dst_buf), arg0 + arg1)
-            elif cmd == CMD_WRITE_DATA:
-                assert self.dst_buf is not None
-                self.dst_buf.extend(payload)
-                self._emit_sfr1(cmd, seq, 0, len(self.dst_buf), len(payload))
-            elif cmd == CMD_CLOSE_AND_VERIFY_TMP:
-                assert self.dst_buf is not None
-                self.files["/dev1/X2J/APP/APP.TMP"] = bytearray(self.dst_buf)
-                tmp = bytes(self.dst_buf)
-                self.dst_buf = None
-                self.src_data = None
-                assert len(tmp) == arg0 and crc32_u32(tmp) == arg1
-                self.verified_size = len(tmp)
-                self.verified_crc = crc32_u32(tmp)
-                self._emit_sfr1(cmd, seq, 0, self.verified_crc, 0)
-            elif cmd == CMD_PROMOTE:
-                assert arg0 == self.verified_crc and arg1 == PROMOTE_COMMIT_MAGIC
-                tmp = self.files.pop("/dev1/X2J/APP/APP.TMP")
-                self.files["/dev1/X2J/APP/APP.BIN"] = bytearray(tmp)
-                self.files["/dev1/X2J/APP/APP.BAK"] = bytearray(tmp)
-                self.verified_crc = None
-                self._emit_sfr1(cmd, seq, 0, 6, arg0)
-            elif cmd == CMD_READ_BASE:
-                data = bytes(self.files["/dev1/X2J/APP/APP.BIN"])
-                chunk = data[arg0 : arg0 + arg1]
-                self._emit_sfr1(cmd, seq, 0, len(chunk), crc32_u32(chunk))
-                self.rx_out.extend(chunk)
-            elif cmd == CMD_QUIT:
-                self._emit_sfr1(cmd, seq, 0, 0, 0)
-                self.mode = "console"
-                self.rx_out.extend(b"value = 0, = 0x0\r\nxanavi>")
-            else:
-                raise AssertionError(f"Unhandled mock SFL1 cmd={cmd}")
+            self._handle_sfl1_cmd(cmd, seq, arg0, arg1, payload)
 
 
 def test_stager_blob_identity() -> None:
@@ -358,7 +369,9 @@ def test_end_to_end_host_stage_delta_retry_promote_and_free(tmp_path: Path) -> N
     base_body = bytes((i * 29 + 5) & 0xFF for i in range(16380))
     base_img = _make_valid_eac_image(base_body)
     target_body = bytearray(base_body)
-    target_body[128:192] = b"SERIAL_PERSISTENT_FLASH_TEST_PAYLOAD____________________________"
+    target_body[128:192] = (
+        b"SERIAL_PERSISTENT_FLASH_TEST_PAYLOAD____________________________"
+    )
     target_img = _make_valid_eac_image(bytes(target_body))
 
     base_file = tmp_path / "base.bin"
@@ -405,7 +418,9 @@ def test_end_to_end_host_stage_delta_retry_promote_and_free(tmp_path: Path) -> N
     alloc_va2, client2, _ = stage_and_enter_sfl1(
         transport, stager_blob, miniloader_blob=mini_blob
     )
-    report2 = execute_flash_session(client2, target_img, base_candidates=[base_file], log=lambda _: None)
+    report2 = execute_flash_session(
+        client2, target_img, base_candidates=[base_file], log=lambda _: None
+    )
     assert exit_and_free_sfl1(transport, client2, alloc_va2) == 0
     assert report2["action"] == "already_up_to_date"
     assert report2["promoted"] is False
@@ -424,7 +439,9 @@ def test_stage_only_and_full_fallback(tmp_path: Path) -> None:
     )
     # No matching local base + delta_only -> raises cleanly
     with pytest.raises(SerialFlashError, match="--delta-only"):
-        execute_flash_session(client, target_img, base_candidates=[], delta_only=True, log=lambda _: None)
+        execute_flash_session(
+            client, target_img, base_candidates=[], delta_only=True, log=lambda _: None
+        )
 
     # Full fallback with stage_only=True -> APP.TMP written & verified, APP.BIN untouched
     report = execute_flash_session(
@@ -442,9 +459,9 @@ def test_stage_only_and_full_fallback(tmp_path: Path) -> None:
 
 
 def test_reboot_never_invokes_usbrb_maprenew() -> None:
-    src = (Path(__file__).resolve().parents[1] / "tools" / "bench_serial_flash.py").read_text(
-        encoding="utf-8"
-    )
+    src = (
+        Path(__file__).resolve().parents[1] / "tools" / "bench_serial_flash.py"
+    ).read_text(encoding="utf-8")
     assert 'b"usbrb' not in src and "'usbrb" not in src
     assert "SRAM_SET_REBOOT_MODE_VA = 0x082BDD5C" in src
     assert "SYS_REBOOT_VA = 0x082BE0E4" in src

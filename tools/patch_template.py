@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """SH-4 assembly symbol and family-path preprocessor for multi-target 08IT patches.
 
 Rewrites an X2J92044-referenced SH-4 ``.s`` assembly file (or a template using
@@ -21,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field
+from functools import partial
 import json
 from pathlib import Path
 import re
@@ -75,7 +75,9 @@ class RewriteReport:
             "source_family": self.source_family,
             "target_family": self.target_family,
             "replaced_symbol_count": len(self.replaced_symbols),
-            "unique_replaced_symbols": len({r["symbol"] for r in self.replaced_symbols}),
+            "unique_replaced_symbols": len(
+                {r["symbol"] for r in self.replaced_symbols}
+            ),
             "replaced_path_count": len(self.replaced_paths),
             "unresolved_symbols": self.unresolved_symbols,
             "unresolved_addresses": self.unresolved_addresses,
@@ -83,9 +85,7 @@ class RewriteReport:
         }
 
 
-def resolve_target_path(
-    target: str | Path, targets_dir: Path = TARGETS_DIR
-) -> Path:
+def resolve_target_path(target: str | Path, targets_dir: Path = TARGETS_DIR) -> Path:
     """Resolve a target release name (e.g. X2ED2001) or explicit .toml path."""
     candidate = Path(target)
     if candidate.is_file():
@@ -150,6 +150,46 @@ def _format_byte_like(value: int, original_token: str) -> str:
     return f"{prefix}{fmt}"
 
 
+def _process_byte_run(
+    tokens: list[tuple[int, int, int, str, int]],
+    src_fam_bytes: bytes,
+    dst_fam_bytes: bytes,
+    target_family: str,
+) -> tuple[list[tuple[int, int, str]], list[dict[str, Any]]]:
+    if not tokens:
+        return [], []
+    edits: list[tuple[int, int, str]] = []
+    replaced_paths: list[dict[str, Any]] = []
+    raw = bytes(t[0] for t in tokens)
+    for prefix, fam_off in _PATH_PREFIXES:
+        needle = prefix + src_fam_bytes + b"/"
+        search_from = 0
+        while True:
+            idx = raw.find(needle, search_from)
+            if idx < 0:
+                break
+            nul = raw.find(b"\x00", idx)
+            orig_path = raw[idx : nul if nul >= 0 else len(raw)].decode(
+                "ascii", errors="replace"
+            )
+            new_path = orig_path[:fam_off] + target_family + orig_path[fam_off + 3 :]
+            for k in range(3):
+                tok = tokens[idx + fam_off + k]
+                edits.append(
+                    (tok[1], tok[2], _format_byte_like(dst_fam_bytes[k], tok[3]))
+                )
+            replaced_paths.append(
+                {
+                    "line": tokens[idx][4],
+                    "kind": "byte_stream",
+                    "original": orig_path,
+                    "rewritten": new_path,
+                }
+            )
+            search_from = idx + len(needle)
+    return edits, replaced_paths
+
+
 def _rewrite_byte_blocks(
     source: str,
     source_family: str,
@@ -166,86 +206,227 @@ def _rewrite_byte_blocks(
     src_fam_bytes = source_family.encode("ascii")
     dst_fam_bytes = target_family.encode("ascii")
 
-    # Split preserving exact line endings
     raw_lines = source.splitlines(keepends=True)
-    # Compute global character offset of each line
     line_offsets: list[int] = []
     pos = 0
     for ln in raw_lines:
         line_offsets.append(pos)
         pos += len(ln)
 
-    # Identify contiguous runs of `.byte` lines and collect byte tokens
-    # Token: (byte_val, abs_start, abs_end, orig_token, line_no)
+    # Each token holds byte_val, abs_start, abs_end, orig_token, and line_no.
     edits: list[tuple[int, int, str]] = []
     replaced_paths: list[dict[str, Any]] = []
-
-    def process_run(tokens: list[tuple[int, int, int, str, int]]) -> None:
-        if not tokens:
-            return
-        raw = bytes(t[0] for t in tokens)
-        for prefix, fam_off in _PATH_PREFIXES:
-            needle = prefix + src_fam_bytes + b"/"
-            search_from = 0
-            while True:
-                idx = raw.find(needle, search_from)
-                if idx < 0:
-                    break
-                # Extract full NUL-terminated path for reporting
-                nul = raw.find(b"\x00", idx)
-                orig_path = raw[idx : nul if nul >= 0 else len(raw)].decode(
-                    "ascii", errors="replace"
-                )
-                new_path = (
-                    orig_path[:fam_off]
-                    + target_family
-                    + orig_path[fam_off + 3 :]
-                )
-                for k in range(3):
-                    tok = tokens[idx + fam_off + k]
-                    new_tok = _format_byte_like(dst_fam_bytes[k], tok[3])
-                    edits.append((tok[1], tok[2], new_tok))
-                replaced_paths.append(
-                    {
-                        "line": tokens[idx][4],
-                        "kind": "byte_stream",
-                        "original": orig_path,
-                        "rewritten": new_path,
-                    }
-                )
-                search_from = idx + len(needle)
-
     cur_tokens: list[tuple[int, int, int, str, int]] = []
     for line_idx, raw_line in enumerate(raw_lines):
         stripped = raw_line.rstrip("\r\n")
         m = _BYTE_LINE_RE.match(stripped)
         if not m:
-            process_run(cur_tokens)
+            run_edits, run_paths = _process_byte_run(
+                cur_tokens, src_fam_bytes, dst_fam_bytes, target_family
+            )
+            edits.extend(run_edits)
+            replaced_paths.extend(run_paths)
             cur_tokens = []
             continue
         body_start = line_offsets[line_idx] + len(m.group(1))
-        body = m.group(2)
-        for tm in _BYTE_TOKEN_RE.finditer(body):
-            bval = int(tm.group(1), 16)
+        for tm in _BYTE_TOKEN_RE.finditer(m.group(2)):
             cur_tokens.append(
                 (
-                    bval,
+                    int(tm.group(1), 16),
                     body_start + tm.start(),
                     body_start + tm.end(),
                     tm.group(0),
                     line_idx + 1,
                 )
             )
-    process_run(cur_tokens)
+    run_edits, run_paths = _process_byte_run(
+        cur_tokens, src_fam_bytes, dst_fam_bytes, target_family
+    )
+    edits.extend(run_edits)
+    replaced_paths.extend(run_paths)
 
     if not edits:
         return source, replaced_paths
 
-    # Apply non-overlapping edits from back to front
     out = source
     for start, end, repl in sorted(edits, key=lambda e: e[0], reverse=True):
         out = out[:start] + repl + out[end:]
     return out, replaced_paths
+
+
+@dataclass
+class _RewriteContext:
+    src_release: str
+    dst_release: str
+    src_family: str
+    dst_family: str
+    ref_syms: dict[str, int]
+    dst_syms: dict[str, int]
+    dst_unresolved: set[str]
+    ref_va_to_sym: dict[int, str]
+    ref_text_start: int
+    ref_bss_end: int
+    ref_fixed_ram: int
+    fixed_ram_delta: int
+    rewrite_org: bool
+    report: RewriteReport
+
+
+def _subst_at_sym(ctx: _RewriteContext, line_no: int, match: re.Match[str]) -> str:
+    sym = match.group(1)
+    # Never touch SH-4 indirect register operands like @r1, @r14, @r15+
+    if re.fullmatch(r"r(?:1[0-5]|[0-9])", sym):
+        return match.group(0)
+    if sym == "FAMILY":
+        return ctx.dst_family
+    if sym in ctx.dst_syms:
+        new_va = ctx.dst_syms[sym]
+        ctx.report.replaced_symbols.append(
+            {
+                "line": line_no,
+                "symbol": sym,
+                "kind": "placeholder",
+                "original_va": None,
+                "target_va": f"0x{new_va:08X}",
+            }
+        )
+        return f"0x{new_va:08X}"
+    if sym in ctx.dst_unresolved or sym in ctx.ref_syms:
+        ctx.report.unresolved_symbols.append(
+            {"line": line_no, "symbol": sym, "kind": "placeholder"}
+        )
+    return match.group(0)
+
+
+def _subst_long(
+    ctx: _RewriteContext, line_no: int, line: str, match: re.Match[str]
+) -> str:
+    hex_digits = match.group(1)
+    va = int(hex_digits, 16)
+    if not (ctx.ref_text_start <= va < ctx.ref_bss_end + FIXED_RAM_RESERVE_SIZE):
+        return match.group(0)
+
+    if va in ctx.ref_va_to_sym:
+        sym = ctx.ref_va_to_sym[va]
+        if sym not in ctx.dst_syms:
+            ctx.report.unresolved_symbols.append(
+                {
+                    "line": line_no,
+                    "symbol": sym,
+                    "kind": "long_literal",
+                    "original_va": f"0x{va:08X}",
+                }
+            )
+            return match.group(0)
+        new_va = ctx.dst_syms[sym]
+        if new_va != va or ctx.src_release != ctx.dst_release:
+            ctx.report.replaced_symbols.append(
+                {
+                    "line": line_no,
+                    "symbol": sym,
+                    "kind": "long_literal",
+                    "original_va": f"0x{va:08X}",
+                    "target_va": f"0x{new_va:08X}",
+                }
+            )
+        return (
+            match.group(0) if new_va == va else _format_hex32_like(new_va, hex_digits)
+        )
+
+    if ctx.ref_fixed_ram <= va < ctx.ref_fixed_ram + FIXED_RAM_RESERVE_SIZE:
+        new_va = va + ctx.fixed_ram_delta
+        if new_va != va:
+            ctx.report.replaced_symbols.append(
+                {
+                    "line": line_no,
+                    "symbol": f"fixed_ram+0x{va - ctx.ref_fixed_ram:X}",
+                    "kind": "fixed_ram_reloc",
+                    "original_va": f"0x{va:08X}",
+                    "target_va": f"0x{new_va:08X}",
+                }
+            )
+            return _format_hex32_like(new_va, hex_digits)
+        return match.group(0)
+
+    ctx.report.unresolved_addresses.append(
+        {"line": line_no, "address": f"0x{va:08X}", "context": line.strip()}
+    )
+    return match.group(0)
+
+
+def _rewrite_org_directive(ctx: _RewriteContext, line_no: int, code_part: str) -> str:
+    om = _ORG_LINE_RE.match(code_part)
+    if not om:
+        return code_part
+    orig_hex = om.group(2)
+    va = int(orig_hex, 16)
+    if va in ctx.ref_va_to_sym and ctx.ref_va_to_sym[va] in ctx.dst_syms:
+        sym = ctx.ref_va_to_sym[va]
+        new_va = ctx.dst_syms[sym]
+        kind = "org"
+    elif ctx.ref_fixed_ram <= va < ctx.ref_fixed_ram + FIXED_RAM_RESERVE_SIZE:
+        sym = f"fixed_ram+0x{va - ctx.ref_fixed_ram:X}"
+        new_va = va + ctx.fixed_ram_delta
+        kind = "org_fixed_ram"
+    else:
+        return code_part
+    if new_va == va:
+        return code_part
+    ctx.report.replaced_symbols.append(
+        {
+            "line": line_no,
+            "symbol": sym,
+            "kind": kind,
+            "original_va": f"0x{va:08X}",
+            "target_va": f"0x{new_va:08X}",
+        }
+    )
+    return f"{om.group(1)}{_format_hex32_like(new_va, orig_hex[2:])}{om.group(3)}"
+
+
+def _rewrite_line(ctx: _RewriteContext, line_no: int, raw_line: str) -> str:
+    if raw_line.endswith("\r\n"):
+        line, line_ending = raw_line[:-2], "\r\n"
+    elif raw_line.endswith("\n"):
+        line, line_ending = raw_line[:-1], "\n"
+    else:
+        line, line_ending = raw_line, ""
+
+    cmt_idx = line.find("//")
+    code_part = line if cmt_idx < 0 else line[:cmt_idx]
+    cmt_part = "" if cmt_idx < 0 else line[cmt_idx:]
+
+    if "@" in code_part:
+        code_part = _AT_SYM_RE.sub(partial(_subst_at_sym, ctx, line_no), code_part)
+
+    lm = _LONG_LINE_RE.match(code_part)
+    if lm:
+        rewritten_body = _HEX32_RE.sub(
+            partial(_subst_long, ctx, line_no, line), lm.group(2)
+        )
+        code_part = f"{lm.group(1)}{rewritten_body}{lm.group(3)}"
+
+    if ctx.rewrite_org:
+        code_part = _rewrite_org_directive(ctx, line_no, code_part)
+
+    if cmt_part and ctx.src_family != ctx.dst_family:
+        for pfx in ("/dev1/", "/x/ZZPROG/"):
+            cmt_part = cmt_part.replace(
+                f"{pfx}{ctx.src_family}/", f"{pfx}{ctx.dst_family}/"
+            )
+
+    return code_part + cmt_part + line_ending
+
+
+def _build_ref_va_to_sym(ref_doc: dict[str, Any]) -> dict[int, str]:
+    ref_va_to_sym: dict[int, str] = {}
+    for sec in ("sfl1_primitives", "functions", "globals"):
+        for name, va in ref_doc.get(sec, {}).items():
+            ref_va_to_sym[int(va)] = name
+    for cname, cave in ref_doc.get("caves", {}).items():
+        if isinstance(cave, dict) and "start_va" in cave:
+            ref_va_to_sym.setdefault(int(cave["start_va"]), cname)
+    return ref_va_to_sym
 
 
 def rewrite_assembly(
@@ -264,25 +445,8 @@ def rewrite_assembly(
     dst_release = str(target_doc["image"]["release"])
     src_family = str(ref_doc["image"]["family"])
     dst_family = str(target_doc["image"]["family"])
-
-    ref_syms = _flatten_symbols(ref_doc)
-    dst_syms = _flatten_symbols(target_doc)
-    dst_unresolved = set(target_doc.get("unresolved", {}).keys())
-
-    # Reverse lookup: reference X2J VA -> symbol name (code + globals + caves)
-    ref_va_to_sym: dict[int, str] = {}
-    for sec in ("sfl1_primitives", "functions", "globals"):
-        for name, va in ref_doc.get(sec, {}).items():
-            ref_va_to_sym[int(va)] = name
-    for cname, cave in ref_doc.get("caves", {}).items():
-        if isinstance(cave, dict) and "start_va" in cave:
-            ref_va_to_sym.setdefault(int(cave["start_va"]), cname)
-
-    ref_text_start = int(ref_doc["image"]["text_start"])
-    ref_bss_end = int(ref_doc["image"]["bss_end"])
     ref_fixed_ram = int(ref_doc["layout"]["fixed_ram_va"])
     dst_fixed_ram = int(target_doc["layout"]["fixed_ram_va"])
-    fixed_ram_delta = dst_fixed_ram - ref_fixed_ram
 
     report = RewriteReport(
         source_release=src_release,
@@ -291,174 +455,29 @@ def rewrite_assembly(
         target_family=dst_family,
         rewritten_source=source,
     )
-
-    # Step 1: Multi-line `.byte` family path rewriting (no-op when families match)
     working, byte_paths = _rewrite_byte_blocks(source, src_family, dst_family)
     report.replaced_paths.extend(byte_paths)
 
-    # Step 2: Line-by-line `@SYM`, `.long`, optional `.org`, and path-comment rewriting
-    out_lines: list[str] = []
-    for line_no, raw_line in enumerate(working.splitlines(keepends=True), start=1):
-        line_ending = ""
-        if raw_line.endswith("\r\n"):
-            line_ending = "\r\n"
-            line = raw_line[:-2]
-        elif raw_line.endswith("\n"):
-            line_ending = "\n"
-            line = raw_line[:-1]
-        else:
-            line = raw_line
-
-        # 2a. Explicit @SYM placeholders (only outside SH-4 register indirect syntax @r0..@r15/@-r15)
-        def _subst_at_sym(match: re.Match[str]) -> str:
-            sym = match.group(1)
-            # Never touch SH-4 indirect register operands like @r1, @r14, @r15+
-            if re.fullmatch(r"r(?:1[0-5]|[0-9])", sym):
-                return match.group(0)
-            if sym == "FAMILY":
-                return dst_family
-            if sym in dst_syms:
-                new_va = dst_syms[sym]
-                report.replaced_symbols.append(
-                    {
-                        "line": line_no,
-                        "symbol": sym,
-                        "kind": "placeholder",
-                        "original_va": None,
-                        "target_va": f"0x{new_va:08X}",
-                    }
-                )
-                return f"0x{new_va:08X}"
-            if sym in dst_unresolved or sym in ref_syms:
-                report.unresolved_symbols.append(
-                    {"line": line_no, "symbol": sym, "kind": "placeholder"}
-                )
-            return match.group(0)
-
-        # Split code vs // comment so we only apply @SYM / .long to code portion
-        cmt_idx = line.find("//")
-        code_part = line if cmt_idx < 0 else line[:cmt_idx]
-        cmt_part = "" if cmt_idx < 0 else line[cmt_idx:]
-
-        if "@" in code_part:
-            code_part = _AT_SYM_RE.sub(_subst_at_sym, code_part)
-
-        # 2b. `.long` literal address rewriting
-        lm = _LONG_LINE_RE.match(code_part)
-        if lm:
-            prefix, body, suffix = lm.group(1), lm.group(2), lm.group(3)
-
-            def _subst_long(match: re.Match[str]) -> str:
-                hex_digits = match.group(1)
-                va = int(hex_digits, 16)
-                # Only consider addresses in the 08IT APP image/BSS/fixed-RAM space
-                if not (ref_text_start <= va < ref_bss_end + FIXED_RAM_RESERVE_SIZE):
-                    return match.group(0)
-
-                if va in ref_va_to_sym:
-                    sym = ref_va_to_sym[va]
-                    if sym in dst_syms:
-                        new_va = dst_syms[sym]
-                        if new_va != va or src_release != dst_release:
-                            report.replaced_symbols.append(
-                                {
-                                    "line": line_no,
-                                    "symbol": sym,
-                                    "kind": "long_literal",
-                                    "original_va": f"0x{va:08X}",
-                                    "target_va": f"0x{new_va:08X}",
-                                }
-                            )
-                        if new_va == va:
-                            return match.group(0)
-                        return _format_hex32_like(new_va, hex_digits)
-                    report.unresolved_symbols.append(
-                        {
-                            "line": line_no,
-                            "symbol": sym,
-                            "kind": "long_literal",
-                            "original_va": f"0x{va:08X}",
-                        }
-                    )
-                    return match.group(0)
-
-                if ref_fixed_ram <= va < ref_fixed_ram + FIXED_RAM_RESERVE_SIZE:
-                    new_va = va + fixed_ram_delta
-                    if new_va != va:
-                        report.replaced_symbols.append(
-                            {
-                                "line": line_no,
-                                "symbol": f"fixed_ram+0x{va - ref_fixed_ram:X}",
-                                "kind": "fixed_ram_reloc",
-                                "original_va": f"0x{va:08X}",
-                                "target_va": f"0x{new_va:08X}",
-                            }
-                        )
-                        return _format_hex32_like(new_va, hex_digits)
-                    return match.group(0)
-
-                report.unresolved_addresses.append(
-                    {
-                        "line": line_no,
-                        "address": f"0x{va:08X}",
-                        "context": line.strip(),
-                    }
-                )
-                return match.group(0)
-
-            code_part = prefix + _HEX32_RE.sub(_subst_long, body) + suffix
-
-        # 2c. Optional `.org` relocation (e.g. stage0_nop_cave or fixed_ram)
-        if rewrite_org:
-            om = _ORG_LINE_RE.match(code_part)
-            if om:
-                orig_hex = om.group(2)
-                va = int(orig_hex, 16)
-                if va in ref_va_to_sym and ref_va_to_sym[va] in dst_syms:
-                    new_va = dst_syms[ref_va_to_sym[va]]
-                    if new_va != va:
-                        code_part = (
-                            om.group(1)
-                            + _format_hex32_like(new_va, orig_hex[2:])
-                            + om.group(3)
-                        )
-                        report.replaced_symbols.append(
-                            {
-                                "line": line_no,
-                                "symbol": ref_va_to_sym[va],
-                                "kind": "org",
-                                "original_va": f"0x{va:08X}",
-                                "target_va": f"0x{new_va:08X}",
-                            }
-                        )
-                elif ref_fixed_ram <= va < ref_fixed_ram + FIXED_RAM_RESERVE_SIZE:
-                    new_va = va + fixed_ram_delta
-                    if new_va != va:
-                        code_part = (
-                            om.group(1)
-                            + _format_hex32_like(new_va, orig_hex[2:])
-                            + om.group(3)
-                        )
-                        report.replaced_symbols.append(
-                            {
-                                "line": line_no,
-                                "symbol": f"fixed_ram+0x{va - ref_fixed_ram:X}",
-                                "kind": "org_fixed_ram",
-                                "original_va": f"0x{va:08X}",
-                                "target_va": f"0x{new_va:08X}",
-                            }
-                        )
-
-        # 2d. Update family paths in inline comments when target_family differs
-        if cmt_part and src_family != dst_family:
-            for pfx in ("/dev1/", "/x/ZZPROG/"):
-                old_seg = f"{pfx}{src_family}/"
-                new_seg = f"{pfx}{dst_family}/"
-                if old_seg in cmt_part:
-                    cmt_part = cmt_part.replace(old_seg, new_seg)
-
-        out_lines.append(code_part + cmt_part + line_ending)
-
+    ctx = _RewriteContext(
+        src_release=src_release,
+        dst_release=dst_release,
+        src_family=src_family,
+        dst_family=dst_family,
+        ref_syms=_flatten_symbols(ref_doc),
+        dst_syms=_flatten_symbols(target_doc),
+        dst_unresolved=set(target_doc.get("unresolved", {}).keys()),
+        ref_va_to_sym=_build_ref_va_to_sym(ref_doc),
+        ref_text_start=int(ref_doc["image"]["text_start"]),
+        ref_bss_end=int(ref_doc["image"]["bss_end"]),
+        ref_fixed_ram=ref_fixed_ram,
+        fixed_ram_delta=dst_fixed_ram - ref_fixed_ram,
+        rewrite_org=rewrite_org,
+        report=report,
+    )
+    out_lines = [
+        _rewrite_line(ctx, line_no, raw_line)
+        for line_no, raw_line in enumerate(working.splitlines(keepends=True), start=1)
+    ]
     report.rewritten_source = "".join(out_lines)
     return report
 

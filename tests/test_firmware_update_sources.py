@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import json
-import unittest
 from pathlib import Path
-
+import unittest
 
 SOURCE_PATH = Path(__file__).parents[1] / "refs" / "firmware-update-sources.json"
 EVIDENCE_CLASSES = {"owned_exact", "official_primary", "secondary_report"}
@@ -54,13 +53,18 @@ class FirmwareUpdateSourcesTests(unittest.TestCase):
             if "payload_not_acquired" in entry["acquisition_status"]
         ]
         self.assertTrue(
-            all(not (entry.get("binary_identity") or {}).get("sha256") for entry in unacquired)
+            all(
+                not (entry.get("binary_identity") or {}).get("sha256")
+                for entry in unacquired
+            )
         )
 
     def test_source_links_and_provenance_boundary_are_preserved(self) -> None:
         report = json.loads(SOURCE_PATH.read_text(encoding="utf-8"))
         european = next(
-            entry for entry in report["entries"] if entry["id"] == "secondary-european-set"
+            entry
+            for entry in report["entries"]
+            if entry["id"] == "secondary-european-set"
         )
         self.assertEqual(
             european["acquisition_status"],

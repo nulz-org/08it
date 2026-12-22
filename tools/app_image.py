@@ -1,18 +1,16 @@
-#!/usr/bin/env python3
 """Verify the byte mapping, header observations, and entry path of APP.BIN."""
 
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
+from pathlib import Path
 import struct
 import sys
 import tempfile
-from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
-
 
 SCHEMA_VERSION = 1
 DEFAULT_MANIFEST_PATH = "X2J/APP/APP.BIN"
@@ -41,9 +39,7 @@ INITIALIZER_CODE = bytes.fromhex(
     "f66af6690b00f668"
 )
 INITIALIZER_PREFIX = INITIALIZER_CODE[:32]
-CODE_POINTER_PREFIX = bytes.fromhex(
-    "862f70d1962fa62fb62fc62fd62fe62f224f"
-)
+CODE_POINTER_PREFIX = bytes.fromhex("862f70d1962fa62fb62fc62fd62fe62f224f")
 INITIALIZER_OPERATIONS = (
     "mov.l r8,@-r15",
     "mov.l @(disp,pc),r3",
@@ -262,8 +258,7 @@ def verify_input(path: Path, record: dict[str, Any]) -> tuple[bytes, str]:
     actual_sha256 = hashlib.sha256(data).hexdigest()
     if actual_sha256 != record["sha256"]:
         raise AppImageError(
-            f"APP.BIN sha256 mismatch: expected {record['sha256']}, "
-            f"got {actual_sha256}"
+            f"APP.BIN sha256 mismatch: expected {record['sha256']}, got {actual_sha256}"
         )
     return data, actual_sha256
 
@@ -333,38 +328,14 @@ def entry_sequence(
     }
 
 
-def initializer_record(
+def _decode_initializer_literals(
     data: bytes,
     mapping: AddressMap,
+    offset: int,
     address: int,
-) -> dict[str, Any]:
-    offset = mapping.address_to_offset(address, len(INITIALIZER_CODE))
-    code = data[offset : offset + len(INITIALIZER_CODE)]
-    if code != INITIALIZER_CODE:
-        mismatch = next(
-            index
-            for index, (actual, expected) in enumerate(zip(code, INITIALIZER_CODE))
-            if actual != expected
-        )
-        raise AppImageError(
-            f"initializer code mismatch at {hex_offset(offset + mismatch)}"
-        )
-
-    prefix = code[: len(INITIALIZER_PREFIX)]
-
-    decoded = []
-    for index, operation in enumerate(INITIALIZER_OPERATIONS):
-        word_offset = offset + index * 2
-        decoded.append(
-            {
-                "address": hex32(mapping.offset_to_address(word_offset, 2)),
-                "bytes": data[word_offset : word_offset + 2].hex(),
-                "operation": operation,
-            }
-        )
-
+) -> tuple[dict[int, int], list[dict[str, str]]]:
     literal_values: dict[int, int] = {}
-    literal_loads = []
+    literal_loads: list[dict[str, str]] = []
     for relative_offset, destination_register in INITIALIZER_LONG_LOADS:
         instruction_offset = offset + relative_offset
         instruction_address = address + relative_offset
@@ -375,9 +346,7 @@ def initializer_record(
                 f"initializer literal destination mismatch at "
                 f"{hex_offset(instruction_offset)}"
             )
-        literal_address = pc_relative_long_literal_address(
-            instruction_address, opcode
-        )
+        literal_address = pc_relative_long_literal_address(instruction_address, opcode)
         literal_offset = mapping.address_to_offset(literal_address, 4)
         value = read_u32(data, literal_offset)
         literal_values[relative_offset] = value
@@ -391,11 +360,19 @@ def initializer_record(
                 "value": hex32(value),
             }
         )
-
     if literal_values[0x04] != literal_values[0x40]:
         raise AppImageError("initializer first wait-loop sentinel reload mismatch")
+    return literal_values, literal_loads
 
-    wait_loops = []
+
+def _decode_initializer_wait_loops(
+    data: bytes,
+    mapping: AddressMap,
+    offset: int,
+    address: int,
+    literal_values: dict[int, int],
+) -> list[dict[str, str]]:
+    wait_loops: list[dict[str, str]] = []
     for flag_load, sentinel_load, branch_relative, loop_relative in (
         (0x02, 0x04, 0x46, 0x40),
         (0x06, 0x48, 0x4E, 0x40),
@@ -422,8 +399,17 @@ def initializer_record(
                 "branch_address": hex32(branch_address),
             }
         )
+    return wait_loops
 
-    calls = []
+
+def _decode_initializer_calls(
+    data: bytes,
+    mapping: AddressMap,
+    offset: int,
+    address: int,
+    literal_values: dict[int, int],
+) -> list[dict[str, str]]:
+    calls: list[dict[str, str]] = []
     for call_relative, source_register, source_load_relative in INITIALIZER_CALLS:
         call_offset = offset + call_relative
         call_address = address + call_relative
@@ -444,7 +430,16 @@ def initializer_record(
                 "target_file_offset": hex_offset(target_offset),
             }
         )
+    return calls
 
+
+def _decode_initializer_final_call(
+    data: bytes,
+    mapping: AddressMap,
+    offset: int,
+    address: int,
+    literal_values: dict[int, int],
+) -> dict[str, Any]:
     second_argument_instruction_offset = offset + 0x84
     second_argument_instruction_address = address + 0x84
     second_argument_opcode = read_u16(data, second_argument_instruction_offset)
@@ -477,8 +472,99 @@ def initializer_record(
 
     stack_argument_opcode = read_u16(data, offset + 0x86)
     if stack_argument_opcode & 0xFF00 != 0xE100:
-        raise AppImageError("initializer sixth final-call argument is not loaded into r1")
+        raise AppImageError(
+            "initializer sixth final-call argument is not loaded into r1"
+        )
     sixth_argument = stack_argument_opcode & 0xFF
+
+    return {
+        "call_instruction_address": hex32(address + 0x90),
+        "callee_address": hex32(literal_values[0x8A]),
+        "callee_file_offset": hex_offset(
+            mapping.address_to_offset(literal_values[0x8A], 2)
+        ),
+        "code_pointer_address": hex32(code_pointer_address),
+        "code_pointer_file_offset": hex_offset(code_pointer_offset),
+        "code_pointer_prologue_size_bytes": len(code_pointer_prefix),
+        "code_pointer_prologue_sha256": hashlib.sha256(code_pointer_prefix).hexdigest(),
+        "arguments": [
+            {
+                "position": 1,
+                "location": "r4",
+                "value": hex32(code_pointer_address),
+            },
+            {
+                "position": 2,
+                "location": "r5",
+                "value": hex32(second_argument),
+                "literal_address": hex32(second_argument_literal_address),
+                "literal_file_offset": hex_offset(second_argument_literal_offset),
+            },
+            {
+                "position": 3,
+                "location": "r6",
+                "value": hex32(shared_value),
+                "source_address": hex32(shared_value_address),
+                "source_file_offset": hex_offset(shared_value_offset),
+            },
+            {
+                "position": 4,
+                "location": "r7",
+                "source": ("return value from call at " + hex32(address + 0x7A)),
+            },
+            {
+                "position": 5,
+                "location": "stack+0x00",
+                "value": hex32(second_argument),
+            },
+            {
+                "position": 6,
+                "location": "stack+0x04",
+                "value": hex32(sixth_argument),
+            },
+        ],
+        "return_path_address": hex32(address + 0x94),
+    }
+
+
+def initializer_record(
+    data: bytes,
+    mapping: AddressMap,
+    address: int,
+) -> dict[str, Any]:
+    offset = mapping.address_to_offset(address, len(INITIALIZER_CODE))
+    code = data[offset : offset + len(INITIALIZER_CODE)]
+    if code != INITIALIZER_CODE:
+        mismatch = next(
+            index
+            for index, (actual, expected) in enumerate(
+                zip(code, INITIALIZER_CODE, strict=True)
+            )
+            if actual != expected
+        )
+        raise AppImageError(
+            f"initializer code mismatch at {hex_offset(offset + mismatch)}"
+        )
+
+    prefix = code[: len(INITIALIZER_PREFIX)]
+    decoded = [
+        {
+            "address": hex32(mapping.offset_to_address(offset + index * 2, 2)),
+            "bytes": data[offset + index * 2 : offset + index * 2 + 2].hex(),
+            "operation": operation,
+        }
+        for index, operation in enumerate(INITIALIZER_OPERATIONS)
+    ]
+    literal_values, literal_loads = _decode_initializer_literals(
+        data, mapping, offset, address
+    )
+    wait_loops = _decode_initializer_wait_loops(
+        data, mapping, offset, address, literal_values
+    )
+    calls = _decode_initializer_calls(data, mapping, offset, address, literal_values)
+    final_call = _decode_initializer_final_call(
+        data, mapping, offset, address, literal_values
+    )
 
     return {
         "address": hex32(address),
@@ -493,58 +579,7 @@ def initializer_record(
         "pc_relative_long_literals": literal_loads,
         "wait_loops": wait_loops,
         "calls": calls,
-        "final_call": {
-            "call_instruction_address": hex32(address + 0x90),
-            "callee_address": hex32(literal_values[0x8A]),
-            "callee_file_offset": hex_offset(
-                mapping.address_to_offset(literal_values[0x8A], 2)
-            ),
-            "code_pointer_address": hex32(code_pointer_address),
-            "code_pointer_file_offset": hex_offset(code_pointer_offset),
-            "code_pointer_prologue_size_bytes": len(code_pointer_prefix),
-            "code_pointer_prologue_sha256": hashlib.sha256(
-                code_pointer_prefix
-            ).hexdigest(),
-            "arguments": [
-                {
-                    "position": 1,
-                    "location": "r4",
-                    "value": hex32(code_pointer_address),
-                },
-                {
-                    "position": 2,
-                    "location": "r5",
-                    "value": hex32(second_argument),
-                    "literal_address": hex32(second_argument_literal_address),
-                    "literal_file_offset": hex_offset(second_argument_literal_offset),
-                },
-                {
-                    "position": 3,
-                    "location": "r6",
-                    "value": hex32(shared_value),
-                    "source_address": hex32(shared_value_address),
-                    "source_file_offset": hex_offset(shared_value_offset),
-                },
-                {
-                    "position": 4,
-                    "location": "r7",
-                    "source": (
-                        "return value from call at " + hex32(address + 0x7A)
-                    ),
-                },
-                {
-                    "position": 5,
-                    "location": "stack+0x00",
-                    "value": hex32(second_argument),
-                },
-                {
-                    "position": 6,
-                    "location": "stack+0x04",
-                    "value": hex32(sixth_argument),
-                },
-            ],
-            "return_path_address": hex32(address + 0x94),
-        },
+        "final_call": final_call,
     }
 
 
@@ -572,9 +607,7 @@ def analyze_app(
     for name, offset, limit, expected in OBSERVED_C_STRINGS:
         value = read_c_string(data, offset, limit)
         if value != expected:
-            raise AppImageError(
-                f"unexpected {name} at {hex_offset(offset)}: {value!r}"
-            )
+            raise AppImageError(f"unexpected {name} at {hex_offset(offset)}: {value!r}")
         identifiers.append(
             {"name": name, "file_offset": hex_offset(offset), "value": value}
         )

@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
-import struct
 from pathlib import Path
+import struct
+import time
 
 import pytest
 
 from tools.bench_can_trc_player import (
     MFD_RELEVANT_IDS,
-    V36_MFD_IDS,
-    V36_PCAN_RATE_BUDGET_HZ,
     PCAN_CHANNEL_AVAILABLE,
     PCAN_CHANNEL_CONDITION,
     PCAN_CHANNEL_OCCUPIED,
     PCAN_USBBUS_BASE,
+    V36_MFD_IDS,
+    V36_PCAN_RATE_BUDGET_HZ,
     V2ToV3TelemetryUpconverter,
     default_pcan_library,
     detect_v2_multiplexed_6f0,
@@ -65,7 +66,7 @@ def test_parse_channel_name() -> None:
     assert parse_channel_name("PCAN_USBBUS1") == PCAN_USBBUS_BASE + 1
     assert parse_channel_name("pcan_usbbus8") == PCAN_USBBUS_BASE + 8
     assert parse_channel_name("0x51") == 0x51
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Unsupported PCAN channel"):
         parse_channel_name("PCAN_USBBUS9")
 
 
@@ -88,24 +89,48 @@ def test_detect_and_upconvert_v2_drives_v36_vq_telemetry_mfdp(tmp_path: Path) ->
 
     # Verify emitted v3 frames decode cleanly through the active custom-mfd TOML config
     compiled = compile_mfd_config_toml(Path("configs/custom-mfd.toml"))
-    latest_by_id: dict[int, bytes] = {}
-    for _rel_ms, cid, payload in emitted:
-        latest_by_id[cid] = payload
+    latest_by_id: dict[int, bytes] = {cid: payload for _rel_ms, cid, payload in emitted}
 
     by_ext = {d.target_ext_id: d for d in compiled.descriptors if d.target_ext_id > 0}
     # Verify decoded values from emitted v3 CAN frames:
-    assert evaluate_descriptor_fixed_point(by_ext[3], latest_by_id[0x551]) == (True, 88)  # Coolant 88 C
-    assert evaluate_descriptor_fixed_point(by_ext[4], latest_by_id[0x6F7]) == (True, 92)  # Oil temp 92 C
-    assert evaluate_descriptor_fixed_point(by_ext[5], latest_by_id[0x6F0]) == (True, 100)  # Load 100%
-    assert evaluate_descriptor_fixed_point(by_ext[6], latest_by_id[0x6F3]) == (True, 147)  # AFR B1 14.7 (x10)
-    assert evaluate_descriptor_fixed_point(by_ext[7], latest_by_id[0x6F7]) == (True, 25)  # IAT 25 C
-    assert evaluate_descriptor_fixed_point(by_ext[8], latest_by_id[0x6F0]) == (True, 24)  # Timing +24 deg
-    assert evaluate_descriptor_fixed_point(by_ext[51], latest_by_id[0x6F3]) == (True, 3)  # Map 3
-    assert evaluate_descriptor_fixed_point(by_ext[23], latest_by_id[0x2B4]) == (True, 50)  # Brake 50%
+    assert evaluate_descriptor_fixed_point(by_ext[3], latest_by_id[0x551]) == (
+        True,
+        88,
+    )  # Coolant 88 C
+    assert evaluate_descriptor_fixed_point(by_ext[4], latest_by_id[0x6F7]) == (
+        True,
+        92,
+    )  # Oil temp 92 C
+    assert evaluate_descriptor_fixed_point(by_ext[5], latest_by_id[0x6F0]) == (
+        True,
+        100,
+    )  # Load 100%
+    assert evaluate_descriptor_fixed_point(by_ext[6], latest_by_id[0x6F3]) == (
+        True,
+        147,
+    )  # AFR B1 14.7 (x10)
+    assert evaluate_descriptor_fixed_point(by_ext[7], latest_by_id[0x6F7]) == (
+        True,
+        25,
+    )  # IAT 25 C
+    assert evaluate_descriptor_fixed_point(by_ext[8], latest_by_id[0x6F0]) == (
+        True,
+        24,
+    )  # Timing +24 deg
+    assert evaluate_descriptor_fixed_point(by_ext[51], latest_by_id[0x6F3]) == (
+        True,
+        3,
+    )  # Map 3
+    assert evaluate_descriptor_fixed_point(by_ext[23], latest_by_id[0x2B4]) == (
+        True,
+        50,
+    )  # Brake 50%
 
 
 def test_upconverter_rate_limits_v3_frames() -> None:
-    up = V2ToV3TelemetryUpconverter(period_6f0_ms=20.0, period_6f3_ms=40.0, period_6f7_ms=80.0)
+    up = V2ToV3TelemetryUpconverter(
+        period_6f0_ms=20.0, period_6f3_ms=40.0, period_6f7_ms=80.0
+    )
     p0 = struct.pack(">BHBBbBB", 0x00, 0, 0, 0, 15, 95, 0)
     out1 = up.feed_v2_6f0(0.0, p0)
     assert [cid for cid, _ in out1] == [0x6F0]
@@ -117,7 +142,11 @@ def test_upconverter_rate_limits_v3_frames() -> None:
 def test_replay_stream_non_realtime_counts() -> None:
     sent: list[tuple[int, bytes]] = []
     counts = replay_stream(
-        [(0.0, 0x551, b"\x80" * 8), (10.0, 0x6F0, b"\x00" * 8), (20.0, 0x551, b"\x81" * 8)],
+        [
+            (0.0, 0x551, b"\x80" * 8),
+            (10.0, 0x6F0, b"\x00" * 8),
+            (20.0, 0x551, b"\x81" * 8),
+        ],
         lambda cid, data: sent.append((cid, data)),
         realtime=False,
     )
@@ -143,7 +172,9 @@ def test_export_trc_v11_roundtrip_is_native_v3(tmp_path: Path) -> None:
     assert 0x123 not in counts
     # Re-reading exported v3 TRC must detect native v3 (not re-upconvert!)
     assert detect_v2_multiplexed_6f0(dst) is False
-    reparsed = list(iter_replay_frames(dst, allowed_ids=MFD_RELEVANT_IDS, upconvert_v2=False))
+    reparsed = list(
+        iter_replay_frames(dst, allowed_ids=MFD_RELEVANT_IDS, upconvert_v2=False)
+    )
     assert len(reparsed) == sum(counts.values())
 
 
@@ -160,7 +191,9 @@ def test_upconverter_emits_all_8_v3_frames_including_maf_stft_cvtc_knock() -> No
     # p5: abs_throttle=128 (~50.2%)
     up.feed_v2_6f0(4.0, struct.pack(">BHHHB", 0x05, 0, 0, 0, 128))
     # p6: cvtc_in_b1=158 (+15 deg), cvtc_in_b2=160 (+16 deg), target_in=162, target_ex=120
-    up.feed_v2_6f0(5.0, struct.pack(">BHBBBB B".replace(" ", ""), 0x06, 0, 158, 160, 162, 120, 0))
+    up.feed_v2_6f0(
+        5.0, struct.pack(">BHBBBB B".replace(" ", ""), 0x06, 0, 158, 160, 162, 120, 0)
+    )
     # p8: throttle_target=1000, cvtc_ex_b2=118
     up.feed_v2_6f0(6.0, struct.pack(">BHHHB", 0x08, 0, 1000, 0, 118))
     # p9 tag1: stft_b1=26880 (+5.0%), stft_b2=24320 (-5.0%), cvtc_duty_b1=50, b2=52
@@ -173,7 +206,16 @@ def test_upconverter_emits_all_8_v3_frames_including_maf_stft_cvtc_knock() -> No
     up.feed_v2_6f0(10.0, struct.pack(">BBBBHH", 0x0A, 1, 75, 140, 16384, 0))
     frames = dict(up.feed_v2_6f0(120.0, struct.pack(">BBHHH", 0x0A, 2, 7350, 7400, 0)))
 
-    assert set(frames.keys()) == {0x6F0, 0x6F1, 0x6F2, 0x6F3, 0x6F4, 0x6F5, 0x6F6, 0x6F7}
+    assert set(frames.keys()) == {
+        0x6F0,
+        0x6F1,
+        0x6F2,
+        0x6F3,
+        0x6F4,
+        0x6F5,
+        0x6F6,
+        0x6F7,
+    }
     assert struct.unpack(">HHBBBB", frames[0x6F1]) == (12345, 1000, 128, 3, 3, 0x05)
     assert struct.unpack(">HHHBB", frames[0x6F2]) == (450, 460, 500, 1, 2)
     assert struct.unpack(">hhhh", frames[0x6F4]) == (1200, 1150, 980, 900)
@@ -182,8 +224,6 @@ def test_upconverter_emits_all_8_v3_frames_including_maf_stft_cvtc_knock() -> No
 
 
 def test_v36_profile_rate_budget_and_realtime_drop_stale() -> None:
-    import time
-
     assert V36_MFD_IDS.issubset(MFD_RELEVANT_IDS)
     assert set(V36_PCAN_RATE_BUDGET_HZ.keys()) == V36_MFD_IDS
     assert sum(V36_PCAN_RATE_BUDGET_HZ.values()) <= 140.0

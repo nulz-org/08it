@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """VQ ECU Control (0x6FF TX / 0x6F8 ACK) modular plugin builder (ABI v2.0).
 
 Assembles patches/app-mfd-ecu-control.s via Ghidra AssembleSh4.java at
@@ -20,12 +19,14 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.mfd_abi import ABI
+from tools.mfd_abi import ABI  # noqa: E402
 
 ECU_CTRL_MAGIC = int(ABI["plugins"]["ecu_ctrl"]["magic"])  # "ECUC"
 ECU_CTRL_ABI_VERSION = int(ABI["abi_version"])  # 0x00020000
 ECU_CTRL_INIT_MAGIC = 0x31554345  # "ECU1"
-ECU_CTRL_VA = int(ABI["slots"]["ecu_ctrl_code"]["start_va"])  # 0x0A0CEC00 (64 KiB VMENU slot)
+ECU_CTRL_VA = int(
+    ABI["slots"]["ecu_ctrl_code"]["start_va"]
+)  # 0x0A0CEC00 (64 KiB VMENU slot)
 ECU_CTRL_CODE_MAX_SIZE = int(ABI["slots"]["ecu_ctrl_code"]["size"])  # 0x10000
 ECU_CTRL_STATE_VA = int(ABI["slots"]["ecu_ctrl_state"]["start_va"])  # 0x0A00B500
 ECU_CTRL_STATE_SIZE = int(ABI["slots"]["ecu_ctrl_state"]["size"])  # 0x1000 (4 KiB)
@@ -68,9 +69,7 @@ ECU_WIDGET_SMALL_RECTS: dict[int, tuple[tuple[str, int, int, int, int], ...]] = 
         ("RPM +", 136, 119, 106, 47),
         ("RESET", 56, 66, 148, 47),
     ),
-    58: (
-        ("ROT. IDLE", 21, 66, 218, 47),
-    ),
+    58: (("ROT. IDLE", 21, 66, 218, 47),),
     59: (
         ("STREAM", 21, 119, 218, 47),
         ("AUTOSTART", 21, 66, 218, 47),
@@ -90,9 +89,7 @@ ECU_WIDGET_BIG_RECTS: dict[int, tuple[tuple[str, int, int, int, int], ...]] = {
         ("RPM +", 194, 168, 134, 47),
         ("RESET", 348, 168, 134, 47),
     ),
-    58: (
-        ("ROTATIONAL IDLE", 110, 164, 302, 47),
-    ),
+    58: (("ROTATIONAL IDLE", 110, 164, 302, 47),),
     59: (
         ("STREAM", 110, 204, 302, 47),
         ("AUTOSTART", 110, 138, 302, 47),
@@ -105,10 +102,9 @@ def crc16_ccitt_false(data: bytes) -> int:
     for b in data:
         crc ^= b << 8
         for _ in range(8):
-            if crc & 0x8000:
-                crc = ((crc << 1) ^ 0x1021) & 0xFFFF
-            else:
-                crc = (crc << 1) & 0xFFFF
+            crc = (
+                ((crc << 1) ^ 0x1021) & 0xFFFF if crc & 0x8000 else (crc << 1) & 0xFFFF
+            )
     return crc
 
 
@@ -146,7 +142,9 @@ def assemble_ecu_control(
         "0000",
         str(lst_path),
     ]
-    res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    res = subprocess.run(  # noqa: S603
+        cmd, cwd=ROOT, capture_output=True, text=True, check=False
+    )
     if res.returncode != 0 or not code_tmp.exists():
         raise RuntimeError(
             f"AssembleSh4 failed (rc={res.returncode}):\n{res.stdout[-2000:]}\n{res.stderr[-2000:]}"
@@ -222,7 +220,9 @@ def main() -> int:
         return 0
     blob = load_ecu_control_blob(args.out)
     hdr = parse_ecu_control_header(blob)
-    print(f"ECU Control OK: {len(blob)} B, entries={ {k: hex(v) for k, v in hdr.items()} }")
+    print(
+        f"ECU Control OK: {len(blob)} B, entries={ {k: hex(v) for k, v in hdr.items()} }"
+    )
     return 0
 
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import struct
+from typing import Any
 
 import pytest
 
@@ -20,8 +21,10 @@ ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_PATH = ROOT / "refs" / "app-mfd-entry-v36-contracts-evidence.json"
 
 
-def _load_tracked() -> dict:
-    return json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
+def _load_tracked() -> dict[str, Any]:
+    data = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
+    assert isinstance(data, dict)
+    return data
 
 
 def test_tracked_evidence_matches_live_regeneration() -> None:
@@ -83,7 +86,9 @@ def test_dual_mfd_entry_override_and_hdm_matrix() -> None:
     assert mfd_mod["blocking_slot_count"] == 18
     assert mfd_mod["non_null_blocking_predicate_count"] == 16
     assert mfd_mod["row_values_30"][13] == 6  # cond[13] = 0x08a84c04 allows MFD
-    assert mfd_mod["row_values_30"][19] == -1  # cond[19] = 0x092a350c reverse-driving alert blocks MFD
+    assert (
+        mfd_mod["row_values_30"][19] == -1
+    )  # cond[19] = 0x092a350c reverse-driving alert blocks MFD
 
 
 def test_hdlmfd_startup_and_exhaustive_syscnf_audit() -> None:
@@ -94,7 +99,12 @@ def test_hdlmfd_startup_and_exhaustive_syscnf_audit() -> None:
     assert startup["root_init_va"] == "0x09200ecc"
     assert len(startup["init_subsystem_callees"]) == 11
     assert startup["ems_mgr_init_is_print_only_stub"] is True
-    assert startup["timer_periods_ms"] == {"base": 20, "div5": 100, "div50": 1000, "div3000": 60000}
+    assert startup["timer_periods_ms"] == {
+        "base": 20,
+        "div5": 100,
+        "div50": 1000,
+        "div3000": 60000,
+    }
 
     audit = hs["sys_cnf_exhaustive_audit"]
     assert audit["aligned_literal_slot_count"] == 88
@@ -129,7 +139,10 @@ def test_v36_hardware_subsystems_pkb_camera_audio() -> None:
     cam = hw["camera_subsystem"]
     assert cam["pmgr_camera_center_pnt_start_va"] == "0x09264c2c"
     assert cam["video_mux_va"] == "0x0831aa28"
-    assert cam["video_mux_modes"]["2_REAR_CAMERA"] != cam["video_mux_modes"]["3_SIDE_CAMERA"]
+    assert (
+        cam["video_mux_modes"]["2_REAR_CAMERA"]
+        != cam["video_mux_modes"]["3_SIDE_CAMERA"]
+    )
 
     aud = hw["audio_amp_subsystem"]
     assert aud["data_id"] == 31

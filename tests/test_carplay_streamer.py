@@ -9,6 +9,8 @@ import re
 import shutil
 import struct
 import subprocess
+import sys
+
 import pytest
 
 from tools.app_carplay_streamer import (
@@ -19,6 +21,7 @@ from tools.app_carplay_streamer import (
     build_report,
     generate_xanavi_ram_staging_lines,
 )
+from tools.carplay_mac_viewer import rgb565_to_ppm
 from tools.carplay_protocol import (
     AUDIO_FMT_PCM32,
     AUDIO_FMT_PCM44,
@@ -49,7 +52,6 @@ from tools.carplay_protocol import (
     SCREEN_W,
     STATE_PUSH,
     STATE_RELEASE,
-    STATE_REPEAT,
     USB_IFACE_CLASS,
     USB_IFACE_PROTOCOL,
     USB_IFACE_SUBCLASS,
@@ -131,14 +133,25 @@ def test_protocol_roundtrip_and_usb_hs_framing() -> None:
         assert len(pkt) % 512 != 0
         dec = decode_packet(pkt)
         assert isinstance(dec, VideoRectPacket)
-        assert (dec.x, dec.y, dec.w, dec.h, dec.seq) == (0, i * BAND_H, SCREEN_W, BAND_H, 10 + i)
+        assert (dec.x, dec.y, dec.w, dec.h, dec.seq) == (
+            0,
+            i * BAND_H,
+            SCREEN_W,
+            BAND_H,
+            10 + i,
+        )
         assert dec.flags == (FLAG_EOF if i == BAND_COUNT - 1 else 0)
 
-    pcm_pkt = encode_audio_pcm(AUDIO_FMT_PCM48, b"\x01\x02\x03\x04" * (DEFAULT_PCM_CHUNK // 4), seq=55)
+    pcm_pkt = encode_audio_pcm(
+        AUDIO_FMT_PCM48, b"\x01\x02\x03\x04" * (DEFAULT_PCM_CHUNK // 4), seq=55
+    )
     assert len(pcm_pkt) <= MAX_PACKET_BYTES and len(pcm_pkt) % 512 != 0
     dec_pcm = decode_packet(pcm_pkt)
     assert isinstance(dec_pcm, AudioPcmPacket)
-    assert dec_pcm.audio_format == AUDIO_FMT_PCM48 and len(dec_pcm.pcm) == DEFAULT_PCM_CHUNK
+    assert (
+        dec_pcm.audio_format == AUDIO_FMT_PCM48
+        and len(dec_pcm.pcm) == DEFAULT_PCM_CHUNK
+    )
 
     for raw, cls in (
         (encode_ctrl(CTRL_SHOW, 0, seq=1), CtrlPacket),
@@ -150,20 +163,21 @@ def test_protocol_roundtrip_and_usb_hs_framing() -> None:
         assert len(raw) % 512 != 0
         assert isinstance(decode_packet(raw), cls)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Bad CP08 magic"):
         decode_packet(b"\x00" * 16)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Video rect out of bounds"):
         encode_video_rect(799, 0, 2, 1, b"\x00\x00\x00\x00")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Invalid PCM chunk length"):
         encode_audio_pcm(AUDIO_FMT_PCM48, b"\x00\x00")
 
 
 def test_radxa_gadget_script_syntax() -> None:
-    if shutil.which("bash") is None:
+    bash = shutil.which("bash")
+    if bash is None:
         pytest.skip("bash not available")
     script_path = ROOT / "tools" / "carplay-gadget" / "setup_usb_gadget.sh"
-    res = subprocess.run(
-        ["bash", "-n", str(script_path)],
+    res = subprocess.run(  # noqa: S603
+        [bash, "-n", str(script_path)],
         capture_output=True,
         text=True,
         check=False,
@@ -172,12 +186,25 @@ def test_radxa_gadget_script_syntax() -> None:
     text = script_path.read_text(encoding="utf-8")
     assert 'echo "high-speed" > max_speed' in text
     assert 'umount "${FFS_DIR}" || true' not in text
-    assert text.index('umount "${FFS_DIR}"') < text.index('rmdir "${GADGET_DIR}/functions/ffs.cp08"')
+    assert text.index('umount "${FFS_DIR}"') < text.index(
+        'rmdir "${GADGET_DIR}/functions/ffs.cp08"'
+    )
+
+
+def _decode_cp08_stream(raw: bytes) -> list[object]:
+    pos = 0
+    packets: list[object] = []
+    while pos < len(raw):
+        magic, _ptype, _flags, _seq, plen = struct.unpack_from("<IHHII", raw, pos)
+        assert magic == CP08_MAGIC
+        pkt_end = pos + HDR_BYTES + plen
+        packets.append(decode_packet(raw[pos:pkt_end]))
+        pos = pkt_end
+    assert pos == len(raw)
+    return packets
 
 
 def test_radxa_c_streamer_compile_and_loopback(tmp_path: Path) -> None:
-    import sys
-
     if sys.platform == "win32":
         pytest.skip("POSIX C streamer test not supported on win32")
     cc = shutil.which("cc") or shutil.which("clang") or shutil.which("gcc")
@@ -185,7 +212,7 @@ def test_radxa_c_streamer_compile_and_loopback(tmp_path: Path) -> None:
         pytest.skip("C compiler not available")
 
     exe = tmp_path / "cp08_test_streamer"
-    build = subprocess.run(
+    build = subprocess.run(  # noqa: S603
         [
             cc,
             "-O2",
@@ -215,7 +242,7 @@ def test_radxa_c_streamer_compile_and_loopback(tmp_path: Path) -> None:
         + encode_status(1, 0, AUDIO_FMT_PCM48, 5, seq=4)
     )
 
-    run = subprocess.run(
+    run = subprocess.run(  # noqa: S603
         [
             str(exe),
             "--loopback",
@@ -232,20 +259,14 @@ def test_radxa_c_streamer_compile_and_loopback(tmp_path: Path) -> None:
         check=False,
     )
     assert run.returncode == 0, run.stderr
-    assert "LOOPBACK_DONE frames=2 audio_chunks=2 rx_touch=1 rx_key=1 rx_enc=1 rx_status=1" in run.stdout
+    assert (
+        "LOOPBACK_DONE frames=2 audio_chunks=2 rx_touch=1 rx_key=1 rx_enc=1 rx_status=1"
+        in run.stdout
+    )
     assert "RX TOUCH seq=1 state=PUSH x=400 y=240" in run.stdout
 
     # Parse every emitted downlink packet from tx.bin
-    raw = tx_file.read_bytes()
-    pos = 0
-    packets = []
-    while pos < len(raw):
-        magic, _ptype, _flags, _seq, plen = struct.unpack_from("<IHHII", raw, pos)
-        assert magic == CP08_MAGIC
-        pkt_end = pos + HDR_BYTES + plen
-        packets.append(decode_packet(raw[pos:pkt_end]))
-        pos = pkt_end
-    assert pos == len(raw)
+    packets = _decode_cp08_stream(tx_file.read_bytes())
 
     # Expect: CTRL_SHOW + 2*12 VIDEO_RECT + 2 AUDIO_PCM + CTRL_PING = 28 packets
     assert len(packets) == 1 + 2 * BAND_COUNT + 2 + 1
@@ -261,26 +282,37 @@ def test_radxa_c_streamer_compile_and_loopback(tmp_path: Path) -> None:
 
     audio_pkts = [p for p in packets if isinstance(p, AudioPcmPacket)]
     assert len(audio_pkts) == 2
-    assert all(p.audio_format == AUDIO_FMT_PCM48 and len(p.pcm) == DEFAULT_PCM_CHUNK for p in audio_pkts)
+    assert all(
+        p.audio_format == AUDIO_FMT_PCM48 and len(p.pcm) == DEFAULT_PCM_CHUNK
+        for p in audio_pkts
+    )
 
     # Verify --audio-be swaps 16-bit PCM byte order identically
     tx_be = tmp_path / "tx_be.bin"
-    run_be = subprocess.run(
-        [str(exe), "--loopback", str(tx_be), "--frames", "0", "--audio-chunks", "1", "--audio-be"],
+    run_be = subprocess.run(  # noqa: S603
+        [
+            str(exe),
+            "--loopback",
+            str(tx_be),
+            "--frames",
+            "0",
+            "--audio-chunks",
+            "1",
+            "--audio-be",
+        ],
         capture_output=True,
         text=True,
         check=False,
     )
     assert run_be.returncode == 0, run_be.stderr
-    raw_be = tx_be.read_bytes()
-    pos_be = 0
-    be_audio = None
-    while pos_be < len(raw_be):
-        _, _, _, _, plen = struct.unpack_from("<IHHII", raw_be, pos_be)
-        pkt_be = decode_packet(raw_be[pos_be : pos_be + HDR_BYTES + plen])
-        if isinstance(pkt_be, AudioPcmPacket):
-            be_audio = pkt_be
-        pos_be += HDR_BYTES + plen
+    be_audio = next(
+        (
+            p
+            for p in _decode_cp08_stream(tx_be.read_bytes())
+            if isinstance(p, AudioPcmPacket)
+        ),
+        None,
+    )
     assert be_audio is not None
     le_words = struct.unpack("<16H", audio_pkts[0].pcm[:32])
     be_words = struct.unpack(">16H", be_audio.pcm[:32])
@@ -288,8 +320,6 @@ def test_radxa_c_streamer_compile_and_loopback(tmp_path: Path) -> None:
 
 
 def test_autokit_carlinkit_skeleton_compile_and_self_test(tmp_path: Path) -> None:
-    import sys
-
     if sys.platform == "win32":
         pytest.skip("POSIX C Carlinkit test not supported on win32")
     cc = shutil.which("cc") or shutil.which("clang") or shutil.which("gcc")
@@ -297,7 +327,7 @@ def test_autokit_carlinkit_skeleton_compile_and_self_test(tmp_path: Path) -> Non
         pytest.skip("C compiler not available")
 
     exe = tmp_path / "cp08_carlinkit"
-    build = subprocess.run(
+    build = subprocess.run(  # noqa: S603
         [
             cc,
             "-O2",
@@ -317,14 +347,14 @@ def test_autokit_carlinkit_skeleton_compile_and_self_test(tmp_path: Path) -> Non
     )
     assert build.returncode == 0, build.stderr
 
-    run = subprocess.run([str(exe), "--self-test"], capture_output=True, text=True, check=False)
+    run = subprocess.run(  # noqa: S603
+        [str(exe), "--self-test"], capture_output=True, text=True, check=False
+    )
     assert run.returncode == 0, run.stderr
     assert "AUTOKIT_SELF_TEST=PASS" in run.stdout
 
 
 def test_mac_viewer_rgb565_to_ppm_conversion() -> None:
-    from tools.carplay_mac_viewer import rgb565_to_ppm
-
     # Pure red (0xF800) followed by pure green (0x07E0) and pure blue (0x001F)
     fb = bytearray(FRAME_BYTES)
     struct.pack_into("<HHH", fb, 0, 0xF800, 0x07E0, 0x001F)
@@ -353,8 +383,12 @@ def test_sh4_client_evidence_and_ram_staging_contract() -> None:
 
     lines = generate_xanavi_ram_staging_lines(blob, 0x0EFF0000, 0x0EFF2000)
     assert any(line == "m 0x0eff0000,4" for line in lines)
-    assert any(f"call 0x0905d4e0,0,0x0eff0000,{EXPECTED_BLOB_SIZE}" in line for line in lines)
-    assert any(f"call 0x092e2e40,0x0eff0000,{EXPECTED_BLOB_SIZE}" in line for line in lines)
+    assert any(
+        f"call 0x0905d4e0,0,0x0eff0000,{EXPECTED_BLOB_SIZE}" in line for line in lines
+    )
+    assert any(
+        f"call 0x092e2e40,0x0eff0000,{EXPECTED_BLOB_SIZE}" in line for line in lines
+    )
     assert any("call 0x0eff004c,0x0eff2000" in line for line in lines)
 
 

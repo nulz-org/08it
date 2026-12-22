@@ -76,8 +76,11 @@ tooling).
 - `make setup` installs the locked Python environment (`pyproject.toml` and
   `uv.lock`).
 - `make check` runs parallel offline checks through `tools/run_checks.py`
-  (Python bytecode compilation, tracked JSON/TOML syntax, and
-  `tools/single_source.py --check`).
+  (Python bytecode compilation, tracked JSON/TOML syntax, `[tool.file_limits]`,
+  `tools/single_source.py --check`, `ruff`, `ruff format --check`, strict `ty`,
+  `deptry`, `vulture`, `actionlint`, `shellcheck`, and offline `tombi`).
+  `make hooks-install` installs the local pre-commit hooks from
+  `.pre-commit-config.yaml`.
 - `make test` runs the fast pytest tier (`-m "not slow and not graph"`).
   `make test-changed` uses `tools/test-map.toml` and AST import narrowing to
   run only affected tests and falls back to `make test` for unmapped paths.

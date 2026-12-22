@@ -6,11 +6,15 @@ import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
 
 from tools.ghidra import decompile
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def _fixture_repo(tmp_path: Path) -> tuple[Path, str]:
@@ -70,7 +74,9 @@ def _seed_cache(
                 "schema_version": 1,
                 "key": key,
                 "files": {
-                    "decomp_00001000.c": hashlib.sha256(text.encode("utf-8")).hexdigest()
+                    "decomp_00001000.c": hashlib.sha256(
+                        text.encode("utf-8")
+                    ).hexdigest()
                 },
             }
         ),
@@ -86,8 +92,13 @@ def _disk_state(path: Path) -> dict[str, bytes]:
     }
 
 
-def _fake_runner(image_sha: str, *, fail: str | None = None, on_run=None):
-    def run(command: list[str], **kwargs):
+def _fake_runner(
+    image_sha: str,
+    *,
+    fail: str | None = None,
+    on_run: Callable[[], None] | None = None,
+) -> Callable[..., SimpleNamespace]:
+    def run(command: list[str], **_kwargs: object) -> SimpleNamespace:
         assert "-readOnly" in command
         assert "-noanalysis" in command
         if fail == "process":
@@ -95,7 +106,9 @@ def _fake_runner(image_sha: str, *, fail: str | None = None, on_run=None):
         sha_index = command.index("ProgramSha256.java") + 1
         sha_path = Path(command[sha_index])
         stage = sha_path.parent
-        sha_path.write_text(("0" * 64 if fail == "image" else image_sha) + "\n", encoding="utf-8")
+        sha_path.write_text(
+            ("0" * 64 if fail == "image" else image_sha) + "\n", encoding="utf-8"
+        )
         if "DecompileFunctions.java" in command:
             index = command.index("DecompileFunctions.java") + 2
             while index < len(command) and command[index] != "-postScript":
@@ -123,22 +136,30 @@ def _fake_runner(image_sha: str, *, fail: str | None = None, on_run=None):
 
 
 @pytest.mark.parametrize("failure", ["process", "image", "missing", "decompiler"])
-def test_failed_primary_run_keeps_previous_cache_and_key(tmp_path: Path, failure: str):
+def test_failed_primary_run_keeps_previous_cache_and_key(
+    tmp_path: Path, failure: str
+) -> None:
     root, sha = _fixture_repo(tmp_path)
     target = tmp_path / "cache"
     _seed_cache(target)
     accepted = _disk_state(target)
-    with patch.object(decompile.subprocess, "run", side_effect=_fake_runner(sha, fail=failure)):
-        with pytest.raises(decompile.DecompileError):
-            decompile.decompile("fixture-app", ["0x1000"], outdir=target, root=root)
+    with (
+        patch.object(
+            decompile.subprocess, "run", side_effect=_fake_runner(sha, fail=failure)
+        ),
+        pytest.raises(decompile.DecompileError),
+    ):
+        decompile.decompile("fixture-app", ["0x1000"], outdir=target, root=root)
     assert _disk_state(target) == accepted
 
 
-def test_verified_outputs_promote_and_hit_cache_on_repeat(tmp_path: Path):
+def test_verified_outputs_promote_and_hit_cache_on_repeat(tmp_path: Path) -> None:
     root, sha = _fixture_repo(tmp_path)
     target = tmp_path / "cache"
     _seed_cache(target)
-    with patch.object(decompile.subprocess, "run", side_effect=_fake_runner(sha)) as run:
+    with patch.object(
+        decompile.subprocess, "run", side_effect=_fake_runner(sha)
+    ) as run:
         paths = decompile.decompile(
             "fixture-app", ["0x00001000"], outdir=target, listings=True, root=root
         )
@@ -154,7 +175,7 @@ def test_verified_outputs_promote_and_hit_cache_on_repeat(tmp_path: Path):
         assert run.call_count == 1
 
 
-def test_modified_cached_output_is_rebuilt_not_served(tmp_path: Path):
+def test_modified_cached_output_is_rebuilt_not_served(tmp_path: Path) -> None:
     root, sha = _fixture_repo(tmp_path)
     target = tmp_path / "cache"
     key = decompile.cache_key("fixture-app", "fixture-proj", "APP.BIN", sha, root=root)
@@ -162,13 +183,15 @@ def test_modified_cached_output_is_rebuilt_not_served(tmp_path: Path):
     (target / "decomp_00001000.c").write_text(
         "// FUN_00001000 @ 00001000 size=8\ntampered\n", encoding="utf-8"
     )
-    with patch.object(decompile.subprocess, "run", side_effect=_fake_runner(sha)) as run:
+    with patch.object(
+        decompile.subprocess, "run", side_effect=_fake_runner(sha)
+    ) as run:
         paths = decompile.decompile("fixture-app", ["1000"], outdir=target, root=root)
         assert run.call_count == 1
         assert "tampered" not in paths[0].read_text(encoding="utf-8")
 
 
-def test_changed_script_during_run_refuses_inflight_outputs(tmp_path: Path):
+def test_changed_script_during_run_refuses_inflight_outputs(tmp_path: Path) -> None:
     root, sha = _fixture_repo(tmp_path)
     target = tmp_path / "cache"
     _seed_cache(target)
@@ -178,15 +201,19 @@ def test_changed_script_during_run_refuses_inflight_outputs(tmp_path: Path):
     def mutate() -> None:
         script.write_text("// modified in flight\n", encoding="utf-8")
 
-    with patch.object(
-        decompile.subprocess, "run", side_effect=_fake_runner(sha, on_run=mutate)
+    with (
+        patch.object(
+            decompile.subprocess, "run", side_effect=_fake_runner(sha, on_run=mutate)
+        ),
+        pytest.raises(decompile.DecompileError, match="cache key changed"),
     ):
-        with pytest.raises(decompile.DecompileError, match="cache key changed"):
-            decompile.decompile("fixture-app", ["1000"], outdir=target, root=root)
+        decompile.decompile("fixture-app", ["1000"], outdir=target, root=root)
     assert _disk_state(target) == accepted
 
 
-def test_out_of_range_and_symlink_cache_refuse_before_running_ghidra(tmp_path: Path):
+def test_out_of_range_and_symlink_cache_refuse_before_running_ghidra(
+    tmp_path: Path,
+) -> None:
     root, _sha = _fixture_repo(tmp_path)
     actual, link = tmp_path / "actual", tmp_path / "link"
     _seed_cache(actual)

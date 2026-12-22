@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Run the fast tests of the subsystems that the changed paths touch.
 
 The changed paths are those that differ from the base commit in HEAD, the index,
@@ -18,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -105,7 +105,7 @@ def load_map(path: Path = MAP) -> tuple[Subsystem, ...]:
 def _test_directory(path: str) -> str:
     if path.startswith("tests/"):
         return "tests"
-    return path.split("/tests/")[0] + "/tests"
+    return path.split("/tests/", maxsplit=1)[0] + "/tests"
 
 
 def _is_test_file(path: str) -> bool:
@@ -134,6 +134,38 @@ def _module_file(dotted: str, known_python: frozenset[str]) -> str | None:
     return None
 
 
+def _resolve_import_target(
+    name: str,
+    path: str,
+    known_python: frozenset[str],
+    by_stem: dict[str, list[str]],
+) -> str | None:
+    target = _module_file(name, known_python)
+    if (
+        target is None
+        and name
+        and "." not in name
+        and name not in sys.stdlib_module_names
+    ):
+        beside = (Path(path).parent / f"{name}.py").as_posix()
+        if beside in known_python:
+            return beside
+        if len(by_stem.get(name, ())) == 1:
+            (target,) = by_stem[name]
+    return target
+
+
+def _add_target_and_packages(
+    target: str, known_python: frozenset[str], found: set[str]
+) -> None:
+    found.add(target)
+    parent = Path(target).parent
+    while parent.parts:
+        if (init := (parent / "__init__.py").as_posix()) in known_python:
+            found.add(init)
+        parent = parent.parent
+
+
 def _file_imports(
     path: str,
     known_python: frozenset[str],
@@ -160,25 +192,9 @@ def _file_imports(
         ):
             found.add(node.value)
         for name in names:
-            target = _module_file(name, known_python)
-            if (
-                target is None
-                and name
-                and "." not in name
-                and name not in sys.stdlib_module_names
-            ):
-                beside = (Path(path).parent / f"{name}.py").as_posix()
-                if beside in known_python:
-                    target = beside
-                elif len(by_stem.get(name, ())) == 1:
-                    (target,) = by_stem[name]
-            if target:
-                found.add(target)
-                parent = Path(target).parent
-                while parent.parts:
-                    if (init := (parent / "__init__.py").as_posix()) in known_python:
-                        found.add(init)
-                    parent = parent.parent
+            target = _resolve_import_target(name, path, known_python, by_stem)
+            if target is not None:
+                _add_target_and_packages(target, known_python, found)
     found.discard(path)
     return found
 
@@ -213,16 +229,9 @@ def closure(seeds: set[str], graph: dict[str, set[str]]) -> set[str]:
     return seen
 
 
-def narrow_pytest_targets(
-    paths: tuple[str, ...] | list[str],
-    selection: Selection,
-    subsystems: tuple[Subsystem, ...],
-    root: Path = ROOT,
-) -> tuple[str, ...]:
-    """Narrow subsystem pytest directories to affected test_*.py files for Python edits."""
-    if selection.unmapped or not selection.pytest:
-        return selection.pytest
-    py_files = python_files(root)
+def _build_reverse_import_graph(
+    py_files: frozenset[str], root: Path
+) -> tuple[dict[str, set[str]], set[str]]:
     graph, parse_errors = build_import_graph(py_files, root=root)
     reverse: dict[str, set[str]] = defaultdict(set)
     for importer, imported in graph.items():
@@ -235,6 +244,20 @@ def narrow_pytest_targets(
             conftest = str(parent / "conftest.py") if parent.parts else "conftest.py"
             if conftest in py_files:
                 reverse[conftest].add(test_file)
+    return reverse, parse_errors
+
+
+def narrow_pytest_targets(
+    paths: tuple[str, ...] | list[str],
+    selection: Selection,
+    subsystems: tuple[Subsystem, ...],
+    root: Path = ROOT,
+) -> tuple[str, ...]:
+    """Narrow subsystem pytest directories to affected test_*.py files for Python edits."""
+    if selection.unmapped or not selection.pytest:
+        return selection.pytest
+    py_files = python_files(root)
+    reverse, parse_errors = _build_reverse_import_graph(py_files, root)
 
     selected_dirs: set[str] = set()
     selected_files: set[str] = set()
@@ -287,9 +310,20 @@ def select(
     return Selection(tuple(sorted(pytest_dirs)), tuple(unmapped))
 
 
+def _git_executable() -> str:
+    git_bin = shutil.which("git")
+    if git_bin is None:
+        raise MapError("git executable not found")
+    return git_bin
+
+
 def _git(root: Path, *arguments: str) -> list[str]:
-    result = subprocess.run(
-        ["git", *arguments], cwd=root, capture_output=True, text=True, check=False
+    result = subprocess.run(  # noqa: S603
+        [_git_executable(), *arguments],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if result.returncode != 0:
         raise MapError(f"git {' '.join(arguments)} failed: {result.stderr.strip()}")
@@ -300,8 +334,14 @@ def resolve_base(base: str = DEFAULT_BASE, root: Path = ROOT) -> str:
     if base != DEFAULT_BASE:
         _git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}")
         return base
-    probe = subprocess.run(
-        ["git", "rev-parse", "--verify", "--quiet", f"{REMOTE_BASE}^{{commit}}"],
+    probe = subprocess.run(  # noqa: S603
+        [
+            _git_executable(),
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            f"{REMOTE_BASE}^{{commit}}",
+        ],
         cwd=root,
         capture_output=True,
         text=True,
@@ -324,7 +364,9 @@ def changed_paths(base: str = DEFAULT_BASE, root: Path = ROOT) -> tuple[str, ...
 
 
 def _pytest_command(pytest_bin: str, targets: tuple[str, ...]) -> list[str]:
-    use_xdist = len(targets) > 4 or any(not target.endswith(".py") for target in targets)
+    use_xdist = len(targets) > 4 or any(
+        not target.endswith(".py") for target in targets
+    )
     xdist_args = ("-n", "auto", "--dist", "loadgroup") if use_xdist else ()
     return [
         *shlex.split(pytest_bin),
@@ -367,14 +409,16 @@ def main(argv: list[str] | None = None) -> int:
         print("test-changed: running make test")
         if args.dry_run:
             return 0
-        return subprocess.call([*shlex.split(args.make), "test"], cwd=ROOT)
+        return subprocess.call(  # noqa: S603
+            [*shlex.split(args.make), "test"], cwd=ROOT
+        )
     for target in targets:
         print(f"test-changed: pytest {target}")
-    if args.dry_run:
+    if args.dry_run or not targets:
         return 0
-    if targets:
-        return subprocess.call(_pytest_command(args.pytest, targets), cwd=ROOT)
-    return 0
+    return subprocess.call(  # noqa: S603
+        _pytest_command(args.pytest, targets), cwd=ROOT
+    )
 
 
 if __name__ == "__main__":

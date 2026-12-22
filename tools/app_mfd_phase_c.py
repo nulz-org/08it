@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Phase C companion module builder and MLVLG v2 schema/validator for V36 08IT MFD.
 
 Owns:
@@ -21,13 +20,16 @@ from pathlib import Path
 import struct
 import subprocess
 import sys
-from typing import Any, Sequence
+from typing import TYPE_CHECKING, Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.mfd_abi import ABI
+from tools.mfd_abi import ABI  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 # Canonical ABI v2.0 addresses from defs/mfd-abi.toml
 INDEX_TABLE_CAVE_START_VA = int(ABI["caves"]["index_ptr_table"]["start_va"])
@@ -36,10 +38,14 @@ INDEX_TABLE_CAVE_END_VA = int(ABI["caves"]["index_ptr_table"]["end_va"])
 PHASE_C_MAGIC = int(ABI["plugins"]["mfd_log"]["magic"])  # "MFLG" (0x474C464D)
 PHASE_C_ABI_VERSION = int(ABI["abi_version"])  # 0x00020000
 PHASE_C_VERSION = 2
-PHASE_C_VA = int(ABI["slots"]["mfd_log_code"]["start_va"])  # 0x0A0BEC00 (64 KiB VMENU slot)
+PHASE_C_VA = int(
+    ABI["slots"]["mfd_log_code"]["start_va"]
+)  # 0x0A0BEC00 (64 KiB VMENU slot)
 PHASE_C_CODE_MAX_SIZE = int(ABI["slots"]["mfd_log_code"]["size"])  # 0x10000
 PHASE_C_MLG_HDR_VA = int(ABI["slots"]["mfd_log_mlg_hdr"]["start_va"])  # 0x09FFF500
-PHASE_C_MLG_HDR_MAX_SIZE = int(ABI["slots"]["mfd_log_mlg_hdr"]["size"])  # 0x1000 (4 KiB)
+PHASE_C_MLG_HDR_MAX_SIZE = int(
+    ABI["slots"]["mfd_log_mlg_hdr"]["size"]
+)  # 0x1000 (4 KiB)
 PHASE_C_STATE_VA = int(ABI["slots"]["mfd_log_state"]["start_va"])  # 0x0A000500
 PHASE_C_STATE_SIZE = int(ABI["slots"]["mfd_log_state"]["size"])  # 0x1000 (4 KiB)
 PHASE_C_BUF_A_VA = int(ABI["slots"]["mfd_log_buf_a"]["start_va"])  # 0x0A001500
@@ -48,7 +54,9 @@ PHASE_C_BUF_SIZE = int(ABI["slots"]["mfd_log_buf_a"]["size"])  # 0x4000 (16 KiB 
 PHASE_C_BSS_END_VA = PHASE_C_BUF_B_VA + PHASE_C_BUF_SIZE  # 0x0A009500
 
 DEFAULT_PHASE_C_ASM = ROOT / "patches" / "app-mfd-phase-c.s"
-DEFAULT_PHASE_C_BIN = ROOT / "work" / "ghidra-exports" / "phase-c" / "app-mfd-phase-c.bin"
+DEFAULT_PHASE_C_BIN = (
+    ROOT / "work" / "ghidra-exports" / "phase-c" / "app-mfd-phase-c.bin"
+)
 
 # MLVLG v2 wire constants (Philip Tobin Rev 0.94, all big-endian)
 MLG_FORMAT_VERSION = 2
@@ -216,7 +224,9 @@ MLG_HEADER_BLOB_SIZE = MLG_HEADER_SIZE + MLG_NUM_FIELDS * MLG_FIELD_SIZE  # 3,94
 assert MLG_NUM_FIELDS == 44, f"expected 44 fields, got {MLG_NUM_FIELDS}"
 assert MLG_RECORD_LENGTH == 75, f"expected 75 B payload, got {MLG_RECORD_LENGTH}"
 assert MLG_DATA_BLOCK_SIZE == 80, f"expected 80 B data block, got {MLG_DATA_BLOCK_SIZE}"
-assert MLG_HEADER_BLOB_SIZE == 3940, f"expected 3940 B header blob, got {MLG_HEADER_BLOB_SIZE}"
+assert MLG_HEADER_BLOB_SIZE == 3940, (
+    f"expected 3940 B header blob, got {MLG_HEADER_BLOB_SIZE}"
+)
 
 
 def _encode_ascii_padded(text: str, size: int) -> bytes:
@@ -267,6 +277,85 @@ def build_mlg_header_blob(
     return blob
 
 
+def _parse_mlg_fields(data: bytes, num_fields: int) -> tuple[list[MlgField], int]:
+    fields: list[MlgField] = []
+    off = MLG_HEADER_SIZE
+    for _ in range(num_fields):
+        ftype = data[off]
+        name = data[off + 1 : off + 35].split(b"\x00", 1)[0].decode("ascii")
+        units = data[off + 35 : off + 45].split(b"\x00", 1)[0].decode("ascii")
+        disp, scale, transform, digits = struct.unpack_from(">Bffb", data, off + 45)
+        if disp != MLG_DISPLAY_FLOAT:
+            raise ValueError(f"unexpected display_style {disp} for {name}")
+        if not (math.isfinite(scale) and math.isfinite(transform)):
+            raise ValueError(f"non-finite scale/transform for {name}")
+        cat = data[off + 55 : off + 89].split(b"\x00", 1)[0].decode("ascii")
+        fields.append(MlgField(name, ftype, units, scale, transform, digits, cat))
+        off += MLG_FIELD_SIZE
+    return fields, off
+
+
+def _decode_mlg_data_block(
+    data: bytes,
+    off: int,
+    block_idx: int,
+    fields: Sequence[MlgField],
+    rec_len: int,
+) -> tuple[dict[str, float], int]:
+    end = off + 4 + rec_len + 1
+    if end > len(data):
+        raise ValueError(f"truncated data block at offset {off}")
+    payload = data[off + 4 : off + 4 + rec_len]
+    crc = data[off + 4 + rec_len]
+    exp_crc = sum(payload) & 0xFF
+    if crc != exp_crc:
+        raise ValueError(
+            f"block {block_idx} CRC mismatch: got 0x{crc:02x}, expected 0x{exp_crc:02x}"
+        )
+    row: dict[str, float] = {}
+    poff = 0
+    for f in fields:
+        raw_val = struct.unpack_from(MLG_TYPE_STRUCTS[f.field_type], payload, poff)[0]
+        row[f.name] = (raw_val + f.transform) * f.scale
+        poff += f.size
+    return row, end
+
+
+def _parse_mlg_blocks(
+    data: bytes,
+    off: int,
+    fields: Sequence[MlgField],
+    rec_len: int,
+) -> tuple[list[dict[str, float]], list[tuple[int, int, str]]]:
+    records: list[dict[str, float]] = []
+    markers: list[tuple[int, int, str]] = []
+    block_idx = 0
+    while off < len(data):
+        if off + 4 > len(data):
+            raise ValueError(f"truncated block header at offset {off}")
+        btype = data[off]
+        counter = data[off + 1]
+        ts_10us = struct.unpack_from(">H", data, off + 2)[0]
+        if counter != (block_idx & 0xFF):
+            raise ValueError(
+                f"block {block_idx} counter mismatch: got {counter}, expected {block_idx & 0xFF}"
+            )
+        if btype == 0:
+            row, off = _decode_mlg_data_block(data, off, block_idx, fields, rec_len)
+            records.append(row)
+        elif btype == 1:
+            end = off + MLG_MARKER_BLOCK_SIZE
+            if end > len(data):
+                raise ValueError(f"truncated marker block at offset {off}")
+            msg = data[off + 4 : end].split(b"\x00", 1)[0].decode("ascii")
+            markers.append((counter, ts_10us, msg))
+            off = end
+        else:
+            raise ValueError(f"unknown MLVLG block type {btype} at offset {off}")
+        block_idx += 1
+    return records, markers
+
+
 def parse_and_validate_mlg(data: bytes) -> dict[str, Any]:
     """Strictly validate an MLVLG v2 byte stream and decode all data & marker records."""
     if len(data) < MLG_HEADER_SIZE:
@@ -286,68 +375,14 @@ def parse_and_validate_mlg(data: bytes) -> dict[str, Any]:
     if len(data) < data_begin:
         raise ValueError("truncated MLVLG field descriptors")
 
-    fields: list[MlgField] = []
-    off = MLG_HEADER_SIZE
-    for _ in range(num_fields):
-        ftype = data[off]
-        name = data[off + 1 : off + 35].split(b"\x00", 1)[0].decode("ascii")
-        units = data[off + 35 : off + 45].split(b"\x00", 1)[0].decode("ascii")
-        disp, scale, transform, digits = struct.unpack_from(">Bffb", data, off + 45)
-        if disp != MLG_DISPLAY_FLOAT:
-            raise ValueError(f"unexpected display_style {disp} for {name}")
-        if not (math.isfinite(scale) and math.isfinite(transform)):
-            raise ValueError(f"non-finite scale/transform for {name}")
-        cat = data[off + 55 : off + 89].split(b"\x00", 1)[0].decode("ascii")
-        fields.append(MlgField(name, ftype, units, scale, transform, digits, cat))
-        off += MLG_FIELD_SIZE
-
+    fields, off = _parse_mlg_fields(data, num_fields)
     calc_rec_len = sum(f.size for f in fields)
     if rec_len != calc_rec_len:
-        raise ValueError(f"record_length mismatch: header={rec_len} calc={calc_rec_len}")
+        raise ValueError(
+            f"record_length mismatch: header={rec_len} calc={calc_rec_len}"
+        )
 
-    records: list[dict[str, float]] = []
-    markers: list[tuple[int, int, str]] = []
-    block_idx = 0
-    while off < len(data):
-        if off + 4 > len(data):
-            raise ValueError(f"truncated block header at offset {off}")
-        btype = data[off]
-        counter = data[off + 1]
-        ts_10us = struct.unpack_from(">H", data, off + 2)[0]
-        if counter != (block_idx & 0xFF):
-            raise ValueError(
-                f"block {block_idx} counter mismatch: got {counter}, expected {block_idx & 0xFF}"
-            )
-        if btype == 0:
-            end = off + 4 + rec_len + 1
-            if end > len(data):
-                raise ValueError(f"truncated data block at offset {off}")
-            payload = data[off + 4 : off + 4 + rec_len]
-            crc = data[off + 4 + rec_len]
-            exp_crc = sum(payload) & 0xFF
-            if crc != exp_crc:
-                raise ValueError(
-                    f"block {block_idx} CRC mismatch: got 0x{crc:02x}, expected 0x{exp_crc:02x}"
-                )
-            row: dict[str, float] = {}
-            poff = 0
-            for f in fields:
-                raw_val = struct.unpack_from(MLG_TYPE_STRUCTS[f.field_type], payload, poff)[0]
-                row[f.name] = (raw_val + f.transform) * f.scale
-                poff += f.size
-            records.append(row)
-            off = end
-        elif btype == 1:
-            end = off + MLG_MARKER_BLOCK_SIZE
-            if end > len(data):
-                raise ValueError(f"truncated marker block at offset {off}")
-            msg = data[off + 4 : end].split(b"\x00", 1)[0].decode("ascii")
-            markers.append((counter, ts_10us, msg))
-            off = end
-        else:
-            raise ValueError(f"unknown MLVLG block type {btype} at offset {off}")
-        block_idx += 1
-
+    records, markers = _parse_mlg_blocks(data, off, fields, rec_len)
     return {
         "start_timestamp": start_ts,
         "info_start": info_start,
@@ -388,7 +423,9 @@ def assemble_phase_c(
         "0000",
         str(lst_path),
     ]
-    res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    res = subprocess.run(  # noqa: S603
+        cmd, cwd=ROOT, capture_output=True, text=True, check=False
+    )
     if res.returncode != 0 or not code_tmp.exists():
         raise RuntimeError(
             f"AssembleSh4 failed (rc={res.returncode}):\n{res.stdout[-2000:]}\n{res.stderr[-2000:]}"
@@ -432,11 +469,13 @@ def assemble_phase_c(
 def parse_mfd_log_header(blob: bytes) -> dict[str, int]:
     if len(blob) < 32:
         raise ValueError(f"MFD_LOG blob too short: {len(blob)}")
-    magic, abi_ver, install_va, restore_va, tick_va, ctrl_va, state_va, flags = struct.unpack_from(
-        "<8I", blob, 0
+    magic, abi_ver, install_va, restore_va, tick_va, ctrl_va, state_va, flags = (
+        struct.unpack_from("<8I", blob, 0)
     )
     if magic != PHASE_C_MAGIC or abi_ver != PHASE_C_ABI_VERSION:
-        raise ValueError(f"Invalid MFD_LOG header: magic=0x{magic:08x}, abi=0x{abi_ver:08x}")
+        raise ValueError(
+            f"Invalid MFD_LOG header: magic=0x{magic:08x}, abi=0x{abi_ver:08x}"
+        )
     return {
         "magic": magic,
         "abi_ver": abi_ver,

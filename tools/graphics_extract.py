@@ -1,23 +1,24 @@
-#!/usr/bin/env python3
 """Extract CRC-verified embedded PNG resources from a verified HDD1 tree."""
 
 from __future__ import annotations
 
 import argparse
 import csv
+from dataclasses import dataclass
 import hashlib
 import html
 import json
 import os
+from pathlib import Path
 import shutil
 import struct
 import sys
 import tempfile
+from typing import TYPE_CHECKING, Any
 import zlib
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Iterable
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 SCHEMA_VERSION = 1
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -62,7 +63,9 @@ def load_hdd1_manifest(path: Path) -> dict[str, Any]:
     try:
         manifest = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        raise GraphicsExtractionError(f"cannot read HDD1 manifest {path}: {error}") from error
+        raise GraphicsExtractionError(
+            f"cannot read HDD1 manifest {path}: {error}"
+        ) from error
 
     if manifest.get("schema_version") != 1:
         raise GraphicsExtractionError("unsupported HDD1 manifest schema_version")
@@ -131,60 +134,80 @@ def verified_file_data(root: Path, record: dict[str, Any]) -> tuple[Path, bytes]
     return relative_path, data
 
 
+def _parse_ihdr_chunk(
+    data: bytes,
+    offset: int,
+    chunk_type: bytes,
+    chunk_length: int,
+    chunk_data_start: int,
+) -> tuple[int, int, int, int]:
+    if chunk_type != b"IHDR" or chunk_length != 13:
+        raise GraphicsExtractionError(
+            f"PNG at offset 0x{offset:x} does not start with a valid IHDR"
+        )
+    width, height, bit_depth, color_type = struct.unpack_from(
+        ">IIBB", data, chunk_data_start
+    )
+    compression, filtering, interlace = struct.unpack_from(
+        ">BBB", data, chunk_data_start + 10
+    )
+    if width == 0 or height == 0:
+        raise GraphicsExtractionError(
+            f"PNG at offset 0x{offset:x} has a zero dimension"
+        )
+    if (
+        color_type not in VALID_BIT_DEPTHS
+        or bit_depth not in VALID_BIT_DEPTHS[color_type]
+    ):
+        raise GraphicsExtractionError(
+            f"PNG at offset 0x{offset:x} has invalid bit depth/color type"
+        )
+    if compression != 0 or filtering != 0 or interlace not in {0, 1}:
+        raise GraphicsExtractionError(
+            f"PNG at offset 0x{offset:x} has unsupported IHDR methods"
+        )
+    return width, height, bit_depth, color_type
+
+
+def _read_verified_chunk(data: bytes, cursor: int) -> tuple[bytes, int, int, int]:
+    chunk_length = struct.unpack_from(">I", data, cursor)[0]
+    chunk_type = data[cursor + 4 : cursor + 8]
+    chunk_data_start = cursor + 8
+    chunk_data_end = chunk_data_start + chunk_length
+    chunk_end = chunk_data_end + 4
+    if chunk_end > len(data):
+        raise GraphicsExtractionError(
+            f"truncated PNG chunk at source offset 0x{cursor:x}"
+        )
+
+    expected_crc = struct.unpack_from(">I", data, chunk_data_end)[0]
+    actual_crc = zlib.crc32(data[cursor + 4 : chunk_data_end]) & 0xFFFFFFFF
+    if actual_crc != expected_crc:
+        chunk_name = chunk_type.decode("ascii", errors="replace")
+        raise GraphicsExtractionError(
+            f"PNG chunk CRC mismatch for {chunk_name} at source offset 0x{cursor:x}"
+        )
+    return chunk_type, chunk_length, chunk_data_start, chunk_end
+
+
 def parse_png(data: bytes, offset: int) -> PngResource:
     if data[offset : offset + len(PNG_SIGNATURE)] != PNG_SIGNATURE:
         raise GraphicsExtractionError(f"missing PNG signature at offset 0x{offset:x}")
 
     cursor = offset + len(PNG_SIGNATURE)
-    width: int | None = None
-    height: int | None = None
-    bit_depth: int | None = None
-    color_type: int | None = None
+    ihdr: tuple[int, int, int, int] | None = None
     chunk_count = 0
     saw_idat = False
 
     while cursor + 12 <= len(data):
-        chunk_length = struct.unpack_from(">I", data, cursor)[0]
-        chunk_type = data[cursor + 4 : cursor + 8]
-        chunk_data_start = cursor + 8
-        chunk_data_end = chunk_data_start + chunk_length
-        chunk_end = chunk_data_end + 4
-        if chunk_end > len(data):
-            raise GraphicsExtractionError(
-                f"truncated PNG chunk at source offset 0x{cursor:x}"
-            )
-
-        expected_crc = struct.unpack_from(">I", data, chunk_data_end)[0]
-        actual_crc = zlib.crc32(data[cursor + 4 : chunk_data_end]) & 0xFFFFFFFF
-        if actual_crc != expected_crc:
-            chunk_name = chunk_type.decode("ascii", errors="replace")
-            raise GraphicsExtractionError(
-                f"PNG chunk CRC mismatch for {chunk_name} at source offset 0x{cursor:x}"
-            )
+        chunk_type, chunk_length, chunk_data_start, chunk_end = _read_verified_chunk(
+            data, cursor
+        )
 
         if chunk_count == 0:
-            if chunk_type != b"IHDR" or chunk_length != 13:
-                raise GraphicsExtractionError(
-                    f"PNG at offset 0x{offset:x} does not start with a valid IHDR"
-                )
-            width, height, bit_depth, color_type = struct.unpack_from(
-                ">IIBB", data, chunk_data_start
+            ihdr = _parse_ihdr_chunk(
+                data, offset, chunk_type, chunk_length, chunk_data_start
             )
-            compression, filtering, interlace = struct.unpack_from(
-                ">BBB", data, chunk_data_start + 10
-            )
-            if width == 0 or height == 0:
-                raise GraphicsExtractionError(
-                    f"PNG at offset 0x{offset:x} has a zero dimension"
-                )
-            if color_type not in VALID_BIT_DEPTHS or bit_depth not in VALID_BIT_DEPTHS[color_type]:
-                raise GraphicsExtractionError(
-                    f"PNG at offset 0x{offset:x} has invalid bit depth/color type"
-                )
-            if compression != 0 or filtering != 0 or interlace not in {0, 1}:
-                raise GraphicsExtractionError(
-                    f"PNG at offset 0x{offset:x} has unsupported IHDR methods"
-                )
         elif chunk_type == b"IHDR":
             raise GraphicsExtractionError(
                 f"PNG at offset 0x{offset:x} contains multiple IHDR chunks"
@@ -204,10 +227,8 @@ def parse_png(data: bytes, offset: int) -> PngResource:
                 raise GraphicsExtractionError(
                     f"PNG at offset 0x{offset:x} contains no IDAT chunk"
                 )
-            assert width is not None
-            assert height is not None
-            assert bit_depth is not None
-            assert color_type is not None
+            assert ihdr is not None
+            width, height, bit_depth, color_type = ihdr
             return PngResource(
                 offset=offset,
                 size_bytes=cursor - offset,
@@ -219,7 +240,9 @@ def parse_png(data: bytes, offset: int) -> PngResource:
                 data=data[offset:cursor],
             )
 
-    raise GraphicsExtractionError(f"PNG at offset 0x{offset:x} has no complete IEND chunk")
+    raise GraphicsExtractionError(
+        f"PNG at offset 0x{offset:x} has no complete IEND chunk"
+    )
 
 
 def find_png_resources(data: bytes) -> list[PngResource]:
@@ -265,9 +288,7 @@ def gallery_page_name(index: int) -> str:
 def gallery_navigation(page_index: int, page_count: int) -> str:
     links: list[str] = []
     if page_index > 0:
-        links.append(
-            f'<a href="{gallery_page_name(page_index - 1)}">Previous</a>'
-        )
+        links.append(f'<a href="{gallery_page_name(page_index - 1)}">Previous</a>')
     links.append(f"Page {page_index + 1} of {page_count}")
     if page_index + 1 < page_count:
         links.append(f'<a href="{gallery_page_name(page_index + 1)}">Next</a>')
@@ -283,12 +304,12 @@ def render_gallery_card(
     href = html.escape(relative_href(page_directory, target), quote=True)
     source = html.escape(image["source_path"])
     label = (
-        f'#{image["source_index"]:05d} | {image["width"]}x{image["height"]} | '
-        f'0x{image["source_offset"]:08x}'
+        f"#{image['source_index']:05d} | {image['width']}x{image['height']} | "
+        f"0x{image['source_offset']:08x}"
     )
     details = (
-        f'{PNG_COLOR_TYPES[image["color_type"]]}, {image["bit_depth"]}-bit | '
-        f'{image["sha256"][:12]}'
+        f"{PNG_COLOR_TYPES[image['color_type']]}, {image['bit_depth']}-bit | "
+        f"{image['sha256'][:12]}"
     )
     return (
         '<article class="card">'
@@ -300,16 +321,21 @@ def render_gallery_card(
     )
 
 
+@dataclass(frozen=True)
+class GallerySpec:
+    title: str
+    subtitle: str
+    images: list[dict[str, Any]]
+    page_size: int
+
+
 def write_gallery(
     output_root: Path,
     gallery_directory: Path,
-    title: str,
-    subtitle: str,
-    images: list[dict[str, Any]],
-    page_size: int,
+    spec: GallerySpec,
 ) -> None:
     gallery_directory.mkdir(parents=True, exist_ok=True)
-    chunks = page_chunks(images, page_size)
+    chunks = page_chunks(spec.images, spec.page_size)
     if not chunks:
         return
     css_href = html.escape(
@@ -329,14 +355,14 @@ def write_gallery(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)}</title>
+<title>{html.escape(spec.title)}</title>
 <link rel="stylesheet" href="{css_href}">
 </head>
 <body>
 <header>
 <p><a href="{home_href}">All sources</a></p>
-<h1>{html.escape(title)}</h1>
-<p>{html.escape(subtitle)}</p>
+<h1>{html.escape(spec.title)}</h1>
+<p>{html.escape(spec.subtitle)}</p>
 {navigation}
 </header>
 <main class="grid">
@@ -385,9 +411,7 @@ def write_root_index(
         source_path = html.escape(source["path"])
         count = source["image_count"]
         if count:
-            href = html.escape(
-                f'sources/{source["path"]}/index.html', quote=True
-            )
+            href = html.escape(f"sources/{source['path']}/index.html", quote=True)
             source_cell = f'<a href="{href}"><code>{source_path}</code></a>'
         else:
             source_cell = f"<code>{source_path}</code>"
@@ -470,7 +494,9 @@ def build_output(
     file_records = hdd1_manifest["files"]
     for record in file_records:
         if not isinstance(record, dict):
-            raise GraphicsExtractionError("HDD1 manifest contains a non-object file record")
+            raise GraphicsExtractionError(
+                "HDD1 manifest contains a non-object file record"
+            )
         relative_path, data = verified_file_data(root, record)
         resources = find_png_resources(data)
         source_images: list[dict[str, Any]] = []
@@ -519,14 +545,18 @@ def build_output(
             write_gallery(
                 output_root,
                 source_output,
-                relative_path.as_posix(),
-                f"{len(source_images):,} CRC-verified embedded PNG resources",
-                source_images,
-                gallery_page_size,
+                GallerySpec(
+                    relative_path.as_posix(),
+                    f"{len(source_images):,} CRC-verified embedded PNG resources",
+                    source_images,
+                    gallery_page_size,
+                ),
             )
 
     if not all_images:
-        raise GraphicsExtractionError("no complete PNG resources found in manifest files")
+        raise GraphicsExtractionError(
+            "no complete PNG resources found in manifest files"
+        )
 
     unique_images: dict[str, dict[str, Any]] = {}
     for image in all_images:
@@ -535,10 +565,12 @@ def build_output(
     write_gallery(
         output_root,
         output_root / "unique",
-        "Unique PNG resources",
-        f"{len(unique_list):,} byte-unique images from {len(all_images):,} source occurrences",
-        unique_list,
-        gallery_page_size,
+        GallerySpec(
+            "Unique PNG resources",
+            f"{len(unique_list):,} byte-unique images from {len(all_images):,} source occurrences",
+            unique_list,
+            gallery_page_size,
+        ),
     )
 
     summary = {
@@ -587,7 +619,9 @@ def extract_graphics(
     gallery_page_size: int = DEFAULT_GALLERY_PAGE_SIZE,
 ) -> dict[str, Any]:
     if not root.is_dir():
-        raise GraphicsExtractionError(f"HDD1 extraction root is not a directory: {root}")
+        raise GraphicsExtractionError(
+            f"HDD1 extraction root is not a directory: {root}"
+        )
     if output.exists():
         raise GraphicsExtractionError(f"output path already exists: {output}")
 
@@ -600,11 +634,12 @@ def extract_graphics(
         temporary.rmdir()
         result = build_output(root, hdd1_manifest, temporary, gallery_page_size)
         temporary.replace(output)
-        return result
     except Exception:
         if temporary.exists():
             shutil.rmtree(temporary)
         raise
+    else:
+        return result
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -616,7 +651,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         required=True,
         help="verified HDD1 system-file manifest",
     )
-    parser.add_argument("--output", type=Path, required=True, help="new output directory")
+    parser.add_argument(
+        "--output", type=Path, required=True, help="new output directory"
+    )
     parser.add_argument(
         "--gallery-page-size",
         type=int,

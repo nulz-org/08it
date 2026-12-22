@@ -20,20 +20,28 @@ APP_BIN = ROOT / "work" / "hdd1-root" / "X2J" / "APP" / "APP.BIN"
 
 class AppRuntimeContractsSyntheticTests(unittest.TestCase):
     def test_hvac_vehicle_type_predicate_matches_only_0x6141_and_0x6142(self) -> None:
-        matched = [vt for vt in range(0x10000) if hvac_vehicle_type_matches_6141_6142(vt, HVAC_VT_OFFSET)]
+        matched = [
+            vt
+            for vt in range(0x10000)
+            if hvac_vehicle_type_matches_6141_6142(vt, HVAC_VT_OFFSET)
+        ]
         self.assertEqual(matched, [0x6141, 0x6142])
         self.assertFalse(hvac_vehicle_type_matches_6141_6142(0x5245))
         self.assertFalse(hvac_vehicle_type_matches_6141_6142(0x6140))
         self.assertFalse(hvac_vehicle_type_matches_6141_6142(0x6143))
         self.assertFalse(hvac_vehicle_type_matches_6141_6142(0xFFFF))
 
-    def test_mgr_bt_predicate_model_skips_low_grade_and_fails_open_on_error(self) -> None:
+    def test_mgr_bt_predicate_model_skips_low_grade_and_fails_open_on_error(
+        self,
+    ) -> None:
         self.assertEqual(mgr_bt_predicate_model(True, 0), 0)  # N2DIN
         self.assertEqual(mgr_bt_predicate_model(True, 1), 0)  # W2DIN
         self.assertEqual(mgr_bt_predicate_model(True, 2), 1)  # M3H
         self.assertEqual(mgr_bt_predicate_model(True, 3), 1)  # PREMIUM
         self.assertEqual(mgr_bt_predicate_model(True, 0x11), 1)  # W2DINM with bit 4 set
-        self.assertEqual(mgr_bt_predicate_model(False, 0), 1)  # fail-open on SYS_InfoRead error
+        self.assertEqual(
+            mgr_bt_predicate_model(False, 0), 1
+        )  # fail-open on SYS_InfoRead error
 
     def test_parse_sram_directory_stops_at_non_sram_terminator(self) -> None:
         base = 0x08002000
@@ -48,8 +56,18 @@ class AppRuntimeContractsSyntheticTests(unittest.TestCase):
         self.assertEqual(
             entries,
             [
-                {"id": 1, "name": "MMI_UNIT", "sram_va": "0xb5fe0150", "size_bytes": 448},
-                {"id": 20, "name": "FLEX_AREA_TOP", "sram_va": "0xb5fe42e0", "size_bytes": 0},
+                {
+                    "id": 1,
+                    "name": "MMI_UNIT",
+                    "sram_va": "0xb5fe0150",
+                    "size_bytes": 448,
+                },
+                {
+                    "id": 20,
+                    "name": "FLEX_AREA_TOP",
+                    "sram_va": "0xb5fe42e0",
+                    "size_bytes": 0,
+                },
             ],
         )
 
@@ -61,7 +79,10 @@ class AppRuntimeContractsReportTests(unittest.TestCase):
 
     def test_sram_layout_and_reset_contract(self) -> None:
         self.assertEqual(self.report["schema_version"], 1)
-        self.assertEqual(self.report["safety"], {"source_images_modified": False, "hardware_accessed": False})
+        self.assertEqual(
+            self.report["safety"],
+            {"source_images_modified": False, "hardware_accessed": False},
+        )
         self.assertEqual(len(self.report["verified_regions"]), 20)
 
         sram = self.report["sram_layout_and_reset_contract"]
@@ -101,7 +122,9 @@ class AppRuntimeContractsReportTests(unittest.TestCase):
         self.assertEqual(tlog["tlog_resolved_full_root"], "/x/MFD/TLOG")
         self.assertTrue(tlog["tlog_uses_native_usb_datavol_slot_3"])
         self.assertEqual(tlog["ordinary_time_dev_no"], 4)
-        self.assertEqual(tlog["ordinary_time_resolved_full_root"], "/dev4/USER/MFD/TIME")
+        self.assertEqual(
+            tlog["ordinary_time_resolved_full_root"], "/dev4/USER/MFD/TIME"
+        )
 
     def test_mgr_bt_predicate_and_dvd_record_0_registration(self) -> None:
         md = self.report["mgr_bt_and_dvd_registration"]

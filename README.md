@@ -139,8 +139,10 @@ make test
 make verify
 ```
 
-- `make check` runs parallel offline bytecode, JSON/TOML syntax, and
-  single-source ABI/pin checks (`tools/run_checks.py`).
+- `make check` runs parallel offline bytecode, JSON/TOML syntax,
+  `[tool.file_limits]`, single-source ABI/pin, and static analysis checks
+  (`ruff`, `ty`, `deptry`, `vulture`, `actionlint`, `shellcheck`, `tombi`) via
+  `tools/run_checks.py` (`make hooks-install` installs local pre-commit hooks).
 - `make test` runs the fast offline test tier (`make test-changed` narrows by
   modified files; `make test-full` runs all offline tests including QEMU).
 - `make verify` runs `make check` followed by `make test-full`.

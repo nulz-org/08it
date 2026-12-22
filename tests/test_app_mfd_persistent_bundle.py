@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 import shutil
 import struct
-from pathlib import Path
 
 import pytest
 
+from tools import app_mfd_persistent_bundle as _b
+from tools.app_localization_option_a_patch import (
+    APP_RUNTIME_BASE,
+    DEFAULT_X2J_APP,
+)
 from tools.app_mfd_persistent_bundle import (
     CARWINGS_PATCH_SITES,
     DEFAULT_AUTOLOAD_BIN,
@@ -19,11 +24,11 @@ from tools.app_mfd_persistent_bundle import (
     DIAL_READOUT_JT_VA,
     DIAL_READOUT_SNPRINTF_LITERALS,
     EMBEDDED_CODE_VA,
-    EMBEDDED_MFDM_SIZE,
-    EMBEDDED_MFDM_VA,
     EMBEDDED_MFD1_VA,
     EMBEDDED_MFDC_SIZE,
     EMBEDDED_MFDC_VA,
+    EMBEDDED_MFDM_SIZE,
+    EMBEDDED_MFDM_VA,
     EVENT_FUNCTION,
     HDDCHECK_REMOVE_LITERAL_VA,
     NEEDLE_LINEAR_EXT6_PATCHED,
@@ -65,14 +70,11 @@ from tools.app_mfd_persistent_bundle import (
     emit_pld_tree,
     verify_persistent_bundle_in_qemu,
 )
+from tools.app_mfd_stage1 import DEFAULT_STAGE1_MFD1
 from tools.app_mfd_v6_config_module import DEFAULT_V6_CODE_BIN
-from tools.app_localization_option_a_patch import APP_RUNTIME_BASE, DEFAULT_X2E_APP, DEFAULT_X2J_APP
 
 
 def _has_local_inputs() -> bool:
-    from tools import app_mfd_persistent_bundle as _b
-    from tools.app_mfd_stage1 import DEFAULT_STAGE1_MFD1
-
     required = (
         DEFAULT_X2J_APP,
         DEFAULT_AUTOLOAD_BIN,
@@ -87,16 +89,18 @@ def _has_local_inputs() -> bool:
     return all(Path(p).is_file() for p in required)
 
 
-@pytest.mark.slow
-@pytest.mark.skipif(not _has_local_inputs(), reason="local APP/autoload/v6 work inputs absent")
-def test_compose_persistent_app_and_verify_qemu(tmp_path: Path) -> None:
-    app_bytes, meta = compose_persistent_app()
-
+def _assert_persistent_app_binary_patches(
+    app_bytes: bytes, meta: dict[str, object]
+) -> None:
     assert meta["output_size_bytes"] == 35_443_668
-    assert meta["trailing_checksum"]["valid_as_complete_descriptor_region"] is True
-    assert meta["localization"]["remaining_japanese_script_slots"] == 0
-    assert meta["localization"]["overlay_translated_slots"] == 3191
-    assert meta["localization"]["pool_budget"]["slack_before_embedded_code_bytes"] > 10_000
+    checksum = meta["trailing_checksum"]
+    loc = meta["localization"]
+    assert isinstance(checksum, dict)
+    assert isinstance(loc, dict)
+    assert checksum["valid_as_complete_descriptor_region"] is True
+    assert loc["remaining_japanese_script_slots"] == 0
+    assert loc["overlay_translated_slots"] == 3191
+    assert loc["pool_budget"]["slack_before_embedded_code_bytes"] > 10_000
 
     # Verify CARWINGS -> FUNCTION (0x105c) in both Table[7] and Table[11]
     for _label, va in CARWINGS_PATCH_SITES:
@@ -104,52 +108,184 @@ def test_compose_persistent_app_and_verify_qemu(tmp_path: Path) -> None:
         assert got == EVENT_FUNCTION
 
     # Verify descriptor_worker and usb_warning_publication hook literals
-    assert struct.unpack_from("<I", app_bytes, WORKER_HOOK_LITERAL_VA - APP_RUNTIME_BASE)[0] == EMBEDDED_CODE_VA
-    assert struct.unpack_from("<I", app_bytes, USB_HOOK_LITERAL_VA - APP_RUNTIME_BASE)[0] == USB_PLD_AUTO_WRAPPER_VA
+    assert (
+        struct.unpack_from("<I", app_bytes, WORKER_HOOK_LITERAL_VA - APP_RUNTIME_BASE)[
+            0
+        ]
+        == EMBEDDED_CODE_VA
+    )
+    assert (
+        struct.unpack_from("<I", app_bytes, USB_HOOK_LITERAL_VA - APP_RUNTIME_BASE)[0]
+        == USB_PLD_AUTO_WRAPPER_VA
+    )
 
     # Verify permanent chunked PLD_read, non-empty PLD_openStg, and eject-reboot literals
     for lit_va in (PLD_SUM_READ_LITERAL_VA, PLD_COPY_READ_LITERAL_VA):
-        assert struct.unpack_from("<I", app_bytes, lit_va - APP_RUNTIME_BASE)[0] == PLD_READ_CHUNKED_EXACT_VA
+        assert (
+            struct.unpack_from("<I", app_bytes, lit_va - APP_RUNTIME_BASE)[0]
+            == PLD_READ_CHUNKED_EXACT_VA
+        )
     for lit_va in (PLD_OPEN_APP_LITERAL_VA, PLD_OPEN_CNF_LITERAL_VA):
-        assert struct.unpack_from("<I", app_bytes, lit_va - APP_RUNTIME_BASE)[0] == PLD_OPEN_NONEMPTY_VA
+        assert (
+            struct.unpack_from("<I", app_bytes, lit_va - APP_RUNTIME_BASE)[0]
+            == PLD_OPEN_NONEMPTY_VA
+        )
     for lit_va in USB_REMOVE_WARNING_LITERALS:
-        assert struct.unpack_from("<I", app_bytes, lit_va - APP_RUNTIME_BASE)[0] == USB_EJECT_REBOOT_WRAPPER_VA
-    assert struct.unpack_from("<I", app_bytes, HDDCHECK_REMOVE_LITERAL_VA - APP_RUNTIME_BASE)[0] == USB_HDDCHECK_REMOVE_WRAPPER_VA
+        assert (
+            struct.unpack_from("<I", app_bytes, lit_va - APP_RUNTIME_BASE)[0]
+            == USB_EJECT_REBOOT_WRAPPER_VA
+        )
+    assert (
+        struct.unpack_from(
+            "<I", app_bytes, HDDCHECK_REMOVE_LITERAL_VA - APP_RUNTIME_BASE
+        )[0]
+        == USB_HDDCHECK_REMOVE_WRAPPER_VA
+    )
 
     # Verify Stage 1 permanent MFD presentation patches
-    assert app_bytes[UNIT_UPDATER_TBL_VA - APP_RUNTIME_BASE : UNIT_UPDATER_TBL_VA - APP_RUNTIME_BASE + 6] == UNIT_UPDATER_TBL_PATCHED
-    assert app_bytes[NEEDLE_LINEAR_EXT6_VA - APP_RUNTIME_BASE : NEEDLE_LINEAR_EXT6_VA - APP_RUNTIME_BASE + 2] == NEEDLE_LINEAR_EXT6_PATCHED
-    assert app_bytes[NEEDLE_LINEAR_EXT8_VA - APP_RUNTIME_BASE : NEEDLE_LINEAR_EXT8_VA - APP_RUNTIME_BASE + 2] == NEEDLE_LINEAR_EXT8_PATCHED
-    for pcnt_va in PICKER_COUNT_VAS:
-        assert app_bytes[pcnt_va - APP_RUNTIME_BASE : pcnt_va - APP_RUNTIME_BASE + 2] == PICKER_COUNT_PATCHED
     assert (
         app_bytes[
-            PICKER_HIGHLIGHT_COUNT_VA - APP_RUNTIME_BASE : PICKER_HIGHLIGHT_COUNT_VA - APP_RUNTIME_BASE + 2
+            UNIT_UPDATER_TBL_VA - APP_RUNTIME_BASE : UNIT_UPDATER_TBL_VA
+            - APP_RUNTIME_BASE
+            + 6
+        ]
+        == UNIT_UPDATER_TBL_PATCHED
+    )
+    assert (
+        app_bytes[
+            NEEDLE_LINEAR_EXT6_VA - APP_RUNTIME_BASE : NEEDLE_LINEAR_EXT6_VA
+            - APP_RUNTIME_BASE
+            + 2
+        ]
+        == NEEDLE_LINEAR_EXT6_PATCHED
+    )
+    assert (
+        app_bytes[
+            NEEDLE_LINEAR_EXT8_VA - APP_RUNTIME_BASE : NEEDLE_LINEAR_EXT8_VA
+            - APP_RUNTIME_BASE
+            + 2
+        ]
+        == NEEDLE_LINEAR_EXT8_PATCHED
+    )
+    for pcnt_va in PICKER_COUNT_VAS:
+        assert (
+            app_bytes[pcnt_va - APP_RUNTIME_BASE : pcnt_va - APP_RUNTIME_BASE + 2]
+            == PICKER_COUNT_PATCHED
+        )
+    assert (
+        app_bytes[
+            PICKER_HIGHLIGHT_COUNT_VA - APP_RUNTIME_BASE : PICKER_HIGHLIGHT_COUNT_VA
+            - APP_RUNTIME_BASE
+            + 2
         ]
         == PICKER_HIGHLIGHT_COUNT_PATCHED
     )
-    assert struct.unpack_from("<I", app_bytes, PICKER_STR_LIT_VA - APP_RUNTIME_BASE)[0] == PICKER_STR_LIT_PATCHED
-    assert struct.unpack_from("<I", app_bytes, PICKER_CID_LIT_VA - APP_RUNTIME_BASE)[0] == PICKER_CID_LIT_PATCHED
-    assert app_bytes[DIAL_READOUT_DEFAULT_BRA_VA - APP_RUNTIME_BASE : DIAL_READOUT_DEFAULT_BRA_VA - APP_RUNTIME_BASE + 2] == DIAL_READOUT_DEFAULT_BRA_PATCHED
-    assert app_bytes[DIAL_READOUT_JT_VA - APP_RUNTIME_BASE : DIAL_READOUT_JT_VA - APP_RUNTIME_BASE + 18] == DIAL_READOUT_JT_PATCHED
+    assert (
+        struct.unpack_from("<I", app_bytes, PICKER_STR_LIT_VA - APP_RUNTIME_BASE)[0]
+        == PICKER_STR_LIT_PATCHED
+    )
+    assert (
+        struct.unpack_from("<I", app_bytes, PICKER_CID_LIT_VA - APP_RUNTIME_BASE)[0]
+        == PICKER_CID_LIT_PATCHED
+    )
+    assert (
+        app_bytes[
+            DIAL_READOUT_DEFAULT_BRA_VA - APP_RUNTIME_BASE : DIAL_READOUT_DEFAULT_BRA_VA
+            - APP_RUNTIME_BASE
+            + 2
+        ]
+        == DIAL_READOUT_DEFAULT_BRA_PATCHED
+    )
+    assert (
+        app_bytes[
+            DIAL_READOUT_JT_VA - APP_RUNTIME_BASE : DIAL_READOUT_JT_VA
+            - APP_RUNTIME_BASE
+            + 18
+        ]
+        == DIAL_READOUT_JT_PATCHED
+    )
     for lit_va in DIAL_READOUT_SNPRINTF_LITERALS:
-        assert struct.unpack_from("<I", app_bytes, lit_va - APP_RUNTIME_BASE)[0] == DIAL_DIGITAL_FMT_HOOK_VA
+        assert (
+            struct.unpack_from("<I", app_bytes, lit_va - APP_RUNTIME_BASE)[0]
+            == DIAL_DIGITAL_FMT_HOOK_VA
+        )
 
     # Verify Stage 2 permanent custom-slot hooks
     for lit_va in STAGE2_RETRIEVE_LITERALS:
-        assert struct.unpack_from("<I", app_bytes, lit_va - APP_RUNTIME_BASE)[0] == RETRIEVE_METRIC_HOOK_VA
-    assert app_bytes[STAGE2_LAYER0_SW_VA - APP_RUNTIME_BASE : STAGE2_LAYER0_SW_VA - APP_RUNTIME_BASE + 2] == STAGE2_LAYER0_SW_PATCHED
-    assert struct.unpack_from("<I", app_bytes, STAGE2_LAYER0_GUARD_LIT_VA - APP_RUNTIME_BASE)[0] == DIAL_L0_GUARD_HOOK_VA
-    assert app_bytes[STAGE2_LAYER1_SW_VA - APP_RUNTIME_BASE : STAGE2_LAYER1_SW_VA - APP_RUNTIME_BASE + 2] == STAGE2_LAYER1_SW_PATCHED
-    assert app_bytes[STAGE2_LAYER2_SW_VA - APP_RUNTIME_BASE : STAGE2_LAYER2_SW_VA - APP_RUNTIME_BASE + 2] == STAGE2_LAYER2_SW_PATCHED
+        assert (
+            struct.unpack_from("<I", app_bytes, lit_va - APP_RUNTIME_BASE)[0]
+            == RETRIEVE_METRIC_HOOK_VA
+        )
+    assert (
+        app_bytes[
+            STAGE2_LAYER0_SW_VA - APP_RUNTIME_BASE : STAGE2_LAYER0_SW_VA
+            - APP_RUNTIME_BASE
+            + 2
+        ]
+        == STAGE2_LAYER0_SW_PATCHED
+    )
+    assert (
+        struct.unpack_from(
+            "<I", app_bytes, STAGE2_LAYER0_GUARD_LIT_VA - APP_RUNTIME_BASE
+        )[0]
+        == DIAL_L0_GUARD_HOOK_VA
+    )
+    assert (
+        app_bytes[
+            STAGE2_LAYER1_SW_VA - APP_RUNTIME_BASE : STAGE2_LAYER1_SW_VA
+            - APP_RUNTIME_BASE
+            + 2
+        ]
+        == STAGE2_LAYER1_SW_PATCHED
+    )
+    assert (
+        app_bytes[
+            STAGE2_LAYER2_SW_VA - APP_RUNTIME_BASE : STAGE2_LAYER2_SW_VA
+            - APP_RUNTIME_BASE
+            + 2
+        ]
+        == STAGE2_LAYER2_SW_PATCHED
+    )
 
     # Verify embedded MFD1, MFDM-v6, and MFDC headers are intact in APP.BIN
-    assert app_bytes[EMBEDDED_MFD1_VA - APP_RUNTIME_BASE : EMBEDDED_MFD1_VA - APP_RUNTIME_BASE + 4] == b"MFD1"
-    assert app_bytes[EMBEDDED_MFDM_VA - APP_RUNTIME_BASE : EMBEDDED_MFDM_VA - APP_RUNTIME_BASE + 4] == b"MFM1"
-    assert app_bytes[EMBEDDED_MFDC_VA - APP_RUNTIME_BASE : EMBEDDED_MFDC_VA - APP_RUNTIME_BASE + 4] == b"MFDC"
-    assert meta["embedded_autoload"]["mfdm_size"] == EMBEDDED_MFDM_SIZE
-    assert meta["embedded_autoload"]["mfdc_size"] == EMBEDDED_MFDC_SIZE
-    assert meta["embedded_autoload"]["remaining_pool_headroom_bytes"] > 0
+    assert (
+        app_bytes[
+            EMBEDDED_MFD1_VA - APP_RUNTIME_BASE : EMBEDDED_MFD1_VA
+            - APP_RUNTIME_BASE
+            + 4
+        ]
+        == b"MFD1"
+    )
+    assert (
+        app_bytes[
+            EMBEDDED_MFDM_VA - APP_RUNTIME_BASE : EMBEDDED_MFDM_VA
+            - APP_RUNTIME_BASE
+            + 4
+        ]
+        == b"MFM1"
+    )
+    assert (
+        app_bytes[
+            EMBEDDED_MFDC_VA - APP_RUNTIME_BASE : EMBEDDED_MFDC_VA
+            - APP_RUNTIME_BASE
+            + 4
+        ]
+        == b"MFDC"
+    )
+    autoload = meta["embedded_autoload"]
+    assert isinstance(autoload, dict)
+    assert autoload["mfdm_size"] == EMBEDDED_MFDM_SIZE
+    assert autoload["mfdc_size"] == EMBEDDED_MFDC_SIZE
+    assert autoload["remaining_pool_headroom_bytes"] > 0
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(
+    not _has_local_inputs(), reason="local APP/autoload/v6 work inputs absent"
+)
+def test_compose_persistent_app_and_verify_qemu(tmp_path: Path) -> None:
+    app_bytes, meta = compose_persistent_app()
+    _assert_persistent_app_binary_patches(app_bytes, meta)
 
     # Emit PLD tree
     tree_hashes = emit_pld_tree(tmp_path / "pld", app_bytes)

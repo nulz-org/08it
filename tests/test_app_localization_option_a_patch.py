@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import json
+from typing import Any
+
 import pytest
-from pathlib import Path
 
 from tools.app_localization_option_a_patch import (
     DEFAULT_OUT,
@@ -14,8 +15,10 @@ from tools.app_localization_option_a_patch import (
 )
 
 
-def _load_report() -> dict:
-    return json.loads(DEFAULT_OUT.read_text(encoding="utf-8"))
+def _load_report() -> dict[str, Any]:
+    data = json.loads(DEFAULT_OUT.read_text(encoding="utf-8"))
+    assert isinstance(data, dict)
+    return data
 
 
 def test_printf_specifier_extractor_ignores_escaped_percent() -> None:
@@ -93,7 +96,10 @@ def test_checked_standalone_and_stage0_composite_disjointness() -> None:
     assert standalone["zero_bytes_changed_outside_declared_spans"] is True
     assert standalone["trailing_checksum"]["valid"] is True
     assert standalone["pool_headroom_bytes"] > 0
-    assert standalone["pool_used_bytes"] + standalone["pool_headroom_bytes"] == standalone["pool_capacity_bytes"]
+    assert (
+        standalone["pool_used_bytes"] + standalone["pool_headroom_bytes"]
+        == standalone["pool_capacity_bytes"]
+    )
 
     comp = report["composite_option_a_plus_stage0_patch"]
     assert comp["commutative_order_verified"] is True
@@ -116,4 +122,7 @@ def test_live_option_a_and_stage0_composite_match_checked_evidence() -> None:
         pytest.skip("local firmware images not present in work/")
     assert live_report == expected
     assert len(option_a_blob) == expected["standalone_option_a_patch"]["size_bytes"]
-    assert len(composite_blob) == expected["composite_option_a_plus_stage0_patch"]["size_bytes"]
+    assert (
+        len(composite_blob)
+        == expected["composite_option_a_plus_stage0_patch"]["size_bytes"]
+    )

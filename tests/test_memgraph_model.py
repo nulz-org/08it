@@ -17,7 +17,6 @@ from tools.memgraph.model import (
 )
 from tools.single_source import ghidra_version
 
-
 ROOT = Path(__file__).resolve().parents[1]
 LOCK_PATH = ROOT / "defs" / "projection-locks.toml"
 
@@ -109,13 +108,15 @@ class MemgraphModelTests(unittest.TestCase):
                 "image_base",
                 "executable_sha256",
             ],
-            [[
-                "app.bin",
-                "Fixture:LE:32:default",
-                "default",
-                "00000000",
-                export_sha256 or self.image_sha256,
-            ]],
+            [
+                [
+                    "app.bin",
+                    "Fixture:LE:32:default",
+                    "default",
+                    "00000000",
+                    export_sha256 or self.image_sha256,
+                ]
+            ],
         )
         self._write_csv(
             "funcs.csv",
@@ -153,14 +154,13 @@ class MemgraphModelTests(unittest.TestCase):
         self,
         *,
         region_sha256: str | None = None,
-        report_sha256: str | None = None,
         image_sha256: str | None = None,
         report_pointer: str = "/verified/function",
         relationship_destination: str = "demo-feature",
         relationship_evidence: str | None = None,
     ) -> None:
         region = region_sha256 or self.region_sha256
-        report = report_sha256 or self.report_sha256
+        report = self.report_sha256
         image = image_sha256 or self.image_sha256
         self._write_source_csv(
             "functions",
@@ -174,17 +174,21 @@ class MemgraphModelTests(unittest.TestCase):
                 "evidence",
                 "contract_evidence",
             ],
-            [[
-                "00001000",
-                "fixture_entry",
-                "Initializes the fixture feature.",
-                "Returns after one resolved call.",
-                "code",
-                "code",
-                f"region:00001000+8@{region};"
-                f"report:refs/evidence.json@{report}#{report_pointer}",
-                f"site:00001000;report:refs/evidence.json@{report}#{report_pointer}",
-            ]],
+            [
+                [
+                    "00001000",
+                    "fixture_entry",
+                    "Initializes the fixture feature.",
+                    "Returns after one resolved call.",
+                    "code",
+                    "code",
+                    (
+                        f"region:00001000+8@{region};"
+                        f"report:refs/evidence.json@{report}#{report_pointer}"
+                    ),
+                    f"site:00001000;report:refs/evidence.json@{report}#{report_pointer}",
+                ]
+            ],
         )
         self._write_source_csv(
             "entities",
@@ -198,21 +202,24 @@ class MemgraphModelTests(unittest.TestCase):
                 "confidence",
                 "evidence",
             ],
-            [[
-                "Feature",
-                "demo-feature",
-                "Demo feature",
-                "",
-                "",
-                "Synthetic feature for loader verification.",
-                "code",
-                f"site:00001020;image:fixture-data@{image};"
-                f"report:refs/evidence.json@{report}#/verified/feature",
-            ]],
+            [
+                [
+                    "Feature",
+                    "demo-feature",
+                    "Demo feature",
+                    "",
+                    "",
+                    "Synthetic feature for loader verification.",
+                    "code",
+                    (
+                        f"site:00001020;image:fixture-data@{image};"
+                        f"report:refs/evidence.json@{report}#/verified/feature"
+                    ),
+                ]
+            ],
         )
         evidence = relationship_evidence or (
-            "claim:func/00001000/semantics;"
-            "claim:entity/Feature/demo-feature/semantics"
+            "claim:func/00001000/semantics;claim:entity/Feature/demo-feature/semantics"
         )
         self._write_source_csv(
             "relationships",
@@ -227,17 +234,19 @@ class MemgraphModelTests(unittest.TestCase):
                 "confidence",
                 "evidence",
             ],
-            [[
-                "fixture-initializes-feature",
-                "Function",
-                "00001000",
-                "INITIALIZES",
-                "Feature",
-                relationship_destination,
-                "Initializes the synthetic feature.",
-                "code",
-                evidence,
-            ]],
+            [
+                [
+                    "fixture-initializes-feature",
+                    "Function",
+                    "00001000",
+                    "INITIALIZES",
+                    "Feature",
+                    relationship_destination,
+                    "Initializes the synthetic feature.",
+                    "code",
+                    evidence,
+                ]
+            ],
         )
 
     def test_preflight_binds_exact_image_exports_and_claims(self) -> None:
@@ -583,9 +592,7 @@ class MemgraphModelTests(unittest.TestCase):
             "/dev1/{running_app_family}/BOT/",
         )
         self.assertEqual(
-            entities[("StoragePath", "running-family-splash-flash-stage")][
-                "path"
-            ],
+            entities[("StoragePath", "running-family-splash-flash-stage")]["path"],
             "/dev1/{running_app_family}/SKIN/SPLASH/",
         )
         self.assertIn(
@@ -673,29 +680,12 @@ class MemgraphModelTests(unittest.TestCase):
             "PROCESSES",
         )
 
-    def test_checked_projection_contains_can_signals_metrics_and_restart_slice(
+    def _assert_checked_can_restart_and_cnftbl_slice(
         self,
+        functions: dict[str, dict[str, str]],
+        entities: dict[tuple[str, str], dict[str, str]],
+        relationships: dict[str, dict[str, str]],
     ) -> None:
-        source_prefix = ROOT / "defs" / "x2j-app-x2j92044"
-        with source_prefix.with_suffix(".functions.csv").open(
-            newline="", encoding="utf-8"
-        ) as stream:
-            functions = {row["addr"]: row for row in csv.DictReader(stream)}
-        with source_prefix.with_suffix(".entities.csv").open(
-            newline="", encoding="utf-8"
-        ) as stream:
-            entity_rows = list(csv.DictReader(stream))
-            entities = {(row["kind"], row["key"]): row for row in entity_rows}
-        with source_prefix.with_suffix(".relationships.csv").open(
-            newline="", encoding="utf-8"
-        ) as stream:
-            relationships = {row["id"]: row for row in csv.DictReader(stream)}
-
-        can_signals = [row for row in entity_rows if row["kind"] == "CanSignal"]
-        mfd_metrics = [row for row in entity_rows if row["kind"] == "MfdMetric"]
-        self.assertEqual(len(can_signals), 44)
-        self.assertEqual(len(mfd_metrics), 22)
-
         self.assertEqual(functions["0920493c"]["name"], "VcanInfoGet_TrqCtrl_RN1")
         self.assertEqual(functions["09205aac"]["name"], "VcanInfoGet_METER_MFData1")
         self.assertEqual(functions["0920619c"]["name"], "VcanInfoGet_CLST_MFFastData1")
@@ -704,7 +694,6 @@ class MemgraphModelTests(unittest.TestCase):
         self.assertEqual(functions["091e5be0"]["name"], "MFD_HMI_packSpeedAndGear")
         self.assertEqual(functions["091e5e34"]["name"], "MFD_HMI_packFuelRemainder")
         self.assertEqual(functions["091e8de8"]["name"], "MFD_HMI_convertPressure")
-
         self.assertEqual(
             entities[("CanSignal", "can-0x59a-engine-oil-temp")]["numeric_value"],
             "0x59a",
@@ -714,15 +703,21 @@ class MemgraphModelTests(unittest.TestCase):
             "12",
         )
         self.assertEqual(
-            relationships["can-0x2d5-fuel-gauge-mfd-supplies-metric-fuel-remainder"]["type"],
+            relationships["can-0x2d5-fuel-gauge-mfd-supplies-metric-fuel-remainder"][
+                "type"
+            ],
             "SUPPLIES",
         )
         self.assertEqual(
-            relationships["can-0x2de-distance-to-empty-supplies-metric-fuel-remainder"]["type"],
+            relationships["can-0x2de-distance-to-empty-supplies-metric-fuel-remainder"][
+                "type"
+            ],
             "SUPPLIES",
         )
         self.assertEqual(
-            relationships["can-0x5c5-fuel-low-84-supplies-metric-fuel-remainder"]["type"],
+            relationships["can-0x5c5-fuel-low-84-supplies-metric-fuel-remainder"][
+                "type"
+            ],
             "SUPPLIES",
         )
         self.assertEqual(
@@ -792,13 +787,21 @@ class MemgraphModelTests(unittest.TestCase):
             relationships["config-table-supplies-vehicle-type"]["type"], "SUPPLIES"
         )
 
+    def _assert_checked_sram_hmi_and_scpu_slice(
+        self,
+        functions: dict[str, dict[str, str]],
+        entities: dict[tuple[str, str], dict[str, str]],
+        relationships: dict[str, dict[str, str]],
+    ) -> None:
         # SRAM reset boundaries, HVAC VehicleType 0x6141/0x6142, TLOG USB /x, and MGR_BT/DVD init.
         self.assertEqual(functions["0820b190"]["name"], "SRAM_validateAndResetLayout")
         self.assertEqual(functions["0820b53c"]["name"], "SRAM_clearFlexRegion")
         self.assertEqual(functions["0820b5a0"]["name"], "SRAM_clearFullRegion")
         self.assertEqual(functions["08c7db70"]["name"], "HVAC_adjustDriverTemp")
         self.assertEqual(functions["08c7e1b8"]["name"], "HVAC_adjustPassengerTemp")
-        self.assertEqual(functions["091d6ce8"]["name"], "MGR_BT_isModulePresentByNaviType")
+        self.assertEqual(
+            functions["091d6ce8"]["name"], "MGR_BT_isModulePresentByNaviType"
+        )
         self.assertEqual(functions["082dc7f4"]["name"], "PLD_initBackgroundState")
         self.assertEqual(functions["089daf2c"]["name"], "USB_MgrFile_initAndRegistStg")
         self.assertEqual(functions["0921a6f4"]["name"], "MFD_File_rotateTraceLog")
@@ -850,6 +853,12 @@ class MemgraphModelTests(unittest.TestCase):
             "mfd-gforce-pointer-slots",
         )
 
+    def _assert_checked_localization_and_subcpu_slice(
+        self,
+        functions: dict[str, dict[str, str]],
+        entities: dict[tuple[str, str], dict[str, str]],
+        relationships: dict[str, dict[str, str]],
+    ) -> None:
         # Embedded FDL fonts, word-wrap codec gate, tuner band limits, BOT0001 dual-bank flasher,
         # /LOADING.DAT lifecycle, and PLD component 9 ECU_PROG staging.
         self.assertEqual(functions["080cbbd4"]["name"], "FONT_selectTable")
@@ -859,7 +868,9 @@ class MemgraphModelTests(unittest.TestCase):
         self.assertEqual(functions["08808ae0"]["name"], "ACL_Radio_isValidAmFreq")
         self.assertEqual(functions["08808b06"]["name"], "ACL_Radio_isValidFmFreq")
         self.assertEqual(functions["082da2d8"]["name"], "PLD_BootProg_dispatch")
-        self.assertEqual(functions["082df2b8"]["name"], "PLD_Boot_verify3RegionChecksum")
+        self.assertEqual(
+            functions["082df2b8"]["name"], "PLD_Boot_verify3RegionChecksum"
+        )
         self.assertEqual(functions["082c8cb4"]["name"], "SYS_probeLoadingDatOnBoot")
         self.assertEqual(functions["082db310"]["name"], "PLD_LoadingDat_delete")
         self.assertEqual(functions["082da438"]["name"], "PLD_EcuProg_dispatch")
@@ -919,6 +930,36 @@ class MemgraphModelTests(unittest.TestCase):
             "subcpu-busoff-protocol",
         )
 
+    def test_checked_projection_contains_can_signals_metrics_and_restart_slice(
+        self,
+    ) -> None:
+        source_prefix = ROOT / "defs" / "x2j-app-x2j92044"
+        with source_prefix.with_suffix(".functions.csv").open(
+            newline="", encoding="utf-8"
+        ) as stream:
+            functions = {row["addr"]: row for row in csv.DictReader(stream)}
+        with source_prefix.with_suffix(".entities.csv").open(
+            newline="", encoding="utf-8"
+        ) as stream:
+            entity_rows = list(csv.DictReader(stream))
+            entities = {(row["kind"], row["key"]): row for row in entity_rows}
+        with source_prefix.with_suffix(".relationships.csv").open(
+            newline="", encoding="utf-8"
+        ) as stream:
+            relationships = {row["id"]: row for row in csv.DictReader(stream)}
+
+        can_signals = [row for row in entity_rows if row["kind"] == "CanSignal"]
+        mfd_metrics = [row for row in entity_rows if row["kind"] == "MfdMetric"]
+        self.assertEqual(len(can_signals), 44)
+        self.assertEqual(len(mfd_metrics), 22)
+        self._assert_checked_can_restart_and_cnftbl_slice(
+            functions, entities, relationships
+        )
+        self._assert_checked_sram_hmi_and_scpu_slice(functions, entities, relationships)
+        self._assert_checked_localization_and_subcpu_slice(
+            functions, entities, relationships
+        )
+
     def test_checked_projection_contains_loader_console_slice(self) -> None:
         source_prefix = ROOT / "defs" / "x2e-bot-x2ed0001"
         with source_prefix.with_suffix(".functions.csv").open(
@@ -936,27 +977,15 @@ class MemgraphModelTests(unittest.TestCase):
         ) as stream:
             relationships = {row["id"]: row for row in csv.DictReader(stream)}
 
-        self.assertEqual(
-            functions["000116c0"]["name"], "loader_console_device_setup"
-        )
-        self.assertEqual(
-            functions["000175b4"]["name"], "loader_console_dump_memory"
-        )
-        self.assertEqual(
-            functions["00017424"]["name"], "loader_console_read_memory"
-        )
-        self.assertEqual(
-            functions["0001efa0"]["name"], "loader_console_call_function"
-        )
-        self.assertEqual(
-            functions["00018c04"]["name"], "loader_console_dump_prom"
-        )
+        self.assertEqual(functions["000116c0"]["name"], "loader_console_device_setup")
+        self.assertEqual(functions["000175b4"]["name"], "loader_console_dump_memory")
+        self.assertEqual(functions["00017424"]["name"], "loader_console_read_memory")
+        self.assertEqual(functions["0001efa0"]["name"], "loader_console_call_function")
+        self.assertEqual(functions["00018c04"]["name"], "loader_console_dump_prom")
         self.assertEqual(
             functions["00018dbc"]["name"], "loader_console_report_prom_status"
         )
-        self.assertEqual(
-            functions["00040dc4"]["name"], "loader_console_scif_settings"
-        )
+        self.assertEqual(functions["00040dc4"]["name"], "loader_console_scif_settings")
         self.assertEqual(
             entities[("StoragePath", "loader-console-device")]["path"], "/tyCo/0"
         )
@@ -971,21 +1000,15 @@ class MemgraphModelTests(unittest.TestCase):
         self.assertEqual(
             entities[("StoragePath", "prom-parameter-area")]["path"], "0xa0380000"
         )
-        self.assertEqual(
-            relationships["console-device-binding"]["type"], "INITIALIZES"
-        )
-        self.assertEqual(
-            relationships["console-bit-rate-selection"]["type"], "SELECTS"
-        )
+        self.assertEqual(relationships["console-device-binding"]["type"], "INITIALIZES")
+        self.assertEqual(relationships["console-bit-rate-selection"]["type"], "SELECTS")
         self.assertEqual(
             relationships["prom-dump-reads-parameter-area"]["type"], "READS"
         )
         self.assertEqual(
             relationships["prom-dump-uses-dump-handler"]["dst_key"], "000175b4"
         )
-        self.assertEqual(
-            relationships["registry-binds-promd"]["dst_key"], "00018c04"
-        )
+        self.assertEqual(relationships["registry-binds-promd"]["dst_key"], "00018c04")
         self.assertEqual(
             relationships["registry-binds-d"]["src_key"], "loader-service-console"
         )

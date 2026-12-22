@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Live macOS/Linux USB host emulator for the Nissan/Infiniti 08IT CP08 v1 display.
 
 Connects to the Radxa ZERO 3E FunctionFS gadget (VID 0x1209, PID 0x0817,
@@ -20,22 +19,23 @@ from __future__ import annotations
 
 import argparse
 from array import array
+import contextlib
 import ctypes
+from functools import lru_cache
 from pathlib import Path
 import queue
 import shutil
-import struct
 import subprocess
 import sys
 import threading
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.carplay_protocol import (
+from tools.carplay_protocol import (  # noqa: E402
     AUDIO_FMT_PCM32,
     AUDIO_FMT_PCM44,
     AUDIO_FMT_PCM48,
@@ -58,6 +58,7 @@ from tools.carplay_protocol import (
     USB_PID,
     USB_VID,
     AudioPcmPacket,
+    Cp08Packet,
     CtrlPacket,
     VideoRectPacket,
     decode_packet,
@@ -67,27 +68,25 @@ from tools.carplay_protocol import (
     encode_touch,
 )
 
+if TYPE_CHECKING:
+    import tkinter as tk
+
 AUDIO_SAMPLE_RATES = {
     AUDIO_FMT_PCM32: 32000,
     AUDIO_FMT_PCM44: 44100,
     AUDIO_FMT_PCM48: 48000,
 }
 
-# Precomputed 65,536-entry RGB565 LE -> 3-byte RGB888 lookup table for fast PPM rendering
-_RGB565_LUT: list[bytes] | None = None
 
-
-def _get_rgb565_lut() -> list[bytes]:
-    global _RGB565_LUT
-    if _RGB565_LUT is None:
-        lut = [b""] * 65536
-        for v in range(65536):
-            r = ((v >> 11) & 0x1F) * 255 // 31
-            g = ((v >> 5) & 0x3F) * 255 // 63
-            b = (v & 0x1F) * 255 // 31
-            lut[v] = bytes((r, g, b))
-        _RGB565_LUT = lut
-    return _RGB565_LUT
+@lru_cache(maxsize=1)
+def _get_rgb565_lut() -> tuple[bytes, ...]:
+    lut = [b""] * 65536
+    for v in range(65536):
+        r = ((v >> 11) & 0x1F) * 255 // 31
+        g = ((v >> 5) & 0x3F) * 255 // 63
+        b = (v & 0x1F) * 255 // 31
+        lut[v] = bytes((r, g, b))
+    return tuple(lut)
 
 
 def rgb565_to_ppm(fb_rgb565: bytes | bytearray) -> bytes:
@@ -103,20 +102,23 @@ def rgb565_to_ppm(fb_rgb565: bytes | bytearray) -> bytes:
 
 def _load_libusb() -> ctypes.CDLL:
     candidates: list[str] = []
-    if shutil.which("brew"):
+    brew = shutil.which("brew")
+    if brew is not None:
         try:
-            prefix = subprocess.check_output(
-                ["brew", "--prefix", "libusb"], text=True, stderr=subprocess.DEVNULL
+            prefix = subprocess.check_output(  # noqa: S603
+                [brew, "--prefix", "libusb"], text=True, stderr=subprocess.DEVNULL
             ).strip()
             candidates.append(f"{prefix}/lib/libusb-1.0.dylib")
         except subprocess.SubprocessError:
             pass
-    candidates.extend([
-        "/opt/homebrew/lib/libusb-1.0.dylib",
-        "/usr/local/lib/libusb-1.0.dylib",
-        "libusb-1.0.so.0",
-        "libusb-1.0.dylib",
-    ])
+    candidates.extend(
+        [
+            "/opt/homebrew/lib/libusb-1.0.dylib",
+            "/usr/local/lib/libusb-1.0.dylib",
+            "libusb-1.0.so.0",
+            "libusb-1.0.dylib",
+        ]
+    )
     last_err: Exception | None = None
     for path in candidates:
         try:
@@ -160,22 +162,23 @@ def _load_libusb() -> ctypes.CDLL:
 class _AudioPlayer:
     """Streams incoming raw PCM16 stereo packets into ffplay."""
 
-    def __init__(self, enabled: bool, big_endian: bool) -> None:
-        self.enabled = enabled and (shutil.which("ffplay") is not None)
+    def __init__(self, *, enabled: bool, big_endian: bool) -> None:
+        self._ffplay = shutil.which("ffplay")
+        self.enabled = enabled and (self._ffplay is not None)
         self.big_endian = big_endian
         self._proc: subprocess.Popen[bytes] | None = None
         self._fmt = AUDIO_FMT_STOPPED
 
     def write(self, fmt: int, pcm: bytes) -> None:
-        if not self.enabled:
+        if not self.enabled or self._ffplay is None:
             return
         if fmt != self._fmt or self._proc is None or self._proc.poll() is not None:
             self.stop()
             rate = AUDIO_SAMPLE_RATES.get(fmt, 48000)
             sfmt = "s16be" if self.big_endian else "s16le"
-            self._proc = subprocess.Popen(
+            self._proc = subprocess.Popen(  # noqa: S603
                 [
-                    "ffplay",
+                    self._ffplay,
                     "-loglevel",
                     "quiet",
                     "-nodisp",
@@ -202,7 +205,8 @@ class _AudioPlayer:
                 stderr=subprocess.DEVNULL,
             )
             self._fmt = fmt
-        assert self._proc is not None and self._proc.stdin is not None
+        assert self._proc is not None
+        assert self._proc.stdin is not None
         try:
             self._proc.stdin.write(pcm)
             self._proc.stdin.flush()
@@ -211,13 +215,11 @@ class _AudioPlayer:
 
     def stop(self) -> None:
         if self._proc is not None:
-            try:
+            with contextlib.suppress(OSError, subprocess.SubprocessError):
                 if self._proc.stdin:
                     self._proc.stdin.close()
                 self._proc.terminate()
                 self._proc.wait(timeout=1.0)
-            except Exception:
-                pass
             self._proc = None
         self._fmt = AUDIO_FMT_STOPPED
 
@@ -243,7 +245,9 @@ class Cp08UsbSession:
             raise RuntimeError(
                 f"CP08 device {USB_VID:04x}:{USB_PID:04x} not found on USB"
             )
-        self.speed = self.lib.libusb_get_device_speed(self.lib.libusb_get_device(self.dev))
+        self.speed = self.lib.libusb_get_device_speed(
+            self.lib.libusb_get_device(self.dev)
+        )
         if self.lib.libusb_claim_interface(self.dev, 0) != 0:
             self.lib.libusb_close(self.dev)
             self.lib.libusb_exit(self.ctx)
@@ -293,10 +297,8 @@ class Cp08UsbSession:
         return seq
 
     def _enqueue(self, pkt: bytes) -> None:
-        try:
+        with contextlib.suppress(queue.Full):
             self._tx_q.put_nowait(pkt)
-        except queue.Full:
-            pass
 
     def send_touch(self, state: int, x: int, y: int) -> None:
         x = max(0, min(SCREEN_W - 1, x))
@@ -346,6 +348,43 @@ class Cp08UsbSession:
             if rc != 0:
                 self.last_error = f"TX bulk rc={rc}"
 
+    def _handle_video_rect(self, pkt: VideoRectPacket) -> None:
+        if pkt.x == 0 and pkt.w == SCREEN_W:
+            off = pkt.y * SCREEN_W * 2
+            self._back_fb[off : off + len(pkt.pixels)] = pkt.pixels
+        else:
+            row_b = pkt.w * 2
+            for r in range(pkt.h):
+                dst = ((pkt.y + r) * SCREEN_W + pkt.x) * 2
+                src = r * row_b
+                self._back_fb[dst : dst + row_b] = pkt.pixels[src : src + row_b]
+        if pkt.flags & FLAG_EOF:
+            with self._lock:
+                self._front_fb = bytes(self._back_fb)
+                self.frame_seq += 1
+                self.rx_frames += 1
+
+    def _handle_ctrl(self, pkt: CtrlPacket) -> None:
+        if pkt.cmd == CTRL_SHOW:
+            self.visible = 1
+        elif pkt.cmd == CTRL_HIDE:
+            self.visible = 0
+        elif pkt.cmd == CTRL_AUDIO_STOP:
+            self.audio.stop()
+            self.audio_fmt = AUDIO_FMT_STOPPED
+        elif pkt.cmd == CTRL_PING:
+            self.send_status()
+
+    def _handle_packet(self, pkt: Cp08Packet) -> None:
+        if isinstance(pkt, VideoRectPacket):
+            self._handle_video_rect(pkt)
+        elif isinstance(pkt, AudioPcmPacket):
+            self.audio_fmt = pkt.audio_format
+            self.rx_audio += 1
+            self.audio.write(pkt.audio_format, pkt.pcm)
+        elif isinstance(pkt, CtrlPacket):
+            self._handle_ctrl(pkt)
+
     def _rx_loop(self) -> None:
         buf = (ctypes.c_ubyte * MAX_PACKET_BYTES)()
         tr = ctypes.c_int()
@@ -370,46 +409,68 @@ class Cp08UsbSession:
             if last_seq is not None and pkt.seq != ((last_seq + 1) & 0xFFFFFFFF):
                 self.seq_gaps += 1
             last_seq = pkt.seq
+            self._handle_packet(pkt)
 
-            if isinstance(pkt, VideoRectPacket):
-                if pkt.x == 0 and pkt.w == SCREEN_W:
-                    off = pkt.y * SCREEN_W * 2
-                    self._back_fb[off : off + len(pkt.pixels)] = pkt.pixels
-                else:
-                    row_b = pkt.w * 2
-                    for r in range(pkt.h):
-                        dst = ((pkt.y + r) * SCREEN_W + pkt.x) * 2
-                        src = r * row_b
-                        self._back_fb[dst : dst + row_b] = pkt.pixels[src : src + row_b]
-                if pkt.flags & FLAG_EOF:
-                    with self._lock:
-                        self._front_fb = bytes(self._back_fb)
-                        self.frame_seq += 1
-                        self.rx_frames += 1
-            elif isinstance(pkt, AudioPcmPacket):
-                self.audio_fmt = pkt.audio_format
-                self.rx_audio += 1
-                self.audio.write(pkt.audio_format, pkt.pcm)
-            elif isinstance(pkt, CtrlPacket):
-                if pkt.cmd == CTRL_SHOW:
-                    self.visible = 1
-                elif pkt.cmd == CTRL_HIDE:
-                    self.visible = 0
-                elif pkt.cmd == CTRL_AUDIO_STOP:
-                    self.audio.stop()
-                    self.audio_fmt = AUDIO_FMT_STOPPED
-                elif pkt.cmd == CTRL_PING:
-                    self.send_status()
+
+_GUI_KEY_MAP: dict[str, int] = {
+    "Return": KEY_ENTER,
+    "BackSpace": KEY_BACK,
+    "Escape": KEY_BACK,
+    "Up": 0x01020200,
+    "Right": 0x01020202,
+    "Down": 0x01020204,
+    "Left": 0x01020206,
+}
+
+
+def _bind_gui_events(
+    root: tk.Tk,
+    canvas: tk.Canvas,
+    session: Cp08UsbSession,
+) -> None:
+    def on_press(ev: tk.Event[tk.Misc]) -> None:
+        session.send_touch(STATE_PUSH, ev.x, ev.y)
+
+    def on_drag(ev: tk.Event[tk.Misc]) -> None:
+        session.send_touch(STATE_REPEAT, ev.x, ev.y)
+
+    def on_release(ev: tk.Event[tk.Misc]) -> None:
+        session.send_touch(STATE_RELEASE, ev.x, ev.y)
+
+    def on_wheel(ev: tk.Event[tk.Misc]) -> None:
+        if ev.delta == 0:
+            return
+        session.send_encoder(1 if ev.delta > 0 else -1, 1)
+
+    def on_key(ev: tk.Event[tk.Misc]) -> None:
+        if ev.keysym in ("q", "Q"):
+            root.quit()
+            return
+        if ev.keysym in ("h", "H"):
+            session.send_status(0 if session.visible else 1)
+            return
+        code = _GUI_KEY_MAP.get(ev.keysym)
+        if code is not None:
+            session.send_key(code, STATE_PUSH)
+            session.send_key(code, STATE_RELEASE)
+
+    canvas.bind("<ButtonPress-1>", on_press)
+    canvas.bind("<B1-Motion>", on_drag)
+    canvas.bind("<ButtonRelease-1>", on_release)
+    canvas.bind("<MouseWheel>", on_wheel)
+    root.bind("<KeyPress>", on_key)
 
 
 def run_gui(session: Cp08UsbSession) -> int:
-    import tkinter as tk
+    import tkinter as tk  # noqa: PLC0415
 
     root = tk.Tk()
     root.title("08IT CP08 v1 Live Display Emulator (800x480)")
-    root.resizable(False, False)
+    root.resizable(width=False, height=False)
 
-    canvas = tk.Canvas(root, width=SCREEN_W, height=SCREEN_H, bg="black", highlightthickness=0)
+    canvas = tk.Canvas(
+        root, width=SCREEN_W, height=SCREEN_H, bg="black", highlightthickness=0
+    )
     canvas.pack()
 
     status_var = tk.StringVar(value="Waiting for CP08 frames...")
@@ -421,48 +482,7 @@ def run_gui(session: Cp08UsbSession) -> int:
     last_drawn_seq = -1
     t0 = time.monotonic()
 
-    def on_press(ev: Any) -> None:
-        session.send_touch(STATE_PUSH, ev.x, ev.y)
-
-    def on_drag(ev: Any) -> None:
-        session.send_touch(STATE_REPEAT, ev.x, ev.y)
-
-    def on_release(ev: Any) -> None:
-        session.send_touch(STATE_RELEASE, ev.x, ev.y)
-
-    def on_wheel(ev: Any) -> None:
-        if ev.delta == 0:
-            return
-        delta = 1 if ev.delta > 0 else -1
-        session.send_encoder(delta, 1)
-
-    key_map = {
-        "Return": KEY_ENTER,
-        "BackSpace": KEY_BACK,
-        "Escape": KEY_BACK,
-        "Up": 0x01020200,
-        "Right": 0x01020202,
-        "Down": 0x01020204,
-        "Left": 0x01020206,
-    }
-
-    def on_key(ev: Any) -> None:
-        if ev.keysym in ("q", "Q"):
-            root.quit()
-            return
-        if ev.keysym in ("h", "H"):
-            session.send_status(0 if session.visible else 1)
-            return
-        code = key_map.get(ev.keysym)
-        if code is not None:
-            session.send_key(code, STATE_PUSH)
-            session.send_key(code, STATE_RELEASE)
-
-    canvas.bind("<ButtonPress-1>", on_press)
-    canvas.bind("<B1-Motion>", on_drag)
-    canvas.bind("<ButtonRelease-1>", on_release)
-    canvas.bind("<MouseWheel>", on_wheel)
-    root.bind("<KeyPress>", on_key)
+    _bind_gui_events(root, canvas, session)
 
     def tick() -> None:
         nonlocal img_item, last_drawn_seq
@@ -477,10 +497,12 @@ def run_gui(session: Cp08UsbSession) -> int:
                 canvas.itemconfig(img_item, image=img)
             last_drawn_seq = seq
         dt = max(0.001, time.monotonic() - t0)
-        spd_name = {2: "FS", 3: "HS-480M", 4: "SS"}.get(session.speed, str(session.speed))
+        spd_name = {2: "FS", 3: "HS-480M", 4: "SS"}.get(
+            session.speed, str(session.speed)
+        )
         status_var.set(
-            f"USB:{spd_name} | {session.rx_frames/dt:.1f} fps | "
-            f"{session.rx_bytes/dt/1e6:.2f} MB/s | audio_pkts:{session.rx_audio} "
+            f"USB:{spd_name} | {session.rx_frames / dt:.1f} fps | "
+            f"{session.rx_bytes / dt / 1e6:.2f} MB/s | audio_pkts:{session.rx_audio} "
             f"(fmt={session.audio_fmt}) | vis:{session.visible} | gaps:{session.seq_gaps} "
             f"| [click/drag=touch, arrows/Enter/BS=keys, wheel=dial, H=hide/show, Q=quit]"
         )
@@ -491,18 +513,24 @@ def run_gui(session: Cp08UsbSession) -> int:
     try:
         root.mainloop()
     finally:
-        try:
+        with contextlib.suppress(tk.TclError):
             root.destroy()
-        except tk.TclError:
-            pass
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Live macOS/Linux 08IT CP08 v1 display emulator.")
-    parser.add_argument("--no-audio", action="store_true", help="Disable ffplay PCM playback")
-    parser.add_argument("--audio-be", action="store_true", help="Decode PCM16 as big-endian")
-    parser.add_argument("--ep-out", type=lambda s: int(s, 0), default=0x01, help="Bulk OUT endpoint")
+    parser = argparse.ArgumentParser(
+        description="Live macOS/Linux 08IT CP08 v1 display emulator."
+    )
+    parser.add_argument(
+        "--no-audio", action="store_true", help="Disable ffplay PCM playback"
+    )
+    parser.add_argument(
+        "--audio-be", action="store_true", help="Decode PCM16 as big-endian"
+    )
+    parser.add_argument(
+        "--ep-out", type=lambda s: int(s, 0), default=0x01, help="Bulk OUT endpoint"
+    )
     parser.add_argument(
         "--headless-seconds",
         type=float,
@@ -526,7 +554,7 @@ def main(argv: list[str] | None = None) -> int:
             ppm_len = len(rgb565_to_ppm(fb)) if fb is not None else 0
             print(
                 f"HEADLESS_OK speed={session.speed} frames={session.rx_frames} "
-                f"fps={session.rx_frames/dt:.2f} mbps={session.rx_bytes/dt/1e6:.2f} "
+                f"fps={session.rx_frames / dt:.2f} mbps={session.rx_bytes / dt / 1e6:.2f} "
                 f"audio={session.rx_audio} seq_gaps={session.seq_gaps} ppm_bytes={ppm_len}"
             )
             return 0 if session.rx_frames > 0 else 1

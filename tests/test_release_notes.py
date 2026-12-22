@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+import shutil
 import subprocess
+from typing import TYPE_CHECKING
 from unittest import mock
 
 import pytest
@@ -12,9 +14,16 @@ import pytest
 from tools import build_firmware
 from tools.ci import release_notes
 
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
 
 def _git(repo: Path, *args: str) -> str:
-    return subprocess.check_output(["git", *args], cwd=repo, encoding="utf-8").strip()
+    git = shutil.which("git")
+    assert git is not None
+    return subprocess.check_output(  # noqa: S603
+        [git, *args], cwd=repo, encoding="utf-8"
+    ).strip()
 
 
 def _init_repo(repo: Path) -> None:
@@ -30,7 +39,9 @@ def _commit(repo: Path, filename: str, content: str, message: str) -> str:
     return _git(repo, "rev-parse", "HEAD")
 
 
-def test_write_release_notes_groups_conventional_commits_and_checksums(tmp_path: Path) -> None:
+def test_write_release_notes_groups_conventional_commits_and_checksums(
+    tmp_path: Path,
+) -> None:
     repo = tmp_path / "repo"
     repo.mkdir()
     _init_repo(repo)
@@ -62,7 +73,10 @@ def test_write_release_notes_groups_conventional_commits_and_checksums(tmp_path:
     assert f"- **ci** - simplify build runner (`{c4[:7]}`)" in text
     assert "## Docs, CI, and other changes" in text
     assert f"- **readme** - refresh demo showcase (`{c5[:7]}`)" in text
-    assert f"| Pre-built SH-4 firmware blobs (X2J92044) | `sh4-blobs.zip` | `{expected_sha}` |" in text
+    assert (
+        f"| Pre-built SH-4 firmware blobs (X2J92044) | `sh4-blobs.zip` | `{expected_sha}` |"
+        in text
+    )
 
     sums = (assets / "SHA256SUMS.txt").read_text(encoding="ascii")
     assert sums == f"{expected_sha}  sh4-blobs.zip\n"
@@ -76,15 +90,21 @@ def test_write_release_notes_missing_asset_raises(tmp_path: Path) -> None:
 
     assets = tmp_path / "assets"
     assets.mkdir()
-    with pytest.raises(FileNotFoundError, match="sh4-blobs.zip"):
-        release_notes.write_release_notes(assets, tmp_path / "notes.md", revision=head, root=repo)
+    with pytest.raises(FileNotFoundError, match=r"sh4-blobs\.zip"):
+        release_notes.write_release_notes(
+            assets, tmp_path / "notes.md", revision=head, root=repo
+        )
 
 
-def test_ensure_ghidra_project_synthetic_uses_isolated_project_name(tmp_path: Path) -> None:
+def test_ensure_ghidra_project_synthetic_uses_isolated_project_name(
+    tmp_path: Path,
+) -> None:
     recorded_cmds: list[list[str]] = []
     seen_seed_bytes: list[bytes] = []
 
-    def fake_run(cmd, **_kwargs):
+    def fake_run(
+        cmd: Sequence[str], **_kwargs: object
+    ) -> subprocess.CompletedProcess[str]:
         recorded_cmds.append(list(cmd))
         proj_dir = Path(cmd[1])
         proj_name = cmd[2]

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Trace, build, and QEMU-verify the surgical 14-byte PLD object-5 -> USB slot-3
 patch on exact X2J92044 APP.BIN (preserving stock DVD object-6 rollback intact).
 
@@ -20,54 +19,41 @@ verified untouched in live QEMU SH7751R execution. Not approved for deployment.
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
+from pathlib import Path
 import struct
 import sys
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Sequence
+from typing import TYPE_CHECKING, Any
 
-if __package__:
-    from .app_image import AddressMap, hex32
-    from .app_localization_option_a_patch import (
-        end_around_word_sum,
-        trailing_checksum_observation,
-    )
-    from .app_sh4_core_bot_contracts import (
-        DEFAULT_APP_PATH,
-        EXPECTED_APP_SHA256,
-        EXPECTED_APP_SIZE,
-    )
-    from .qemu_sh4_execution import (
-        PROTECTED_GENERAL,
-        REGISTER_PC,
-        REGISTER_PR,
-        REGISTER_SR,
-        RETURN_SENTINEL,
-        STACK_TOP,
-        QemuProcess,
-    )
-else:
-    from app_image import AddressMap, hex32
-    from app_localization_option_a_patch import (
-        end_around_word_sum,
-        trailing_checksum_observation,
-    )
-    from app_sh4_core_bot_contracts import (
-        DEFAULT_APP_PATH,
-        EXPECTED_APP_SHA256,
-        EXPECTED_APP_SIZE,
-    )
-    from qemu_sh4_execution import (
-        PROTECTED_GENERAL,
-        REGISTER_PC,
-        REGISTER_PR,
-        REGISTER_SR,
-        RETURN_SENTINEL,
-        STACK_TOP,
-        QemuProcess,
-    )
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools.app_image import AddressMap, hex32
+from tools.app_sh4_core_bot_contracts import (
+    DEFAULT_APP_PATH,
+    EXPECTED_APP_SHA256,
+    EXPECTED_APP_SIZE,
+)
+from tools.app_update_path import (
+    end_around_word_sum,
+    trailing_checksum_observation,
+)
+from tools.qemu_sh4_execution import (
+    PROTECTED_GENERAL,
+    REGISTER_PC,
+    REGISTER_PR,
+    REGISTER_SR,
+    RETURN_SENTINEL,
+    STACK_TOP,
+    QemuProcess,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from tools.qemu_sh4_execution import GdbRemote
 
 
 SCHEMA_VERSION = 1
@@ -166,14 +152,14 @@ def apply_pld_usb_patch(app_data: bytes) -> tuple[bytes, dict[str, Any]]:
         )
 
     # Recompute trailing 32-bit end-around-carry checksum word
-    body_sum = end_around_word_sum(patched[:-4])
+    body_sum = end_around_word_sum(bytes(patched[:-4]))
     new_word = (-body_sum) & 0xFFFFFFFF
     struct.pack_into("<I", patched, len(patched) - 4, new_word)
     checksum_obs = trailing_checksum_observation(bytes(patched))
     if not checksum_obs["valid_as_complete_descriptor_region"]:
         raise ValueError("recomputed trailing checksum failed validation")
 
-    changed = sum(1 for a, b in zip(app_data, patched) if a != b)
+    changed = sum(1 for a, b in zip(app_data, patched, strict=True) if a != b)
     return bytes(patched), {
         "deployable": False,
         "input_sha256": hashlib.sha256(app_data).hexdigest(),
@@ -186,7 +172,7 @@ def apply_pld_usb_patch(app_data: bytes) -> tuple[bytes, dict[str, Any]]:
 
 
 def _run_fn_in_qemu(
-    gdb: Any,
+    gdb: GdbRemote,
     entry: int,
     *,
     r4: int = 0,
@@ -253,7 +239,9 @@ def verify_patched_functions_in_qemu(
         # Load the 3 exact patched functions (including jump tables and literal pools)
         for site in PATCH_SITES:
             off = amap.address_to_offset(site.function_va)
-            gdb.write_memory(site.function_va, patched_app[off : off + site.function_size])
+            gdb.write_memory(
+                site.function_va, patched_app[off : off + site.function_size]
+            )
 
         # Install stubs
         gdb.write_memory(STUB_OBJ_DRIVEINFO_GETOBJID, stub_get_obj_id)
@@ -270,12 +258,14 @@ def verify_patched_functions_in_qemu(
         # param_2 = 0 (DVD) -> must call OBJ_DriveInfo_getObjID(slot=0) -> 0x55000000
         ret_dvd = _run_fn_in_qemu(gdb, 0x082D030C, r4=out_word_addr, r5=0)
         dvd_handle = struct.unpack("<I", gdb.read_memory(out_word_addr, 4))[0]
-        assert ret_dvd == 0 and dvd_handle == 0x55000000
+        assert ret_dvd == 0
+        assert dvd_handle == 0x55000000
 
         # param_2 = 1 (object 5 -> USB) -> must call OBJ_DriveInfo_getObjID(slot=3) -> 0x55000003
         ret_usb = _run_fn_in_qemu(gdb, 0x082D030C, r4=out_word_addr, r5=1)
         usb_handle = struct.unpack("<I", gdb.read_memory(out_word_addr, 4))[0]
-        assert ret_usb == 0 and usb_handle == 0x55000003
+        assert ret_usb == 0
+        assert usb_handle == 0x55000003
 
         # param_2 = 2 (invalid) -> must return 0xffffffff
         ret_bad = _run_fn_in_qemu(gdb, 0x082D030C, r4=out_word_addr, r5=2)
@@ -320,7 +310,9 @@ def verify_patched_functions_in_qemu(
             ("invalid_obj7", 7, 0),
         ]:
             got = _run_fn_in_qemu(gdb, 0x082E2444, r4=obj)
-            assert got == expected_handle, f"{label}: got {hex32(got)} != {hex32(expected_handle)}"
+            assert got == expected_handle, (
+                f"{label}: got {hex32(got)} != {hex32(expected_handle)}"
+            )
             pld_out[label] = hex32(got)
         results["pld_get_obj_id"] = pld_out
 
@@ -353,15 +345,24 @@ def build_pld_usb_patch_report(
         for i in range(0, len(app_data), 4)
         if app_data[i : i + 4] == struct.pack("<I", SET_OBJ_VA)
     ]
-    if len(get_refs) != EXPECTED_GET_OBJ_REF_COUNT or len(set_refs) != EXPECTED_SET_OBJ_REF_COUNT:
+    if (
+        len(get_refs) != EXPECTED_GET_OBJ_REF_COUNT
+        or len(set_refs) != EXPECTED_SET_OBJ_REF_COUNT
+    ):
         raise ValueError("unexpected getObj / setObj reference counts")
 
     patched_app, patch_meta = apply_pld_usb_patch(app_data)
 
     # Verify strict disjointness from Option A + stage-0 composite
-    option_a = json.loads((root / DEFAULT_OPTION_A_EVIDENCE).read_text(encoding="utf-8"))
+    option_a = json.loads(
+        (root / DEFAULT_OPTION_A_EVIDENCE).read_text(encoding="utf-8")
+    )
     comp_spans = [
-        (s["id"], int(s["file_offset"], 16), int(s["file_offset"], 16) + int(s["size_bytes"]))
+        (
+            s["id"],
+            int(s["file_offset"], 16),
+            int(s["file_offset"], 16) + int(s["size_bytes"]),
+        )
         for s in option_a["composite_option_a_plus_stage0_patch"]["all_spans_ordered"]
         if s["id"] != "trailing_checksum"
     ]
@@ -373,8 +374,7 @@ def build_pld_usb_patch_report(
             if p0 < c1 and c0 < p1:
                 raise ValueError(f"PLD patch span {ps['id']} overlaps {cid}")
             gap = (c0 - p1) if p1 <= c0 else (p0 - c1)
-            if gap < min_gap:
-                min_gap = gap
+            min_gap = min(min_gap, gap)
 
     qemu_report = verify_patched_functions_in_qemu(
         patched_app, qemu_executable=qemu_executable
@@ -414,7 +414,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--qemu", default="qemu-system-sh4")
     parser.add_argument("--output", type=Path, help="Write JSON evidence here")
-    parser.add_argument("--check", type=Path, help="Check JSON evidence against existing file")
+    parser.add_argument(
+        "--check", type=Path, help="Check JSON evidence against existing file"
+    )
     args = parser.parse_args(argv)
 
     report = build_pld_usb_patch_report(ROOT, qemu_executable=args.qemu)

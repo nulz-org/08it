@@ -1,13 +1,13 @@
 from __future__ import annotations
 
+from contextlib import redirect_stderr, redirect_stdout
 import hashlib
 import io
 import json
+from pathlib import Path
 import tempfile
 import unittest
 import zlib
-from contextlib import redirect_stderr, redirect_stdout
-from pathlib import Path
 
 from tools.app_console_ram_transport import (
     CACHE_SYNC_FUNCTION_ADDRESS,
@@ -34,16 +34,11 @@ class AppConsoleRamTransportTests(unittest.TestCase):
 
         self.assertEqual(
             generated.transcript,
-            "\n".join(
-                (
-                    "m 0x10000000,4",
-                    "04030201",
-                    "08070605",
-                    "q",
-                    "call 0x0905d4e0,0,0x10000000,0x00000008",
-                    "",
-                )
-            ),
+            "m 0x10000000,4\n"
+            "04030201\n"
+            "08070605\n"
+            "q\n"
+            "call 0x0905d4e0,0,0x10000000,0x00000008\n",
         )
         replayed = replay_transcript(generated.transcript)
         self.assertEqual(
@@ -113,9 +108,11 @@ class AppConsoleRamTransportTests(unittest.TestCase):
             (b"xy", 0xFFFFFFFF, 0, 0x100000000, "wraps"),
         )
         for payload, destination, start, end, expected in cases:
-            with self.subTest(expected=expected):
-                with self.assertRaisesRegex(ConsoleRamTransportError, expected):
-                    generate_transport(payload, destination, start, end)
+            with (
+                self.subTest(expected=expected),
+                self.assertRaisesRegex(ConsoleRamTransportError, expected),
+            ):
+                generate_transport(payload, destination, start, end)
 
     def test_last_address_byte_uses_full_address_space_boundary(self) -> None:
         generated = generate_transport(
@@ -186,9 +183,7 @@ class AppConsoleRamTransportTests(unittest.TestCase):
         )
         self.assertFalse(manifest["safety"]["automatic_serial_io"])
         self.assertFalse(manifest["safety"]["adoption_call_included"])
-        self.assertFalse(
-            manifest["safety"]["direct_publication_writes_included"]
-        )
+        self.assertFalse(manifest["safety"]["direct_publication_writes_included"])
 
     def test_generation_is_deterministic(self) -> None:
         arguments = (b"same payload", 0x30000000, 0x30000000, 0x30000100)
@@ -255,9 +250,8 @@ class AppConsoleRamTransportTests(unittest.TestCase):
                 manifest["payload"]["sha256"],
                 hashlib.sha256(b"exact payload").hexdigest(),
             )
-            with redirect_stderr(io.StringIO()):
-                with self.assertRaises(SystemExit):
-                    main(arguments)
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                main(arguments)
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(main((*arguments, "--force")), 0)
 

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 import struct
 import unittest
 import zlib
-from pathlib import Path
 
 from tools.app_mfd_stage1 import (
     CALLBACK_SNAPSHOT_ADDRESS,
@@ -15,7 +15,6 @@ from tools.app_mfd_stage1 import (
     CONTROL_FIELDS,
     CONTROL_REGISTERED_IDS_OFFSET,
     CONTROL_SERVICE_TABLE_OFFSET,
-    DYNAMIC_MODULE_HEADER,
     DYNAMIC_MODULE_HEADER_SIZE,
     DYNAMIC_MODULE_MAX_FILE_SIZE,
     MAX_CAN_IDS,
@@ -34,13 +33,12 @@ from tools.app_mfd_stage1 import (
     STAGE1_SOURCE_SHA256,
     Stage1AbiError,
     Stage1RuntimeModel,
+    build_dynamic_module,
     build_report,
     build_stage1_container,
-    build_dynamic_module,
     parse_dynamic_module,
     validate_abi_layout,
 )
-
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_PATH = ROOT / "refs" / "app-mfd-stage1-evidence.json"
@@ -170,7 +168,9 @@ class AppMfdStage1Tests(unittest.TestCase):
 
         duplicate = bytearray(module(4, (0x123, 0x456)))
         struct.pack_into("<H", duplicate, DYNAMIC_MODULE_HEADER_SIZE + 2, 0x123)
-        can_data = duplicate[DYNAMIC_MODULE_HEADER_SIZE : DYNAMIC_MODULE_HEADER_SIZE + 4]
+        can_data = duplicate[
+            DYNAMIC_MODULE_HEADER_SIZE : DYNAMIC_MODULE_HEADER_SIZE + 4
+        ]
         struct.pack_into("<I", duplicate, 0x28, zlib.crc32(can_data) & 0xFFFFFFFF)
         payload = duplicate[DYNAMIC_MODULE_HEADER_SIZE:]
         struct.pack_into("<I", duplicate, 0x0C, zlib.crc32(payload) & 0xFFFFFFFF)
@@ -185,7 +185,9 @@ class AppMfdStage1Tests(unittest.TestCase):
             parse_dynamic_module(bytes(padding))
 
     def test_bounded_module_size_reserves_one_oversize_byte(self) -> None:
-        maximum_even_code = bytes(DYNAMIC_MODULE_MAX_FILE_SIZE - DYNAMIC_MODULE_HEADER_SIZE - 1)
+        maximum_even_code = bytes(
+            DYNAMIC_MODULE_MAX_FILE_SIZE - DYNAMIC_MODULE_HEADER_SIZE - 1
+        )
         blob = build_dynamic_module(maximum_even_code)
 
         self.assertEqual(len(blob), DYNAMIC_MODULE_MAX_FILE_SIZE - 1)
@@ -203,6 +205,7 @@ class AppMfdStage1Tests(unittest.TestCase):
         self.assertTrue(runtime.registration_set_locked)
         self.assertEqual(runtime.handles[:2], [1, 2])
         self.assertEqual(runtime.started_count, 2)
+        assert runtime.active is not None
         self.assertEqual(runtime.active.image.build_id, 1)
         self.assertEqual(runtime.active_generation, 1)
         self.assertEqual(runtime.swap_count, 1)
@@ -222,11 +225,13 @@ class AppMfdStage1Tests(unittest.TestCase):
         runtime.usb_load(module(1))
         runtime.worker_tick()
         old = runtime.active
+        assert old is not None
 
         self.assertEqual(runtime.usb_load(module(2)), "staged")
         self.assertEqual(runtime.worker_tick(), "activated")
 
         self.assertTrue(old.freed)
+        assert runtime.active is not None
         self.assertEqual(runtime.active.image.build_id, 2)
         self.assertEqual(runtime.active_generation, 2)
         self.assertIn((1, MODULE_EVENT_DEACTIVATE), runtime.event_log)
@@ -246,8 +251,9 @@ class AppMfdStage1Tests(unittest.TestCase):
         runtime.usb_load(module(1))
         runtime.worker_tick()
         old = runtime.active
+        assert old is not None
         lease = runtime.begin_callback(0x123)
-        self.assertIsNotNone(lease)
+        assert lease is not None
         runtime.usb_load(module(2))
 
         self.assertEqual(runtime.worker_tick(), "deferred_inflight")
@@ -291,7 +297,9 @@ class AppMfdStage1Tests(unittest.TestCase):
         self.assertEqual(runtime.started_count, 2)
         self.assertFalse(runtime.callback_blocked)
 
-    def test_start_failure_retains_handle_and_retries_without_registration(self) -> None:
+    def test_start_failure_retains_handle_and_retries_without_registration(
+        self,
+    ) -> None:
         runtime = Stage1RuntimeModel(start_failures={1: 1})
         runtime.usb_load(module(1))
 
@@ -307,16 +315,12 @@ class AppMfdStage1Tests(unittest.TestCase):
         self.assertEqual(runtime.operation_log.count("register_can:1"), 1)
 
     def test_prepare_activate_and_deactivate_failures_are_fail_closed(self) -> None:
-        prepare = Stage1RuntimeModel(
-            event_results={(1, MODULE_EVENT_PREPARE): -1}
-        )
+        prepare = Stage1RuntimeModel(event_results={(1, MODULE_EVENT_PREPARE): -1})
         self.assertEqual(prepare.usb_load(module(1)), "prepare_failed")
         self.assertIsNone(prepare.pending)
         self.assertTrue(next(iter(prepare.allocations.values())).freed)
 
-        activate = Stage1RuntimeModel(
-            event_results={(1, MODULE_EVENT_ACTIVATE): -1}
-        )
+        activate = Stage1RuntimeModel(event_results={(1, MODULE_EVENT_ACTIVATE): -1})
         activate.usb_load(module(1))
         self.assertEqual(activate.worker_tick(), "activate_failed")
         self.assertIsNone(activate.active)
@@ -326,6 +330,7 @@ class AppMfdStage1Tests(unittest.TestCase):
         deactivate.usb_load(module(1))
         deactivate.worker_tick()
         old = deactivate.active
+        assert old is not None
         deactivate.event_results[(1, MODULE_EVENT_DEACTIVATE)] = -1
         deactivate.usb_load(module(2))
         self.assertEqual(deactivate.worker_tick(), "deactivate_failed")
@@ -349,7 +354,9 @@ class AppMfdStage1Tests(unittest.TestCase):
 
         self.assertEqual(report["schema_version"], 2)
         self.assertFalse(report["implementation_boundary"]["deployable"])
-        self.assertEqual(report["control_block"]["address"], f"0x{CONTROL_BLOCK_ADDRESS:08x}")
+        self.assertEqual(
+            report["control_block"]["address"], f"0x{CONTROL_BLOCK_ADDRESS:08x}"
+        )
         self.assertEqual(report["control_block"]["size_bytes"], 256)
         self.assertEqual(report["service_table"]["abi_crc32"], "0x67425613")
         self.assertEqual(report["dynamic_module"]["path"], "/x/MFDM")
@@ -359,11 +366,15 @@ class AppMfdStage1Tests(unittest.TestCase):
     def test_unbound_report_does_not_claim_assembled_target_bytes(self) -> None:
         report = build_report()
 
-        self.assertIn("without bound bytes", report["status"])
+        status = report["status"]
+        boundary = report["implementation_boundary"]
+        assert isinstance(status, str)
+        assert isinstance(boundary, dict)
+        self.assertIn("without bound bytes", status)
         self.assertIsNone(report["stage1_fixture"])
         self.assertNotIn(
             "1394-byte Ghidra-assembled SH-4 stage-1 payload",
-            report["implementation_boundary"]["established"],
+            boundary["established"],
         )
 
 

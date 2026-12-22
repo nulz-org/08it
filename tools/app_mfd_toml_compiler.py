@@ -1,15 +1,20 @@
-#!/usr/bin/env python3
 """Host loader and QEMU SH-4 verification harness for app-mfd-toml-compiler."""
 
 from __future__ import annotations
 
 import hashlib
+from pathlib import Path
 import shutil
 import struct
+import sys
+from typing import TYPE_CHECKING, Any
 import zlib
-from pathlib import Path
-from typing import Any
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools.mfd_abi import ABI
+from tools.mfd_config import UI_STRING_TABLE_VA
 from tools.qemu_sh4_execution import (
     REGISTER_PC,
     REGISTER_SR,
@@ -23,8 +28,9 @@ from tools.qemu_sh4_execution import (
     seed_registers,
     u32,
 )
-from tools.mfd_abi import ABI
-from tools.mfd_config import UI_STRING_TABLE_VA
+
+if TYPE_CHECKING:
+    from tools.qemu_sh4_execution import GdbRemote
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TOML_COMPILER_BIN = Path(
@@ -79,7 +85,7 @@ class _TomlCompilerHooks(AbiHooks):
     def __init__(self) -> None:
         super().__init__({})
 
-    def dispatch(self, remote: Any, registers: list[int]) -> None:
+    def dispatch(self, remote: GdbRemote, registers: list[int]) -> None:
         pc = registers[REGISTER_PC]
         if pc == _CRC32_HOOK_VA:
             seed = registers[4]
@@ -141,7 +147,7 @@ def run_toml_compiler_in_qemu(
             remote.write_memory(_TOML_IN_VA, toml_raw + b"\x00")
             remote.write_memory(_BASE_CFG_VA, base_mfdc)
             remote.write_memory(_OUT_CFG_VA, b"\x00" * 0x4000)
-            remote.write_memory(_SCRATCH_VA, b"\xA5" * 0x2000)
+            remote.write_memory(_SCRATCH_VA, b"\xa5" * 0x2000)
 
             raw_args = case.get("raw_args", {})
             r4 = raw_args.get("r4", _TOML_IN_VA)
@@ -161,13 +167,13 @@ def run_toml_compiler_in_qemu(
             remote.write_memory(sp, struct.pack("<II", scratch_va, crc_fn_va))
 
             _stop, after = run_with_hooks(remote, hooks, f"toml_case_{idx}")
-            require_registers_preserved(after, special=False, scenario=f"toml_case_{idx}")
+            require_registers_preserved(
+                after, special=False, scenario=f"toml_case_{idx}"
+            )
 
             rc_u32 = u32(after[0])
             rc_s32 = rc_u32 - 0x100000000 if rc_u32 & 0x80000000 else rc_u32
-            out_blob = (
-                remote.read_memory(_OUT_CFG_VA, rc_s32) if rc_s32 > 0 else b""
-            )
+            out_blob = remote.read_memory(_OUT_CFG_VA, rc_s32) if rc_s32 > 0 else b""
             results.append((rc_s32, out_blob))
 
     return results

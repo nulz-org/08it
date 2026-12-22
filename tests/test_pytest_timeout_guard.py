@@ -10,7 +10,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 
-BLOCKED = '''
+BLOCKED = """
 import subprocess
 import sys
 
@@ -20,9 +20,9 @@ def test_waits_on_a_blocked_child():
         [sys.executable, "-c", "import time; time.sleep(20)"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
-'''
+"""
 
-BOUNDED = '''
+BOUNDED = """
 import time
 
 import pytest
@@ -35,9 +35,9 @@ def test_returns_within_the_limit():
 @pytest.mark.slow
 def test_slow_check_has_no_limit():
     time.sleep(2)
-'''
+"""
 
-OVER_BUDGET = '''
+OVER_BUDGET = """
 import time
 
 import pytest
@@ -55,10 +55,12 @@ def test_slow_is_exempt_from_fast_budget():
 @pytest.mark.graph
 def test_graph_is_exempt_from_fast_budget():
     time.sleep(0.35)
-'''
+"""
 
 
-def _run(tmp_path: Path, source: str, *options: str):
+def _run(
+    tmp_path: Path, source: str, *options: str
+) -> tuple[subprocess.CompletedProcess[str], float]:
     (tmp_path / "pytest.ini").write_text(
         "[pytest]\nmarkers =\n    slow: integration checks\n    graph: Memgraph tests\n",
         encoding="utf-8",
@@ -67,7 +69,7 @@ def _run(tmp_path: Path, source: str, *options: str):
     env = dict(os.environ, PYTHONPATH=str(ROOT))
     env.pop("PYTEST_ADDOPTS", None)
     started = time.monotonic()
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603
         [
             sys.executable,
             "-m",
@@ -85,11 +87,12 @@ def _run(tmp_path: Path, source: str, *options: str):
         capture_output=True,
         text=True,
         timeout=60,
+        check=False,
     )
     return result, time.monotonic() - started
 
 
-def test_a_blocked_fast_test_prints_its_stack_and_ends_the_run(tmp_path: Path):
+def test_a_blocked_fast_test_prints_its_stack_and_ends_the_run(tmp_path: Path) -> None:
     result, elapsed = _run(tmp_path, BLOCKED, "-o", "fast_test_timeout=1")
     assert result.returncode == 1
     assert elapsed < 15
@@ -98,14 +101,14 @@ def test_a_blocked_fast_test_prints_its_stack_and_ends_the_run(tmp_path: Path):
     assert "in test_waits_on_a_blocked_child" in result.stderr
 
 
-def test_a_slow_check_and_a_prompt_test_pass_under_the_limit(tmp_path: Path):
+def test_a_slow_check_and_a_prompt_test_pass_under_the_limit(tmp_path: Path) -> None:
     result, _elapsed = _run(tmp_path, BOUNDED, "-o", "fast_test_timeout=1")
     assert result.returncode == 0, result.stdout + result.stderr
     assert "2 passed" in result.stdout
     assert "Timeout" not in result.stderr
 
 
-def test_the_limit_refuses_the_faulthandler_timeout(tmp_path: Path):
+def test_the_limit_refuses_the_faulthandler_timeout(tmp_path: Path) -> None:
     result, _elapsed = _run(
         tmp_path,
         BOUNDED,
@@ -118,7 +121,7 @@ def test_the_limit_refuses_the_faulthandler_timeout(tmp_path: Path):
     assert "both arm the one faulthandler watchdog" in result.stderr
 
 
-def test_fast_test_budget_fails_only_unmarked_slow_calls(tmp_path: Path):
+def test_fast_test_budget_fails_only_unmarked_slow_calls(tmp_path: Path) -> None:
     result, _elapsed = _run(tmp_path, OVER_BUDGET, "-o", "fast_test_budget=0.2")
     assert result.returncode == 1
     assert "1 failed, 2 passed" in result.stdout

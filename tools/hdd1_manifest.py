@@ -1,18 +1,16 @@
-#!/usr/bin/env python3
 """Build a deterministic manifest for an extracted 08IT HDD1 filesystem."""
 
 from __future__ import annotations
 
 import argparse
+from datetime import UTC, datetime
 import hashlib
 import json
 import os
+from pathlib import Path
 import sys
 import tempfile
-from datetime import datetime
-from pathlib import Path
 from typing import Any
-
 
 SCHEMA_VERSION = 1
 HASH_CHUNK_SIZE = 1024 * 1024
@@ -26,8 +24,10 @@ EXCLUDED_COMPONENTS = frozenset(
     }
 )
 EXCLUSION_RULES = (
-    "any path component named .DS_Store, .Spotlight-V100, .Trashes, "
-    ".fseventsd, or System Volume Information",
+    (
+        "any path component named .DS_Store, .Spotlight-V100, .Trashes, "
+        ".fseventsd, or System Volume Information"
+    ),
     "any path component whose name starts with ~ENTR~",
 )
 
@@ -55,7 +55,7 @@ def is_excluded(relative_path: Path) -> bool:
 def classify_path(relative_path: Path) -> str:
     path = relative_path.as_posix().upper()
 
-    if path.startswith("X2J/APP/") or path.startswith("X2J/DSP/"):
+    if path.startswith(("X2J/APP/", "X2J/DSP/")):
         return "code"
     if path.startswith("X2J/CNFTBL/"):
         return "config"
@@ -87,7 +87,9 @@ def load_source_descriptor(path: Path) -> dict[str, Any]:
 
     image_hash = image.get("sha256")
     if not isinstance(image_hash, str) or len(image_hash) != 64:
-        raise ManifestError("source image sha256 must contain 64 hexadecimal characters")
+        raise ManifestError(
+            "source image sha256 must contain 64 hexadecimal characters"
+        )
     try:
         bytes.fromhex(image_hash)
     except ValueError as error:
@@ -124,15 +126,21 @@ def select_partition(descriptor: dict[str, Any], partition_id: str) -> dict[str,
     if not isinstance(sector_size, int) or sector_size <= 0:
         raise ManifestError("source image sector_size_bytes must be a positive integer")
     if partition["sector_count"] * sector_size != partition["size_bytes"]:
-        raise ManifestError(f"partition {partition_id!r} size does not match its sectors")
+        raise ManifestError(
+            f"partition {partition_id!r} size does not match its sectors"
+        )
 
     partition_hash = partition.get("sha256")
     if not isinstance(partition_hash, str) or len(partition_hash) != 64:
-        raise ManifestError(f"partition {partition_id!r} sha256 must contain 64 characters")
+        raise ManifestError(
+            f"partition {partition_id!r} sha256 must contain 64 characters"
+        )
     try:
         bytes.fromhex(partition_hash)
     except ValueError as error:
-        raise ManifestError(f"partition {partition_id!r} sha256 is not hexadecimal") from error
+        raise ManifestError(
+            f"partition {partition_id!r} sha256 is not hexadecimal"
+        ) from error
 
     return partition
 
@@ -157,7 +165,9 @@ def iter_manifest_files(root: Path) -> list[Path]:
             if is_excluded(relative_path):
                 continue
             if path.is_symlink():
-                raise ManifestError(f"symbolic links are not supported: {relative_path}")
+                raise ManifestError(
+                    f"symbolic links are not supported: {relative_path}"
+                )
             if not path.is_file():
                 raise ManifestError(f"unsupported filesystem entry: {relative_path}")
             files.append(relative_path)
@@ -183,9 +193,10 @@ def build_manifest(
                 "path": relative_path.as_posix(),
                 "class": classify_path(relative_path),
                 "size_bytes": stat.st_size,
-                "modified_local": datetime.fromtimestamp(stat.st_mtime).isoformat(
-                    timespec="seconds"
-                ),
+                "modified_local": datetime.fromtimestamp(stat.st_mtime, tz=UTC)
+                .astimezone()
+                .replace(tzinfo=None)
+                .isoformat(timespec="seconds"),
                 "sha256": sha256_file(path),
             }
         )

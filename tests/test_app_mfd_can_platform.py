@@ -1,20 +1,22 @@
 from __future__ import annotations
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from tools.app_image import AppImageError
+from tools.app_mfd_can import FRAMES
 from tools.app_mfd_can_platform import (
     EXPECTED_V36_MAILBOXES,
     EXPECTED_Z34_OBSERVED_DLC,
     V36_MAILBOX_TABLE_OFFSET,
-    compare_z34_binding,
     classify_frame,
+    compare_z34_binding,
     decode_and_verify_mailboxes,
     decode_mailbox_record,
     read_verified_file,
     sha256_bytes,
 )
-from tools.app_mfd_can import FRAMES
 
 
 def synthetic_rom() -> bytes:
@@ -105,9 +107,6 @@ class AppMfdCanPlatformTests(unittest.TestCase):
         self.assertEqual(classify_frame(0x59A, mailboxes, z34), "app_static_only")
 
     def test_verified_file_rejects_hash_mismatch(self) -> None:
-        from pathlib import Path
-        from tempfile import TemporaryDirectory
-
         with TemporaryDirectory() as directory:
             path = Path(directory) / "input.bin"
             path.write_bytes(b"input")

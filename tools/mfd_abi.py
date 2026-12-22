@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
 """Canonical loader and invariant checker for defs/mfd-abi.toml."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 import tomllib
 from typing import Any
@@ -47,13 +47,9 @@ def load_abi(path: Path = ABI_PATH) -> dict[str, Any]:
         return tomllib.load(stream)
 
 
-def validate_abi(path: Path = ABI_PATH) -> dict[str, Any]:
-    """Validate zero overlaps, cave containment, alignment, and unique SIDs."""
-    doc = load_abi(path)
-    app = doc["app_image"]
-    base_va = int(app["base_va"])
-    bss_start = int(app["bss_start_va"])
-
+def _validate_caves(
+    doc: dict[str, Any], base_va: int, bss_start: int
+) -> dict[str, CaveRegion]:
     caves: dict[str, CaveRegion] = {}
     for name, cfg in doc["caves"].items():
         start = int(cfg["start_va"])
@@ -66,15 +62,18 @@ def validate_abi(path: Path = ABI_PATH) -> dict[str, Any]:
             )
         caves[name] = CaveRegion(name, start, end, str(cfg.get("description", "")))
 
-    # Check caves do not overlap each other
     sorted_caves = sorted(caves.values(), key=lambda c: c.start_va)
-    for prev, curr in zip(sorted_caves, sorted_caves[1:]):
+    for prev, curr in pairwise(sorted_caves):
         if prev.end_va > curr.start_va:
             raise AbiError(
                 f"caves {prev.name!r} ({prev.end_va:#x}) and {curr.name!r} ({curr.start_va:#x}) overlap"
             )
+    return caves
 
-    # Check slots are aligned, contained in their cave, and non-overlapping
+
+def _validate_slots(
+    doc: dict[str, Any], caves: dict[str, CaveRegion]
+) -> dict[str, SlotRegion]:
     slots: dict[str, SlotRegion] = {}
     for name, cfg in doc["slots"].items():
         cave_name = str(cfg["cave"])
@@ -95,13 +94,15 @@ def validate_abi(path: Path = ABI_PATH) -> dict[str, Any]:
         slots[name] = SlotRegion(name, cave_name, start, size, min_hr, kind)
 
     sorted_slots = sorted(slots.values(), key=lambda s: s.start_va)
-    for prev, curr in zip(sorted_slots, sorted_slots[1:]):
+    for prev, curr in pairwise(sorted_slots):
         if prev.end_va > curr.start_va:
             raise AbiError(
                 f"slots {prev.name!r} ({prev.end_va:#x}) and {curr.name!r} ({curr.start_va:#x}) overlap"
             )
+    return slots
 
-    # Verify plugins match their code/state slots and have unique magics/orders
+
+def _validate_plugins(doc: dict[str, Any], slots: dict[str, SlotRegion]) -> None:
     seen_magics: set[int] = set()
     seen_orders: set[int] = set()
     for pname, pcfg in doc["plugins"].items():
@@ -118,11 +119,16 @@ def validate_abi(path: Path = ABI_PATH) -> dict[str, Any]:
         code_slot = slots.get(f"{pname}_code")
         state_slot = slots.get(f"{pname}_state")
         if code_slot is None or code_slot.start_va != code_va:
-            raise AbiError(f"plugin {pname!r}: code_va {code_va:#x} mismatches slot {pname}_code")
+            raise AbiError(
+                f"plugin {pname!r}: code_va {code_va:#x} mismatches slot {pname}_code"
+            )
         if state_slot is None or state_slot.start_va != state_va:
-            raise AbiError(f"plugin {pname!r}: state_va {state_va:#x} mismatches slot {pname}_state")
+            raise AbiError(
+                f"plugin {pname!r}: state_va {state_va:#x} mismatches slot {pname}_state"
+            )
 
-    # Verify UI SIDs are strictly unique and within valid range
+
+def _validate_ui_sids(doc: dict[str, Any]) -> dict[int, str]:
     seen_sids: dict[int, str] = {}
     for sname, sid in doc["ui_sids"].items():
         sid_int = int(sid)
@@ -133,8 +139,10 @@ def validate_abi(path: Path = ABI_PATH) -> dict[str, Any]:
         if not (0x5F00 <= sid_int <= 0x5FFF):
             raise AbiError(f"UI SID {sname!r}={sid_int:#x} outside [0x5F00..0x5FFF]")
         seen_sids[sid_int] = sname
+    return seen_sids
 
-    # Verify heap_buf offsets fit inside total_size
+
+def _validate_heap_buf(doc: dict[str, Any]) -> None:
     hb = doc["heap_buf"]
     hb_total = int(hb["total_size"])
     for k, v in hb.items():
@@ -143,6 +151,20 @@ def validate_abi(path: Path = ABI_PATH) -> dict[str, Any]:
         off = int(v)
         if off < 0 or off >= hb_total:
             raise AbiError(f"heap_buf.{k} ({off:#x}) outside [0..{hb_total:#x})")
+
+
+def validate_abi(path: Path = ABI_PATH) -> dict[str, int]:
+    """Validate zero overlaps, cave containment, alignment, and unique SIDs."""
+    doc = load_abi(path)
+    app = doc["app_image"]
+    base_va = int(app["base_va"])
+    bss_start = int(app["bss_start_va"])
+
+    caves = _validate_caves(doc, base_va, bss_start)
+    slots = _validate_slots(doc, caves)
+    _validate_plugins(doc, slots)
+    seen_sids = _validate_ui_sids(doc)
+    _validate_heap_buf(doc)
 
     return {
         "abi_version": int(doc["abi_version"]),

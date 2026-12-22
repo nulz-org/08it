@@ -34,16 +34,18 @@ def _copy_owner_files(destination: Path) -> Path:
     return destination
 
 
-def test_single_source_passes_on_repository():
+def test_single_source_passes_on_repository() -> None:
     summary = single_source.check_all(ROOT)
     assert summary["bolt_port"] == "7688"
     assert summary["memgraph_version"] == "3.11.0"
     assert summary["ghidra_version"] == "12.1.4"
-    assert "x2j-app-x2j92044" in summary["locked_programs"]
-    assert "x2e-bot-x2ed0001" in summary["locked_programs"]
+    locked = summary["locked_programs"]
+    assert isinstance(locked, list)
+    assert "x2j-app-x2j92044" in locked
+    assert "x2e-bot-x2ed0001" in locked
 
 
-def test_single_source_rejects_unpinned_lab_image(tmp_path: Path):
+def test_single_source_rejects_unpinned_lab_image(tmp_path: Path) -> None:
     repo = _copy_owner_files(tmp_path)
     compose = repo / single_source.COMPOSE
     compose.write_text(
@@ -56,7 +58,7 @@ def test_single_source_rejects_unpinned_lab_image(tmp_path: Path):
         single_source.check_memgraph_compose_pins(repo)
 
 
-def test_single_source_rejects_drifted_bolt_port(tmp_path: Path):
+def test_single_source_rejects_drifted_bolt_port(tmp_path: Path) -> None:
     repo = _copy_owner_files(tmp_path)
     mcp = repo / ".mcp.json"
     mcp.write_text(
@@ -67,18 +69,20 @@ def test_single_source_rejects_drifted_bolt_port(tmp_path: Path):
         single_source.check_graph_endpoints(repo)
 
 
-def test_single_source_rejects_drifted_ghidra_pin(tmp_path: Path):
+def test_single_source_rejects_drifted_ghidra_pin(tmp_path: Path) -> None:
     repo = _copy_owner_files(tmp_path)
     locks = repo / single_source.LOCKS
     locks.write_text(
-        locks.read_text(encoding="utf-8").replace('ghidra_version = "12.1.4"', 'ghidra_version = "12.1.2"', 1),
+        locks.read_text(encoding="utf-8").replace(
+            'ghidra_version = "12.1.4"', 'ghidra_version = "12.1.2"', 1
+        ),
         encoding="utf-8",
     )
     with pytest.raises(single_source.SourceError, match="ghidra_version"):
         single_source.check_projection_locks(repo)
 
 
-def test_single_source_rejects_csv_row_count_drift(tmp_path: Path):
+def test_single_source_rejects_csv_row_count_drift(tmp_path: Path) -> None:
     repo = _copy_owner_files(tmp_path)
     entities = repo / "defs" / "x2e-bot-x2ed0001.entities.csv"
     lines = entities.read_text(encoding="utf-8").splitlines()
@@ -87,11 +91,13 @@ def test_single_source_rejects_csv_row_count_drift(tmp_path: Path):
         single_source.check_projection_locks(repo)
 
 
-def test_single_source_rejects_drifted_ci_ghidra_pin(tmp_path: Path):
+def test_single_source_rejects_drifted_ci_ghidra_pin(tmp_path: Path) -> None:
     repo = _copy_owner_files(tmp_path)
     wf = repo / single_source.VERIFY_WORKFLOW
     wf.write_text(
-        wf.read_text(encoding="utf-8").replace('GHIDRA_VERSION: "12.1.4"', 'GHIDRA_VERSION: "12.1.2"', 1),
+        wf.read_text(encoding="utf-8").replace(
+            'GHIDRA_VERSION: "12.1.4"', 'GHIDRA_VERSION: "12.1.2"', 1
+        ),
         encoding="utf-8",
     )
     with pytest.raises(single_source.SourceError, match="GHIDRA_VERSION"):

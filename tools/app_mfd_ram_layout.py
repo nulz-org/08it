@@ -1,50 +1,35 @@
-#!/usr/bin/env python3
 """Verify and compose the fixed APP MFD runtime-state reservation fixture."""
 
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
+from pathlib import Path
 import struct
 import sys
-from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
-if __package__:
-    from .app_image import (
-        DEFAULT_MANIFEST_PATH,
-        AddressMap,
-        AppImageError,
-        hex32,
-        hex_offset,
-        load_manifest_record,
-        read_u16,
-        read_u32,
-        verify_input,
-        write_report,
-    )
-else:
-    from app_image import (
-        DEFAULT_MANIFEST_PATH,
-        AddressMap,
-        AppImageError,
-        hex32,
-        hex_offset,
-        load_manifest_record,
-        read_u16,
-        read_u32,
-        verify_input,
-        write_report,
-    )
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tools.app_image import (
+    DEFAULT_MANIFEST_PATH,
+    AddressMap,
+    AppImageError,
+    hex32,
+    hex_offset,
+    load_manifest_record,
+    read_u16,
+    read_u32,
+    verify_input,
+    write_report,
+)
 
 SCHEMA_VERSION = 2
 MASK32 = 0xFFFFFFFF
-TARGET_APP_SHA256 = (
-    "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
-)
+TARGET_APP_SHA256 = "b5c3613aa2a06a81a447097b11d0b39af3c20291c1b471f34e9c23b9732504a6"
 
 ORIGINAL_POOL_BOUNDARY = 0x0ECCD510
 RESERVATION_SIZE = 0x1000
@@ -260,7 +245,9 @@ def validate_storage_layout(
         if region.offset != cursor:
             raise AppImageError(f"storage gap or overlap before {region.identifier}")
         if region.offset % 4 or region.size_bytes % 4:
-            raise AppImageError(f"storage region {region.identifier} is not word aligned")
+            raise AppImageError(
+                f"storage region {region.identifier} is not word aligned"
+            )
         cursor += region.size_bytes
     if cursor != RESERVATION_SIZE:
         raise AppImageError("storage layout does not fill the reservation")
@@ -289,7 +276,7 @@ def end_around_word_sum(data: bytes) -> int:
     total = 0
     for (word,) in struct.iter_unpack("<I", data):
         previous = total
-        total = (total + word) & MASK32
+        total = (total + int(word)) & MASK32
         if total < previous:
             total = (total + 1) & MASK32
     return total
@@ -310,7 +297,9 @@ def verify_region(data: bytes, mapping: AddressMap, spec: RegionSpec) -> dict[st
     }
 
 
-def verify_literal(data: bytes, mapping: AddressMap, spec: LiteralSpec) -> dict[str, Any]:
+def verify_literal(
+    data: bytes, mapping: AddressMap, spec: LiteralSpec
+) -> dict[str, Any]:
     offset = mapping.address_to_offset(spec.address, spec.width_bytes)
     if spec.width_bytes == 2:
         actual = read_u16(data, offset)
@@ -332,7 +321,9 @@ def verify_literal(data: bytes, mapping: AddressMap, spec: LiteralSpec) -> dict[
     }
 
 
-def verify_boundary_occurrences(data: bytes, mapping: AddressMap) -> list[dict[str, Any]]:
+def verify_boundary_occurrences(
+    data: bytes, mapping: AddressMap
+) -> list[dict[str, Any]]:
     expected_offsets = (
         *BOUNDARY_FILE_OFFSETS,
         mapping.address_to_offset(BOUNDARY_LITERAL_ADDRESS, 4),
@@ -442,7 +433,9 @@ def write_idempotent(path: Path, contents: bytes) -> None:
         try:
             existing = path.read_bytes()
         except OSError as error:
-            raise AppImageError(f"cannot read existing output {path}: {error}") from error
+            raise AppImageError(
+                f"cannot read existing output {path}: {error}"
+            ) from error
         if existing != contents:
             raise AppImageError(f"refusing to overwrite different output {path}")
         return
@@ -450,7 +443,9 @@ def write_idempotent(path: Path, contents: bytes) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(contents)
     except OSError as error:
-        raise AppImageError(f"cannot write reservation fixture {path}: {error}") from error
+        raise AppImageError(
+            f"cannot write reservation fixture {path}: {error}"
+        ) from error
 
 
 def analyze_app(
@@ -476,8 +471,10 @@ def analyze_app(
         - reserved_contract["nominal_partition_size"]
         != RESERVATION_SIZE
     ):
-        raise AppImageError("reservation does not reduce the nominal partition by 4 KiB")
-    if RESERVED_END_EXCLUSIVE > original_contract["interrupt_stack_end"]:
+        raise AppImageError(
+            "reservation does not reduce the nominal partition by 4 KiB"
+        )
+    if original_contract["interrupt_stack_end"] < RESERVED_END_EXCLUSIVE:
         raise AppImageError("reservation is not contained in the stock interrupt stack")
 
     layout = validate_storage_layout()

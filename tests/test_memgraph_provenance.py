@@ -5,12 +5,15 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tools.memgraph import provenance
 from tools.memgraph.model import GraphModelError, preflight
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def _build_fixture(tmp_path: Path) -> Path:
@@ -62,7 +65,13 @@ def _build_fixture(tmp_path: Path) -> Path:
 
     write_csv(
         tmp_path / "work" / "export" / "program.csv",
-        ["program_name", "language_id", "compiler_spec_id", "image_base", "executable_sha256"],
+        [
+            "program_name",
+            "language_id",
+            "compiler_spec_id",
+            "image_base",
+            "executable_sha256",
+        ],
         [["app.bin", "Fixture:LE:32:default", "default", "00000000", image_sha]],
     )
     write_csv(
@@ -103,7 +112,16 @@ def _build_fixture(tmp_path: Path) -> Path:
     )
     write_csv(
         tmp_path / "defs" / "fixture-app.entities.csv",
-        ["kind", "key", "name", "numeric_value", "path", "semantics", "confidence", "evidence"],
+        [
+            "kind",
+            "key",
+            "name",
+            "numeric_value",
+            "path",
+            "semantics",
+            "confidence",
+            "evidence",
+        ],
         [
             [
                 "Feature",
@@ -119,7 +137,17 @@ def _build_fixture(tmp_path: Path) -> Path:
     )
     write_csv(
         tmp_path / "defs" / "fixture-app.relationships.csv",
-        ["id", "src_kind", "src_key", "type", "dst_kind", "dst_key", "semantics", "confidence", "evidence"],
+        [
+            "id",
+            "src_kind",
+            "src_key",
+            "type",
+            "dst_kind",
+            "dst_key",
+            "semantics",
+            "confidence",
+            "evidence",
+        ],
         [
             [
                 "entry-init-a",
@@ -137,7 +165,7 @@ def _build_fixture(tmp_path: Path) -> Path:
     return registry
 
 
-def test_provenance_summary_weakest_and_impact(tmp_path: Path):
+def test_provenance_summary_weakest_and_impact(tmp_path: Path) -> None:
     registry = _build_fixture(tmp_path)
     projection = preflight("fixture-app", registry_path=registry, root=tmp_path)
 

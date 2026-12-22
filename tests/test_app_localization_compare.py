@@ -60,7 +60,11 @@ class AppLocalizationCompareTests(unittest.TestCase):
             (1, d0 + 5, c0 + 5),
             (4, d0 + 8, c0 + 8),
         ]
-        blob = b"\x00" * 16 + b"".join(struct.pack("<III", *e) for e in entries) + b"\x00" * 24
+        blob = (
+            b"\x00" * 16
+            + b"".join(struct.pack("<III", *e) for e in entries)
+            + b"\x00" * 24
+        )
         meta = extract_syscnf_metadata(blob, base=base)
         self.assertEqual(meta["table_va"], f"0x{base + 16:08x}")
         self.assertEqual(meta["table_stride_hex"], "0x7dc")
@@ -85,7 +89,7 @@ class AppLocalizationCompareTests(unittest.TestCase):
         cur = 0x20
         jp_ptrs = [0] * slots
         idx_ptrs = [0] * slots
-        for sl, (jp_b, idx_b) in j_strs.items():
+        for sl, (jp_b, _idx_b) in j_strs.items():
             j_buf[cur : cur + len(jp_b) + 1] = jp_b + b"\x00"
             jp_ptrs[sl] = base + cur
             cur = (cur + len(jp_b) + 1 + 3) & ~3
@@ -113,7 +117,7 @@ class AppLocalizationCompareTests(unittest.TestCase):
         cur = 0x20
         en_ptrs = [0] * slots
         e_idx_ptrs = [0] * slots
-        for sl, (en_b, idx_b) in e_strs.items():
+        for sl, (en_b, _idx_b) in e_strs.items():
             if en_b is not None:
                 e_buf[cur : cur + len(en_b) + 1] = en_b + b"\x00"
                 en_ptrs[sl] = base + cur
@@ -183,22 +187,21 @@ class AppLocalizationCompareTests(unittest.TestCase):
         self.assertEqual(summary["group0_record_count"], 1)
         self.assertEqual(summary["unique_png_count"], 1)
 
-    def test_checked_localization_comparison_report_contract(self) -> None:
-        report = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
-        self.assertEqual(report["schema_version"], 3)
-        self.assertEqual(len(report["inputs"]), 7)
-        self.assertEqual(len(report["all_apps_compatibility_matrix"]), 7)
-
-        # Every extra European path is strictly under /<FAMILY>/LANG.
+    def _assert_compatibility_and_alignment(self, report: dict[str, object]) -> None:
         extra = report["extra_european_family_paths"]
+        assert isinstance(extra, dict)
         self.assertEqual(extra["x2ed2001_extra_over_x2j92044"]["total_count"], 35)
         self.assertTrue(extra["x2ed2001_extra_over_x2j92044"]["all_under_lang_tree"])
         self.assertEqual(extra["x2ec2001_extra_over_x2j92044"]["total_count"], 42)
         self.assertTrue(extra["x2ec2001_extra_over_x2j92044"]["all_under_lang_tree"])
-        self.assertEqual(extra["x2ec2001_extra_over_x2j92044"]["vr_tgm_grammar_count"], 7)
+        self.assertEqual(
+            extra["x2ec2001_extra_over_x2j92044"]["vr_tgm_grammar_count"], 7
+        )
 
         # All 7 APPs share identical CNFTBL code, CONF08 filenames, and 43-entry SYS_CNF layout.
-        for row in report["all_apps_compatibility_matrix"]:
+        matrix = report["all_apps_compatibility_matrix"]
+        assert isinstance(matrix, list)
+        for row in matrix:
             self.assertTrue(row["cnftbl_selector_byte_identical"])
             self.assertTrue(row["cnftbl_validator_40b_body_identical"])
             self.assertTrue(row["cnftbl_transformer_byte_identical"])
@@ -215,12 +218,15 @@ class AppLocalizationCompareTests(unittest.TestCase):
             self.assertEqual(row["bt_gap_adjacent_default"], "0100")
 
         # SRAM schema differs on major prefix (X2J02- vs X2J03-).
-        sram = report["persistent_state_schema_comparison"]["sram_layout_schema"]
+        schema_cmp = report["persistent_state_schema_comparison"]
+        assert isinstance(schema_cmp, dict)
+        sram = schema_cmp["sram_layout_schema"]
         self.assertEqual(sram["x2j92044"], "X2J02-00SRAM")
         self.assertEqual(sram["european_apps"], "X2J03-00SRAM")
 
         # UI string table alignment & zero mov.l pool loads proof.
         align = report["ui_string_table_alignment"]
+        assert isinstance(align, dict)
         self.assertEqual(align["slot_count_per_language"], 25236)
         self.assertEqual(align["x2j_non_null_slots"], 8815)
         self.assertEqual(align["x2j_slots_with_x2ed_english"], 5630)
@@ -229,17 +235,23 @@ class AppLocalizationCompareTests(unittest.TestCase):
         self.assertGreater(align["x2j_jp_pool"]["headroom_bytes"], 6000)
         self.assertEqual(align["x2j_jp_pool"]["sh4_mov_l_pool_loads_outside_table"], 0)
         self.assertEqual(align["mfd_window_8080_8164"]["x2j_non_null_slots"], 43)
-        self.assertEqual(align["mfd_window_8080_8164"]["matched_x2ed_english_slots"], 36)
+        self.assertEqual(
+            align["mfd_window_8080_8164"]["matched_x2ed_english_slots"], 36
+        )
 
-        # LANG/ contains no UI strings; SKIN/ RCL headers and section maps differ between X2J and X2E.
-        self.assertFalse(report["lang_tree_comparison"]["contains_ui_text_tables"])
-        self.assertTrue(report["lang_tree_comparison"]["x2ed_and_x2ec_byte_identical"])
-        rcl0 = report["skin_tree_comparison"]["rcl_cluster_comparisons"][0]
+    def _assert_skin_contracts(self, report: dict[str, object]) -> None:
+        lang = report["lang_tree_comparison"]
+        skin = report["skin_tree_comparison"]
+        assert isinstance(lang, dict)
+        assert isinstance(skin, dict)
+        self.assertFalse(lang["contains_ui_text_tables"])
+        self.assertTrue(lang["x2ed_and_x2ec_byte_identical"])
+        rcl0 = skin["rcl_cluster_comparisons"][0]
         self.assertEqual(rcl0["x2j"]["index_table_start"], "0x57c")
         self.assertEqual(rcl0["x2ed"]["index_table_start"], "0x5bc")
         self.assertEqual(rcl0["only_x2ec_over_x2ed_unique_png"], 58)
 
-        sec = report["skin_tree_comparison"]["rcl_section_alignment"]
+        sec = skin["rcl_section_alignment"]
         self.assertEqual(sec["x2j_section_count"], 69)
         self.assertEqual(sec["x2ed_section_count"], 73)
         self.assertEqual(sec["x2j_100_percent_identical_section_count"], 40)
@@ -250,7 +262,7 @@ class AppLocalizationCompareTests(unittest.TestCase):
         self.assertEqual(sec["x2ec_extra_sections_over_x2ed"][0]["added_png"], 58)
 
         # Complete visual + hash-bound audit of all 447 X2J-only RCL PNGs and 44 APP.BIN PNGs.
-        gfx = report["skin_tree_comparison"]["x2j_only_graphics_audit"]
+        gfx = skin["x2j_only_graphics_audit"]
         self.assertEqual(gfx["x2j_only_unique_png"], 447)
         self.assertEqual(gfx["x2j_only_bearing_section_count"], 21)
         self.assertEqual(gfx["x2j_sections_with_zero_x2j_only_png"], 48)
@@ -265,15 +277,26 @@ class AppLocalizationCompareTests(unittest.TestCase):
         self.assertEqual(gfx["splash_i_rcl_type0_diff"]["x2j_only_unique_frames"], 3)
         self.assertFalse(gfx["option_a_skin_modification_required"])
 
+    def _assert_runtime_and_option_a_contracts(self, report: dict[str, object]) -> None:
         # Runtime language codec stack & non-emitting Option A projection.
         stack = report["language_runtime_stack"]
+        assert isinstance(stack, dict)
         self.assertEqual(stack["codec_table_entry_count"], 24)
-        self.assertEqual(stack["compiled_decoders_in_x2j"]["euc_jp_0x80ff0002"], "0x083ba74c")
-        self.assertEqual(stack["compiled_decoders_in_x2j"]["latin1_0x80ff0003"], "0x083ba854")
-        self.assertEqual(stack["compiled_decoders_in_x2j"]["utf8_0x00040010"], "0x083bad40")
+        self.assertEqual(
+            stack["compiled_decoders_in_x2j"]["euc_jp_0x80ff0002"], "0x083ba74c"
+        )
+        self.assertEqual(
+            stack["compiled_decoders_in_x2j"]["latin1_0x80ff0003"], "0x083ba854"
+        )
+        self.assertEqual(
+            stack["compiled_decoders_in_x2j"]["utf8_0x00040010"], "0x083bad40"
+        )
         self.assertEqual(len(stack["x2j_latin1_overrides"]), 4)
 
         opt_a = report["option_a_in_memory_projection"]
+        safety = report["safety"]
+        assert isinstance(opt_a, dict)
+        assert isinstance(safety, dict)
         self.assertFalse(opt_a["emitted_to_disk"])
         self.assertTrue(opt_a["checksum_valid"])
         self.assertTrue(opt_a["zero_bytes_changed_outside_pool_table_checksum"])
@@ -286,7 +309,16 @@ class AppLocalizationCompareTests(unittest.TestCase):
             opt_a["projected_sha256"],
             "d93bdd084735c873ff03aa48273d9e8a7387f196fb39810229e143ec7553d556",
         )
-        self.assertFalse(report["safety"]["patched_binary_emitted"])
+        self.assertFalse(safety["patched_binary_emitted"])
+
+    def test_checked_localization_comparison_report_contract(self) -> None:
+        report = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(report["schema_version"], 3)
+        self.assertEqual(len(report["inputs"]), 7)
+        self.assertEqual(len(report["all_apps_compatibility_matrix"]), 7)
+        self._assert_compatibility_and_alignment(report)
+        self._assert_skin_contracts(report)
+        self._assert_runtime_and_option_a_contracts(report)
 
 
 if __name__ == "__main__":

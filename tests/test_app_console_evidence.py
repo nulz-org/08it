@@ -63,12 +63,7 @@ class AppConsoleEvidenceTests(unittest.TestCase):
 
     def test_finds_unaligned_little_endian_u32_occurrences(self) -> None:
         value = 0x12345678
-        data = (
-            b"x"
-            + value.to_bytes(4, "little")
-            + b"y"
-            + value.to_bytes(4, "little")
-        )
+        data = b"x" + value.to_bytes(4, "little") + b"y" + value.to_bytes(4, "little")
 
         self.assertEqual(u32_value_offsets(data, value), (1, 6))
 
@@ -109,12 +104,12 @@ class AppConsoleEvidenceTests(unittest.TestCase):
             )
 
     def test_verifies_mfd_can_getter_contexts(self) -> None:
-        token = "VcanInfoGet_Test"
-        first = f"{token} ERROR[HDLMFD_VCANINFO_ELSE]\n\x00".encode("ascii")
-        second = f"{token} ERROR[HDLMFD_VCANINFO_LOSS]\n\x00".encode("ascii")
+        getter_name = "VcanInfoGet_Test"
+        first = f"{getter_name} ERROR[HDLMFD_VCANINFO_ELSE]\n\x00".encode("ascii")
+        second = f"{getter_name} ERROR[HDLMFD_VCANINFO_LOSS]\n\x00".encode("ascii")
         data = first + second
         mapping = AddressMap(0x1000, len(data))
-        spec = TokenSpec(token, (0, len(first)))
+        spec = TokenSpec(getter_name, (0, len(first)))
 
         records = verify_mfd_can_getters(data, mapping, (spec,))
 
@@ -130,7 +125,9 @@ class AppConsoleEvidenceTests(unittest.TestCase):
         entry_offset = 0x20
         handler_offset = 0x50
         data[name_offset : name_offset + 4] = b"mfd\x00"
-        struct.pack_into("<I", data, entry_offset, mapping.offset_to_address(name_offset))
+        struct.pack_into(
+            "<I", data, entry_offset, mapping.offset_to_address(name_offset)
+        )
         struct.pack_into(
             "<I", data, entry_offset + 4, mapping.offset_to_address(handler_offset)
         )
@@ -168,10 +165,10 @@ class AppConsoleEvidenceTests(unittest.TestCase):
         record = verify_command_table(bytes(data), mapping, spec)
 
         self.assertEqual(record["command_count"], 2)
+        self.assertEqual([entry["name"] for entry in record["commands"]], ["m", "call"])
         self.assertEqual(
-            [entry["name"] for entry in record["commands"]], ["m", "call"]
+            record["terminator"]["registry_entry_file_offset"], "0x00000030"
         )
-        self.assertEqual(record["terminator"]["registry_entry_file_offset"], "0x00000030")
 
     def test_rejects_changed_complete_command_table(self) -> None:
         data = bytearray(b"\x00" * 0x100)

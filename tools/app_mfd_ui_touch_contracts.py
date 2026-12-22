@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verify X2J92044 APP.BIN MFD UI/touch/custom-screen contracts and the exact
 code-patch surface for lifting the 33 content-ID / 11 scene ceiling:
 
@@ -19,27 +18,21 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from pathlib import Path
 import re
 import struct
 import sys
-from pathlib import Path
 from typing import Any
 
-if __package__:
-    from .app_image import AddressMap, hex32
-    from .app_sh4_core_bot_contracts import (
-        DEFAULT_APP_PATH,
-        EXPECTED_APP_SHA256,
-        EXPECTED_APP_SIZE,
-    )
-else:
-    from app_image import AddressMap, hex32
-    from app_sh4_core_bot_contracts import (
-        DEFAULT_APP_PATH,
-        EXPECTED_APP_SHA256,
-        EXPECTED_APP_SIZE,
-    )
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tools.app_image import AddressMap, hex32
+from tools.app_sh4_core_bot_contracts import (
+    DEFAULT_APP_PATH,
+    EXPECTED_APP_SHA256,
+    EXPECTED_APP_SIZE,
+)
 
 SCHEMA_VERSION = 1
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,25 +85,89 @@ VERIFIED_UI_FUNCTIONS: list[dict[str, Any]] = [
 ]
 
 VERIFIED_PRIMITIVE_BINDINGS: dict[str, tuple[int, int, str]] = {
-    "hms_getActiveScreen": (0x091EF1C4, 0x08AAAA18, "Returns active hms root screen handle"),
-    "hms_findWidget": (0x091EF1CC, 0x08A9A618, "Looks up widget handle by sheet and widget ID"),
+    "hms_getActiveScreen": (
+        0x091EF1C4,
+        0x08AAAA18,
+        "Returns active hms root screen handle",
+    ),
+    "hms_findWidget": (
+        0x091EF1CC,
+        0x08A9A618,
+        "Looks up widget handle by sheet and widget ID",
+    ),
     "hms_invalidateWidget": (0x091EF1D4, 0x08A9A59C, "Schedules widget redraw"),
-    "hms_menu_setItems": (0x091EF1F0, 0x08A85C60, "Binds descriptor array + item count to an interactive hms_menu"),
-    "hms_menu_setItemState": (0x091EF1F8, 0x08AC7CE8, "Sets ON/OFF toggle state of menu item by index"),
-    "hms_menu_redrawItem": (0x091EF204, 0x08ABC3E8, "Redraws a single hms_menu item row"),
-    "hms_menu_getSelectedIndex": (0x091EF278, 0x08AC7724, "Returns clicked/selected hms_menu item index (or -1)"),
-    "hms_menu_getItemCmdId": (0x091EF27C, 0x08AC8C30, "Maps hms_menu item index to descriptor cmd_id"),
-    "hms_sheet_focus": (0x091EF208, 0x08A9C760, "Brings sheet to front / activates focus"),
-    "hms_string_fromCstr": (0x091EF514, 0x08ADC39C, "Creates dynamic hms_string from arbitrary runtime C-string + encoding (0x09fe6958)"),
-    "hms_string_fromId": (0x091FA124, 0x08ADC248, "Creates hms_string from built-in string table ID"),
+    "hms_menu_setItems": (
+        0x091EF1F0,
+        0x08A85C60,
+        "Binds descriptor array + item count to an interactive hms_menu",
+    ),
+    "hms_menu_setItemState": (
+        0x091EF1F8,
+        0x08AC7CE8,
+        "Sets ON/OFF toggle state of menu item by index",
+    ),
+    "hms_menu_redrawItem": (
+        0x091EF204,
+        0x08ABC3E8,
+        "Redraws a single hms_menu item row",
+    ),
+    "hms_menu_getSelectedIndex": (
+        0x091EF278,
+        0x08AC7724,
+        "Returns clicked/selected hms_menu item index (or -1)",
+    ),
+    "hms_menu_getItemCmdId": (
+        0x091EF27C,
+        0x08AC8C30,
+        "Maps hms_menu item index to descriptor cmd_id",
+    ),
+    "hms_sheet_focus": (
+        0x091EF208,
+        0x08A9C760,
+        "Brings sheet to front / activates focus",
+    ),
+    "hms_string_fromCstr": (
+        0x091EF514,
+        0x08ADC39C,
+        "Creates dynamic hms_string from arbitrary runtime C-string + encoding (0x09fe6958)",
+    ),
+    "hms_string_fromId": (
+        0x091FA124,
+        0x08ADC248,
+        "Creates hms_string from built-in string table ID",
+    ),
     "hms_string_destroy": (0x091EF524, 0x08ADC478, "Frees an allocated hms_string"),
-    "hms_widget_setText": (0x091EF520, 0x091E90F4, "Sets dynamic text on an hms button/label widget"),
-    "GDI_setRgbColor": (0x091EF66C, 0x0800CDCC, "Sets RGB color on graphics context gc"),
-    "GDI_setFgBgColor": (0x091FA118, 0x091F9E3C, "Sets foreground/background RGB color pair on gc"),
+    "hms_widget_setText": (
+        0x091EF520,
+        0x091E90F4,
+        "Sets dynamic text on an hms button/label widget",
+    ),
+    "GDI_setRgbColor": (
+        0x091EF66C,
+        0x0800CDCC,
+        "Sets RGB color on graphics context gc",
+    ),
+    "GDI_setFgBgColor": (
+        0x091FA118,
+        0x091F9E3C,
+        "Sets foreground/background RGB color pair on gc",
+    ),
     "GDI_fillRect": (0x091EF694, 0x08014BDC, "Fills rectangle (x0, y0, x1, y1) on gc"),
-    "GDI_setFontSize": (0x091FA120, 0x0800A0EC, "Sets FDL Font pixel width/height on gc"),
-    "MFD_drawString": (0x091FA128, 0x091FA8E8, "Draws proportional anti-aliased FDL Font hms_string onto gc"),
-    "MFD_drawImage": (0x091FA114, 0x091F9CE0, "Draws built-in RCL/PNG image resource onto gc"),
+    "GDI_setFontSize": (
+        0x091FA120,
+        0x0800A0EC,
+        "Sets FDL Font pixel width/height on gc",
+    ),
+    "MFD_drawString": (
+        0x091FA128,
+        0x091FA8E8,
+        "Draws proportional anti-aliased FDL Font hms_string onto gc",
+    ),
+    "MFD_drawImage": (
+        0x091FA114,
+        0x091F9CE0,
+        "Draws built-in RCL/PNG image resource onto gc",
+    ),
 }
 
 EXTENSIBILITY_TABLE_TARGETS: list[tuple[str, int, int]] = [
@@ -135,6 +192,86 @@ def _scan_aligned_u32_refs(data: bytes, amap: AddressMap, target_va: int) -> lis
     return hits
 
 
+def _read_u32(data: bytes, amap: AddressMap, va: int) -> int:
+    return struct.unpack_from("<I", data, amap.address_to_offset(va))[0]
+
+
+def _read_cbi_entries(
+    data: bytes, amap: AddressMap, start_va: int, count: int
+) -> list[dict[str, str]]:
+    return [
+        {
+            "entry_va": hex32(start_va + i * 12),
+            "widget_id_ptr": hex32(_read_u32(data, amap, start_va + i * 12)),
+            "event_code": hex32(_read_u32(data, amap, start_va + i * 12 + 4)),
+            "callback_va": hex32(_read_u32(data, amap, start_va + i * 12 + 8)),
+        }
+        for i in range(count)
+    ]
+
+
+def _verify_paint_table(data: bytes, amap: AddressMap) -> list[dict[str, Any]]:
+    paint_entries: list[dict[str, Any]] = []
+    for i in range(CUSTOM_PAINT_TABLE_COUNT):
+        slot_va = CUSTOM_PAINT_TABLE_VA + i * 4
+        fn_va = _read_u32(data, amap, slot_va)
+        if not (0x091E0000 <= fn_va <= 0x09200000):
+            raise ValueError(f"Paint table entry {i} out of MFD range: {hex32(fn_va)}")
+        paint_entries.append(
+            {"index": i, "slot_address": hex32(slot_va), "callback_va": hex32(fn_va)}
+        )
+    return paint_entries
+
+
+def _verify_cbitables(
+    data: bytes, amap: AddressMap
+) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    footer_cbi = _read_cbi_entries(data, amap, FOOTER_MENU_CBITABLE_VA, 3)
+    assert footer_cbi[0]["callback_va"] == "0x091ef11c"
+    assert footer_cbi[0]["event_code"] == "0x00000004"
+    assert footer_cbi[2]["callback_va"] == "0x091ef20c"
+    assert footer_cbi[2]["event_code"] == "0x00000080"
+
+    nismo_cbi = _read_cbi_entries(data, amap, NISMO_CBITABLE_VA, 6)
+    assert nismo_cbi[0]["callback_va"] == "0x091ef374"
+    assert nismo_cbi[0]["event_code"] == "0x00000004"
+    assert nismo_cbi[5]["callback_va"] == "0x091ef430"
+    assert nismo_cbi[5]["event_code"] == "0x00800000"
+    return footer_cbi, nismo_cbi
+
+
+def _verify_primitives(data: bytes, amap: AddressMap) -> dict[str, dict[str, str]]:
+    primitives: dict[str, dict[str, str]] = {}
+    for pname, (lit_va, expected_fn, desc) in VERIFIED_PRIMITIVE_BINDINGS.items():
+        actual = _read_u32(data, amap, lit_va)
+        if actual != expected_fn:
+            raise ValueError(
+                f"Primitive {pname} @ {hex32(lit_va)} = {hex32(actual)} != {hex32(expected_fn)}"
+            )
+        primitives[pname] = {
+            "literal_va": hex32(lit_va),
+            "target_va": hex32(actual),
+            "role": desc,
+        }
+    return primitives
+
+
+def _verify_extensibility_refs(data: bytes, amap: AddressMap) -> dict[str, Any]:
+    extensibility_refs: dict[str, Any] = {}
+    for tname, tva, expected_count in EXTENSIBILITY_TABLE_TARGETS:
+        refs = _scan_aligned_u32_refs(data, amap, tva)
+        if len(refs) != expected_count:
+            raise ValueError(
+                f"Expected {expected_count} refs to {tname} ({hex32(tva)}), got {len(refs)}"
+            )
+        extensibility_refs[tname] = {
+            "table_va": hex32(tva),
+            "aligned_literal_ref_count": len(refs),
+            "ref_addresses": refs,
+        }
+    return extensibility_refs
+
+
 def build_evidence(root: Path = ROOT) -> dict[str, Any]:
     app_path = root / DEFAULT_APP_PATH
     data = app_path.read_bytes()
@@ -143,65 +280,32 @@ def build_evidence(root: Path = ROOT) -> dict[str, Any]:
         raise ValueError("X2J92044 APP.BIN identity mismatch")
     amap = AddressMap(APP_BASE, len(data))
 
-    def u32(va: int) -> int:
-        return struct.unpack_from("<I", data, amap.address_to_offset(va))[0]
-
     # 1. All MFD_ID_SHEET_* strings
     sheets = [
-        {"address": hex32(amap.offset_to_address(m.start())), "name": m.group(0).decode("ascii")}
+        {
+            "address": hex32(amap.offset_to_address(m.start())),
+            "name": m.group(0).decode("ascii"),
+        }
         for m in re.finditer(rb"MFD_ID_SHEET_[A-Za-z0-9_]+", data)
     ]
     if len(sheets) != 19:
         raise ValueError(f"Expected 19 MFD_ID_SHEET_* strings, found {len(sheets)}")
 
     # 2. 17-entry custom paint callback table (0x09990d28..0x09990d68)
-    paint_entries: list[dict[str, Any]] = []
-    for i in range(CUSTOM_PAINT_TABLE_COUNT):
-        slot_va = CUSTOM_PAINT_TABLE_VA + i * 4
-        fn_va = u32(slot_va)
-        if not (0x091E0000 <= fn_va <= 0x09200000):
-            raise ValueError(f"Paint table entry {i} out of MFD range: {hex32(fn_va)}")
-        paint_entries.append({"index": i, "slot_address": hex32(slot_va), "callback_va": hex32(fn_va)})
+    paint_entries = _verify_paint_table(data, amap)
 
     # Verify screen geometry constant 0x01df0320 (800 x 480) in 0x091ef5d0
-    screen_dim_word = u32(0x091EF668)
+    screen_dim_word = _read_u32(data, amap, 0x091EF668)
     if screen_dim_word != 0x01DF0320:
-        raise ValueError(f"Expected 0x01df0320 (800x480) at 0x091ef668, got {hex32(screen_dim_word)}")
+        raise ValueError(
+            f"Expected 0x01df0320 (800x480) at 0x091ef668, got {hex32(screen_dim_word)}"
+        )
 
     # 3. hms_cbitable interactive bindings (FOOTER_MENU and NISMO_MODE)
-    def read_cbi_entries(start_va: int, count: int) -> list[dict[str, str]]:
-        out: list[dict[str, str]] = []
-        for i in range(count):
-            va = start_va + i * 12
-            out.append(
-                {
-                    "entry_va": hex32(va),
-                    "widget_id_ptr": hex32(u32(va)),
-                    "event_code": hex32(u32(va + 4)),
-                    "callback_va": hex32(u32(va + 8)),
-                }
-            )
-        return out
-
-    footer_cbi = read_cbi_entries(FOOTER_MENU_CBITABLE_VA, 3)
-    assert footer_cbi[0]["callback_va"] == "0x091ef11c" and footer_cbi[0]["event_code"] == "0x00000004"
-    assert footer_cbi[2]["callback_va"] == "0x091ef20c" and footer_cbi[2]["event_code"] == "0x00000080"
-
-    nismo_cbi = read_cbi_entries(NISMO_CBITABLE_VA, 6)
-    assert nismo_cbi[0]["callback_va"] == "0x091ef374" and nismo_cbi[0]["event_code"] == "0x00000004"
-    assert nismo_cbi[5]["callback_va"] == "0x091ef430" and nismo_cbi[5]["event_code"] == "0x00800000"
+    footer_cbi, nismo_cbi = _verify_cbitables(data, amap)
 
     # 4. Verify all 19 hms / GDI / FDL Font primitive bindings
-    primitives: dict[str, dict[str, str]] = {}
-    for pname, (lit_va, expected_fn, desc) in VERIFIED_PRIMITIVE_BINDINGS.items():
-        actual = u32(lit_va)
-        if actual != expected_fn:
-            raise ValueError(f"Primitive {pname} @ {hex32(lit_va)} = {hex32(actual)} != {hex32(expected_fn)}")
-        primitives[pname] = {
-            "literal_va": hex32(lit_va),
-            "target_va": hex32(actual),
-            "role": desc,
-        }
+    primitives = _verify_primitives(data, amap)
 
     # 5. Hash-ground reviewed UI functions
     functions_out: list[dict[str, Any]] = []
@@ -220,17 +324,7 @@ def build_evidence(root: Path = ROOT) -> dict[str, Any]:
         )
 
     # 6. Exhaustive code-patch reference map for lifting 33 content IDs / 11 scenes
-    extensibility_refs: dict[str, Any] = {}
-    for tname, tva, expected_count in EXTENSIBILITY_TABLE_TARGETS:
-        refs = _scan_aligned_u32_refs(data, amap, tva)
-        if len(refs) != expected_count:
-            raise ValueError(f"Expected {expected_count} refs to {tname} ({hex32(tva)}), got {len(refs)}")
-        extensibility_refs[tname] = {
-            "table_va": hex32(tva),
-            "aligned_literal_ref_count": len(refs),
-            "ref_addresses": refs,
-        }
-
+    extensibility_refs = _verify_extensibility_refs(data, amap)
     canvas_callers = _scan_aligned_u32_refs(data, amap, 0x091F9F7C)
 
     return {
@@ -343,7 +437,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         expected = args.check.read_text(encoding="utf-8")
         if rendered != expected:
-            print(f"ERROR: generated evidence differs from {args.check}", file=sys.stderr)
+            print(
+                f"ERROR: generated evidence differs from {args.check}", file=sys.stderr
+            )
             return 1
         print(f"OK: {args.check} matches")
     elif not args.output:
