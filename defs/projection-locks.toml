@@ -15,7 +15,7 @@ program_export_sha256 = "e2fdf0fb72ca5ae06549d7407e641f5b002ad9442f7ec14c68b6adb
 function_export_sha256 = "4eb6420a8f5cd5c2903d980d8990103bd9cdcfd83f933ea10000ceedc48b97ad"
 call_export_sha256 = "b95788956a00692b51502ce4630d7336ed43dd1c9dbc776e3ae351bc0fc6e23e"
 xref_export_sha256 = "c4af3c1b5070f935d0f7efa1f168c24ae75d75dac3a0b6acde7812d3cfe3c59f"
-projection_sha256 = "2e79a85e4cc995ffce9edd317e0c7d17de0058a677e93901f8766eb45d12fb39"
+projection_sha256 = "0e99599aadf63bfd25c549210bbd0c237e6b3c3a3a3198deed2918209561c06d"
 
 [[projection]]
 program_id = "x2e-bot-x2ed0001"
@@ -32,4 +32,4 @@ program_export_sha256 = "3ca4f1a8e6996ef1881e2ec2113bc6017894b3f26819b5bea9c033b
 function_export_sha256 = "c03c997fea03e98466a14e5439b4a5a2bb88db46fcb2334a1e63be17a142b819"
 call_export_sha256 = "7ac8bbf175d3aaef76c1ac6836fd3124561c918c96209ed3648071b93183f0cd"
 xref_export_sha256 = "e495cb460cbdfa512b03f01976e3769a642cceebeec01cc66bcfff782bbc194e"
-projection_sha256 = "fb285ca7f1fbbae503fa0e12d510ec3fbe022df93db15b55bba1f7e69c01bd10"
+projection_sha256 = "01afcfdfb5dce4f35643de8149445e70c651c36e275ee23780005175488e5c1c"

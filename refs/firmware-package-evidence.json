@@ -31290,8 +31290,8 @@
       }
     },
     "safety_constraints": [
-      "Deletes /dev1/<FAMILY>/APP (APP.BIN and APP.BAK) before writing the USB file; cannot back up an unknown stock APP.BIN.",
-      "Deletes foreign family directories under /dev1/ via foreign_family_cleanup before staging.",
+      "Deletes /dev1/<FAMILY>/APP (APP.BIN and APP.BAK) before reading or EAC-checking the USB file; cannot back up an unknown stock APP.BIN.",
+      "Recursively deletes every visible subdirectory (S_IFDIR) under /dev1/ whose name differs from <FAMILY> (without filtering by family-name format) via foreign_family_cleanup before usb_component_loader and before APP0001 size/EAC checks.",
       "First-regular-file scanner skips only '.' and '..'; hidden macOS AppleDouble files (._*) break APP loading unless excluded.",
       "BOT/ and SKIN/ directories must be omitted to keep NOR Flash untouched and avoid triggering PUD_PromUSBLoader.",
       "Without BOT/ or SKIN/, the loader halts indefinitely in usb_halt_loop (0x5555 LED blink); remove USB and cycle IGN to boot the new APP.BIN."

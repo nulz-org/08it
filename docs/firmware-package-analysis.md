@@ -502,9 +502,12 @@ loader regions (recorded in `refs/firmware-package-evidence.json` under
    `usb_first_regular_file` (`0x00031360` EU / `0x00030fa4` X2J), which skips
    only `.` and `..` and selects the first regular file regardless of filename.
 4. If any directory contains a payload, `usb_loading_orchestrator` calls
-   `foreign_family_cleanup` (`0x00030ecc` EU / `0x00030b10` X2J, deleting every
-   subdirectory under `/dev1/` whose name differs from `<FAMILY>`) and
-   `usb_component_loader` (`0x00031bc4` EU / `0x00031808` X2J).
+   `foreign_family_cleanup` (`0x00030ecc` EU / `0x00030b10` X2J) **before**
+   `usb_component_loader` (`0x00031bc4` EU / `0x00031808` X2J) and before any
+   `APP0001` size or EAC validation. `foreign_family_cleanup` skips only `.`
+   and `..` and recursively deletes every visible subdirectory (`S_IFDIR`)
+   under `/dev1/` whose name differs from `<FAMILY>` without filtering by
+   3-character family-name format.
 5. For `APP`, `usb_component_loader` deletes `/dev1/<FAMILY>/APP` (`deltree`),
    recreates it, and invokes `usb_app_loader_wrapper` (`0x0003195c` EU /
    `0x000315a0` X2J) -> `usb_binary_installer` (`0x000317d0` EU / `0x00031414`
@@ -522,10 +525,13 @@ loader regions (recorded in `refs/firmware-package-evidence.json` under
 
 Safety constraints of this native cold-boot USB path:
 
-- `deltree` wipes `/dev1/<FAMILY>/APP` (`APP.BIN` and `APP.BAK`) before writing
-  from USB, so this path cannot back up an unknown stock `APP.BIN`.
-- `foreign_family_cleanup` deletes non-matching family directories under
-  `/dev1/`.
+- `foreign_family_cleanup` runs before `usb_component_loader` and before
+  checking `APP0001` size or EAC, recursively deleting every visible
+  subdirectory (`S_IFDIR`) under `/dev1/` whose name differs from `<FAMILY>`
+  (not limited to 3-character family names).
+- `deltree` wipes `/dev1/<FAMILY>/APP` (`APP.BIN` and `APP.BAK`) before
+  reading or EAC-checking the USB file, so this path cannot back up an unknown
+  stock `APP.BIN`.
 - `BOT/` and `SKIN/` directories must be omitted so NOR Flash is never modified
   and `PUD_PromUSBLoader` is never armed.
 - `usb_first_regular_file` skips only `.` and `..`; macOS Finder AppleDouble

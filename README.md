@@ -105,7 +105,9 @@ When you already have a verified local backup of your stock `APP.BIN`, you can
 install or recover `APP.BIN` from a dedicated FAT32 USB flash drive via the
 native `BOT` cold-boot USB loader (no USB A-to-A cable or `xanavi>` session
 required; use `make install` above first if you do not yet have a stock
-backup, because the `BOT` loader wipes `/dev1/X2J/APP` before writing):
+backup, because the `BOT` loader recursively deletes every non-`X2J`
+subdirectory under `/dev1/` and wipes `/dev1/X2J/APP` without backup before
+checking the `APP0001` size or checksum):
 
 ```sh
 # 1. Build patched APP0001 plus validated cold-boot install and stock rollback trees

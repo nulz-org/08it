@@ -565,6 +565,65 @@ def _verify_x2j_cross_family_code_parity(data: bytes) -> dict[str, Any]:
     return summary
 
 
+def _load_owned_nor_crc_map(nor_crc_map_path: Path) -> dict[int, int]:
+    if not nor_crc_map_path.is_file():
+        raise FirmwarePackageError(
+            f"owned NOR CRC-32 map not found: {nor_crc_map_path}"
+        )
+    try:
+        payload = json.loads(nor_crc_map_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise FirmwarePackageError(
+            f"cannot read owned NOR CRC-32 map {nor_crc_map_path}: {error}"
+        ) from error
+    sectors = payload.get("sectors")
+    if not isinstance(sectors, list) or not sectors:
+        raise FirmwarePackageError(
+            f"owned NOR CRC-32 map {nor_crc_map_path} has no valid 'sectors' list"
+        )
+    expected_by_addr: dict[int, int] = {}
+    for entry in sectors:
+        if not isinstance(entry, dict) or "addr" not in entry or "crc32" not in entry:
+            raise FirmwarePackageError(f"invalid sector entry in {nor_crc_map_path}")
+        try:
+            addr = int(str(entry["addr"]), 0)
+            crc = int(str(entry["crc32"]), 0)
+        except ValueError as error:
+            raise FirmwarePackageError(
+                f"invalid numeric sector entry in {nor_crc_map_path}: {entry!r}"
+            ) from error
+        if addr in expected_by_addr:
+            raise FirmwarePackageError(
+                f"duplicate sector address 0x{addr:08x} in owned NOR CRC-32 map"
+            )
+        expected_by_addr[addr] = crc
+    return expected_by_addr
+
+
+def _verify_owned_nor_crc_map(data: bytes, nor_crc_map_path: Path) -> dict[str, Any]:
+    expected_by_addr = _load_owned_nor_crc_map(nor_crc_map_path)
+    sector_count = X2J_BOT_BANK0_SIZE // 0x10000
+    for idx in range(sector_count):
+        sec_addr = 0xA0000000 + idx * 0x10000
+        if sec_addr not in expected_by_addr:
+            raise FirmwarePackageError(
+                f"owned NOR CRC-32 map is missing Bank 0 sector {idx} (0x{sec_addr:08x})"
+            )
+        actual_crc = zlib.crc32(data[idx * 0x10000 : (idx + 1) * 0x10000]) & 0xFFFFFFFF
+        expected_crc = expected_by_addr[sec_addr]
+        if actual_crc != expected_crc:
+            raise FirmwarePackageError(
+                f"X2J90012 sector {idx} (0x{sec_addr:08x}) CRC mismatch: "
+                f"0x{actual_crc:08x} != 0x{expected_crc:08x}"
+            )
+    return {
+        "sector_size_bytes": 0x10000,
+        "verified_sector_count": sector_count,
+        "address_range": "0xa0000000..0xa017ffff",
+        "all_sectors_match_hardware_crc32_map": True,
+    }
+
+
 def parse_owned_x2j_bot_cold_boot_usb(
     data: bytes,
     nor_crc_map_path: Path | None = None,
@@ -590,32 +649,11 @@ def parse_owned_x2j_bot_cold_boot_usb(
             f"unexpected X2J90012 sector 0 CRC-32: 0x{sector0_crc:08x}"
         )
 
-    nor_verification: dict[str, Any] | None = None
-    if nor_crc_map_path is not None and nor_crc_map_path.is_file():
-        payload = json.loads(nor_crc_map_path.read_text(encoding="utf-8"))
-        sectors = payload.get("sectors", [])
-        verified_count = 0
-        for idx in range(X2J_BOT_BANK0_SIZE // 0x10000):
-            sec_addr = 0xA0000000 + idx * 0x10000
-            actual_crc = (
-                zlib.crc32(data[idx * 0x10000 : (idx + 1) * 0x10000]) & 0xFFFFFFFF
-            )
-            expected_crc = int(str(sectors[idx]["crc32"]), 0)
-            if (
-                int(str(sectors[idx]["addr"]), 0) != sec_addr
-                or actual_crc != expected_crc
-            ):
-                raise FirmwarePackageError(
-                    f"X2J90012 sector {idx} (0x{sec_addr:08x}) CRC mismatch: "
-                    f"0x{actual_crc:08x} != 0x{expected_crc:08x}"
-                )
-            verified_count += 1
-        nor_verification = {
-            "sector_size_bytes": 0x10000,
-            "verified_sector_count": verified_count,
-            "address_range": "0xa0000000..0xa017ffff",
-            "all_sectors_match_hardware_crc32_map": True,
-        }
+    nor_verification = (
+        _verify_owned_nor_crc_map(data, nor_crc_map_path)
+        if nor_crc_map_path is not None
+        else None
+    )
 
     cold_boot = parse_bot_cold_boot_usb(data, "X2J", is_x2j=True)
     parity = _verify_x2j_cross_family_code_parity(data)
@@ -633,6 +671,33 @@ def parse_owned_x2j_bot_cold_boot_usb(
         "cold_boot_usb_loader": cold_boot,
         "eu_code_parity": parity,
     }
+
+
+def _verify_owned_bot_against_eu(
+    owned_bot_path: Path | None,
+    nor_crc_map_path: Path | None,
+    reference_hashes: dict[str, str],
+) -> dict[str, Any] | None:
+    if owned_bot_path is None:
+        if nor_crc_map_path is not None:
+            raise FirmwarePackageError(
+                f"--owned-nor-crc-map ({nor_crc_map_path}) requires --owned-bot"
+            )
+        return None
+    if not owned_bot_path.is_file():
+        raise FirmwarePackageError(f"owned X2J BOT image not found: {owned_bot_path}")
+    owned_x2j_bot = parse_owned_x2j_bot_cold_boot_usb(
+        owned_bot_path.read_bytes(), nor_crc_map_path=nor_crc_map_path
+    )
+    x2j_hashes = {
+        str(r["id"]): str(r["sha256"])
+        for r in owned_x2j_bot["cold_boot_usb_loader"]["reviewed_regions"]
+    }
+    if x2j_hashes != reference_hashes:
+        raise FirmwarePackageError(
+            "X2J90012 cold-boot USB loader regions do not match EU BOT hashes"
+        )
+    return owned_x2j_bot
 
 
 def build_cold_boot_usb_loader(
@@ -686,28 +751,28 @@ def build_cold_boot_usb_loader(
             f"expected six European BOT cold-boot USB inputs, found {len(bots)}"
         )
 
-    owned_x2j_bot: dict[str, Any] | None = None
-    if owned_bot_path is not None and owned_bot_path.is_file():
-        owned_x2j_bot = parse_owned_x2j_bot_cold_boot_usb(
-            owned_bot_path.read_bytes(),
-            nor_crc_map_path=nor_crc_map_path,
-        )
-        x2j_hashes = {
-            str(r["id"]): str(r["sha256"])
-            for r in owned_x2j_bot["cold_boot_usb_loader"]["reviewed_regions"]
-        }
-        if x2j_hashes != reference_hashes:
-            raise FirmwarePackageError(
-                "X2J90012 cold-boot USB loader regions do not match EU BOT hashes"
-            )
-
+    owned_x2j_bot = _verify_owned_bot_against_eu(
+        owned_bot_path, nor_crc_map_path, reference_hashes
+    )
     reference_loader = iso_sets[0].report["families"][1]["bot"]["cold_boot_usb_loader"]
+    lead = (
+        "All six European BOT images and the owned hardware-dumped X2J90012 NOR Flash "
+        "Bank 0 image contain byte-identical code across all 15 reviewed cold-boot USB "
+        "loader regions. Production boot_mode == 1 is explicitly tested by "
+        "usb_boot_dispatch (0x00026db8 in EU / 0x00026828 in X2J90012)"
+        if owned_x2j_bot is not None
+        else "All six European BOT images contain byte-identical code across all 15 reviewed "
+        "cold-boot USB loader regions (owned X2J90012 Bank 0 was not supplied to this run). "
+        "Production boot_mode == 1 is explicitly tested by usb_boot_dispatch (0x00026db8 in EU)"
+    )
     return {
         "acquired_eu_bot_count": len(bots),
         "acquired_eu_bots": bots,
         "identical_code_across_all_eu_bots": True,
         "owned_x2j_bot_verified": owned_x2j_bot is not None,
-        "identical_code_between_eu_and_owned_x2j_bot": owned_x2j_bot is not None,
+        "identical_code_between_eu_and_owned_x2j_bot": (
+            True if owned_x2j_bot is not None else None
+        ),
         "eu_reference_regions": reference_loader["reviewed_regions"],
         "eu_reference_dispatch": reference_loader["dispatch"],
         "eu_reference_app_installer": reference_loader["app_installer"],
@@ -715,18 +780,15 @@ def build_cold_boot_usb_loader(
         "eu_path_tables": path_tables,
         "owned_x2j_bot": owned_x2j_bot,
         "safety_constraints": [
-            "Deletes /dev1/<FAMILY>/APP (APP.BIN and APP.BAK) before writing the USB file; cannot back up an unknown stock APP.BIN.",
-            "Deletes foreign family directories under /dev1/ via foreign_family_cleanup before staging.",
+            "Deletes /dev1/<FAMILY>/APP (APP.BIN and APP.BAK) before reading or EAC-checking the USB file; cannot back up an unknown stock APP.BIN.",
+            "Recursively deletes every visible subdirectory (S_IFDIR) under /dev1/ whose name differs from <FAMILY> (without filtering by family-name format) via foreign_family_cleanup before usb_component_loader and before APP0001 size/EAC checks.",
             "First-regular-file scanner skips only '.' and '..'; hidden macOS AppleDouble files (._*) break APP loading unless excluded.",
             "BOT/ and SKIN/ directories must be omitted to keep NOR Flash untouched and avoid triggering PUD_PromUSBLoader.",
             "Without BOT/ or SKIN/, the loader halts indefinitely in usb_halt_loop (0x5555 LED blink); remove USB and cycle IGN to boot the new APP.BIN.",
         ],
         "conclusion": (
-            "All six European BOT images and the owned hardware-dumped X2J90012 NOR Flash "
-            "Bank 0 image contain byte-identical code across all 15 reviewed cold-boot USB "
-            "loader regions. Production boot_mode == 1 is explicitly tested by "
-            "usb_boot_dispatch (0x00026db8 in EU / 0x00026828 in X2J90012), which dispatches "
-            "Normal mode!! -> usb_loading_orchestrator -> 8-directory /x/<FAMILY>/... scan -> "
-            "EAC-validated double write to APP.BIN and APP.BAK -> intentional halt loop."
+            f"{lead}, which dispatches Normal mode!! -> usb_loading_orchestrator -> "
+            "8-directory /x/<FAMILY>/... scan -> EAC-validated double write to "
+            "APP.BIN and APP.BAK -> intentional halt loop."
         ),
     }

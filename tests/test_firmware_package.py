@@ -9,12 +9,17 @@ from typing import Any
 import unittest
 import zipfile
 
+from tools._firmware_package.bot_cold_boot_usb import (
+    _verify_owned_nor_crc_map,
+)
 from tools.app_update_path import end_around_word_sum
 from tools.firmware_package import (
     ISO_BLOCK_SIZE,
     FirmwarePackageError,
+    IsoAnalysis,
     IsoImage,
     analyze_transport_zip,
+    build_cold_boot_usb_loader,
     find_aligned_word_sites,
     find_pc_relative_branch_sites,
     find_pool_load_sites,
@@ -1351,6 +1356,79 @@ class FirmwarePackageTests(unittest.TestCase):
             FirmwarePackageError, "expected 1572864-byte X2J90012 Bank 0 image"
         ):
             parse_owned_x2j_bot_cold_boot_usb(bytes(0x10000))
+
+    def test_owned_x2j_bot_and_nor_map_fail_closed_and_report_unverified(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            dummy_bank0 = bytes(0x180000)
+            with self.assertRaisesRegex(
+                FirmwarePackageError, "owned NOR CRC-32 map not found"
+            ):
+                _verify_owned_nor_crc_map(dummy_bank0, root / "missing.json")
+
+            empty_map = root / "empty.json"
+            empty_map.write_text('{"sectors": []}', encoding="utf-8")
+            with self.assertRaisesRegex(
+                FirmwarePackageError, "no valid 'sectors' list"
+            ):
+                _verify_owned_nor_crc_map(dummy_bank0, empty_map)
+
+            short_map = root / "short.json"
+            short_map.write_text(
+                '{"sectors": [{"addr": "0xa0000000", "crc32": "0xd7978eeb"}]}',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(
+                FirmwarePackageError, r"missing Bank 0 sector 1 \(0xa0010000\)"
+            ):
+                _verify_owned_nor_crc_map(dummy_bank0, short_map)
+
+            sample_loader = {
+                "reviewed_regions": [{"id": "r0", "sha256": "a" * 64}],
+                "dispatch": {"usb2_mgr_entry_address": "0x000bf8e8"},
+                "path_table": {
+                    "address": "0x00145e40",
+                    "records": [{"path": "/x/X2E/APP/"}],
+                },
+                "app_installer": {"installer_address": "0x000317d0"},
+                "halt_completion": {"handler_address": "0x00031e4c"},
+            }
+            fake_isos = [
+                IsoAnalysis(
+                    report={
+                        "id": iso_id,
+                        "families": [
+                            {
+                                "family": fam,
+                                "bot": {
+                                    "path": f"/ZZPROG/{fam}/BOT/BOT0001",
+                                    "version": f"{fam}0001",
+                                    "sha256": "b" * 64,
+                                    "cold_boot_usb_loader": sample_loader,
+                                },
+                            }
+                            for fam in ("X1E", "X2E", "X3E")
+                        ],
+                    },
+                    files_by_path={},
+                )
+                for iso_id in ("nissan-loading", "x2ec2001")
+            ]
+            without_x2j = build_cold_boot_usb_loader(fake_isos)
+            self.assertFalse(without_x2j["owned_x2j_bot_verified"])
+            self.assertIsNone(
+                without_x2j["identical_code_between_eu_and_owned_x2j_bot"]
+            )
+            self.assertIn("not supplied", without_x2j["conclusion"])
+
+            with self.assertRaisesRegex(
+                FirmwarePackageError, "owned X2J BOT image not found"
+            ):
+                build_cold_boot_usb_loader(fake_isos, owned_bot_path=root / "no.bin")
+            with self.assertRaisesRegex(
+                FirmwarePackageError, "--owned-nor-crc-map.*requires --owned-bot"
+            ):
+                build_cold_boot_usb_loader(fake_isos, nor_crc_map_path=short_map)
 
     def test_boot_mode_contract_requires_exact_loader_code(self) -> None:
         with self.assertRaisesRegex(
