@@ -129,6 +129,15 @@ def rel_to_root(path: Path) -> Path:
     return path.relative_to(ROOT) if path.is_absolute() else path
 
 
+# Position-independent RAM CAN mailbox feeder for demo GIF capture (declared here
+# to avoid circular imports with tools/_bench_demo_gif/feeder.py).
+DEFAULT_CAN_FEEDER_ASM = ROOT / "patches" / "bench-can-feeder.s"
+DEFAULT_CAN_FEEDER_BIN = (
+    ROOT / "work" / "ghidra-exports" / "demo-gif" / "bench-can-feeder.bin"
+)
+CAN_FEEDER_MAX_SIZE = 512
+
+
 SH4_MODULES: tuple[Sh4ModuleSpec, ...] = (
     Sh4ModuleSpec(
         id="stage0",
@@ -249,6 +258,16 @@ SH4_MODULES: tuple[Sh4ModuleSpec, ...] = (
         output_path=rel_to_root(DEFAULT_MINILOADER_BIN),
         trim_mode="used_align4",
         description="MRL1 raw-binary RAM micro-loader for fast SFL1 staging",
+    ),
+    Sh4ModuleSpec(
+        id="bench_can_feeder",
+        source=rel_to_root(DEFAULT_CAN_FEEDER_ASM),
+        origin_va=0x00000000,
+        end_va=CAN_FEEDER_MAX_SIZE,
+        fill_pattern="0000",
+        output_path=rel_to_root(DEFAULT_CAN_FEEDER_BIN),
+        trim_mode="used_align4",
+        description="DFED position-independent RAM CAN mailbox feeder for demo GIF capture",
     ),
 )
 

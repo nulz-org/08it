@@ -38,6 +38,7 @@ if TYPE_CHECKING:
 
     from tools.serial_transport import ByteTransport
 
+MFD_UI_CODE_VA = int(ABI["slots"]["mfd_ui_code"]["start_va"])
 MFD_UI_STATE_VA = int(ABI["slots"]["mfd_ui_state"]["start_va"])  # 0x0A009500
 MFD_UI_BANK1_VA = 0x0A009F80  # bank_store[1] (Bank 2, 640 B)
 MFD_LOG_CODE_VA = int(ABI["slots"]["mfd_log_code"]["start_va"])
@@ -50,6 +51,8 @@ OFF_MFD_MAIN_ON = 0x08
 OFF_BANK_REQ = 0x0C
 OFF_ACTIVE_BANK = 0x10
 OFF_BANK_COUNT = 0x1C
+
+UI_CMD_SET_BANK_COUNT = 2
 
 LOG_CMD_GET_ACCEL_MODE = 1
 LOG_CMD_SET_ACCEL_MODE = 2
@@ -161,6 +164,7 @@ class _SavedBenchState:
     bank_count: int
     bank1_backup: bytes
     mon_tables_backup: bytes
+    ui_ctrl_va: int
     log_ctrl_va: int
     mon_ctrl_va: int
     accel_mode: int
@@ -170,12 +174,23 @@ class _SavedBenchState:
 
 
 def _snapshot_bench_state(transport: ByteTransport) -> _SavedBenchState:
+    ui_ctrl_va = _read_u32_words(transport, MFD_UI_CODE_VA + 0x14, 1, 4)[0]
+    log_ctrl_va = _read_u32_words(transport, MFD_LOG_CODE_VA + 0x14, 1, 4)[0]
+    mon_ctrl_va = _read_u32_words(transport, MFD_MON_CODE_VA + 0x14, 1, 4)[0]
+    for name, va in (
+        ("MFD_UI", ui_ctrl_va),
+        ("MFD_LOG", log_ctrl_va),
+        ("MFD_MON", mon_ctrl_va),
+    ):
+        if va in (0, 0xFFFFFFFF) or (va & 1) != 0:
+            raise RuntimeError(
+                f"{name} plugin ctrl_cmd unavailable (0x{va:08x}); "
+                "custom 08IT Layer 2 firmware is required"
+            )
     active_bank = _read_u32_words(transport, MFD_UI_STATE_VA + OFF_ACTIVE_BANK, 1, 4)[0]
     bank_count = _read_u32_words(transport, MFD_UI_STATE_VA + OFF_BANK_COUNT, 1, 4)[0]
     bank1_backup = _read_bytes(transport, MFD_UI_BANK1_VA, BANK_STORE_SIZE)
     mon_tables_backup = _read_bytes(transport, MFD_MON_TABLES_VA, 24)
-    log_ctrl_va = _read_u32_words(transport, MFD_LOG_CODE_VA + 0x14, 1, 4)[0]
-    mon_ctrl_va = _read_u32_words(transport, MFD_MON_CODE_VA + 0x14, 1, 4)[0]
     accel_mode = call_u32(transport, log_ctrl_va, LOG_CMD_GET_ACCEL_MODE, 0, 0)
     warnings = call_u32(transport, mon_ctrl_va, MON_CMD_GET_WARNINGS, 0, 0)
     beep_mode = call_u32(transport, mon_ctrl_va, MON_CMD_GET_BEEP_MODE, 0, 0)
@@ -185,6 +200,7 @@ def _snapshot_bench_state(transport: ByteTransport) -> _SavedBenchState:
         bank_count=bank_count,
         bank1_backup=bank1_backup,
         mon_tables_backup=mon_tables_backup,
+        ui_ctrl_va=ui_ctrl_va,
         log_ctrl_va=log_ctrl_va,
         mon_ctrl_va=mon_ctrl_va,
         accel_mode=accel_mode,
@@ -223,6 +239,20 @@ def _restore_bench_state(
     restore_icons: bool,
     mini_va: int | None,
 ) -> None:
+    # Restore MFD_MON table rows BEFORE SET_WARNINGS/BEEP/PEAK so mon_save_cfg_ab()
+    # persists the original tables (not DEMO_TABLES_BYTES) to MFDMON.A/B.
+    if restore_layout:
+        with contextlib.suppress(Exception):
+            upload_ram_bytes(
+                transport,
+                MFD_MON_TABLES_VA,
+                saved.mon_tables_backup,
+                mini_va=mini_va,
+                verify_crc=False,
+                sync_icache=False,
+            )
+            dirty_rev = _read_u32_words(transport, MFD_MON_TBL_DIRTY_VA, 1, 4)[0]
+            _write_u32(transport, MFD_MON_TBL_DIRTY_VA, dirty_rev + 1)
     with contextlib.suppress(Exception):
         call_u32(transport, saved.mon_ctrl_va, MON_CMD_SET_WARNINGS, saved.warnings, 0)
         call_u32(
@@ -236,19 +266,9 @@ def _restore_bench_state(
         )
     if restore_icons:
         with contextlib.suppress(Exception):
+            _console_cmd(transport, "dspset 2 0", wait_s=0.1)
             _console_cmd(transport, "obj 16 1 3 1", wait_s=0.1)
     if restore_layout:
-        with contextlib.suppress(Exception):
-            upload_ram_bytes(
-                transport,
-                MFD_MON_TABLES_VA,
-                saved.mon_tables_backup,
-                mini_va=mini_va,
-                verify_crc=False,
-                sync_icache=False,
-            )
-            dirty_rev = _read_u32_words(transport, MFD_MON_TBL_DIRTY_VA, 1, 4)[0]
-            _write_u32(transport, MFD_MON_TBL_DIRTY_VA, dirty_rev + 1)
         with contextlib.suppress(Exception):
             cur = _read_u32_words(transport, MFD_UI_STATE_VA + OFF_ACTIVE_BANK, 1, 4)[0]
             if cur == 1:
@@ -268,9 +288,14 @@ def _restore_bench_state(
                 # Re-sync MFDBNK.A/B on HDD with original Bank 2 bytes, then return
                 _switch_to_bank(transport, 1)
                 _switch_to_bank(transport, saved.active_bank)
+    else:
+        with contextlib.suppress(Exception):
+            _switch_to_bank(transport, saved.active_bank)
     if saved.bank_count < 2:
         with contextlib.suppress(Exception):
-            _write_u32(transport, MFD_UI_STATE_VA + OFF_BANK_COUNT, saved.bank_count)
+            call_u32(
+                transport, saved.ui_ctrl_va, UI_CMD_SET_BANK_COUNT, saved.bank_count, 0
+            )
 
 
 def _record_one_scene(  # noqa: PLR0913
@@ -336,9 +361,8 @@ def _record_one_scene(  # noqa: PLR0913
 
 def record_demo_gif(config: RecordConfig) -> dict[str, Any]:
     """Record all configured scenes live on 08IT hardware and encode demo.gif."""
-    config.frames_dir.mkdir(parents=True, exist_ok=True)
-    for old_png in config.frames_dir.glob("*.png"):
-        old_png.unlink()
+    if not 1 <= config.fps <= 50:
+        raise ValueError(f"fps must be in 1..50, got {config.fps}")
 
     all_frames: list[Path] = []
     scene_reports: list[dict[str, Any]] = []
@@ -356,6 +380,9 @@ def record_demo_gif(config: RecordConfig) -> dict[str, Any]:
 
         with feeder_cm as feeder:
             mini_va = feeder._mini_va if feeder is not None else None  # noqa: SLF001
+            config.frames_dir.mkdir(parents=True, exist_ok=True)
+            for old_png in config.frames_dir.glob("*.png"):
+                old_png.unlink()
             try:
                 # Enable warnings + session peaks, mute bench warning buzzer during capture
                 call_u32(t, saved.mon_ctrl_va, MON_CMD_SET_WARNINGS, 1, 0)
@@ -364,7 +391,7 @@ def record_demo_gif(config: RecordConfig) -> dict[str, Any]:
 
                 # Ensure Bank 2 is addressable even if unit was configured to 1 bank
                 if saved.bank_count < 2:
-                    _write_u32(t, MFD_UI_STATE_VA + OFF_BANK_COUNT, 3)
+                    call_u32(t, saved.ui_ctrl_va, UI_CMD_SET_BANK_COUNT, 3, 0)
 
                 if not config.use_current_layout:
                     upload_ram_bytes(
@@ -401,8 +428,12 @@ def record_demo_gif(config: RecordConfig) -> dict[str, Any]:
                     all_frames.extend(paths)
                     scene_reports.append(rep)
             finally:
+                stop_err: Exception | None = None
                 if feeder is not None:
-                    feeder.stop_schedule()
+                    try:
+                        feeder.stop_schedule()
+                    except Exception as err:  # noqa: BLE001
+                        stop_err = err
                 _restore_bench_state(
                     t,
                     saved,
@@ -410,6 +441,8 @@ def record_demo_gif(config: RecordConfig) -> dict[str, Any]:
                     restore_icons=config.header_icons,
                     mini_va=mini_va,
                 )
+                if stop_err is not None:
+                    raise stop_err
 
     gif_info = encode_demo_gif(all_frames, config.output_gif, fps=config.fps)
     return {

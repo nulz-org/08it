@@ -11,6 +11,8 @@ import struct
 from PIL import Image
 import pytest
 
+from tools._bench_demo_gif import feeder as feeder_mod
+from tools._bench_demo_gif import runner as runner_mod
 from tools._mfd_config.types import evaluate_descriptor_fixed_point
 from tools.bench_demo_gif import (
     BANK_STORE_SIZE,
@@ -414,6 +416,8 @@ def _run_dfed_worker_case(
     reason="qemu-system-sh4 not installed",
 )
 def test_dfed_can_feeder_qemu_execution() -> None:
+    if not DEFAULT_CAN_FEEDER_BIN.is_file():
+        pytest.skip(f"{DEFAULT_CAN_FEEDER_BIN} not built")
     qemu_exe = shutil.which("qemu-system-sh4")
     assert qemu_exe is not None
     blob = load_can_feeder_blob(DEFAULT_CAN_FEEDER_BIN, auto_assemble=False)
@@ -498,3 +502,204 @@ def test_dfed_can_feeder_qemu_execution() -> None:
             8,
         )
         assert DFED_MAGIC_U32 == 0x44454644
+
+
+def test_feeder_stop_schedule_delays_before_free_and_refuses_uaf_on_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _DummyTransport:
+        def read(self, max_bytes: int, timeout_seconds: float) -> bytes:
+            del max_bytes, timeout_seconds
+            return b""
+
+        def write(self, data: bytes) -> int:
+            return len(data)
+
+        def close(self) -> None:
+            pass
+
+    calls: list[tuple[int, tuple[int, ...]]] = []
+
+    def _fake_call_u32(
+        _transport: object, fn_va: int, *args: int, timeout_seconds: float = 10.0
+    ) -> int:
+        del timeout_seconds
+        calls.append((fn_va, args))
+        return 0
+
+    monkeypatch.setattr(feeder_mod, "call_u32", _fake_call_u32)
+    monkeypatch.setattr(feeder_mod, "upload_ram_bytes", lambda *_a, **_kw: None)
+
+    sess = feeder_mod.RamCanFeederSession(_DummyTransport(), feeder_blob=b"\x00" * 16)
+    sess._mini_va = 0x0EF00100
+    sess._buf_va = 0x0EF01000
+    sess._ctx_va = 0x0EF01100
+    sess._active = True
+    monkeypatch.setattr(sess, "read_status", lambda: {"state": 2, "cycles_done": 5})
+
+    sess.stop_schedule()
+    assert calls == [
+        (feeder_mod.TASK_DELAY_VA, (2,)),
+        (feeder_mod.OSM_FREE_VA, (0x0EF01000,)),
+    ]
+    assert sess._active is False
+    assert sess._buf_va == 0
+
+    # Timeout path: must NOT call OSM_Free(buf_va), must raise, and close() still frees mini_va
+    calls.clear()
+    sess._buf_va = 0x0EF02000
+    sess._ctx_va = 0x0EF02100
+    sess._active = True
+    sess._delay_ticks = 5
+    monkeypatch.setattr(sess, "read_status", lambda: {"state": 1, "cycles_done": 5})
+    clock = iter([0.0, 0.5, 5.0])
+    monkeypatch.setattr(feeder_mod.time, "monotonic", lambda: next(clock, 10.0))
+    monkeypatch.setattr(feeder_mod.time, "sleep", lambda _s: None)
+
+    with pytest.raises(RuntimeError, match="did not exit"):
+        sess.close()
+    assert sess._buf_va == 0x0EF02000
+    assert sess._active is True
+    assert sess._mini_va == 0
+    assert calls == [(feeder_mod.OSM_FREE_VA, (0x0EF00100,))]
+
+
+def test_runner_restore_order_and_early_validation(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    class _DummyTransport:
+        def read(self, max_bytes: int, timeout_seconds: float) -> bytes:
+            del max_bytes, timeout_seconds
+            return b""
+
+        def write(self, data: bytes) -> int:
+            return len(data)
+
+        def close(self) -> None:
+            pass
+
+    # 1. Invalid fps fails before touching existing PNGs or opening serial port
+    frames_dir = tmp_path / "frames"
+    frames_dir.mkdir()
+    existing = frames_dir / "keep.png"
+    existing.write_bytes(b"png")
+    opened = False
+
+    def _boom_session(*_a: object, **_kw: object) -> object:
+        nonlocal opened
+        opened = True
+        raise AssertionError("ScreenshotSession must not open on invalid fps")
+
+    monkeypatch.setattr(runner_mod, "ScreenshotSession", _boom_session)
+    with pytest.raises(ValueError, match="fps"):
+        runner_mod.record_demo_gif(
+            runner_mod.RecordConfig(
+                port=None,
+                output_gif=tmp_path / "demo.gif",
+                frames_dir=frames_dir,
+                fps=0,
+            )
+        )
+    assert existing.is_file()
+    assert opened is False
+
+    # 2. _snapshot_bench_state rejects zero ctrl_va before call_u32
+    monkeypatch.setattr(runner_mod, "_read_u32_words", lambda *_a, **_kw: (0,))
+    monkeypatch.setattr(
+        runner_mod,
+        "call_u32",
+        lambda *_a, **_kw: (_ for _ in ()).throw(
+            AssertionError("call_u32 called on 0")
+        ),
+    )
+    with pytest.raises(RuntimeError, match="ctrl_cmd unavailable"):
+        runner_mod._snapshot_bench_state(_DummyTransport())
+
+    # 3. _restore_bench_state restores tables BEFORE SET_*, resets dspset 2 0,
+    #    restores active_bank before SET_BANK_COUNT, and uses UI ctrl_cmd for bank_count
+    events: list[tuple[object, ...]] = []
+    monkeypatch.setattr(
+        runner_mod,
+        "upload_ram_bytes",
+        lambda _t, addr, data, **_kw: events.append(("upload", addr, len(data))),
+    )
+    monkeypatch.setattr(
+        runner_mod,
+        "_read_u32_words",
+        lambda _t, addr, *_a: (
+            (1,)
+            if addr == runner_mod.MFD_UI_STATE_VA + runner_mod.OFF_ACTIVE_BANK
+            else (0,)
+        ),
+    )
+    monkeypatch.setattr(
+        runner_mod,
+        "_write_u32",
+        lambda _t, addr, val: events.append(("write_u32", addr, val)),
+    )
+    monkeypatch.setattr(
+        runner_mod,
+        "call_u32",
+        lambda _t, fn, *args: events.append(("call", fn, args)) or 0,
+    )
+    monkeypatch.setattr(
+        runner_mod,
+        "_console_cmd",
+        lambda _t, line, **_kw: events.append(("cmd", line)) or b"",
+    )
+    monkeypatch.setattr(
+        runner_mod,
+        "_switch_to_bank",
+        lambda _t, b: events.append(("bank", b)),
+    )
+
+    saved = runner_mod._SavedBenchState(
+        active_bank=0,
+        bank_count=1,
+        bank1_backup=b"\x01" * runner_mod.BANK_STORE_SIZE,
+        mon_tables_backup=b"\x02" * 24,
+        ui_ctrl_va=0x0A0AECCC,
+        log_ctrl_va=0x0A0BECCC,
+        mon_ctrl_va=0x0A0DECCC,
+        accel_mode=0,
+        warnings=1,
+        beep_mode=1,
+        peak_mode=2,
+    )
+    runner_mod._restore_bench_state(
+        _DummyTransport(),
+        saved,
+        restore_layout=True,
+        restore_icons=True,
+        mini_va=None,
+    )
+    tbl_idx = events.index(("upload", runner_mod.MFD_MON_TABLES_VA, 24))
+    warn_idx = events.index(
+        ("call", saved.mon_ctrl_va, (runner_mod.MON_CMD_SET_WARNINGS, 1, 0))
+    )
+    assert tbl_idx < warn_idx, (
+        "MFD_MON tables must be restored before SET_WARNINGS saves MFDMON.A/B"
+    )
+    assert ("cmd", "dspset 2 0") in events
+    assert ("cmd", "obj 16 1 3 1") in events
+    bank0_idx = len(events) - 1 - events[::-1].index(("bank", 0))
+    sbc_idx = events.index(
+        ("call", saved.ui_ctrl_va, (runner_mod.UI_CMD_SET_BANK_COUNT, 1, 0))
+    )
+    assert bank0_idx < sbc_idx
+
+    # 4. --use-current-layout (restore_layout=False) still returns to saved.active_bank
+    events.clear()
+    runner_mod._restore_bench_state(
+        _DummyTransport(),
+        saved,
+        restore_layout=False,
+        restore_icons=False,
+        mini_va=None,
+    )
+    assert ("bank", 0) in events
+    assert (
+        "call",
+        saved.ui_ctrl_va,
+        (runner_mod.UI_CMD_SET_BANK_COUNT, 1, 0),
+    ) in events

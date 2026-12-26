@@ -37,9 +37,11 @@ from tools._bench_serial_flash.protocol import (
     sha256_bytes,
 )
 from tools.app_console_serial_adapter import (
+    has_call_response,
     hex32,
     parse_call_result,
     parse_memory_prompt,
+    trim_call_response,
 )
 from tools.app_update_path import trailing_checksum_observation
 from tools.serial_transport import ByteTransport, find_default_08it_device
@@ -88,17 +90,7 @@ def _sync_root_prompt(transport: ByteTransport, timeout_seconds: float = 5.0) ->
 
 def _trim_call_response(raw: bytes, cmd_prefix: bytes | None = None) -> bytes:
     """Isolate a single `call` response frame between command echo and `xanavi>`."""
-    view = raw
-    if cmd_prefix is not None:
-        echo_idx = view.rfind(cmd_prefix)
-        if echo_idx >= 0:
-            view = view[echo_idx:]
-    val_idx = view.find(b"value =")
-    if val_idx >= 0:
-        prompt_idx = view.find(b"xanavi>", val_idx)
-        if prompt_idx >= 0:
-            return b"\n" + view[: prompt_idx + len(b"xanavi>")]
-    return view
+    return trim_call_response(raw, cmd_prefix)
 
 
 def call_u32(
@@ -113,7 +105,7 @@ def call_u32(
     transport.write(cmd_bytes + b"\r")
     raw = _read_until(
         transport,
-        lambda b: b"value =" in b and b"xanavi>" in b[b.find(b"value =") :],
+        lambda b: has_call_response(b, cmd_bytes),
         timeout_seconds=timeout_seconds,
     )
     return parse_call_result(_trim_call_response(raw, cmd_bytes))

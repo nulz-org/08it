@@ -72,11 +72,13 @@ from tools._app_console_serial_adapter.wire import (
     _read_until_root_prompt,
     _validate_read_only_command,
     display_call_line,
+    has_call_response,
     parse_call_result,
     parse_display_words,
     parse_memory_prompt,
     require_root_prompt,
     seeded_crc32_call_line,
+    trim_call_response,
 )
 from tools.app_console_ram_transport import (
     COMMAND_TABLE_SHA256,
@@ -158,6 +160,7 @@ __all__ = [
     "discover_08it_serial_ports",
     "display_call_line",
     "find_default_08it_device",
+    "has_call_response",
     "hex32",
     "main",
     "open_serial_transport",
@@ -166,6 +169,7 @@ __all__ = [
     "parse_memory_prompt",
     "require_root_prompt",
     "seeded_crc32_call_line",
+    "trim_call_response",
 ]
 
 
