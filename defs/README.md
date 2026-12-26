@@ -44,9 +44,10 @@ dependency cycles, and effective-confidence downgrades before any graph write.
 
 ## Registered firmware coverage
 
-`firmware-images.toml` registers the owned `X2J92044` APP and DSP images, all
-six analyzed European APP executables (`X2ED2001`, `X3E82004`, `X1EH2001`,
-`X2EC2001`, `X3E52005`, `X1EG2001`), all six European BOT loader containers,
-and reviewed peripheral payloads by exact size and SHA-256. Complete structural
-exports and Memgraph projection locks cover `x2j-app-x2j92044` and the
-representative European loader `x2e-bot-x2ed0001`.
+`firmware-images.toml` registers the owned `X2J92044` APP and DSP images, the
+owned `X2J90012` NOR Flash Bank 0 BOT dump, all six analyzed European APP
+executables (`X2ED2001`, `X3E82004`, `X1EH2001`, `X2EC2001`, `X3E52005`,
+`X1EG2001`), all six European BOT loader containers, and reviewed peripheral
+payloads by exact size and SHA-256. Complete structural exports and Memgraph
+projection locks cover `x2j-app-x2j92044` and the representative European
+loader `x2e-bot-x2ed0001`.

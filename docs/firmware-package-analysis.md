@@ -290,9 +290,13 @@ deterministic interruption projection. Through four completed handlers, the
 installed APP is selected; the state with four completed handlers has no
 `APP.BIN`, so the selector uses installed `APP.TMP`. Handler 4 is the commit
 point because it promotes the candidate to `APP.BIN`. At and after five
-completed handlers, the candidate APP is selected. No target `X2J` BOT image
-is available, so the projection remains an inference for the owned unit
-despite six byte-identical European controls.
+completed handlers, the candidate APP is selected. The hardware-dumped owned
+`X2J90012` NOR Flash Bank 0 image (`work/x2j-bot-x2j90012-bank0.bin`,
+`1,572,864` bytes, SHA-256
+`3cdc4c6eff3fb6d47d495dbb1aa0f60ce9fd751f65f50d0a1d7008f7aee9e195`, 24/24
+64 KiB sectors verified against hardware CRC-32) contains byte-identical APP
+recovery code at constant delta `-0x3bc` (`0x00031be0..0x00032570`), confirming
+this selection model directly for the owned unit.
 
 The owned X2J APP writes `BOOT` (`0x544f4f42`) to address `0xb5ffff84` before
 sending reboot request type `0x0064` to `SYS_ctrl`. Every acquired BOT contains
@@ -342,10 +346,12 @@ two-event order for every update disc.
 
 The shared marker proves an exact persistent APP-to-BOT data handoff. The APP
 power-state control flow and the common BOT vector offset prove the transfer to
-physical address `0x30`; they do not prove the bytes present at that address in
-the missing target `X2J` BOT. Normal SYS_Load mode `1` does not enter the
-mode-2-through-4 acknowledgement branch, but its state-14 DVD media payload
-`0x10` supplies an exact reboot edge.
+physical address `0x30`, and the owned `X2J90012` Bank 0 dump confirms the
+byte-identical 148-byte restart vector at `0x00000030` (sector 0 CRC-32
+`0xc46fdf90`), marker consumer at `0x0001d9e0`, reset wrapper at `0x00026064`,
+and internal reset primitive at `0x000327dc`. Normal SYS_Load mode `1` does not
+enter the mode-2-through-4 acknowledgement branch, but its state-14 DVD media
+payload `0x10` supplies an exact reboot edge.
 
 ### Candidate-family startup flash consumer
 
@@ -433,10 +439,12 @@ belong to the USB component loader, and the only remaining site is the
 reset-path clear, so no acquired European loader sets the predicate outside USB
 component staging.
 
-The writers observed here belong to European `X1E`, `X2E`, and `X3E` loaders
-and run on the loader USB staging path. No `X2J` BOT image is acquired, and the
-persistent SRAM and backup-window contents of the owned unit are unread, so
-target behavior remains unestablished.
+The writers observed here match across all six acquired European `X1E`, `X2E`,
+and `X3E` loaders and the owned `X2J90012` NOR Flash Bank 0 dump (at delta
+`-0x48` for the persistence module `0x0001cd30..0x0001d258` and delta `-0x3bc`
+for `0x000313f8`, `0x00031808`, `0x00031adc`, `0x000325d8`). All reviewed
+staging paths run on the loader cold-boot USB staging path; persistent SRAM
+contents on the owned unit are only set when `SKIN/` or `BOT/` is staged.
 
 Boot mode has a single external origin. The owned APP and all six acquired BOT
 images link the same compiled boot-mode module at address delta `0x082a0e48`
@@ -459,16 +467,75 @@ loader-private word, prints
 `test bit normal set & Send[SYS_STA_RUN_NORMAL] -> Prog`, and sends a run-state
 message.
 
-The loader consumes its own mode for source selection rather than for a flash
-gate. Selector `0x000307d8` compares the mode against 5 at `0x00030836` and
-resolves `/x/{family}/SKIN` for that mode and `/dev1/{family}/SKIN` otherwise.
-No reviewed loader path tests mode 1.
+The loader consumes its own boot mode on two verified paths:
 
-Boot mode 1 in the running APP is therefore established only by the external
-register at APP start. No package pass, restart, or loader action sets it, so
-automatic entry into the candidate-family startup flash stage is rejected on the
-acquired evidence. The physical source of register bits 3 to 5 and the register
-state of the owned unit are not established.
+- Skin source selector `0x000307d8` (`0x0003041c` in `X2J90012`) compares mode
+  against `5` at `0x00030836` and resolves `/x/{family}/SKIN` for mode `5` and
+  `/dev1/{family}/SKIN` otherwise.
+- Cold-boot USB dispatcher `0x00026db8` (`0x00026828` in `X2J90012`) explicitly
+  tests **both** `boot_mode == 1` (`cmp/eq #0x1, r0` at `0x00026dee` EU /
+  `0x0002685e` X2J) and `boot_mode == 5` (`cmp/eq #0x5, r0` at `0x00026df2` EU /
+  `0x00026862` X2J) whenever `USB2_mgr` reports a mounted FAT USB volume at `/x`
+  (`0x000bf9c4` EU / `0x000c00a8` X2J).
+
+### Cold-boot `boot_mode == 1` USB-to-HDD loader (EU controls and `X2J90012`)
+
+All six European `BOT` images and the owned `X2J90012` NOR Flash Bank 0 dump
+contain byte-identical executable code across all 15 reviewed cold-boot USB
+loader regions (recorded in `refs/firmware-package-evidence.json` under
+`cold_boot_usb_loader`):
+
+1. `USB2_mgr` (`0x000bf8e8` in `X2ED0001`, `0x000bf7f0` in `X2EC0001`,
+   `0x000bffcc` in `X2J90012`) mounts a FAT12/FAT16/FAT32 USB mass-storage
+   volume at `/x` unconditionally on every cold boot.
+2. When `usb_ready_check` (`0x000bf9c4` / `0x000bf8cc` / `0x000c00a8`) returns
+   `1` and `getBootMode()` (`0x0001f37c` EU / `0x0001f468` X2J) returns `1`
+   (production strap `0xb80f0022` selector `0x00`), `usb_boot_dispatch`
+   (`0x00026db8` EU / `0x00026828` X2J) calls `usb_normal_mode_entry(0)`
+   (`0x000329cc` EU / `0x00032610` X2J, `" Normal mode!!\n"`) ->
+   `usb_loading_orchestrator` (`0x00031e98` EU / `0x00031adc` X2J).
+3. `usb_dir_scanner` (`0x000315ec` EU / `0x00031230` X2J) probes eight
+   directories from the ROM pointer table (`0x00145e40` in `X1EH`/`X2ED`/`X3E8`,
+   `0x00145d40` in `X1EG`/`X2EC`/`X3E5`, `0x00147054` in `X2J90012`):
+   `/x/<FAMILY>/{APP,DSP,LANG,XTP,BOT,ECU_UP,SKIN,CNFTBL}/`.
+   Single-file components (`APP`, `DSP`, `XTP`, `BOT`) use
+   `usb_first_regular_file` (`0x00031360` EU / `0x00030fa4` X2J), which skips
+   only `.` and `..` and selects the first regular file regardless of filename.
+4. If any directory contains a payload, `usb_loading_orchestrator` calls
+   `foreign_family_cleanup` (`0x00030ecc` EU / `0x00030b10` X2J, deleting every
+   subdirectory under `/dev1/` whose name differs from `<FAMILY>`) and
+   `usb_component_loader` (`0x00031bc4` EU / `0x00031808` X2J).
+5. For `APP`, `usb_component_loader` deletes `/dev1/<FAMILY>/APP` (`deltree`),
+   recreates it, and invokes `usb_app_loader_wrapper` (`0x0003195c` EU /
+   `0x000315a0` X2J) -> `usb_binary_installer` (`0x000317d0` EU / `0x00031414`
+   X2J). The installer reads the file into `0x08002000` (bounded to
+   `0x03ffe000` bytes by `usb_read_file_bounded`), validates the 32-bit LE
+   end-around-carry checksum via `0x0001c1a0(0x08002004, size - 4, 0) == 0`
+   (`0x0001c158` in `X2J90012`), and writes both `/dev1/<FAMILY>/APP/APP.BIN`
+   and `/dev1/<FAMILY>/APP/APP.BAK` sequentially through `APP.TMP`.
+6. When neither `SKIN/` nor `BOT/` is present on USB, the persistent startup
+   predicate stays clear and `usb_loading_orchestrator` enters the intentional
+   infinite halt loop `usb_halt_loop(0)` (`0x00031e4c` EU / `0x00031a90` X2J,
+   blinking debug LED mask `0x5555` on success or `0xaaaa` on error every
+   `1000 ms`) without launching `APP.BIN`. Removing the USB drive and cycling
+   IGN then boots the newly written `APP.BIN` normally.
+
+Safety constraints of this native cold-boot USB path:
+
+- `deltree` wipes `/dev1/<FAMILY>/APP` (`APP.BIN` and `APP.BAK`) before writing
+  from USB, so this path cannot back up an unknown stock `APP.BIN`.
+- `foreign_family_cleanup` deletes non-matching family directories under
+  `/dev1/`.
+- `BOT/` and `SKIN/` directories must be omitted so NOR Flash is never modified
+  and `PUD_PromUSBLoader` is never armed.
+- `usb_first_regular_file` skips only `.` and `..`; macOS Finder AppleDouble
+  files (`._*`) written into `/x/<FAMILY>/APP/` will be selected first and fail
+  checksum validation unless excluded.
+
+Boot mode 1 in the running APP is still established only by external register
+`0xb80f0022` at APP start; no package pass or ordinary restart triggers
+`PUD_PromUSBLoader` unless the persistent startup predicate is also set by
+`SKIN/` or `BOT/` USB staging.
 
 The PLD component schedule is also exact. Ordinary internal mode `0` expands
 `BEFORE`, `FLASH`, `NAVI`, `AFTER`, and `LANG` into 20 component states from
@@ -602,10 +669,11 @@ English resource inventory.
 
 The next acceptance gates are:
 
-1. Obtain or read an exact target `X2J` BOT and X2J update package. The
-   component-level `/LOADING.DAT` schema has no per-rename checkpoint, while
-   the European BOT selector supplies a deterministic interruption projection.
-   Verify the X2J restart vector and DVD notification sequence independently.
+1. Owned `X2J90012` NOR Flash Bank 0 (`work/x2j-bot-x2j90012-bank0.bin`) is
+   dumped and verified across all 24 64 KiB sectors; its early APP selector,
+   restart vector, boot-mode decoder, startup predicate, and cold-boot USB
+   loader are byte-identical to the six European controls. An exact `X2J`
+   optical update package remains unacquired for DVD notification timing.
 2. Preserve `ZZATTRIB.DAT` bytes `2..7` as zero and the first word as zero for
    deterministic newest-first APP ordering. A nonzero exact package is still
    needed to assign vendor domain labels, but the owned APP's complete read
@@ -634,19 +702,22 @@ compares them with the manifest-bound owned installation:
 
 ```sh
 python3 tools/firmware_package.py \
-  work/Nissan_Loading.iso \
-  "work/Update X3E52005.zip" \
+  work/size-heavy/Nissan_Loading.iso \
+  "work/size-heavy/Update X3E52005.zip" \
   work/firmware-candidates/x2ec2001-container/X2EC2001.ISO \
   --owned-root work/hdd1-root \
   --manifest refs/mk4050gac-hdd1-manifest.json \
   --app-update-evidence refs/app-update-path-evidence.json \
+  --owned-bot work/x2j-bot-x2j90012-bank0.bin \
+  --owned-nor-crc-map work/x2j-nor-crc32-map.json \
   --output refs/firmware-package-evidence.json
 ```
 
 The generated report contains hashes, extents, sizes, parsed metadata, static
 marker positions, early APP recovery, the APP/BOT restart handoff, the
 loader-side startup predicate with its complete writer reference set, the
-shared boot-mode module and its external register origin, the candidate-family
-startup BOOT and SPLASH consumer, exact cross-image relations, and
-compatibility boundaries. It contains no proprietary
-payload bytes.
+shared boot-mode module and its external register origin, the verified
+cold-boot `boot_mode == 1` USB-to-HDD loader chain across all six European BOTs
+and owned `X2J90012` Bank 0, the candidate-family startup BOOT and SPLASH
+consumer, exact cross-image relations, and compatibility boundaries. It
+contains no proprietary payload bytes.

@@ -6,6 +6,10 @@ import hashlib
 from typing import Any
 
 from tools._firmware_package.bot_boot_mode import parse_bot_boot_mode
+from tools._firmware_package.bot_cold_boot_usb import (
+    EU_BOT_USB_PATH_TABLE_CANDIDATES,
+    parse_bot_cold_boot_usb,
+)
 from tools._firmware_package.bot_constants import (
     BOT_APPLICATION_PATH_TABLE_LITERALS,
     BOT_APPLICATION_RECOVERY_HASHES,
@@ -387,4 +391,7 @@ def parse_bot(data: bytes, family: str, filename: str) -> dict[str, Any]:
         boot_mode_region_end, boot_mode_literal_end, boot_mode_slot_end
     ):
         report["boot_mode"] = parse_bot_boot_mode(data, family)
+    cold_boot_min = max(EU_BOT_USB_PATH_TABLE_CANDIDATES) + 32
+    if len(data) >= cold_boot_min:
+        report["cold_boot_usb_loader"] = parse_bot_cold_boot_usb(data, family)
     return report

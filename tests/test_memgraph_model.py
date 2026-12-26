@@ -490,19 +490,19 @@ class MemgraphModelTests(unittest.TestCase):
                 "semantic_relationship_count": 528,
                 "claim_count": 1346,
                 "projection_sha256": (
-                    "8660bd00ba1ee4acd7f165ff76b9b5e8914bf40b594679b8b2de12d1fadb6ba3"
+                    "2e79a85e4cc995ffce9edd317e0c7d17de0058a677e93901f8766eb45d12fb39"
                 ),
             },
             "x2e-bot-x2ed0001": {
                 "function_count": 5975,
                 "call_count": 12481,
                 "xref_count": 85486,
-                "reviewed_function_count": 20,
-                "entity_count": 13,
-                "semantic_relationship_count": 36,
-                "claim_count": 87,
+                "reviewed_function_count": 31,
+                "entity_count": 15,
+                "semantic_relationship_count": 47,
+                "claim_count": 122,
                 "projection_sha256": (
-                    "460974a30b4c803e1ad027720588bee1c2d82597a9f810439af337bd7f741397"
+                    "fb285ca7f1fbbae503fa0e12d510ec3fbe022df93db15b55bba1f7e69c01bd10"
                 ),
             },
         }

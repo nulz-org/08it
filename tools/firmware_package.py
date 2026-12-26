@@ -27,6 +27,11 @@ from tools._firmware_package.app_startup import (
     verify_app_startup_flash_region,
 )
 from tools._firmware_package.bot_boot_mode import parse_bot_boot_mode
+from tools._firmware_package.bot_cold_boot_usb import (
+    build_cold_boot_usb_loader,
+    parse_bot_cold_boot_usb,
+    parse_owned_x2j_bot_cold_boot_usb,
+)
 from tools._firmware_package.bot_constants import (
     APP_BOOT_MODE_STATE_ADDRESSES,
     APP_TO_BOT_SHARED_BOOT_MODE_DELTA,
@@ -319,6 +324,7 @@ __all__ = [
     "app_runtime_to_file_offset",
     "build_boot_mode_establishment",
     "build_candidate_family_startup_flash_commit",
+    "build_cold_boot_usb_loader",
     "build_early_application_recovery",
     "build_restart_handoff",
     "build_startup_predicate_establishment",
@@ -351,12 +357,14 @@ __all__ = [
     "parse_bot",
     "parse_bot_application_recovery",
     "parse_bot_boot_mode",
+    "parse_bot_cold_boot_usb",
     "parse_bot_restart_handoff",
     "parse_bot_startup_predicate",
     "parse_btfw_container",
     "parse_common_peripheral_container",
     "parse_dsp",
     "parse_mmain",
+    "parse_owned_x2j_bot_cold_boot_usb",
     "printable_token_context",
     "project_app_family_rebase",
     "read_ascii_at",

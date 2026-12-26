@@ -22,10 +22,12 @@ from tools.firmware_package import (
     parse_app_startup_flash_commit,
     parse_bot,
     parse_bot_boot_mode,
+    parse_bot_cold_boot_usb,
     parse_bot_startup_predicate,
     parse_btfw_container,
     parse_common_peripheral_container,
     parse_mmain,
+    parse_owned_x2j_bot_cold_boot_usb,
     project_app_family_rebase,
     recover_staged_application,
     verify_startup_predicate_writer_reachability,
@@ -869,10 +871,98 @@ class FirmwarePackageTests(unittest.TestCase):
             ],
         )
 
+    def _assert_checked_cold_boot_usb(self, report: dict[str, Any]) -> None:
+        cold = report["cold_boot_usb_loader"]
+        self.assertEqual(cold["acquired_eu_bot_count"], 6)
+        self.assertTrue(cold["identical_code_across_all_eu_bots"])
+        self.assertTrue(cold["owned_x2j_bot_verified"])
+        self.assertTrue(cold["identical_code_between_eu_and_owned_x2j_bot"])
+        self.assertEqual(len(cold["eu_reference_regions"]), 15)
+        self.assertEqual(
+            cold["eu_reference_dispatch"]["dispatch_address"], "0x00026db8"
+        )
+        self.assertEqual(
+            cold["eu_reference_dispatch"]["normal_mode_entry_address"], "0x000329cc"
+        )
+        self.assertEqual(
+            cold["eu_reference_dispatch"]["orchestrator_address"], "0x00031e98"
+        )
+        self.assertEqual(
+            cold["eu_reference_app_installer"]["load_buffer_address"], "0x08002000"
+        )
+        self.assertEqual(
+            cold["eu_reference_app_installer"]["max_file_size_bytes"], 0x03FFE000
+        )
+        self.assertEqual(
+            cold["eu_reference_app_installer"]["eac_start_address"], "0x08002004"
+        )
+        self.assertEqual(
+            cold["eu_reference_halt_completion"]["handler_address"], "0x00031e4c"
+        )
+        self.assertEqual(
+            cold["eu_reference_halt_completion"]["success_led_pattern"], "0x5555"
+        )
+        self.assertEqual(
+            cold["eu_reference_halt_completion"]["error_led_pattern"], "0xaaaa"
+        )
+
+        x2j = cold["owned_x2j_bot"]
+        self.assertEqual(x2j["image_id"], "x2j-bot-x2j90012")
+        self.assertEqual(x2j["version"], "X2J90012")
+        self.assertEqual(x2j["size_bytes"], 1_572_864)
+        self.assertEqual(
+            x2j["sha256"],
+            "3cdc4c6eff3fb6d47d495dbb1aa0f60ce9fd751f65f50d0a1d7008f7aee9e195",
+        )
+        self.assertEqual(x2j["sector0_stub_crc32"], "0xc46fdf90")
+        self.assertEqual(x2j["nor_sector_verification"]["verified_sector_count"], 24)
+        self.assertTrue(
+            x2j["nor_sector_verification"]["all_sectors_match_hardware_crc32_map"]
+        )
+        x2j_loader = x2j["cold_boot_usb_loader"]
+        self.assertEqual(x2j_loader["dispatch"]["dispatch_address"], "0x00026828")
+        self.assertEqual(
+            x2j_loader["dispatch"]["normal_mode_entry_address"], "0x00032610"
+        )
+        self.assertEqual(x2j_loader["dispatch"]["orchestrator_address"], "0x00031adc")
+        self.assertEqual(x2j_loader["path_table"]["address"], "0x00147054")
+        self.assertEqual(
+            [rec["path"] for rec in x2j_loader["path_table"]["records"]],
+            [
+                f"/x/X2J/{comp}/"
+                for comp in (
+                    "APP",
+                    "DSP",
+                    "LANG",
+                    "XTP",
+                    "BOT",
+                    "ECU_UP",
+                    "SKIN",
+                    "CNFTBL",
+                )
+            ],
+        )
+        self.assertEqual(
+            x2j_loader["app_installer"]["target_paths"],
+            [
+                "/dev1/X2J/APP/APP.BIN",
+                "/dev1/X2J/APP/APP.TMP",
+                "/dev1/X2J/APP/APP.BAK",
+            ],
+        )
+        self.assertEqual(x2j_loader["halt_completion"]["handler_address"], "0x00031a90")
+        for group in (
+            "early_application_recovery",
+            "restart_handoff",
+            "boot_mode",
+            "startup_predicate",
+        ):
+            self.assertTrue(x2j["eu_code_parity"][group]["all_byte_identical_to_eu"])
+
     def test_checked_evidence_records_exact_artifacts(self) -> None:
         report = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
 
-        self.assertEqual(report["schema_version"], 18)
+        self.assertEqual(report["schema_version"], 19)
         self.assertEqual(
             report["transport"]["archive"]["sha256"],
             "89a72218c4bd257af9cc4e82884cc22af14a14e3c9da5f6ecd169e9c65432fd7",
@@ -900,6 +990,7 @@ class FirmwarePackageTests(unittest.TestCase):
         self._assert_checked_handoff_and_startup_commit(report)
         self._assert_checked_startup_predicate(report)
         self._assert_checked_boot_mode(report)
+        self._assert_checked_cold_boot_usb(report)
 
     def test_reads_minimal_iso_and_records_trailing_padding(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -1243,6 +1334,23 @@ class FirmwarePackageTests(unittest.TestCase):
             "unexpected BOT startup predicate region sram_system_block_initializer",
         ):
             parse_bot_startup_predicate(bytes(0x40000), "X2E")
+
+    def test_cold_boot_usb_contract_requires_exact_loader_code(self) -> None:
+        with self.assertRaisesRegex(
+            FirmwarePackageError, "truncated before cold-boot USB region"
+        ):
+            parse_bot_cold_boot_usb(bytes(0x11104), "X2E")
+
+        with self.assertRaisesRegex(
+            FirmwarePackageError,
+            "unexpected BOT cold-boot USB region usb_boot_dispatch_outer",
+        ):
+            parse_bot_cold_boot_usb(bytes(0x150000), "X2E")
+
+        with self.assertRaisesRegex(
+            FirmwarePackageError, "expected 1572864-byte X2J90012 Bank 0 image"
+        ):
+            parse_owned_x2j_bot_cold_boot_usb(bytes(0x10000))
 
     def test_boot_mode_contract_requires_exact_loader_code(self) -> None:
         with self.assertRaisesRegex(
