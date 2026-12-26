@@ -8,7 +8,7 @@
 Build custom CAN gauges and live tables, track warnings and peaks, log runs at 50 Hz, and control your ECU from the factory touchscreen.
 
 <p>
-  <img src="docs/assets/demo.gif" alt="nulz 08it live on 08IT hardware: custom dials with Peak Hold and warnings, 6-gauge fuel and trims, bar graphs, 20-second scrolling AFR graph, 14-channel live tables, ECU Control widgets, and Acceleration Timer" width="100%" />
+  <img src="docs/assets/demo.gif" alt="nulz 08it live on 08IT hardware: custom dials with Peak Hold and warnings, 20-second scrolling AFR graph, 6-gauge fuel and trims, 14-channel live tables, ECU Control widgets, and Acceleration Timer alongside the compact header bank button and stock Clock and Phone Antenna" width="100%" />
 </p>
 
 </div>
@@ -119,6 +119,7 @@ make build APP=work/backups/APP_<crc32>.bin CONFIG=configs/custom-mfd.toml
 make config-build CONFIG=configs/custom-mfd.toml OUTPUT=work/out/config.bin
 make panel
 make screenshot
+make demo-gif
 ```
 
 - `make assemble` incrementally assembles all active SH-4 `.s` modules via
@@ -131,6 +132,9 @@ make screenshot
   CDC (`PORT=...` overrides auto-detection).
 - `make screenshot` captures a tear-free `800 x 480` PNG screenshot from the
   Display Unit (`work/out/screenshot.png`).
+- `make demo-gif` records the 6-screen live showcase (`docs/assets/demo.gif`)
+  over a single USB CDC cable using the temporary SH-4 `DFED` CAN mailbox
+  feeder and restores head unit state on exit.
 
 ```sh
 make check

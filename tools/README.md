@@ -25,6 +25,7 @@ environment (`make setup`).
 | [`gen_sfl1_oem_font.py`](gen_sfl1_oem_font.py) | Generator for the 4-bit antialiased RLE font tables and XRGB1555 LUTs embedded in `patches/app-serial-flasher.s` |
 | [`bench_control_panel.py`](bench_control_panel.py) | Desktop GUI bench control panel (`make panel`) replicating the 08IT touchscreen, IT-Commander rotary dial, and center-console switches with press-hold-release over USB CDC |
 | [`bench_screenshot.py`](bench_screenshot.py) | Tear-free `800 x 480` SH7770 Display Unit front-buffer PNG capture over USB CDC (`make screenshot`) |
+| [`bench_demo_gif.py`](bench_demo_gif.py) | Reproducible 6-screen live showcase GIF generator (`make demo-gif`) using the temporary SH-4 `DFED` RAM CAN feeder (`patches/bench-can-feeder.s`) and 2-pass palette encoding |
 | [`bench_can_trc_player.py`](bench_can_trc_player.py) | PCAN `.trc` v1.1/v2.1 bench V-CAN replay over PCAN-USB (`PCANBasic` on Windows, macOS, and Linux) |
 | [`app_console_serial_adapter.py`](app_console_serial_adapter.py) | Read-only `xanavi>` bench telemetry collector (`ver`, `proms`, `xrcnf`, `sys 2`, `switch 2`) and resumable CRC-32-verified NOR Flash / PROM dumper |
 | [`app_console_ram_transport.py`](app_console_ram_transport.py) | Bounded `xanavi>` `m`, `d`, and `call` RAM-staging transcript generator |

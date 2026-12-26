@@ -17,7 +17,7 @@ PORT ?=
 .PHONY: actionlint shellcheck tombi file-limits
 .PHONY: test test-fast test-full test-changed verify
 .PHONY: graph-up graph-down graph-preflight graph-sync
-.PHONY: assemble build config-build package-blobs install flash panel screenshot
+.PHONY: assemble build config-build package-blobs install flash panel screenshot demo-gif
 
 help:
 	@printf '%s\n' \
@@ -35,6 +35,7 @@ help:
 		'  flash               Flash a built APP0001 over USB CDC serial.' \
 		'  panel               Launch the desktop 08IT bench control panel.' \
 		'  screenshot          Capture an 800x480 PNG screenshot over USB CDC serial.' \
+		'  demo-gif            Record the 6-screen live showcase GIF (docs/assets/demo.gif).' \
 		'  check               Run all parallel offline static analysis, syntax, and single-source checks.' \
 		'  lint                Run ruff check across the repository.' \
 		'  format-check        Run ruff format --check across the repository.' \
@@ -173,3 +174,7 @@ panel:
 screenshot:
 	$(PYTHON) tools/bench_screenshot.py $(if $(strip $(PORT)),--port "$(PORT)",) \
 		--output "$(if $(filter work/out,$(OUTPUT)),work/out/screenshot.png,$(OUTPUT))"
+
+demo-gif:
+	$(PYTHON) tools/bench_demo_gif.py $(if $(strip $(PORT)),--port "$(PORT)",) \
+		--output "$(if $(filter work/out,$(OUTPUT)),docs/assets/demo.gif,$(OUTPUT))"
