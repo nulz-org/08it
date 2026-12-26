@@ -3779,8 +3779,8 @@ add #0x40,r2
 mov #0x0,r0
 mov.l r0,@(0x14,r2)
 // Clear bank_focus_active & queue header repaint on any touch on MFD Main
-mov.l @(0x28,r1),r0
-tst r0,r0
+mov.l @(0x28,r1),r3         // preserve prior bank_focus_active across hit-test
+tst r3,r3
 bt ui_th_chk_bar
 mov #0x0,r0
 mov.l r0,@(0x28,r1)
@@ -3802,8 +3802,17 @@ bf ui_th_pass
 mov.w ui_th_x613,r0
 cmp/hi r0,r5
 bt ui_th_pass
-// Cycle active bank: next = (active_bank + 1) % bank_count
-mov.l @(0x10,r1),r3         // active_bank (0..bank_count-1)
+// If Bank Focus was previewing a different valid bank, confirm it; otherwise cycle active_bank
+mov.l @(0x10,r1),r0         // active_bank (0..bank_count-1)
+tst r3,r3
+bt ui_th_cycle
+mov.l @(0x2C,r1),r3         // bank_focus_cur
+cmp/hs r7,r3                // bank_focus_cur >= bank_count (unsigned)?
+bt ui_th_cycle
+cmp/eq r0,r3                // previewing active_bank itself?
+bf ui_th_set_req
+ui_th_cycle:
+mov r0,r3                   // next = (active_bank + 1) % bank_count
 add #0x1,r3
 cmp/hs r7,r3                // next >= bank_count?
 bf ui_th_set_req
@@ -3814,7 +3823,7 @@ add #0x40,r2
 mov #0x1,r0
 mov.l r0,@(0x14,r2)         // touch_captured = 1
 add #0x1,r3
-mov.l r3,@(0x0C,r1)         // bank_req = next + 1
+mov.l r3,@(0x0C,r1)         // bank_req = target + 1
 rts
 mov #0x0,r0
 
