@@ -24,7 +24,7 @@ MFD_UI_CODE_MAX_SIZE = int(ABI["slots"]["mfd_ui_code"]["size"])
 MFD_UI_STATE_VA = int(ABI["slots"]["mfd_ui_state"]["start_va"])
 MFD_UI_STATE_SIZE = int(ABI["slots"]["mfd_ui_state"]["size"])
 EXPECTED_MFD_UI_SHA256 = (
-    "9c7b14bd3c2add92026a6d1ee3b22cf465256fdfabe96efd50b97eeb5e887b22"
+    "92f865b1be039626db6e5be50ad98538e57d632e52ec1c1ab8262fca3ba2bac6"
 )
 
 DEFAULT_MFD_UI_ASM = ROOT / "patches" / "app-mfd-ui.s"

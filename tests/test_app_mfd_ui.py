@@ -560,16 +560,6 @@ def test_mfd_ui_compact_header_touch_cycle_and_boundaries(
         assert not any(c[0] == "stk_hook_8" for c in h.calls)
         assert read_u32(q, MFD_UI_STATE_VA + OFF_TOUCH_CAPTURED) == 0
 
-    # Touching [B1] while Bank Focus is active clears focus, queues repaint, and cycles bank
-    write_u32(q, MFD_UI_STATE_VA + OFF_ACTIVE_BANK, 0)
-    write_u32(q, MFD_UI_STATE_VA + OFF_BFOC_ACTIVE, 1)
-    write_u32(q, MFD_UI_STATE_VA + OFF_INVAL_HDR_PEND, 0)
-    write_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ, 0)
-    h.call(touch_va, 0, 589, 440, 0)
-    assert read_u32(q, MFD_UI_STATE_VA + OFF_BFOC_ACTIVE) == 0
-    assert read_u32(q, MFD_UI_STATE_VA + OFF_INVAL_HDR_PEND) == 1
-    assert read_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ) == 2
-
     # bank_count == 2: cycles 0 <-> 1
     write_u32(q, MFD_UI_STATE_VA + OFF_BANK_COUNT, 2)
     for cur_bank, expected_req in ((0, 2), (1, 1)):
@@ -584,4 +574,53 @@ def test_mfd_ui_compact_header_touch_cycle_and_boundaries(
     h.calls.clear()
     h.call(touch_va, 0, 589, 440, 0)
     assert any(c[0] == "stk_hook_8" for c in h.calls)
+    assert read_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ) == 0
+
+
+def test_mfd_ui_compact_header_touch_during_bank_focus(
+    ui_qemu: MfdUiHarness,
+) -> None:
+    h = ui_qemu
+    h.reset()
+    q = h.qemu
+    h.call(h.hdr["install_va"], 0)
+    write_u32(q, MFD_UI_STATE_VA + OFF_MFD_MAIN_ON, 1)
+    touch_va = read_u32(q, 0x08338C30)
+
+    # Previewing a different valid bank confirms it (even when != (active + 1) % count);
+    # focused on active bank (or out-of-range focus index) falls back to cycling active_bank.
+    for cur_bank, bfoc_idx, expected_req in (
+        (0, 2, 3),
+        (1, 0, 1),
+        (2, 1, 2),
+        (0, 0, 2),
+        (0, 3, 2),
+    ):
+        write_u32(q, MFD_UI_STATE_VA + OFF_ACTIVE_BANK, cur_bank)
+        write_u32(q, MFD_UI_STATE_VA + OFF_BFOC_ACTIVE, 1)
+        write_u32(q, MFD_UI_STATE_VA + OFF_BFOC_IDX, bfoc_idx)
+        write_u32(q, MFD_UI_STATE_VA + OFF_INVAL_HDR_PEND, 0)
+        write_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ, 0)
+        h.calls.clear()
+        h.call(touch_va, 0, 589, 440, 0)
+        assert not any(c[0] == "stk_hook_8" for c in h.calls)
+        assert read_u32(q, MFD_UI_STATE_VA + OFF_BFOC_ACTIVE) == 0
+        assert read_u32(q, MFD_UI_STATE_VA + OFF_INVAL_HDR_PEND) == 1
+        assert read_u32(q, MFD_UI_STATE_VA + OFF_TOUCH_CAPTURED) == 1
+        assert read_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ) == expected_req
+        h.call(touch_va, 2, 589, 440, 0)
+        assert read_u32(q, MFD_UI_STATE_VA + OFF_TOUCH_CAPTURED) == 0
+
+    # Tapping outside the header button during Bank Focus clears focus and passes through
+    write_u32(q, MFD_UI_STATE_VA + OFF_ACTIVE_BANK, 0)
+    write_u32(q, MFD_UI_STATE_VA + OFF_BFOC_ACTIVE, 1)
+    write_u32(q, MFD_UI_STATE_VA + OFF_BFOC_IDX, 2)
+    write_u32(q, MFD_UI_STATE_VA + OFF_INVAL_HDR_PEND, 0)
+    write_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ, 0)
+    h.calls.clear()
+    h.call(touch_va, 0, 500, 300, 0)
+    assert any(c[0] == "stk_hook_8" for c in h.calls)
+    assert read_u32(q, MFD_UI_STATE_VA + OFF_BFOC_ACTIVE) == 0
+    assert read_u32(q, MFD_UI_STATE_VA + OFF_INVAL_HDR_PEND) == 1
+    assert read_u32(q, MFD_UI_STATE_VA + OFF_TOUCH_CAPTURED) == 0
     assert read_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ) == 0
