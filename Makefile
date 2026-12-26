@@ -164,7 +164,7 @@ build-bot-usb:
 		$(if $(strip $(BLOBS)),--blobs-dir "$(BLOBS)",)
 
 verify-bot-usb:
-	$(PYTHON) tools/build_firmware.py --verify-bot-usb "$(if $(strip $(USB)),$(USB),$(BOT_USB_TREE))"
+	$(PYTHON) tools/build_firmware.py --verify-bot-usb "$(if $(strip $(USB)),$(USB),$(BOT_USB_TREE))" $(if $(strip $(USB)),--volume,)
 
 write-bot-usb:
 	@test -n "$(strip $(USB))" || { printf '%s\n' 'USB=/path/to/mounted/fat32/drive is required' >&2; exit 2; }

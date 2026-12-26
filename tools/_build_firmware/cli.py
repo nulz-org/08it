@@ -114,6 +114,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Expected 3-character firmware family (e.g. X2J) for --verify-bot-usb / --write-bot-usb",
     )
     p.add_argument(
+        "--volume",
+        action="store_true",
+        help="Treat --verify-bot-usb target as a mounted FAT32 volume (tolerate OS metadata and non-family dirs such as /MFD)",
+    )
+    p.add_argument(
         "--dry-run",
         action="store_true",
         help="Validate without writing files (with --write-bot-usb)",

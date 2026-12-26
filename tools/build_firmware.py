@@ -555,7 +555,7 @@ def _dispatch_cli(
         result = verify_bot_usb_tree(
             args.verify_bot_usb,
             expected_family=args.family,
-            allow_foreign_top_level=True,
+            allow_foreign_top_level=args.volume,
         )
     elif args.write_bot_usb is not None:
         tree_dir = (
