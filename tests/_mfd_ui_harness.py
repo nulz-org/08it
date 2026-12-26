@@ -112,6 +112,8 @@ FAKE_STATUS_STR_VA = 0x0C700400
 
 # UI_STATE offsets (matching patches/app-mfd-ui.s lines 56-82)
 OFF_INSTALLED = 0x04
+OFF_MFD_MAIN_ON = 0x08
+OFF_BANK_REQ = 0x0C
 OFF_ACTIVE_BANK = 0x10
 OFF_B0_SEEDED = 0x14
 OFF_BNK_BOOT_DONE = 0x18
@@ -122,8 +124,10 @@ OFF_BFOC_IDX = 0x2C
 OFF_BFOC_PREV_W = 0x30
 OFF_EAT_REL_KEY = 0x34
 OFF_MAP_PLANES_HIDDEN = 0x38
+OFF_INVAL_HDR_PEND = 0x3C
 OFF_SUB_OPEN = 0x40
 OFF_EAT_BACK_REL = 0x48
+OFF_TOUCH_CAPTURED = 0x54
 OFF_FOOTER_REFR = 0x58
 OFF_BANK_COUNT_STR = 0xC0
 OFF_BANK_STORE = 0x800
@@ -243,6 +247,8 @@ class MfdUiHarness:
         self.mmon_beep = 0
         self.mmon_peak = 1
         self.mmon_tbl0: list[int] = [2, 3]
+        self.xgl_fill_enabled = 0
+        self.drawn_texts: list[tuple[int, int, int, int, str]] = []
         self._bp_handlers: dict[int, UiStubFn] = {}
         self._bps_installed = False
 
@@ -286,6 +292,8 @@ class MfdUiHarness:
         self.mmon_beep = 0
         self.mmon_peak = 1
         self.mmon_tbl0 = [2, 3]
+        self.xgl_fill_enabled = 0
+        self.drawn_texts.clear()
 
     def _seed_memory_state(self) -> None:
         q = self.qemu
@@ -430,6 +438,22 @@ class MfdUiHarness:
             (0x080B6808, lambda _q, r: self.plane_visible.get(r[4], 0)),
             (0x08022308, self._stub_xgl_disp_layer),
             (0x08AAAB08, self._stub_get_next_scr),
+            (0x091F9C08, lambda _q, r: self._rec("xgl_sctx", r[4], r[5])),
+            (0x091F9C68, lambda _q, r: self._rec("xgl_rctx", r[4], r[5])),
+            (0x0800A090, lambda _q, r: self._rec("xgl_sfnt", r[4], r[5])),
+            (0x091F9E3C, lambda _q, r: self._rec("xgl_scol", r[4], r[5])),
+            (0x0800A0EC, lambda _q, r: self._rec("xgl_sfsz", r[4], r[5], r[6])),
+            (0x091F9CE0, lambda _q, r: self._rec("xgl_dimg", r[5], r[6], r[7])),
+            (0x091F9EC4, self._stub_xgl_dtxt),
+            (0x080056EC, lambda _q, _r: self.xgl_fill_enabled),
+            (0x080075E4, lambda _q, r: self._rec("xgl_en", r[5])),
+            (0x08007938, lambda _q, r: self._rec("xgl_dis", r[5])),
+            (
+                0x08014BDC,
+                lambda q, r: self._rec(
+                    "xgl_rect", r[5], r[6], r[7], read_u32(q, r[15])
+                ),
+            ),
             (STUB_EXT_SAVE_MFDLAY, lambda _q, _r: self._rec("ext_save_mfdlay")),
             (
                 STUB_EXT_PKR_ACTION,
@@ -598,6 +622,15 @@ class MfdUiHarness:
         plane, vis = r[4], r[5]
         self.plane_visible[plane] = vis
         self.calls.append(("xgl_disp_layer", (plane, vis)))
+        return 0
+
+    def _stub_xgl_dtxt(self, q: GdbRemote, r: list[int]) -> int:
+        bh = read_u32(q, r[15])
+        str_ptr = read_u32(q, r[15] + 8)
+        flags = read_u32(q, r[15] + 12)
+        text = read_cstr(q, str_ptr) if str_ptr else ""
+        self.drawn_texts.append((r[5], r[6], r[7], bh, text))
+        self.calls.append(("xgl_dtxt", (r[5], r[6], r[7], bh, flags)))
         return 0
 
     def _stub_get_next_scr(self, q: GdbRemote, r: list[int]) -> int:

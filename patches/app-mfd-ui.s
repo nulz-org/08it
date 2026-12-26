@@ -17,7 +17,8 @@
 //   2. Clean 3-Step Picker (Slot & Page Menu -> Select Parameter -> Display
 //      Style) with direct pb_ext_api.mfdm_pkr_action_fn calls (zero stage
 //      mutation hack).
-//   3. Bank Focus Mode (red GT-R focus ring on top-right bank circles 1..N,
+//   3. Bank Focus Mode (red GT-R focus ring on compact header bank button
+//      1..3 in x=568..610 between G and stock Clock/Antenna/ETC,
 //      IT-Commander UP/LEFT/RIGHT/diagonals/rotary/ENTER/DOWN/BACK, clean
 //      eat_rel_key surviving goto_sheet).
 //   4. Settings -> Other -> GT-R MFD submenu (6 items including Number of
@@ -548,7 +549,7 @@ ui_in_rmap_va:
 
 .align 4
 ui_hook_tbl:
-.long 0x09A815BC, ui_paint_hdr_hook       // [0]  Header bank circles 1..N
+.long 0x09A815BC, ui_paint_hdr_hook       // [0]  Header bank button 1..3
 .long 0x09EFD214, ui_sheet_open_hook      // [1]  Gauge sheet OPEN (chains MFDM)
 .long 0x09EFD424, ui_main_msg_hook        // [2]  MFD Main message loop
 .long 0x09EFD1FC, ui_main_close_hook      // [3]  MFD Main CLOSE
@@ -3712,7 +3713,7 @@ ui_te_beep_va:
 .long 0x08A83BA8
 
 // ===========================================================================
-// 5. Touch Hook (Top-Bar Bank Circles) & Switch Hook (Bank Focus Mode)
+// 5. Touch Hook (Compact Header Bank Button) & Switch Hook (Bank Focus Mode)
 // ===========================================================================
 // [8] ui_touch_hook(r4=state, r5=tx, r6=ty_bu) @ 0x08338C30 (chains saved_hooks[8])
 .align 2
@@ -3787,7 +3788,7 @@ mov #0x1,r0
 mov.l r0,@(0x3C,r1)         // inval_hdr_pend = 1
 
 ui_th_chk_bar:
-// Only intercept top-bar bank circles when bank_count >= 2!
+// Only intercept compact header bank button [1..3] (x=566..613) when bank_count >= 2!
 mov.l @(0x1C,r1),r7         // bank_count (1..3)
 mov #0x2,r0
 cmp/hs r0,r7
@@ -3795,40 +3796,25 @@ bf ui_th_pass
 mov.w ui_th_y420,r0
 cmp/hs r0,r6
 bf ui_th_pass
-mov.w ui_th_x626,r0
+mov.w ui_th_x566,r0
 cmp/hs r0,r5
 bf ui_th_pass
-mov.w ui_th_x790,r0
+mov.w ui_th_x613,r0
 cmp/hi r0,r5
 bt ui_th_pass
-mov #0x0,r3                 // visual_slot = 0 (x=626..679)
-mov.w ui_th_x680,r0
-cmp/hs r0,r5
-bf ui_th_chk_bc
-mov #0x1,r3                 // visual_slot = 1 (x=680..729)
-mov.w ui_th_x730,r0
-cmp/hs r0,r5
-bf ui_th_chk_bc
-mov #0x2,r3                 // visual_slot = 2 (x=730..790)
-ui_th_chk_bc:
-// Mirror right-aligned circles: shift = 3 - bank_count (0 for 3 banks, 1 for 2 banks)
-mov #0x3,r0
-sub r7,r0                   // r0 = shift
-cmp/hs r0,r3                // visual_slot >= shift?
-bf ui_th_pass               // left of Bank 1 circle -> pass through!
-sub r0,r3                   // target_bank = visual_slot - shift (0..bank_count-1)
-cmp/hs r7,r3
-bt ui_th_pass
+// Cycle active bank: next = (active_bank + 1) % bank_count
+mov.l @(0x10,r1),r3         // active_bank (0..bank_count-1)
+add #0x1,r3
+cmp/hs r7,r3                // next >= bank_count?
+bf ui_th_set_req
+mov #0x0,r3                 // wrap to Bank 1 (0)
+ui_th_set_req:
 mov r1,r2
 add #0x40,r2
 mov #0x1,r0
 mov.l r0,@(0x14,r2)         // touch_captured = 1
-mov.l @(0x10,r1),r0         // active_bank
-cmp/eq r3,r0
-bt ui_th_ret0
 add #0x1,r3
-mov.l r3,@(0x0C,r1)         // bank_req = target + 1
-ui_th_ret0:
+mov.l r3,@(0x0C,r1)         // bank_req = next + 1
 rts
 mov #0x0,r0
 
@@ -3842,14 +3828,10 @@ nop
 .align 2
 ui_th_y420:
 .word 0x01A4
-ui_th_x626:
-.word 0x0272
-ui_th_x680:
-.word 0x02A8
-ui_th_x730:
-.word 0x02DA
-ui_th_x790:
-.word 0x0316
+ui_th_x566:
+.word 0x0236
+ui_th_x613:
+.word 0x0265
 .align 4
 ui_th_st_va:
 .long 0x0A009500
@@ -4344,7 +4326,10 @@ ui_sw_bsw_va:
 .long ui_bank_switch
 
 // ===========================================================================
-// 6. Header Bank Circles 1..N Paint Hook (0x09A815BC -> saved_hooks[0])
+// 6. Compact Header Bank Button [1..3] Paint Hook (0x09A815BC -> saved_hooks[0])
+//    Placed in the 49 px corridor x=565..613 (x=568..610, 43x43) between stock
+//    Tab G (x=522..564) and stock Clock/Antenna/ETC (x>=614), leaving all stock
+//    right-header indicators 100% untouched.
 //    Hidden completely when bank_count == 1 or screen != 0x01A02711!
 // ===========================================================================
 .align 2
@@ -4405,7 +4390,7 @@ mov.l @(0x1C,r15),r10       // oy
 exts.w r10,r10
 
 add #-0x40,r15
-add #-0x40,r15              // sp+0..7 draw_txt, sp+8 bx, sp+12 bank_count, sp+16..127 ctx_save
+add #-0x40,r15              // sp+0..7 draw_txt, sp+16..127 ctx_save
 mov r8,r4
 mov r15,r5
 add #0x10,r5
@@ -4419,92 +4404,75 @@ jsr @r1
 nop
 
 mov.l ui_hd_st_va,r1
-mov.l @(0x10,r1),r11        // active_bank
-mov.l @(0x1C,r1),r0         // bank_count (2 or 3)
-mov.l r0,@(0x0C,r15)
-mov.l @(0x28,r1),r0         // bank_focus_active
+mov.l @(0x10,r1),r11        // active_bank (0..2)
+mov.w ui_hd_x568,r12        // bx = 568 (centered in 565..613 gap)
+mov.l @(0x28,r1),r0         // bank_focus_active?
 tst r0,r0
-bt ui_hd_nofoc
-mov.l @(0x2C,r1),r12        // bank_focus_cur
-bra ui_hd_lp0
-nop
-ui_hd_nofoc:
-mov #-0x1,r12
+bt ui_hd_idle
 
-ui_hd_lp0:
-mov #0x0,r13                // bank_idx = 0..bank_count-1
-ui_hd_lp:
-// Right-aligned: for 3 banks -> x=635,685,735; for 2 banks -> x=685,735 (always flush-right at x=778!)
-mov.l @(0x0C,r15),r2        // bank_count (2 or 3)
-mov #0x3,r0
-sub r2,r0                   // shift = 3 - bank_count (0 for 3, 1 for 2)
-add r13,r0                  // visual_slot = shift + bank_idx
-mov #0x32,r1                // 50 px pitch
-mulu.w r1,r0
-sts MACL,r0
-mov.w ui_hd_x635,r4
-add r0,r4
-mov.l r4,@(0x08,r15)        // bx
-
+mov.l @(0x2C,r1),r13        // display_bank = bank_focus_cur (0..2)
 cmp/eq r11,r13
-bt ui_hd_is_act
-cmp/eq r12,r13
-bt ui_hd_is_foc
-mov.l ui_hd_img_nrm,r6
-mov #0x04,r5
-bsr ui_draw_img
-nop
-mov.l ui_hd_txt_c,r4
-bra ui_hd_txt
-nop
+bt ui_hd_foc_act
 
-ui_hd_is_foc:
-mov.l ui_hd_img_red,r6
+// Focused on non-active bank -> dark carbon circle with red ring (0x0080001D), white text
+mov r12,r4
 mov #0x04,r5
+mov.l ui_hd_img_red,r6
 bsr ui_draw_img
 nop
 mov.l ui_hd_wht,r4
 bra ui_hd_txt
 nop
 
-ui_hd_is_act:
-mov.l ui_hd_img_amb,r6
+ui_hd_foc_act:
+// Focused on active bank -> amber circle (0x0080001A) + 3px red ring, dark text
+mov r12,r4
 mov #0x04,r5
+mov.l ui_hd_img_amb,r6
 bsr ui_draw_img
 nop
-cmp/eq r12,r13
-bf ui_hd_act_col
-mov.l @(0x08,r15),r4
+mov r12,r4
 mov #0x04,r5
 bsr ui_draw_red_ring
 nop
-ui_hd_act_col:
+mov.l ui_hd_drk,r4
+bra ui_hd_txt
+nop
+
+ui_hd_idle:
+// Idle -> amber circle (0x0080001A) showing active_bank, dark text
+mov r11,r13
+mov r12,r4
+mov #0x04,r5
+mov.l ui_hd_img_amb,r6
+bsr ui_draw_img
+nop
 mov.l ui_hd_drk,r4
 
 ui_hd_txt:
 bsr ui_set_col
 nop
-mov #0x18,r4
+mov #0x18,r4                // 24 px FDL Font 1 (matches 1..G tab digit size)
 bsr ui_set_fsize
 nop
 mov r13,r0
+mov #0x2,r2
+cmp/hi r2,r0
+bf ui_hd_idx_ok
+mov #0x0,r0
+ui_hd_idx_ok:
 shll2 r0
 mov.l ui_hd_digs_va,r1
 mov.l @(r0,r1),r0
 mov.l r0,@(0x00,r15)
 mov #0x22,r0
 mov.l r0,@(0x04,r15)
-mov.l @(0x08,r15),r4
+mov r12,r4
 mov #0x04,r5
 mov #0x2B,r6
 mov #0x2B,r7
 bsr ui_draw_txt
 nop
-
-add #0x1,r13
-mov.l @(0x0C,r15),r0        // bank_count
-cmp/hs r0,r13
-bf ui_hd_lp
 
 mov r8,r4
 mov r15,r5
@@ -4735,8 +4703,8 @@ rts
 mov.l @r15+,r11
 
 .align 2
-ui_hd_x635:
-.word 0x027B
+ui_hd_x568:
+.word 0x0238
 ui_hd_xgl_fill:
 .word 0x2000
 .align 4
@@ -4754,14 +4722,10 @@ ui_hd_rctx_va:
 .long 0x091F9C68
 ui_hd_sfnt_va:
 .long 0x0800A090
-ui_hd_img_nrm:
-.long 0x0080001C
 ui_hd_img_amb:
 .long 0x0080001A
 ui_hd_img_red:
 .long 0x0080001D
-ui_hd_txt_c:
-.long 0x008C8C8C
 ui_hd_wht:
 .long 0x00DEDEE7
 ui_hd_drk:

@@ -16,6 +16,7 @@ from tests._mfd_ui_harness import (
     OFF_B0_SEEDED,
     OFF_BANK_COUNT,
     OFF_BANK_COUNT_STR,
+    OFF_BANK_REQ,
     OFF_BANK_STORE,
     OFF_BFOC_ACTIVE,
     OFF_BFOC_IDX,
@@ -26,11 +27,15 @@ from tests._mfd_ui_harness import (
     OFF_EAT_REL_KEY,
     OFF_FOOTER_REFR,
     OFF_INSTALLED,
+    OFF_INVAL_HDR_PEND,
+    OFF_MFD_MAIN_ON,
     OFF_SUB_OPEN,
+    OFF_TOUCH_CAPTURED,
     OTHERS_HELP_VA,
     PAL_BASE_VA,
     PB_STATE_VA,
     SAVED_OTHER_UID_VA,
+    SCR_OBJ_VA,
     STK_HOOK_VAS,
     STK_OTHERS_HELP_VA,
     STK_SYSEV_VA,
@@ -426,3 +431,157 @@ def test_mfd_ui_settings_other_c7_c8_c9_c10(ui_qemu: MfdUiHarness) -> None:
 
     _verify_settings_submenu_actions(h, menu_ptr, ev_buf)
     _verify_settings_back_and_close(h, menu_ptr, ev_buf)
+
+
+def _verify_compact_header_paint_guards(
+    h: MfdUiHarness,
+    hdr_va: int,
+    hdr_widget: int,
+    gc: int,
+    origin: tuple[int, int],
+) -> None:
+    q = h.qemu
+    ox, oy = origin
+    for bank_cnt, wid, scr in (
+        (1, 0x01602B15, 0x01A02711),
+        (3, 0x01602B16, 0x01A02711),
+        (3, 0x01602B15, 0x01A02718),
+    ):
+        write_u32(q, MFD_UI_STATE_VA + OFF_BANK_COUNT, bank_cnt)
+        write_u32(q, hdr_widget, wid)
+        write_u32(q, SCR_OBJ_VA, scr)
+        h.calls.clear()
+        h.drawn_texts.clear()
+        h.call(hdr_va, hdr_widget, gc, ox, oy)
+        assert ("stk_hook_0", (hdr_widget, gc, ox, oy)) in h.calls
+        assert not any(c[0] == "xgl_dimg" for c in h.calls)
+        assert h.drawn_texts == []
+
+
+def test_mfd_ui_compact_header_paint_states(ui_qemu: MfdUiHarness) -> None:
+    h = ui_qemu
+    h.reset()
+    q = h.qemu
+    h.call(h.hdr["install_va"], 0)
+
+    hdr_va = read_u32(q, 0x09A815BC)
+    hdr_widget = 0x0C823200
+    gc = 0x0C823300
+    write_u32(q, hdr_widget, 0x01602B15)
+    ox, oy = 10, 7
+
+    for bank_idx, expected_label in ((0, "1"), (1, "2"), (2, "3"), (5, "1")):
+        write_u32(q, MFD_UI_STATE_VA + OFF_ACTIVE_BANK, bank_idx)
+        write_u32(q, MFD_UI_STATE_VA + OFF_BFOC_ACTIVE, 0)
+        h.calls.clear()
+        h.drawn_texts.clear()
+        h.call(hdr_va, hdr_widget, gc, ox, oy)
+        assert ("stk_hook_0", (hdr_widget, gc, ox, oy)) in h.calls
+        imgs = [c[1] for c in h.calls if c[0] == "xgl_dimg"]
+        assert imgs == [(568 + ox, 4 + oy, 0x0080001A)]
+        assert not any(c[0] == "xgl_rect" for c in h.calls)
+        assert ("xgl_scol", (gc, 0x0012100C)) in h.calls
+        assert ("xgl_sfsz", (gc, 24, 24)) in h.calls
+        assert h.drawn_texts == [(568 + ox, 4 + oy, 43, 43, expected_label)]
+
+    # Focused on active bank: amber circle + 3px red ring (restores XGL_FILL=0) + dark text
+    write_u32(q, MFD_UI_STATE_VA + OFF_ACTIVE_BANK, 1)
+    write_u32(q, MFD_UI_STATE_VA + OFF_BFOC_ACTIVE, 1)
+    write_u32(q, MFD_UI_STATE_VA + OFF_BFOC_IDX, 1)
+    h.xgl_fill_enabled = 0
+    h.calls.clear()
+    h.drawn_texts.clear()
+    h.call(hdr_va, hdr_widget, gc, ox, oy)
+    assert [c[1] for c in h.calls if c[0] == "xgl_dimg"] == [
+        (568 + ox, 4 + oy, 0x0080001A)
+    ]
+    rects = [c[1] for c in h.calls if c[0] == "xgl_rect"]
+    assert rects
+    assert all(568 + ox <= r[0] and r[2] <= 568 + 43 + ox for r in rects)
+    assert ("xgl_en", (0x2000,)) in h.calls
+    assert ("xgl_dis", (0x2000,)) in h.calls
+    assert h.drawn_texts == [(568 + ox, 4 + oy, 43, 43, "2")]
+
+    # Focused on non-active bank: dark carbon red-ring sprite (0x0080001D), no rect ring, white text
+    write_u32(q, MFD_UI_STATE_VA + OFF_ACTIVE_BANK, 0)
+    write_u32(q, MFD_UI_STATE_VA + OFF_BFOC_IDX, 2)
+    h.calls.clear()
+    h.drawn_texts.clear()
+    h.call(hdr_va, hdr_widget, gc, ox, oy)
+    assert [c[1] for c in h.calls if c[0] == "xgl_dimg"] == [
+        (568 + ox, 4 + oy, 0x0080001D)
+    ]
+    assert not any(c[0] == "xgl_rect" for c in h.calls)
+    assert ("xgl_scol", (gc, 0x00DEDEE7)) in h.calls
+    assert h.drawn_texts == [(568 + ox, 4 + oy, 43, 43, "3")]
+
+    _verify_compact_header_paint_guards(h, hdr_va, hdr_widget, gc, (ox, oy))
+
+
+def test_mfd_ui_compact_header_touch_cycle_and_boundaries(
+    ui_qemu: MfdUiHarness,
+) -> None:
+    h = ui_qemu
+    h.reset()
+    q = h.qemu
+    h.call(h.hdr["install_va"], 0)
+    write_u32(q, MFD_UI_STATE_VA + OFF_MFD_MAIN_ON, 1)
+    touch_va = read_u32(q, 0x08338C30)
+
+    # Out-of-bounds touches pass through (Tab G x=565, stock icon x=614, old clock zone x=700, y=419)
+    for tx, ty in ((565, 440), (614, 440), (700, 440), (590, 419)):
+        write_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ, 0)
+        h.calls.clear()
+        h.call(touch_va, 0, tx, ty, 0)
+        assert any(c[0] == "stk_hook_8" for c in h.calls)
+        assert read_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ) == 0
+        assert read_u32(q, MFD_UI_STATE_VA + OFF_TOUCH_CAPTURED) == 0
+
+    # bank_count == 3: exact edges (566, 420) and (613, 479) cycle 0 -> 1 -> 2 -> 0
+    for cur_bank, tx, ty, expected_req in (
+        (0, 566, 420, 2),
+        (1, 590, 445, 3),
+        (2, 613, 479, 1),
+    ):
+        write_u32(q, MFD_UI_STATE_VA + OFF_ACTIVE_BANK, cur_bank)
+        write_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ, 0)
+        h.calls.clear()
+        h.call(touch_va, 0, tx, ty, 0)
+        assert not any(c[0] == "stk_hook_8" for c in h.calls)
+        assert read_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ) == expected_req
+        assert read_u32(q, MFD_UI_STATE_VA + OFF_TOUCH_CAPTURED) == 1
+
+        # Paired REPEAT and RELEASE are swallowed cleanly
+        h.calls.clear()
+        h.call(touch_va, 1, tx, ty, 0)
+        assert not any(c[0] == "stk_hook_8" for c in h.calls)
+        assert read_u32(q, MFD_UI_STATE_VA + OFF_TOUCH_CAPTURED) == 1
+        h.call(touch_va, 2, tx, ty, 0)
+        assert not any(c[0] == "stk_hook_8" for c in h.calls)
+        assert read_u32(q, MFD_UI_STATE_VA + OFF_TOUCH_CAPTURED) == 0
+
+    # Touching [B1] while Bank Focus is active clears focus, queues repaint, and cycles bank
+    write_u32(q, MFD_UI_STATE_VA + OFF_ACTIVE_BANK, 0)
+    write_u32(q, MFD_UI_STATE_VA + OFF_BFOC_ACTIVE, 1)
+    write_u32(q, MFD_UI_STATE_VA + OFF_INVAL_HDR_PEND, 0)
+    write_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ, 0)
+    h.call(touch_va, 0, 589, 440, 0)
+    assert read_u32(q, MFD_UI_STATE_VA + OFF_BFOC_ACTIVE) == 0
+    assert read_u32(q, MFD_UI_STATE_VA + OFF_INVAL_HDR_PEND) == 1
+    assert read_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ) == 2
+
+    # bank_count == 2: cycles 0 <-> 1
+    write_u32(q, MFD_UI_STATE_VA + OFF_BANK_COUNT, 2)
+    for cur_bank, expected_req in ((0, 2), (1, 1)):
+        write_u32(q, MFD_UI_STATE_VA + OFF_ACTIVE_BANK, cur_bank)
+        write_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ, 0)
+        h.call(touch_va, 0, 589, 440, 0)
+        assert read_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ) == expected_req
+
+    # bank_count == 1: touch passes through untouched
+    write_u32(q, MFD_UI_STATE_VA + OFF_BANK_COUNT, 1)
+    write_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ, 0)
+    h.calls.clear()
+    h.call(touch_va, 0, 589, 440, 0)
+    assert any(c[0] == "stk_hook_8" for c in h.calls)
+    assert read_u32(q, MFD_UI_STATE_VA + OFF_BANK_REQ) == 0
