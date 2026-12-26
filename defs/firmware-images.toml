@@ -127,6 +127,18 @@ ghidra_export = "work/ghidra-exports/graph/x3e-app-x3e52005"
 definitions = "defs/x3e-app-x3e52005"
 
 [[image]]
+id = "x2j-bot-x2j90012"
+family = "X2J"
+component = "BOT"
+release = "X2J90012"
+role = "data"
+local_path = "work/x2j-bot-x2j90012-bank0.bin"
+size_bytes = 1572864
+sha256 = "3cdc4c6eff3fb6d47d495dbb1aa0f60ce9fd751f65f50d0a1d7008f7aee9e195"
+byte_order = "little-endian"
+runtime_base = 0x00000000
+
+[[image]]
 id = "x1e-bot-x1eh0001"
 family = "X1E"
 component = "BOT"

@@ -38,7 +38,7 @@ class X2eIdentityRebaseProfile(TypedDict):
     runtime_consumers: tuple[X2eRuntimeConsumerSpec, ...]
 
 
-SCHEMA_VERSION = 18
+SCHEMA_VERSION = 19
 ISO_BLOCK_SIZE = 2048
 HASH_CHUNK_SIZE = 1024 * 1024
 APP_RUNTIME_BASE = 0x08002000

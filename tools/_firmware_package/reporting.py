@@ -16,6 +16,7 @@ from tools._firmware_package.app_identity import (
     verify_owned_x2j_additional_identity_semantics,
 )
 from tools._firmware_package.app_startup import parse_app
+from tools._firmware_package.bot_cold_boot_usb import build_cold_boot_usb_loader
 from tools._firmware_package.constants import SCHEMA_VERSION
 from tools._firmware_package.handoff_builders import (
     build_boot_mode_establishment,
@@ -47,6 +48,8 @@ class PackageAnalysisInputs:
     owned_root: Path
     manifest_path: Path
     staging_evidence_path: Path
+    owned_bot_path: Path | None = None
+    owned_nor_crc_map_path: Path | None = None
 
 
 def load_manifest(path: Path) -> dict[str, dict[str, Any]]:
@@ -345,6 +348,11 @@ def analyze_packages(inputs: PackageAnalysisInputs) -> dict[str, Any]:
             inputs.staging_evidence_path,
             owned_sha256,
         ),
+        "cold_boot_usb_loader": build_cold_boot_usb_loader(
+            iso_sets,
+            owned_bot_path=inputs.owned_bot_path,
+            nor_crc_map_path=inputs.owned_nor_crc_map_path,
+        ),
         "candidate_family_startup_flash_commit": (
             build_candidate_family_startup_flash_commit(
                 iso_sets,
@@ -401,6 +409,13 @@ def analyze_packages(inputs: PackageAnalysisInputs) -> dict[str, Any]:
                 "to the boot-mode setter is a debug console command."
             ),
             (
+                "All six European BOT images and the owned X2J90012 NOR Flash Bank 0 dump "
+                "contain byte-identical cold-boot USB-to-HDD loader code: production "
+                "boot_mode == 1 dispatches Normal mode!! -> usb_loading_orchestrator -> "
+                "8-directory /x/<FAMILY>/... scan -> EAC-validated double write to "
+                "APP.BIN and APP.BAK -> intentional halt loop when BOT/ and SKIN/ are absent."
+            ),
+            (
                 "The owned APP mode-1 completion handler reboots on DVD media payload 0x10 and "
                 "requests eject on payload 0x20; its separate direct auto-eject condition recognizes "
                 "the synthetic SAFE recovery marker 0x3030 rather than a package field."
@@ -442,6 +457,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--owned-root", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--app-update-evidence", type=Path, required=True)
+    parser.add_argument("--owned-bot", type=Path, help="owned X2J90012 Bank 0 dump")
+    parser.add_argument(
+        "--owned-nor-crc-map",
+        type=Path,
+        help="JSON per-sector CRC-32 map for owned X2J90012 NOR Flash",
+    )
     parser.add_argument("--output", type=Path, help="JSON report path; omit for stdout")
     return parser.parse_args(argv)
 
@@ -457,6 +478,8 @@ def main(argv: list[str] | None = None) -> int:
                 owned_root=args.owned_root,
                 manifest_path=args.manifest,
                 staging_evidence_path=args.app_update_evidence,
+                owned_bot_path=args.owned_bot,
+                owned_nor_crc_map_path=args.owned_nor_crc_map,
             )
         )
         if args.output:

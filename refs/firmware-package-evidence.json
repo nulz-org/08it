@@ -1,5 +1,5 @@
 {
-  "schema_version": 18,
+  "schema_version": 19,
   "transport": {
     "archive": {
       "path": "Update X3E52005.zip",
@@ -5350,6 +5350,233 @@
               ],
               "references_application_boot_mode_state": false,
               "scope_boundary": "This evidence comes from acquired European loader images. It establishes the loader boot-mode source and the loader-private state it writes, and it does not establish the external register state of the owned unit or the behavior of an X2J loader."
+            },
+            "cold_boot_usb_loader": {
+              "address_model": "The reviewed first flash bank is mapped at zero, so its runtime addresses equal BOT file offsets.",
+              "family": "X1E",
+              "reviewed_regions": [
+                {
+                  "id": "usb_boot_dispatch_outer",
+                  "file_offset": "0x00026e6c",
+                  "runtime_address": "0x00026e6c",
+                  "size_bytes": 98,
+                  "sha256": "34de739125d6bfcdc6e8ae2995f1e0fbf89e5a79f5fc1253f8680a03e22a79bb"
+                },
+                {
+                  "id": "usb_boot_dispatch",
+                  "file_offset": "0x00026db8",
+                  "runtime_address": "0x00026db8",
+                  "size_bytes": 128,
+                  "sha256": "448b3f670210e6206988dba617e2580f291e6d07a161a14c3bd38c4e9dd1c8c1"
+                },
+                {
+                  "id": "foreign_family_cleanup",
+                  "file_offset": "0x00030ecc",
+                  "runtime_address": "0x00030ecc",
+                  "size_bytes": 364,
+                  "sha256": "9ba6cacf52034edbae56df1606b743294b75328e48a56eeaba28f6e87a07d5e6"
+                },
+                {
+                  "id": "usb_read_file_bounded",
+                  "file_offset": "0x00031194",
+                  "runtime_address": "0x00031194",
+                  "size_bytes": 290,
+                  "sha256": "7c4e93615fcc1093d9ad4745d50919dea2c8f1deb486e329c14ce24179c8c5f9"
+                },
+                {
+                  "id": "usb_first_regular_file",
+                  "file_offset": "0x00031360",
+                  "runtime_address": "0x00031360",
+                  "size_bytes": 234,
+                  "sha256": "6120507a03f054c6744229e8e216f27c19d5f4e0d15446d921920bd4c60b47ed"
+                },
+                {
+                  "id": "usb_dir_has_entries",
+                  "file_offset": "0x0003148c",
+                  "runtime_address": "0x0003148c",
+                  "size_bytes": 280,
+                  "sha256": "5d2c094be13a777f481321355cbe4c5ad85edd6ca3d63a36e4d2fb03a155201e"
+                },
+                {
+                  "id": "usb_dir_scanner",
+                  "file_offset": "0x000315ec",
+                  "runtime_address": "0x000315ec",
+                  "size_bytes": 422,
+                  "sha256": "bb61ced4d44622579027195cfa8b3caaa9a74c09889409c0a92762171f8525a6"
+                },
+                {
+                  "id": "usb_binary_installer",
+                  "file_offset": "0x000317d0",
+                  "runtime_address": "0x000317d0",
+                  "size_bytes": 314,
+                  "sha256": "1e2a385bf4e890b8cc55e2823a85ad18595bc5d9927fe29cad202bef79ecea73"
+                },
+                {
+                  "id": "usb_app_loader_wrapper",
+                  "file_offset": "0x0003195c",
+                  "runtime_address": "0x0003195c",
+                  "size_bytes": 20,
+                  "sha256": "683010781e9a66b4f663fc94333aa0539794996faaabdbb9a1b560a175164f97"
+                },
+                {
+                  "id": "usb_component_loader",
+                  "file_offset": "0x00031bc4",
+                  "runtime_address": "0x00031bc4",
+                  "size_bytes": 518,
+                  "sha256": "35d31c446ed0f8dd95335c29c54bec070f75915e8510d1eae4640491ebb47d57"
+                },
+                {
+                  "id": "usb_halt_loop",
+                  "file_offset": "0x00031e4c",
+                  "runtime_address": "0x00031e4c",
+                  "size_bytes": 56,
+                  "sha256": "9584d48e591325bdd15994566b01e493ae84387ecc6223b3ca107aac82315f3c"
+                },
+                {
+                  "id": "usb_loading_orchestrator",
+                  "file_offset": "0x00031e98",
+                  "runtime_address": "0x00031e98",
+                  "size_bytes": 166,
+                  "sha256": "7c8330cc4ed1c3159f83a60fbc4349fdd5eaab70c2c59fd6689118e36382f5d6"
+                },
+                {
+                  "id": "usb_normal_mode_entry",
+                  "file_offset": "0x000329cc",
+                  "runtime_address": "0x000329cc",
+                  "size_bytes": 84,
+                  "sha256": "aed528d5caf02868998cb2fd6eb45cf4ad64af113ec88eb3a79b9e7757fbd33a"
+                },
+                {
+                  "id": "usb2_mgr_entry",
+                  "file_offset": "0x000bf8e8",
+                  "runtime_address": "0x000bf8e8",
+                  "size_bytes": 180,
+                  "sha256": "d5e8c49a2ff52bfe174ac822ab3463a90cce7deea6f2aaf8d3fddbbec9306a21"
+                },
+                {
+                  "id": "usb_ready_check",
+                  "file_offset": "0x000bf9c4",
+                  "runtime_address": "0x000bf9c4",
+                  "size_bytes": 68,
+                  "sha256": "1fb4101442cb76faeb3605e8478f3e3072d2aaa3144853cc6ba037969a1e3a79"
+                }
+              ],
+              "dispatch": {
+                "dispatch_address": "0x00026db8",
+                "usb_ready_check_address": "0x000bf9c4",
+                "usb2_mgr_entry_address": "0x000bf8e8",
+                "boot_mode_getter_address": "0x0001f37c",
+                "boot_mode_1_test_address": "0x00026dee",
+                "boot_mode_5_test_address": "0x00026df2",
+                "normal_mode_entry_address": "0x000329cc",
+                "normal_mode_banner": " Normal mode!!\n",
+                "normal_mode_argument": 0,
+                "orchestrator_address": "0x00031e98"
+              },
+              "path_table": {
+                "address": "0x00145e40",
+                "entry_count": 8,
+                "records": [
+                  {
+                    "index": 0,
+                    "component": "APP",
+                    "pointer": "0x0011689c",
+                    "path": "/x/X1E/APP/"
+                  },
+                  {
+                    "index": 1,
+                    "component": "DSP",
+                    "pointer": "0x00116890",
+                    "path": "/x/X1E/DSP/"
+                  },
+                  {
+                    "index": 2,
+                    "component": "LANG",
+                    "pointer": "0x00116880",
+                    "path": "/x/X1E/LANG/"
+                  },
+                  {
+                    "index": 3,
+                    "component": "XTP",
+                    "pointer": "0x00116874",
+                    "path": "/x/X1E/XTP/"
+                  },
+                  {
+                    "index": 4,
+                    "component": "BOT",
+                    "pointer": "0x00116868",
+                    "path": "/x/X1E/BOT/"
+                  },
+                  {
+                    "index": 5,
+                    "component": "ECU_UP",
+                    "pointer": "0x00116858",
+                    "path": "/x/X1E/ECU_UP/"
+                  },
+                  {
+                    "index": 6,
+                    "component": "SKIN",
+                    "pointer": "0x00116848",
+                    "path": "/x/X1E/SKIN/"
+                  },
+                  {
+                    "index": 7,
+                    "component": "CNFTBL",
+                    "pointer": "0x00116838",
+                    "path": "/x/X1E/CNFTBL/"
+                  }
+                ]
+              },
+              "first_regular_file_scanner": {
+                "handler_address": "0x00031360",
+                "directory_scanner_address": "0x000315ec",
+                "skips_only": [
+                  ".",
+                  ".."
+                ],
+                "single_file_components": [
+                  "APP",
+                  "DSP",
+                  "XTP",
+                  "BOT"
+                ],
+                "directory_tree_components": [
+                  "LANG",
+                  "ECU_UP",
+                  "SKIN",
+                  "CNFTBL"
+                ],
+                "dotfile_hazard": "Selects the first non-dot/dotdot regular file in directory order; hidden macOS AppleDouble files (._*) will be picked up and fail checksum."
+              },
+              "foreign_family_cleanup": {
+                "handler_address": "0x00030ecc",
+                "preserves_family": "X1E",
+                "target_root": "/dev1/"
+              },
+              "app_installer": {
+                "wrapper_address": "0x0003195c",
+                "installer_address": "0x000317d0",
+                "load_buffer_address": "0x08002000",
+                "max_file_size_bytes": 67100672,
+                "eac_function_address": "0x0001c1a0",
+                "eac_start_address": "0x08002004",
+                "target_triple_address": "0x00116790",
+                "target_paths": [
+                  "/dev1/X1E/APP/APP.BIN",
+                  "/dev1/X1E/APP/APP.TMP",
+                  "/dev1/X1E/APP/APP.BAK"
+                ],
+                "writes_bin_and_bak_via_tmp": true,
+                "wipes_existing_app_dir_before_write": true
+              },
+              "halt_completion": {
+                "handler_address": "0x00031e4c",
+                "success_led_pattern": "0x5555",
+                "error_led_pattern": "0xaaaa",
+                "led_mask": "0xffff",
+                "blink_period_ms": 1000,
+                "behavior_without_skin_or_bot": "Enters an intentional infinite halt loop without launching APP.BIN; remove the USB drive and cycle IGN so normal boot runs the new APP.BIN."
+              }
             }
           },
           "dsp": {
@@ -9731,6 +9958,233 @@
               ],
               "references_application_boot_mode_state": false,
               "scope_boundary": "This evidence comes from acquired European loader images. It establishes the loader boot-mode source and the loader-private state it writes, and it does not establish the external register state of the owned unit or the behavior of an X2J loader."
+            },
+            "cold_boot_usb_loader": {
+              "address_model": "The reviewed first flash bank is mapped at zero, so its runtime addresses equal BOT file offsets.",
+              "family": "X2E",
+              "reviewed_regions": [
+                {
+                  "id": "usb_boot_dispatch_outer",
+                  "file_offset": "0x00026e6c",
+                  "runtime_address": "0x00026e6c",
+                  "size_bytes": 98,
+                  "sha256": "34de739125d6bfcdc6e8ae2995f1e0fbf89e5a79f5fc1253f8680a03e22a79bb"
+                },
+                {
+                  "id": "usb_boot_dispatch",
+                  "file_offset": "0x00026db8",
+                  "runtime_address": "0x00026db8",
+                  "size_bytes": 128,
+                  "sha256": "448b3f670210e6206988dba617e2580f291e6d07a161a14c3bd38c4e9dd1c8c1"
+                },
+                {
+                  "id": "foreign_family_cleanup",
+                  "file_offset": "0x00030ecc",
+                  "runtime_address": "0x00030ecc",
+                  "size_bytes": 364,
+                  "sha256": "9ba6cacf52034edbae56df1606b743294b75328e48a56eeaba28f6e87a07d5e6"
+                },
+                {
+                  "id": "usb_read_file_bounded",
+                  "file_offset": "0x00031194",
+                  "runtime_address": "0x00031194",
+                  "size_bytes": 290,
+                  "sha256": "7c4e93615fcc1093d9ad4745d50919dea2c8f1deb486e329c14ce24179c8c5f9"
+                },
+                {
+                  "id": "usb_first_regular_file",
+                  "file_offset": "0x00031360",
+                  "runtime_address": "0x00031360",
+                  "size_bytes": 234,
+                  "sha256": "6120507a03f054c6744229e8e216f27c19d5f4e0d15446d921920bd4c60b47ed"
+                },
+                {
+                  "id": "usb_dir_has_entries",
+                  "file_offset": "0x0003148c",
+                  "runtime_address": "0x0003148c",
+                  "size_bytes": 280,
+                  "sha256": "5d2c094be13a777f481321355cbe4c5ad85edd6ca3d63a36e4d2fb03a155201e"
+                },
+                {
+                  "id": "usb_dir_scanner",
+                  "file_offset": "0x000315ec",
+                  "runtime_address": "0x000315ec",
+                  "size_bytes": 422,
+                  "sha256": "bb61ced4d44622579027195cfa8b3caaa9a74c09889409c0a92762171f8525a6"
+                },
+                {
+                  "id": "usb_binary_installer",
+                  "file_offset": "0x000317d0",
+                  "runtime_address": "0x000317d0",
+                  "size_bytes": 314,
+                  "sha256": "1e2a385bf4e890b8cc55e2823a85ad18595bc5d9927fe29cad202bef79ecea73"
+                },
+                {
+                  "id": "usb_app_loader_wrapper",
+                  "file_offset": "0x0003195c",
+                  "runtime_address": "0x0003195c",
+                  "size_bytes": 20,
+                  "sha256": "683010781e9a66b4f663fc94333aa0539794996faaabdbb9a1b560a175164f97"
+                },
+                {
+                  "id": "usb_component_loader",
+                  "file_offset": "0x00031bc4",
+                  "runtime_address": "0x00031bc4",
+                  "size_bytes": 518,
+                  "sha256": "35d31c446ed0f8dd95335c29c54bec070f75915e8510d1eae4640491ebb47d57"
+                },
+                {
+                  "id": "usb_halt_loop",
+                  "file_offset": "0x00031e4c",
+                  "runtime_address": "0x00031e4c",
+                  "size_bytes": 56,
+                  "sha256": "9584d48e591325bdd15994566b01e493ae84387ecc6223b3ca107aac82315f3c"
+                },
+                {
+                  "id": "usb_loading_orchestrator",
+                  "file_offset": "0x00031e98",
+                  "runtime_address": "0x00031e98",
+                  "size_bytes": 166,
+                  "sha256": "7c8330cc4ed1c3159f83a60fbc4349fdd5eaab70c2c59fd6689118e36382f5d6"
+                },
+                {
+                  "id": "usb_normal_mode_entry",
+                  "file_offset": "0x000329cc",
+                  "runtime_address": "0x000329cc",
+                  "size_bytes": 84,
+                  "sha256": "aed528d5caf02868998cb2fd6eb45cf4ad64af113ec88eb3a79b9e7757fbd33a"
+                },
+                {
+                  "id": "usb2_mgr_entry",
+                  "file_offset": "0x000bf8e8",
+                  "runtime_address": "0x000bf8e8",
+                  "size_bytes": 180,
+                  "sha256": "d5e8c49a2ff52bfe174ac822ab3463a90cce7deea6f2aaf8d3fddbbec9306a21"
+                },
+                {
+                  "id": "usb_ready_check",
+                  "file_offset": "0x000bf9c4",
+                  "runtime_address": "0x000bf9c4",
+                  "size_bytes": 68,
+                  "sha256": "1fb4101442cb76faeb3605e8478f3e3072d2aaa3144853cc6ba037969a1e3a79"
+                }
+              ],
+              "dispatch": {
+                "dispatch_address": "0x00026db8",
+                "usb_ready_check_address": "0x000bf9c4",
+                "usb2_mgr_entry_address": "0x000bf8e8",
+                "boot_mode_getter_address": "0x0001f37c",
+                "boot_mode_1_test_address": "0x00026dee",
+                "boot_mode_5_test_address": "0x00026df2",
+                "normal_mode_entry_address": "0x000329cc",
+                "normal_mode_banner": " Normal mode!!\n",
+                "normal_mode_argument": 0,
+                "orchestrator_address": "0x00031e98"
+              },
+              "path_table": {
+                "address": "0x00145e40",
+                "entry_count": 8,
+                "records": [
+                  {
+                    "index": 0,
+                    "component": "APP",
+                    "pointer": "0x0011689c",
+                    "path": "/x/X2E/APP/"
+                  },
+                  {
+                    "index": 1,
+                    "component": "DSP",
+                    "pointer": "0x00116890",
+                    "path": "/x/X2E/DSP/"
+                  },
+                  {
+                    "index": 2,
+                    "component": "LANG",
+                    "pointer": "0x00116880",
+                    "path": "/x/X2E/LANG/"
+                  },
+                  {
+                    "index": 3,
+                    "component": "XTP",
+                    "pointer": "0x00116874",
+                    "path": "/x/X2E/XTP/"
+                  },
+                  {
+                    "index": 4,
+                    "component": "BOT",
+                    "pointer": "0x00116868",
+                    "path": "/x/X2E/BOT/"
+                  },
+                  {
+                    "index": 5,
+                    "component": "ECU_UP",
+                    "pointer": "0x00116858",
+                    "path": "/x/X2E/ECU_UP/"
+                  },
+                  {
+                    "index": 6,
+                    "component": "SKIN",
+                    "pointer": "0x00116848",
+                    "path": "/x/X2E/SKIN/"
+                  },
+                  {
+                    "index": 7,
+                    "component": "CNFTBL",
+                    "pointer": "0x00116838",
+                    "path": "/x/X2E/CNFTBL/"
+                  }
+                ]
+              },
+              "first_regular_file_scanner": {
+                "handler_address": "0x00031360",
+                "directory_scanner_address": "0x000315ec",
+                "skips_only": [
+                  ".",
+                  ".."
+                ],
+                "single_file_components": [
+                  "APP",
+                  "DSP",
+                  "XTP",
+                  "BOT"
+                ],
+                "directory_tree_components": [
+                  "LANG",
+                  "ECU_UP",
+                  "SKIN",
+                  "CNFTBL"
+                ],
+                "dotfile_hazard": "Selects the first non-dot/dotdot regular file in directory order; hidden macOS AppleDouble files (._*) will be picked up and fail checksum."
+              },
+              "foreign_family_cleanup": {
+                "handler_address": "0x00030ecc",
+                "preserves_family": "X2E",
+                "target_root": "/dev1/"
+              },
+              "app_installer": {
+                "wrapper_address": "0x0003195c",
+                "installer_address": "0x000317d0",
+                "load_buffer_address": "0x08002000",
+                "max_file_size_bytes": 67100672,
+                "eac_function_address": "0x0001c1a0",
+                "eac_start_address": "0x08002004",
+                "target_triple_address": "0x00116790",
+                "target_paths": [
+                  "/dev1/X2E/APP/APP.BIN",
+                  "/dev1/X2E/APP/APP.TMP",
+                  "/dev1/X2E/APP/APP.BAK"
+                ],
+                "writes_bin_and_bak_via_tmp": true,
+                "wipes_existing_app_dir_before_write": true
+              },
+              "halt_completion": {
+                "handler_address": "0x00031e4c",
+                "success_led_pattern": "0x5555",
+                "error_led_pattern": "0xaaaa",
+                "led_mask": "0xffff",
+                "blink_period_ms": 1000,
+                "behavior_without_skin_or_bot": "Enters an intentional infinite halt loop without launching APP.BIN; remove the USB drive and cycle IGN so normal boot runs the new APP.BIN."
+              }
             }
           },
           "dsp": {
@@ -12262,6 +12716,233 @@
               ],
               "references_application_boot_mode_state": false,
               "scope_boundary": "This evidence comes from acquired European loader images. It establishes the loader boot-mode source and the loader-private state it writes, and it does not establish the external register state of the owned unit or the behavior of an X2J loader."
+            },
+            "cold_boot_usb_loader": {
+              "address_model": "The reviewed first flash bank is mapped at zero, so its runtime addresses equal BOT file offsets.",
+              "family": "X3E",
+              "reviewed_regions": [
+                {
+                  "id": "usb_boot_dispatch_outer",
+                  "file_offset": "0x00026e6c",
+                  "runtime_address": "0x00026e6c",
+                  "size_bytes": 98,
+                  "sha256": "34de739125d6bfcdc6e8ae2995f1e0fbf89e5a79f5fc1253f8680a03e22a79bb"
+                },
+                {
+                  "id": "usb_boot_dispatch",
+                  "file_offset": "0x00026db8",
+                  "runtime_address": "0x00026db8",
+                  "size_bytes": 128,
+                  "sha256": "448b3f670210e6206988dba617e2580f291e6d07a161a14c3bd38c4e9dd1c8c1"
+                },
+                {
+                  "id": "foreign_family_cleanup",
+                  "file_offset": "0x00030ecc",
+                  "runtime_address": "0x00030ecc",
+                  "size_bytes": 364,
+                  "sha256": "9ba6cacf52034edbae56df1606b743294b75328e48a56eeaba28f6e87a07d5e6"
+                },
+                {
+                  "id": "usb_read_file_bounded",
+                  "file_offset": "0x00031194",
+                  "runtime_address": "0x00031194",
+                  "size_bytes": 290,
+                  "sha256": "7c4e93615fcc1093d9ad4745d50919dea2c8f1deb486e329c14ce24179c8c5f9"
+                },
+                {
+                  "id": "usb_first_regular_file",
+                  "file_offset": "0x00031360",
+                  "runtime_address": "0x00031360",
+                  "size_bytes": 234,
+                  "sha256": "6120507a03f054c6744229e8e216f27c19d5f4e0d15446d921920bd4c60b47ed"
+                },
+                {
+                  "id": "usb_dir_has_entries",
+                  "file_offset": "0x0003148c",
+                  "runtime_address": "0x0003148c",
+                  "size_bytes": 280,
+                  "sha256": "5d2c094be13a777f481321355cbe4c5ad85edd6ca3d63a36e4d2fb03a155201e"
+                },
+                {
+                  "id": "usb_dir_scanner",
+                  "file_offset": "0x000315ec",
+                  "runtime_address": "0x000315ec",
+                  "size_bytes": 422,
+                  "sha256": "bb61ced4d44622579027195cfa8b3caaa9a74c09889409c0a92762171f8525a6"
+                },
+                {
+                  "id": "usb_binary_installer",
+                  "file_offset": "0x000317d0",
+                  "runtime_address": "0x000317d0",
+                  "size_bytes": 314,
+                  "sha256": "1e2a385bf4e890b8cc55e2823a85ad18595bc5d9927fe29cad202bef79ecea73"
+                },
+                {
+                  "id": "usb_app_loader_wrapper",
+                  "file_offset": "0x0003195c",
+                  "runtime_address": "0x0003195c",
+                  "size_bytes": 20,
+                  "sha256": "683010781e9a66b4f663fc94333aa0539794996faaabdbb9a1b560a175164f97"
+                },
+                {
+                  "id": "usb_component_loader",
+                  "file_offset": "0x00031bc4",
+                  "runtime_address": "0x00031bc4",
+                  "size_bytes": 518,
+                  "sha256": "35d31c446ed0f8dd95335c29c54bec070f75915e8510d1eae4640491ebb47d57"
+                },
+                {
+                  "id": "usb_halt_loop",
+                  "file_offset": "0x00031e4c",
+                  "runtime_address": "0x00031e4c",
+                  "size_bytes": 56,
+                  "sha256": "9584d48e591325bdd15994566b01e493ae84387ecc6223b3ca107aac82315f3c"
+                },
+                {
+                  "id": "usb_loading_orchestrator",
+                  "file_offset": "0x00031e98",
+                  "runtime_address": "0x00031e98",
+                  "size_bytes": 166,
+                  "sha256": "7c8330cc4ed1c3159f83a60fbc4349fdd5eaab70c2c59fd6689118e36382f5d6"
+                },
+                {
+                  "id": "usb_normal_mode_entry",
+                  "file_offset": "0x000329cc",
+                  "runtime_address": "0x000329cc",
+                  "size_bytes": 84,
+                  "sha256": "aed528d5caf02868998cb2fd6eb45cf4ad64af113ec88eb3a79b9e7757fbd33a"
+                },
+                {
+                  "id": "usb2_mgr_entry",
+                  "file_offset": "0x000bf8e8",
+                  "runtime_address": "0x000bf8e8",
+                  "size_bytes": 180,
+                  "sha256": "d5e8c49a2ff52bfe174ac822ab3463a90cce7deea6f2aaf8d3fddbbec9306a21"
+                },
+                {
+                  "id": "usb_ready_check",
+                  "file_offset": "0x000bf9c4",
+                  "runtime_address": "0x000bf9c4",
+                  "size_bytes": 68,
+                  "sha256": "1fb4101442cb76faeb3605e8478f3e3072d2aaa3144853cc6ba037969a1e3a79"
+                }
+              ],
+              "dispatch": {
+                "dispatch_address": "0x00026db8",
+                "usb_ready_check_address": "0x000bf9c4",
+                "usb2_mgr_entry_address": "0x000bf8e8",
+                "boot_mode_getter_address": "0x0001f37c",
+                "boot_mode_1_test_address": "0x00026dee",
+                "boot_mode_5_test_address": "0x00026df2",
+                "normal_mode_entry_address": "0x000329cc",
+                "normal_mode_banner": " Normal mode!!\n",
+                "normal_mode_argument": 0,
+                "orchestrator_address": "0x00031e98"
+              },
+              "path_table": {
+                "address": "0x00145e40",
+                "entry_count": 8,
+                "records": [
+                  {
+                    "index": 0,
+                    "component": "APP",
+                    "pointer": "0x0011689c",
+                    "path": "/x/X3E/APP/"
+                  },
+                  {
+                    "index": 1,
+                    "component": "DSP",
+                    "pointer": "0x00116890",
+                    "path": "/x/X3E/DSP/"
+                  },
+                  {
+                    "index": 2,
+                    "component": "LANG",
+                    "pointer": "0x00116880",
+                    "path": "/x/X3E/LANG/"
+                  },
+                  {
+                    "index": 3,
+                    "component": "XTP",
+                    "pointer": "0x00116874",
+                    "path": "/x/X3E/XTP/"
+                  },
+                  {
+                    "index": 4,
+                    "component": "BOT",
+                    "pointer": "0x00116868",
+                    "path": "/x/X3E/BOT/"
+                  },
+                  {
+                    "index": 5,
+                    "component": "ECU_UP",
+                    "pointer": "0x00116858",
+                    "path": "/x/X3E/ECU_UP/"
+                  },
+                  {
+                    "index": 6,
+                    "component": "SKIN",
+                    "pointer": "0x00116848",
+                    "path": "/x/X3E/SKIN/"
+                  },
+                  {
+                    "index": 7,
+                    "component": "CNFTBL",
+                    "pointer": "0x00116838",
+                    "path": "/x/X3E/CNFTBL/"
+                  }
+                ]
+              },
+              "first_regular_file_scanner": {
+                "handler_address": "0x00031360",
+                "directory_scanner_address": "0x000315ec",
+                "skips_only": [
+                  ".",
+                  ".."
+                ],
+                "single_file_components": [
+                  "APP",
+                  "DSP",
+                  "XTP",
+                  "BOT"
+                ],
+                "directory_tree_components": [
+                  "LANG",
+                  "ECU_UP",
+                  "SKIN",
+                  "CNFTBL"
+                ],
+                "dotfile_hazard": "Selects the first non-dot/dotdot regular file in directory order; hidden macOS AppleDouble files (._*) will be picked up and fail checksum."
+              },
+              "foreign_family_cleanup": {
+                "handler_address": "0x00030ecc",
+                "preserves_family": "X3E",
+                "target_root": "/dev1/"
+              },
+              "app_installer": {
+                "wrapper_address": "0x0003195c",
+                "installer_address": "0x000317d0",
+                "load_buffer_address": "0x08002000",
+                "max_file_size_bytes": 67100672,
+                "eac_function_address": "0x0001c1a0",
+                "eac_start_address": "0x08002004",
+                "target_triple_address": "0x00116790",
+                "target_paths": [
+                  "/dev1/X3E/APP/APP.BIN",
+                  "/dev1/X3E/APP/APP.TMP",
+                  "/dev1/X3E/APP/APP.BAK"
+                ],
+                "writes_bin_and_bak_via_tmp": true,
+                "wipes_existing_app_dir_before_write": true
+              },
+              "halt_completion": {
+                "handler_address": "0x00031e4c",
+                "success_led_pattern": "0x5555",
+                "error_led_pattern": "0xaaaa",
+                "led_mask": "0xffff",
+                "blink_period_ms": 1000,
+                "behavior_without_skin_or_bot": "Enters an intentional infinite halt loop without launching APP.BIN; remove the USB drive and cycle IGN so normal boot runs the new APP.BIN."
+              }
             }
           },
           "dsp": {
@@ -17880,6 +18561,233 @@
               ],
               "references_application_boot_mode_state": false,
               "scope_boundary": "This evidence comes from acquired European loader images. It establishes the loader boot-mode source and the loader-private state it writes, and it does not establish the external register state of the owned unit or the behavior of an X2J loader."
+            },
+            "cold_boot_usb_loader": {
+              "address_model": "The reviewed first flash bank is mapped at zero, so its runtime addresses equal BOT file offsets.",
+              "family": "X1E",
+              "reviewed_regions": [
+                {
+                  "id": "usb_boot_dispatch_outer",
+                  "file_offset": "0x00026e6c",
+                  "runtime_address": "0x00026e6c",
+                  "size_bytes": 98,
+                  "sha256": "34de739125d6bfcdc6e8ae2995f1e0fbf89e5a79f5fc1253f8680a03e22a79bb"
+                },
+                {
+                  "id": "usb_boot_dispatch",
+                  "file_offset": "0x00026db8",
+                  "runtime_address": "0x00026db8",
+                  "size_bytes": 128,
+                  "sha256": "448b3f670210e6206988dba617e2580f291e6d07a161a14c3bd38c4e9dd1c8c1"
+                },
+                {
+                  "id": "foreign_family_cleanup",
+                  "file_offset": "0x00030ecc",
+                  "runtime_address": "0x00030ecc",
+                  "size_bytes": 364,
+                  "sha256": "9ba6cacf52034edbae56df1606b743294b75328e48a56eeaba28f6e87a07d5e6"
+                },
+                {
+                  "id": "usb_read_file_bounded",
+                  "file_offset": "0x00031194",
+                  "runtime_address": "0x00031194",
+                  "size_bytes": 290,
+                  "sha256": "7c4e93615fcc1093d9ad4745d50919dea2c8f1deb486e329c14ce24179c8c5f9"
+                },
+                {
+                  "id": "usb_first_regular_file",
+                  "file_offset": "0x00031360",
+                  "runtime_address": "0x00031360",
+                  "size_bytes": 234,
+                  "sha256": "6120507a03f054c6744229e8e216f27c19d5f4e0d15446d921920bd4c60b47ed"
+                },
+                {
+                  "id": "usb_dir_has_entries",
+                  "file_offset": "0x0003148c",
+                  "runtime_address": "0x0003148c",
+                  "size_bytes": 280,
+                  "sha256": "5d2c094be13a777f481321355cbe4c5ad85edd6ca3d63a36e4d2fb03a155201e"
+                },
+                {
+                  "id": "usb_dir_scanner",
+                  "file_offset": "0x000315ec",
+                  "runtime_address": "0x000315ec",
+                  "size_bytes": 422,
+                  "sha256": "bb61ced4d44622579027195cfa8b3caaa9a74c09889409c0a92762171f8525a6"
+                },
+                {
+                  "id": "usb_binary_installer",
+                  "file_offset": "0x000317d0",
+                  "runtime_address": "0x000317d0",
+                  "size_bytes": 314,
+                  "sha256": "1e2a385bf4e890b8cc55e2823a85ad18595bc5d9927fe29cad202bef79ecea73"
+                },
+                {
+                  "id": "usb_app_loader_wrapper",
+                  "file_offset": "0x0003195c",
+                  "runtime_address": "0x0003195c",
+                  "size_bytes": 20,
+                  "sha256": "683010781e9a66b4f663fc94333aa0539794996faaabdbb9a1b560a175164f97"
+                },
+                {
+                  "id": "usb_component_loader",
+                  "file_offset": "0x00031bc4",
+                  "runtime_address": "0x00031bc4",
+                  "size_bytes": 518,
+                  "sha256": "35d31c446ed0f8dd95335c29c54bec070f75915e8510d1eae4640491ebb47d57"
+                },
+                {
+                  "id": "usb_halt_loop",
+                  "file_offset": "0x00031e4c",
+                  "runtime_address": "0x00031e4c",
+                  "size_bytes": 56,
+                  "sha256": "9584d48e591325bdd15994566b01e493ae84387ecc6223b3ca107aac82315f3c"
+                },
+                {
+                  "id": "usb_loading_orchestrator",
+                  "file_offset": "0x00031e98",
+                  "runtime_address": "0x00031e98",
+                  "size_bytes": 166,
+                  "sha256": "7c8330cc4ed1c3159f83a60fbc4349fdd5eaab70c2c59fd6689118e36382f5d6"
+                },
+                {
+                  "id": "usb_normal_mode_entry",
+                  "file_offset": "0x000329cc",
+                  "runtime_address": "0x000329cc",
+                  "size_bytes": 84,
+                  "sha256": "aed528d5caf02868998cb2fd6eb45cf4ad64af113ec88eb3a79b9e7757fbd33a"
+                },
+                {
+                  "id": "usb2_mgr_entry",
+                  "file_offset": "0x000bf7f0",
+                  "runtime_address": "0x000bf7f0",
+                  "size_bytes": 180,
+                  "sha256": "d5e8c49a2ff52bfe174ac822ab3463a90cce7deea6f2aaf8d3fddbbec9306a21"
+                },
+                {
+                  "id": "usb_ready_check",
+                  "file_offset": "0x000bf8cc",
+                  "runtime_address": "0x000bf8cc",
+                  "size_bytes": 68,
+                  "sha256": "1fb4101442cb76faeb3605e8478f3e3072d2aaa3144853cc6ba037969a1e3a79"
+                }
+              ],
+              "dispatch": {
+                "dispatch_address": "0x00026db8",
+                "usb_ready_check_address": "0x000bf8cc",
+                "usb2_mgr_entry_address": "0x000bf7f0",
+                "boot_mode_getter_address": "0x0001f37c",
+                "boot_mode_1_test_address": "0x00026dee",
+                "boot_mode_5_test_address": "0x00026df2",
+                "normal_mode_entry_address": "0x000329cc",
+                "normal_mode_banner": " Normal mode!!\n",
+                "normal_mode_argument": 0,
+                "orchestrator_address": "0x00031e98"
+              },
+              "path_table": {
+                "address": "0x00145d40",
+                "entry_count": 8,
+                "records": [
+                  {
+                    "index": 0,
+                    "component": "APP",
+                    "pointer": "0x0011679c",
+                    "path": "/x/X1E/APP/"
+                  },
+                  {
+                    "index": 1,
+                    "component": "DSP",
+                    "pointer": "0x00116790",
+                    "path": "/x/X1E/DSP/"
+                  },
+                  {
+                    "index": 2,
+                    "component": "LANG",
+                    "pointer": "0x00116780",
+                    "path": "/x/X1E/LANG/"
+                  },
+                  {
+                    "index": 3,
+                    "component": "XTP",
+                    "pointer": "0x00116774",
+                    "path": "/x/X1E/XTP/"
+                  },
+                  {
+                    "index": 4,
+                    "component": "BOT",
+                    "pointer": "0x00116768",
+                    "path": "/x/X1E/BOT/"
+                  },
+                  {
+                    "index": 5,
+                    "component": "ECU_UP",
+                    "pointer": "0x00116758",
+                    "path": "/x/X1E/ECU_UP/"
+                  },
+                  {
+                    "index": 6,
+                    "component": "SKIN",
+                    "pointer": "0x00116748",
+                    "path": "/x/X1E/SKIN/"
+                  },
+                  {
+                    "index": 7,
+                    "component": "CNFTBL",
+                    "pointer": "0x00116738",
+                    "path": "/x/X1E/CNFTBL/"
+                  }
+                ]
+              },
+              "first_regular_file_scanner": {
+                "handler_address": "0x00031360",
+                "directory_scanner_address": "0x000315ec",
+                "skips_only": [
+                  ".",
+                  ".."
+                ],
+                "single_file_components": [
+                  "APP",
+                  "DSP",
+                  "XTP",
+                  "BOT"
+                ],
+                "directory_tree_components": [
+                  "LANG",
+                  "ECU_UP",
+                  "SKIN",
+                  "CNFTBL"
+                ],
+                "dotfile_hazard": "Selects the first non-dot/dotdot regular file in directory order; hidden macOS AppleDouble files (._*) will be picked up and fail checksum."
+              },
+              "foreign_family_cleanup": {
+                "handler_address": "0x00030ecc",
+                "preserves_family": "X1E",
+                "target_root": "/dev1/"
+              },
+              "app_installer": {
+                "wrapper_address": "0x0003195c",
+                "installer_address": "0x000317d0",
+                "load_buffer_address": "0x08002000",
+                "max_file_size_bytes": 67100672,
+                "eac_function_address": "0x0001c1a0",
+                "eac_start_address": "0x08002004",
+                "target_triple_address": "0x00116690",
+                "target_paths": [
+                  "/dev1/X1E/APP/APP.BIN",
+                  "/dev1/X1E/APP/APP.TMP",
+                  "/dev1/X1E/APP/APP.BAK"
+                ],
+                "writes_bin_and_bak_via_tmp": true,
+                "wipes_existing_app_dir_before_write": true
+              },
+              "halt_completion": {
+                "handler_address": "0x00031e4c",
+                "success_led_pattern": "0x5555",
+                "error_led_pattern": "0xaaaa",
+                "led_mask": "0xffff",
+                "blink_period_ms": 1000,
+                "behavior_without_skin_or_bot": "Enters an intentional infinite halt loop without launching APP.BIN; remove the USB drive and cycle IGN so normal boot runs the new APP.BIN."
+              }
             }
           },
           "dsp": {
@@ -22373,6 +23281,233 @@
               ],
               "references_application_boot_mode_state": false,
               "scope_boundary": "This evidence comes from acquired European loader images. It establishes the loader boot-mode source and the loader-private state it writes, and it does not establish the external register state of the owned unit or the behavior of an X2J loader."
+            },
+            "cold_boot_usb_loader": {
+              "address_model": "The reviewed first flash bank is mapped at zero, so its runtime addresses equal BOT file offsets.",
+              "family": "X2E",
+              "reviewed_regions": [
+                {
+                  "id": "usb_boot_dispatch_outer",
+                  "file_offset": "0x00026e6c",
+                  "runtime_address": "0x00026e6c",
+                  "size_bytes": 98,
+                  "sha256": "34de739125d6bfcdc6e8ae2995f1e0fbf89e5a79f5fc1253f8680a03e22a79bb"
+                },
+                {
+                  "id": "usb_boot_dispatch",
+                  "file_offset": "0x00026db8",
+                  "runtime_address": "0x00026db8",
+                  "size_bytes": 128,
+                  "sha256": "448b3f670210e6206988dba617e2580f291e6d07a161a14c3bd38c4e9dd1c8c1"
+                },
+                {
+                  "id": "foreign_family_cleanup",
+                  "file_offset": "0x00030ecc",
+                  "runtime_address": "0x00030ecc",
+                  "size_bytes": 364,
+                  "sha256": "9ba6cacf52034edbae56df1606b743294b75328e48a56eeaba28f6e87a07d5e6"
+                },
+                {
+                  "id": "usb_read_file_bounded",
+                  "file_offset": "0x00031194",
+                  "runtime_address": "0x00031194",
+                  "size_bytes": 290,
+                  "sha256": "7c4e93615fcc1093d9ad4745d50919dea2c8f1deb486e329c14ce24179c8c5f9"
+                },
+                {
+                  "id": "usb_first_regular_file",
+                  "file_offset": "0x00031360",
+                  "runtime_address": "0x00031360",
+                  "size_bytes": 234,
+                  "sha256": "6120507a03f054c6744229e8e216f27c19d5f4e0d15446d921920bd4c60b47ed"
+                },
+                {
+                  "id": "usb_dir_has_entries",
+                  "file_offset": "0x0003148c",
+                  "runtime_address": "0x0003148c",
+                  "size_bytes": 280,
+                  "sha256": "5d2c094be13a777f481321355cbe4c5ad85edd6ca3d63a36e4d2fb03a155201e"
+                },
+                {
+                  "id": "usb_dir_scanner",
+                  "file_offset": "0x000315ec",
+                  "runtime_address": "0x000315ec",
+                  "size_bytes": 422,
+                  "sha256": "bb61ced4d44622579027195cfa8b3caaa9a74c09889409c0a92762171f8525a6"
+                },
+                {
+                  "id": "usb_binary_installer",
+                  "file_offset": "0x000317d0",
+                  "runtime_address": "0x000317d0",
+                  "size_bytes": 314,
+                  "sha256": "1e2a385bf4e890b8cc55e2823a85ad18595bc5d9927fe29cad202bef79ecea73"
+                },
+                {
+                  "id": "usb_app_loader_wrapper",
+                  "file_offset": "0x0003195c",
+                  "runtime_address": "0x0003195c",
+                  "size_bytes": 20,
+                  "sha256": "683010781e9a66b4f663fc94333aa0539794996faaabdbb9a1b560a175164f97"
+                },
+                {
+                  "id": "usb_component_loader",
+                  "file_offset": "0x00031bc4",
+                  "runtime_address": "0x00031bc4",
+                  "size_bytes": 518,
+                  "sha256": "35d31c446ed0f8dd95335c29c54bec070f75915e8510d1eae4640491ebb47d57"
+                },
+                {
+                  "id": "usb_halt_loop",
+                  "file_offset": "0x00031e4c",
+                  "runtime_address": "0x00031e4c",
+                  "size_bytes": 56,
+                  "sha256": "9584d48e591325bdd15994566b01e493ae84387ecc6223b3ca107aac82315f3c"
+                },
+                {
+                  "id": "usb_loading_orchestrator",
+                  "file_offset": "0x00031e98",
+                  "runtime_address": "0x00031e98",
+                  "size_bytes": 166,
+                  "sha256": "7c8330cc4ed1c3159f83a60fbc4349fdd5eaab70c2c59fd6689118e36382f5d6"
+                },
+                {
+                  "id": "usb_normal_mode_entry",
+                  "file_offset": "0x000329cc",
+                  "runtime_address": "0x000329cc",
+                  "size_bytes": 84,
+                  "sha256": "aed528d5caf02868998cb2fd6eb45cf4ad64af113ec88eb3a79b9e7757fbd33a"
+                },
+                {
+                  "id": "usb2_mgr_entry",
+                  "file_offset": "0x000bf7f0",
+                  "runtime_address": "0x000bf7f0",
+                  "size_bytes": 180,
+                  "sha256": "d5e8c49a2ff52bfe174ac822ab3463a90cce7deea6f2aaf8d3fddbbec9306a21"
+                },
+                {
+                  "id": "usb_ready_check",
+                  "file_offset": "0x000bf8cc",
+                  "runtime_address": "0x000bf8cc",
+                  "size_bytes": 68,
+                  "sha256": "1fb4101442cb76faeb3605e8478f3e3072d2aaa3144853cc6ba037969a1e3a79"
+                }
+              ],
+              "dispatch": {
+                "dispatch_address": "0x00026db8",
+                "usb_ready_check_address": "0x000bf8cc",
+                "usb2_mgr_entry_address": "0x000bf7f0",
+                "boot_mode_getter_address": "0x0001f37c",
+                "boot_mode_1_test_address": "0x00026dee",
+                "boot_mode_5_test_address": "0x00026df2",
+                "normal_mode_entry_address": "0x000329cc",
+                "normal_mode_banner": " Normal mode!!\n",
+                "normal_mode_argument": 0,
+                "orchestrator_address": "0x00031e98"
+              },
+              "path_table": {
+                "address": "0x00145d40",
+                "entry_count": 8,
+                "records": [
+                  {
+                    "index": 0,
+                    "component": "APP",
+                    "pointer": "0x0011679c",
+                    "path": "/x/X2E/APP/"
+                  },
+                  {
+                    "index": 1,
+                    "component": "DSP",
+                    "pointer": "0x00116790",
+                    "path": "/x/X2E/DSP/"
+                  },
+                  {
+                    "index": 2,
+                    "component": "LANG",
+                    "pointer": "0x00116780",
+                    "path": "/x/X2E/LANG/"
+                  },
+                  {
+                    "index": 3,
+                    "component": "XTP",
+                    "pointer": "0x00116774",
+                    "path": "/x/X2E/XTP/"
+                  },
+                  {
+                    "index": 4,
+                    "component": "BOT",
+                    "pointer": "0x00116768",
+                    "path": "/x/X2E/BOT/"
+                  },
+                  {
+                    "index": 5,
+                    "component": "ECU_UP",
+                    "pointer": "0x00116758",
+                    "path": "/x/X2E/ECU_UP/"
+                  },
+                  {
+                    "index": 6,
+                    "component": "SKIN",
+                    "pointer": "0x00116748",
+                    "path": "/x/X2E/SKIN/"
+                  },
+                  {
+                    "index": 7,
+                    "component": "CNFTBL",
+                    "pointer": "0x00116738",
+                    "path": "/x/X2E/CNFTBL/"
+                  }
+                ]
+              },
+              "first_regular_file_scanner": {
+                "handler_address": "0x00031360",
+                "directory_scanner_address": "0x000315ec",
+                "skips_only": [
+                  ".",
+                  ".."
+                ],
+                "single_file_components": [
+                  "APP",
+                  "DSP",
+                  "XTP",
+                  "BOT"
+                ],
+                "directory_tree_components": [
+                  "LANG",
+                  "ECU_UP",
+                  "SKIN",
+                  "CNFTBL"
+                ],
+                "dotfile_hazard": "Selects the first non-dot/dotdot regular file in directory order; hidden macOS AppleDouble files (._*) will be picked up and fail checksum."
+              },
+              "foreign_family_cleanup": {
+                "handler_address": "0x00030ecc",
+                "preserves_family": "X2E",
+                "target_root": "/dev1/"
+              },
+              "app_installer": {
+                "wrapper_address": "0x0003195c",
+                "installer_address": "0x000317d0",
+                "load_buffer_address": "0x08002000",
+                "max_file_size_bytes": 67100672,
+                "eac_function_address": "0x0001c1a0",
+                "eac_start_address": "0x08002004",
+                "target_triple_address": "0x00116690",
+                "target_paths": [
+                  "/dev1/X2E/APP/APP.BIN",
+                  "/dev1/X2E/APP/APP.TMP",
+                  "/dev1/X2E/APP/APP.BAK"
+                ],
+                "writes_bin_and_bak_via_tmp": true,
+                "wipes_existing_app_dir_before_write": true
+              },
+              "halt_completion": {
+                "handler_address": "0x00031e4c",
+                "success_led_pattern": "0x5555",
+                "error_led_pattern": "0xaaaa",
+                "led_mask": "0xffff",
+                "blink_period_ms": 1000,
+                "behavior_without_skin_or_bot": "Enters an intentional infinite halt loop without launching APP.BIN; remove the USB drive and cycle IGN so normal boot runs the new APP.BIN."
+              }
             }
           },
           "dsp": {
@@ -24967,6 +26102,233 @@
               ],
               "references_application_boot_mode_state": false,
               "scope_boundary": "This evidence comes from acquired European loader images. It establishes the loader boot-mode source and the loader-private state it writes, and it does not establish the external register state of the owned unit or the behavior of an X2J loader."
+            },
+            "cold_boot_usb_loader": {
+              "address_model": "The reviewed first flash bank is mapped at zero, so its runtime addresses equal BOT file offsets.",
+              "family": "X3E",
+              "reviewed_regions": [
+                {
+                  "id": "usb_boot_dispatch_outer",
+                  "file_offset": "0x00026e6c",
+                  "runtime_address": "0x00026e6c",
+                  "size_bytes": 98,
+                  "sha256": "34de739125d6bfcdc6e8ae2995f1e0fbf89e5a79f5fc1253f8680a03e22a79bb"
+                },
+                {
+                  "id": "usb_boot_dispatch",
+                  "file_offset": "0x00026db8",
+                  "runtime_address": "0x00026db8",
+                  "size_bytes": 128,
+                  "sha256": "448b3f670210e6206988dba617e2580f291e6d07a161a14c3bd38c4e9dd1c8c1"
+                },
+                {
+                  "id": "foreign_family_cleanup",
+                  "file_offset": "0x00030ecc",
+                  "runtime_address": "0x00030ecc",
+                  "size_bytes": 364,
+                  "sha256": "9ba6cacf52034edbae56df1606b743294b75328e48a56eeaba28f6e87a07d5e6"
+                },
+                {
+                  "id": "usb_read_file_bounded",
+                  "file_offset": "0x00031194",
+                  "runtime_address": "0x00031194",
+                  "size_bytes": 290,
+                  "sha256": "7c4e93615fcc1093d9ad4745d50919dea2c8f1deb486e329c14ce24179c8c5f9"
+                },
+                {
+                  "id": "usb_first_regular_file",
+                  "file_offset": "0x00031360",
+                  "runtime_address": "0x00031360",
+                  "size_bytes": 234,
+                  "sha256": "6120507a03f054c6744229e8e216f27c19d5f4e0d15446d921920bd4c60b47ed"
+                },
+                {
+                  "id": "usb_dir_has_entries",
+                  "file_offset": "0x0003148c",
+                  "runtime_address": "0x0003148c",
+                  "size_bytes": 280,
+                  "sha256": "5d2c094be13a777f481321355cbe4c5ad85edd6ca3d63a36e4d2fb03a155201e"
+                },
+                {
+                  "id": "usb_dir_scanner",
+                  "file_offset": "0x000315ec",
+                  "runtime_address": "0x000315ec",
+                  "size_bytes": 422,
+                  "sha256": "bb61ced4d44622579027195cfa8b3caaa9a74c09889409c0a92762171f8525a6"
+                },
+                {
+                  "id": "usb_binary_installer",
+                  "file_offset": "0x000317d0",
+                  "runtime_address": "0x000317d0",
+                  "size_bytes": 314,
+                  "sha256": "1e2a385bf4e890b8cc55e2823a85ad18595bc5d9927fe29cad202bef79ecea73"
+                },
+                {
+                  "id": "usb_app_loader_wrapper",
+                  "file_offset": "0x0003195c",
+                  "runtime_address": "0x0003195c",
+                  "size_bytes": 20,
+                  "sha256": "683010781e9a66b4f663fc94333aa0539794996faaabdbb9a1b560a175164f97"
+                },
+                {
+                  "id": "usb_component_loader",
+                  "file_offset": "0x00031bc4",
+                  "runtime_address": "0x00031bc4",
+                  "size_bytes": 518,
+                  "sha256": "35d31c446ed0f8dd95335c29c54bec070f75915e8510d1eae4640491ebb47d57"
+                },
+                {
+                  "id": "usb_halt_loop",
+                  "file_offset": "0x00031e4c",
+                  "runtime_address": "0x00031e4c",
+                  "size_bytes": 56,
+                  "sha256": "9584d48e591325bdd15994566b01e493ae84387ecc6223b3ca107aac82315f3c"
+                },
+                {
+                  "id": "usb_loading_orchestrator",
+                  "file_offset": "0x00031e98",
+                  "runtime_address": "0x00031e98",
+                  "size_bytes": 166,
+                  "sha256": "7c8330cc4ed1c3159f83a60fbc4349fdd5eaab70c2c59fd6689118e36382f5d6"
+                },
+                {
+                  "id": "usb_normal_mode_entry",
+                  "file_offset": "0x000329cc",
+                  "runtime_address": "0x000329cc",
+                  "size_bytes": 84,
+                  "sha256": "aed528d5caf02868998cb2fd6eb45cf4ad64af113ec88eb3a79b9e7757fbd33a"
+                },
+                {
+                  "id": "usb2_mgr_entry",
+                  "file_offset": "0x000bf7f0",
+                  "runtime_address": "0x000bf7f0",
+                  "size_bytes": 180,
+                  "sha256": "d5e8c49a2ff52bfe174ac822ab3463a90cce7deea6f2aaf8d3fddbbec9306a21"
+                },
+                {
+                  "id": "usb_ready_check",
+                  "file_offset": "0x000bf8cc",
+                  "runtime_address": "0x000bf8cc",
+                  "size_bytes": 68,
+                  "sha256": "1fb4101442cb76faeb3605e8478f3e3072d2aaa3144853cc6ba037969a1e3a79"
+                }
+              ],
+              "dispatch": {
+                "dispatch_address": "0x00026db8",
+                "usb_ready_check_address": "0x000bf8cc",
+                "usb2_mgr_entry_address": "0x000bf7f0",
+                "boot_mode_getter_address": "0x0001f37c",
+                "boot_mode_1_test_address": "0x00026dee",
+                "boot_mode_5_test_address": "0x00026df2",
+                "normal_mode_entry_address": "0x000329cc",
+                "normal_mode_banner": " Normal mode!!\n",
+                "normal_mode_argument": 0,
+                "orchestrator_address": "0x00031e98"
+              },
+              "path_table": {
+                "address": "0x00145d40",
+                "entry_count": 8,
+                "records": [
+                  {
+                    "index": 0,
+                    "component": "APP",
+                    "pointer": "0x0011679c",
+                    "path": "/x/X3E/APP/"
+                  },
+                  {
+                    "index": 1,
+                    "component": "DSP",
+                    "pointer": "0x00116790",
+                    "path": "/x/X3E/DSP/"
+                  },
+                  {
+                    "index": 2,
+                    "component": "LANG",
+                    "pointer": "0x00116780",
+                    "path": "/x/X3E/LANG/"
+                  },
+                  {
+                    "index": 3,
+                    "component": "XTP",
+                    "pointer": "0x00116774",
+                    "path": "/x/X3E/XTP/"
+                  },
+                  {
+                    "index": 4,
+                    "component": "BOT",
+                    "pointer": "0x00116768",
+                    "path": "/x/X3E/BOT/"
+                  },
+                  {
+                    "index": 5,
+                    "component": "ECU_UP",
+                    "pointer": "0x00116758",
+                    "path": "/x/X3E/ECU_UP/"
+                  },
+                  {
+                    "index": 6,
+                    "component": "SKIN",
+                    "pointer": "0x00116748",
+                    "path": "/x/X3E/SKIN/"
+                  },
+                  {
+                    "index": 7,
+                    "component": "CNFTBL",
+                    "pointer": "0x00116738",
+                    "path": "/x/X3E/CNFTBL/"
+                  }
+                ]
+              },
+              "first_regular_file_scanner": {
+                "handler_address": "0x00031360",
+                "directory_scanner_address": "0x000315ec",
+                "skips_only": [
+                  ".",
+                  ".."
+                ],
+                "single_file_components": [
+                  "APP",
+                  "DSP",
+                  "XTP",
+                  "BOT"
+                ],
+                "directory_tree_components": [
+                  "LANG",
+                  "ECU_UP",
+                  "SKIN",
+                  "CNFTBL"
+                ],
+                "dotfile_hazard": "Selects the first non-dot/dotdot regular file in directory order; hidden macOS AppleDouble files (._*) will be picked up and fail checksum."
+              },
+              "foreign_family_cleanup": {
+                "handler_address": "0x00030ecc",
+                "preserves_family": "X3E",
+                "target_root": "/dev1/"
+              },
+              "app_installer": {
+                "wrapper_address": "0x0003195c",
+                "installer_address": "0x000317d0",
+                "load_buffer_address": "0x08002000",
+                "max_file_size_bytes": 67100672,
+                "eac_function_address": "0x0001c1a0",
+                "eac_start_address": "0x08002004",
+                "target_triple_address": "0x00116690",
+                "target_paths": [
+                  "/dev1/X3E/APP/APP.BIN",
+                  "/dev1/X3E/APP/APP.TMP",
+                  "/dev1/X3E/APP/APP.BAK"
+                ],
+                "writes_bin_and_bak_via_tmp": true,
+                "wipes_existing_app_dir_before_write": true
+              },
+              "halt_completion": {
+                "handler_address": "0x00031e4c",
+                "success_led_pattern": "0x5555",
+                "error_led_pattern": "0xaaaa",
+                "led_mask": "0xffff",
+                "blink_period_ms": 1000,
+                "behavior_without_skin_or_bot": "Enters an intentional infinite halt loop without launching APP.BIN; remove the USB drive and cycle IGN so normal boot runs the new APP.BIN."
+              }
             }
           },
           "dsp": {
@@ -29137,6 +30499,805 @@
     "conclusion": "The owned X2J APP and all six acquired European BOT images link the same compiled boot-mode module and the same system initializer, each at its own constant address delta. Both decode external register 0xb80f0022 once per start through the same inverted three-bit selector and the same eight-mode map, and each stores the result in its own program-local word. No acquired loader image references an application boot-mode address. The application setter has no reference at all, and the loader setter has exactly one: a debug console command that writes the loader-private word. Boot mode 1 in the application is therefore established only by the external register at application start, so a package pass, a restart, or loader activity cannot enter the startup flash stage on its own.",
     "target_boundary": "All boot-mode code observed here belongs to the owned X2J APP and to European X1E, X2E, and X3E loader images. No X2J BOT image has been acquired, the external register state of the owned unit has not been read, and the physical source of register bits 3 to 5 is not established."
   },
+  "cold_boot_usb_loader": {
+    "acquired_eu_bot_count": 6,
+    "acquired_eu_bots": [
+      {
+        "image_id": "nissan-loading",
+        "family": "X1E",
+        "path": "ZZPROG/X1E/BOT/BOT0001",
+        "version": "X1EH0001",
+        "sha256": "978f445cd5e3109484e58ebab682c410454be8c79d9e80206d45fd4be5c76116",
+        "usb2_mgr_entry_address": "0x000bf8e8",
+        "path_table_address": "0x00145e40"
+      },
+      {
+        "image_id": "nissan-loading",
+        "family": "X2E",
+        "path": "ZZPROG/X2E/BOT/BOT0001",
+        "version": "X2ED0001",
+        "sha256": "3bf5e714e99d9abfd8d5a777ef7a726b4102e0a382e388a7cb3b487136e1bc1b",
+        "usb2_mgr_entry_address": "0x000bf8e8",
+        "path_table_address": "0x00145e40"
+      },
+      {
+        "image_id": "nissan-loading",
+        "family": "X3E",
+        "path": "ZZPROG/X3E/BOT/BOT0002",
+        "version": "X3E80002",
+        "sha256": "151b3713cc40fbca010e9e6c03c1b539f1e0bf6e95dfccb0ca0fca36a8cc4fdb",
+        "usb2_mgr_entry_address": "0x000bf8e8",
+        "path_table_address": "0x00145e40"
+      },
+      {
+        "image_id": "x2ec2001",
+        "family": "X1E",
+        "path": "ZZPROG/X1E/BOT/BOT0001",
+        "version": "X1EG0001",
+        "sha256": "e6df0d772b4939ba8c6f957caf0b3a1f3acbdc038ae16b4a6142840d4d071883",
+        "usb2_mgr_entry_address": "0x000bf7f0",
+        "path_table_address": "0x00145d40"
+      },
+      {
+        "image_id": "x2ec2001",
+        "family": "X2E",
+        "path": "ZZPROG/X2E/BOT/BOT0001",
+        "version": "X2EC0001",
+        "sha256": "d63964f9c1a4b52664c43c812260530cc1b5df3d2b71b07a0f15b2fa35e2aa9f",
+        "usb2_mgr_entry_address": "0x000bf7f0",
+        "path_table_address": "0x00145d40"
+      },
+      {
+        "image_id": "x2ec2001",
+        "family": "X3E",
+        "path": "ZZPROG/X3E/BOT/BOT0002",
+        "version": "X3E50002",
+        "sha256": "7f680e98463d9b10fc7d68c7dc1472d3146fdf50cc58906e57ee4925055d6aa9",
+        "usb2_mgr_entry_address": "0x000bf7f0",
+        "path_table_address": "0x00145d40"
+      }
+    ],
+    "identical_code_across_all_eu_bots": true,
+    "owned_x2j_bot_verified": true,
+    "identical_code_between_eu_and_owned_x2j_bot": true,
+    "eu_reference_regions": [
+      {
+        "id": "usb_boot_dispatch_outer",
+        "file_offset": "0x00026e6c",
+        "runtime_address": "0x00026e6c",
+        "size_bytes": 98,
+        "sha256": "34de739125d6bfcdc6e8ae2995f1e0fbf89e5a79f5fc1253f8680a03e22a79bb"
+      },
+      {
+        "id": "usb_boot_dispatch",
+        "file_offset": "0x00026db8",
+        "runtime_address": "0x00026db8",
+        "size_bytes": 128,
+        "sha256": "448b3f670210e6206988dba617e2580f291e6d07a161a14c3bd38c4e9dd1c8c1"
+      },
+      {
+        "id": "foreign_family_cleanup",
+        "file_offset": "0x00030ecc",
+        "runtime_address": "0x00030ecc",
+        "size_bytes": 364,
+        "sha256": "9ba6cacf52034edbae56df1606b743294b75328e48a56eeaba28f6e87a07d5e6"
+      },
+      {
+        "id": "usb_read_file_bounded",
+        "file_offset": "0x00031194",
+        "runtime_address": "0x00031194",
+        "size_bytes": 290,
+        "sha256": "7c4e93615fcc1093d9ad4745d50919dea2c8f1deb486e329c14ce24179c8c5f9"
+      },
+      {
+        "id": "usb_first_regular_file",
+        "file_offset": "0x00031360",
+        "runtime_address": "0x00031360",
+        "size_bytes": 234,
+        "sha256": "6120507a03f054c6744229e8e216f27c19d5f4e0d15446d921920bd4c60b47ed"
+      },
+      {
+        "id": "usb_dir_has_entries",
+        "file_offset": "0x0003148c",
+        "runtime_address": "0x0003148c",
+        "size_bytes": 280,
+        "sha256": "5d2c094be13a777f481321355cbe4c5ad85edd6ca3d63a36e4d2fb03a155201e"
+      },
+      {
+        "id": "usb_dir_scanner",
+        "file_offset": "0x000315ec",
+        "runtime_address": "0x000315ec",
+        "size_bytes": 422,
+        "sha256": "bb61ced4d44622579027195cfa8b3caaa9a74c09889409c0a92762171f8525a6"
+      },
+      {
+        "id": "usb_binary_installer",
+        "file_offset": "0x000317d0",
+        "runtime_address": "0x000317d0",
+        "size_bytes": 314,
+        "sha256": "1e2a385bf4e890b8cc55e2823a85ad18595bc5d9927fe29cad202bef79ecea73"
+      },
+      {
+        "id": "usb_app_loader_wrapper",
+        "file_offset": "0x0003195c",
+        "runtime_address": "0x0003195c",
+        "size_bytes": 20,
+        "sha256": "683010781e9a66b4f663fc94333aa0539794996faaabdbb9a1b560a175164f97"
+      },
+      {
+        "id": "usb_component_loader",
+        "file_offset": "0x00031bc4",
+        "runtime_address": "0x00031bc4",
+        "size_bytes": 518,
+        "sha256": "35d31c446ed0f8dd95335c29c54bec070f75915e8510d1eae4640491ebb47d57"
+      },
+      {
+        "id": "usb_halt_loop",
+        "file_offset": "0x00031e4c",
+        "runtime_address": "0x00031e4c",
+        "size_bytes": 56,
+        "sha256": "9584d48e591325bdd15994566b01e493ae84387ecc6223b3ca107aac82315f3c"
+      },
+      {
+        "id": "usb_loading_orchestrator",
+        "file_offset": "0x00031e98",
+        "runtime_address": "0x00031e98",
+        "size_bytes": 166,
+        "sha256": "7c8330cc4ed1c3159f83a60fbc4349fdd5eaab70c2c59fd6689118e36382f5d6"
+      },
+      {
+        "id": "usb_normal_mode_entry",
+        "file_offset": "0x000329cc",
+        "runtime_address": "0x000329cc",
+        "size_bytes": 84,
+        "sha256": "aed528d5caf02868998cb2fd6eb45cf4ad64af113ec88eb3a79b9e7757fbd33a"
+      },
+      {
+        "id": "usb2_mgr_entry",
+        "file_offset": "0x000bf8e8",
+        "runtime_address": "0x000bf8e8",
+        "size_bytes": 180,
+        "sha256": "d5e8c49a2ff52bfe174ac822ab3463a90cce7deea6f2aaf8d3fddbbec9306a21"
+      },
+      {
+        "id": "usb_ready_check",
+        "file_offset": "0x000bf9c4",
+        "runtime_address": "0x000bf9c4",
+        "size_bytes": 68,
+        "sha256": "1fb4101442cb76faeb3605e8478f3e3072d2aaa3144853cc6ba037969a1e3a79"
+      }
+    ],
+    "eu_reference_dispatch": {
+      "dispatch_address": "0x00026db8",
+      "usb_ready_check_address": "0x000bf9c4",
+      "usb2_mgr_entry_address": "0x000bf8e8",
+      "boot_mode_getter_address": "0x0001f37c",
+      "boot_mode_1_test_address": "0x00026dee",
+      "boot_mode_5_test_address": "0x00026df2",
+      "normal_mode_entry_address": "0x000329cc",
+      "normal_mode_banner": " Normal mode!!\n",
+      "normal_mode_argument": 0,
+      "orchestrator_address": "0x00031e98"
+    },
+    "eu_reference_app_installer": {
+      "wrapper_address": "0x0003195c",
+      "installer_address": "0x000317d0",
+      "load_buffer_address": "0x08002000",
+      "max_file_size_bytes": 67100672,
+      "eac_function_address": "0x0001c1a0",
+      "eac_start_address": "0x08002004",
+      "target_triple_address": "0x00116790",
+      "target_paths": [
+        "/dev1/X2E/APP/APP.BIN",
+        "/dev1/X2E/APP/APP.TMP",
+        "/dev1/X2E/APP/APP.BAK"
+      ],
+      "writes_bin_and_bak_via_tmp": true,
+      "wipes_existing_app_dir_before_write": true
+    },
+    "eu_reference_halt_completion": {
+      "handler_address": "0x00031e4c",
+      "success_led_pattern": "0x5555",
+      "error_led_pattern": "0xaaaa",
+      "led_mask": "0xffff",
+      "blink_period_ms": 1000,
+      "behavior_without_skin_or_bot": "Enters an intentional infinite halt loop without launching APP.BIN; remove the USB drive and cycle IGN so normal boot runs the new APP.BIN."
+    },
+    "eu_path_tables": [
+      {
+        "image_id": "nissan-loading",
+        "family": "X1E",
+        "address": "0x00145e40",
+        "paths": [
+          "/x/X1E/APP/",
+          "/x/X1E/DSP/",
+          "/x/X1E/LANG/",
+          "/x/X1E/XTP/",
+          "/x/X1E/BOT/",
+          "/x/X1E/ECU_UP/",
+          "/x/X1E/SKIN/",
+          "/x/X1E/CNFTBL/"
+        ]
+      },
+      {
+        "image_id": "nissan-loading",
+        "family": "X2E",
+        "address": "0x00145e40",
+        "paths": [
+          "/x/X2E/APP/",
+          "/x/X2E/DSP/",
+          "/x/X2E/LANG/",
+          "/x/X2E/XTP/",
+          "/x/X2E/BOT/",
+          "/x/X2E/ECU_UP/",
+          "/x/X2E/SKIN/",
+          "/x/X2E/CNFTBL/"
+        ]
+      },
+      {
+        "image_id": "nissan-loading",
+        "family": "X3E",
+        "address": "0x00145e40",
+        "paths": [
+          "/x/X3E/APP/",
+          "/x/X3E/DSP/",
+          "/x/X3E/LANG/",
+          "/x/X3E/XTP/",
+          "/x/X3E/BOT/",
+          "/x/X3E/ECU_UP/",
+          "/x/X3E/SKIN/",
+          "/x/X3E/CNFTBL/"
+        ]
+      },
+      {
+        "image_id": "x2ec2001",
+        "family": "X1E",
+        "address": "0x00145d40",
+        "paths": [
+          "/x/X1E/APP/",
+          "/x/X1E/DSP/",
+          "/x/X1E/LANG/",
+          "/x/X1E/XTP/",
+          "/x/X1E/BOT/",
+          "/x/X1E/ECU_UP/",
+          "/x/X1E/SKIN/",
+          "/x/X1E/CNFTBL/"
+        ]
+      },
+      {
+        "image_id": "x2ec2001",
+        "family": "X2E",
+        "address": "0x00145d40",
+        "paths": [
+          "/x/X2E/APP/",
+          "/x/X2E/DSP/",
+          "/x/X2E/LANG/",
+          "/x/X2E/XTP/",
+          "/x/X2E/BOT/",
+          "/x/X2E/ECU_UP/",
+          "/x/X2E/SKIN/",
+          "/x/X2E/CNFTBL/"
+        ]
+      },
+      {
+        "image_id": "x2ec2001",
+        "family": "X3E",
+        "address": "0x00145d40",
+        "paths": [
+          "/x/X3E/APP/",
+          "/x/X3E/DSP/",
+          "/x/X3E/LANG/",
+          "/x/X3E/XTP/",
+          "/x/X3E/BOT/",
+          "/x/X3E/ECU_UP/",
+          "/x/X3E/SKIN/",
+          "/x/X3E/CNFTBL/"
+        ]
+      }
+    ],
+    "owned_x2j_bot": {
+      "image_id": "x2j-bot-x2j90012",
+      "version": "X2J90012",
+      "family": "X2J",
+      "size_bytes": 1572864,
+      "sha256": "3cdc4c6eff3fb6d47d495dbb1aa0f60ce9fd751f65f50d0a1d7008f7aee9e195",
+      "crc32": "0x44f17938",
+      "sector0_stub_crc32": "0xc46fdf90",
+      "sector0_stub_matches_eu_bot0001": true,
+      "cmpl_marker": "0x434d504c",
+      "nor_sector_verification": {
+        "sector_size_bytes": 65536,
+        "verified_sector_count": 24,
+        "address_range": "0xa0000000..0xa017ffff",
+        "all_sectors_match_hardware_crc32_map": true
+      },
+      "cold_boot_usb_loader": {
+        "address_model": "The reviewed first flash bank is mapped at zero, so its runtime addresses equal BOT file offsets.",
+        "family": "X2J",
+        "reviewed_regions": [
+          {
+            "id": "usb_boot_dispatch_outer",
+            "file_offset": "0x000268dc",
+            "runtime_address": "0x000268dc",
+            "size_bytes": 98,
+            "sha256": "34de739125d6bfcdc6e8ae2995f1e0fbf89e5a79f5fc1253f8680a03e22a79bb"
+          },
+          {
+            "id": "usb_boot_dispatch",
+            "file_offset": "0x00026828",
+            "runtime_address": "0x00026828",
+            "size_bytes": 128,
+            "sha256": "448b3f670210e6206988dba617e2580f291e6d07a161a14c3bd38c4e9dd1c8c1"
+          },
+          {
+            "id": "foreign_family_cleanup",
+            "file_offset": "0x00030b10",
+            "runtime_address": "0x00030b10",
+            "size_bytes": 364,
+            "sha256": "9ba6cacf52034edbae56df1606b743294b75328e48a56eeaba28f6e87a07d5e6"
+          },
+          {
+            "id": "usb_read_file_bounded",
+            "file_offset": "0x00030dd8",
+            "runtime_address": "0x00030dd8",
+            "size_bytes": 290,
+            "sha256": "7c4e93615fcc1093d9ad4745d50919dea2c8f1deb486e329c14ce24179c8c5f9"
+          },
+          {
+            "id": "usb_first_regular_file",
+            "file_offset": "0x00030fa4",
+            "runtime_address": "0x00030fa4",
+            "size_bytes": 234,
+            "sha256": "6120507a03f054c6744229e8e216f27c19d5f4e0d15446d921920bd4c60b47ed"
+          },
+          {
+            "id": "usb_dir_has_entries",
+            "file_offset": "0x000310d0",
+            "runtime_address": "0x000310d0",
+            "size_bytes": 280,
+            "sha256": "5d2c094be13a777f481321355cbe4c5ad85edd6ca3d63a36e4d2fb03a155201e"
+          },
+          {
+            "id": "usb_dir_scanner",
+            "file_offset": "0x00031230",
+            "runtime_address": "0x00031230",
+            "size_bytes": 422,
+            "sha256": "bb61ced4d44622579027195cfa8b3caaa9a74c09889409c0a92762171f8525a6"
+          },
+          {
+            "id": "usb_binary_installer",
+            "file_offset": "0x00031414",
+            "runtime_address": "0x00031414",
+            "size_bytes": 314,
+            "sha256": "1e2a385bf4e890b8cc55e2823a85ad18595bc5d9927fe29cad202bef79ecea73"
+          },
+          {
+            "id": "usb_app_loader_wrapper",
+            "file_offset": "0x000315a0",
+            "runtime_address": "0x000315a0",
+            "size_bytes": 20,
+            "sha256": "683010781e9a66b4f663fc94333aa0539794996faaabdbb9a1b560a175164f97"
+          },
+          {
+            "id": "usb_component_loader",
+            "file_offset": "0x00031808",
+            "runtime_address": "0x00031808",
+            "size_bytes": 518,
+            "sha256": "35d31c446ed0f8dd95335c29c54bec070f75915e8510d1eae4640491ebb47d57"
+          },
+          {
+            "id": "usb_halt_loop",
+            "file_offset": "0x00031a90",
+            "runtime_address": "0x00031a90",
+            "size_bytes": 56,
+            "sha256": "9584d48e591325bdd15994566b01e493ae84387ecc6223b3ca107aac82315f3c"
+          },
+          {
+            "id": "usb_loading_orchestrator",
+            "file_offset": "0x00031adc",
+            "runtime_address": "0x00031adc",
+            "size_bytes": 166,
+            "sha256": "7c8330cc4ed1c3159f83a60fbc4349fdd5eaab70c2c59fd6689118e36382f5d6"
+          },
+          {
+            "id": "usb_normal_mode_entry",
+            "file_offset": "0x00032610",
+            "runtime_address": "0x00032610",
+            "size_bytes": 84,
+            "sha256": "aed528d5caf02868998cb2fd6eb45cf4ad64af113ec88eb3a79b9e7757fbd33a"
+          },
+          {
+            "id": "usb2_mgr_entry",
+            "file_offset": "0x000bffcc",
+            "runtime_address": "0x000bffcc",
+            "size_bytes": 180,
+            "sha256": "d5e8c49a2ff52bfe174ac822ab3463a90cce7deea6f2aaf8d3fddbbec9306a21"
+          },
+          {
+            "id": "usb_ready_check",
+            "file_offset": "0x000c00a8",
+            "runtime_address": "0x000c00a8",
+            "size_bytes": 68,
+            "sha256": "1fb4101442cb76faeb3605e8478f3e3072d2aaa3144853cc6ba037969a1e3a79"
+          }
+        ],
+        "dispatch": {
+          "dispatch_address": "0x00026828",
+          "usb_ready_check_address": "0x000c00a8",
+          "usb2_mgr_entry_address": "0x000bffcc",
+          "boot_mode_getter_address": "0x0001f468",
+          "boot_mode_1_test_address": "0x0002685e",
+          "boot_mode_5_test_address": "0x00026862",
+          "normal_mode_entry_address": "0x00032610",
+          "normal_mode_banner": " Normal mode!!\n",
+          "normal_mode_argument": 0,
+          "orchestrator_address": "0x00031adc"
+        },
+        "path_table": {
+          "address": "0x00147054",
+          "entry_count": 8,
+          "records": [
+            {
+              "index": 0,
+              "component": "APP",
+              "pointer": "0x00117430",
+              "path": "/x/X2J/APP/"
+            },
+            {
+              "index": 1,
+              "component": "DSP",
+              "pointer": "0x00117424",
+              "path": "/x/X2J/DSP/"
+            },
+            {
+              "index": 2,
+              "component": "LANG",
+              "pointer": "0x00117414",
+              "path": "/x/X2J/LANG/"
+            },
+            {
+              "index": 3,
+              "component": "XTP",
+              "pointer": "0x00117408",
+              "path": "/x/X2J/XTP/"
+            },
+            {
+              "index": 4,
+              "component": "BOT",
+              "pointer": "0x001173fc",
+              "path": "/x/X2J/BOT/"
+            },
+            {
+              "index": 5,
+              "component": "ECU_UP",
+              "pointer": "0x001173ec",
+              "path": "/x/X2J/ECU_UP/"
+            },
+            {
+              "index": 6,
+              "component": "SKIN",
+              "pointer": "0x001173dc",
+              "path": "/x/X2J/SKIN/"
+            },
+            {
+              "index": 7,
+              "component": "CNFTBL",
+              "pointer": "0x001173cc",
+              "path": "/x/X2J/CNFTBL/"
+            }
+          ]
+        },
+        "first_regular_file_scanner": {
+          "handler_address": "0x00030fa4",
+          "directory_scanner_address": "0x00031230",
+          "skips_only": [
+            ".",
+            ".."
+          ],
+          "single_file_components": [
+            "APP",
+            "DSP",
+            "XTP",
+            "BOT"
+          ],
+          "directory_tree_components": [
+            "LANG",
+            "ECU_UP",
+            "SKIN",
+            "CNFTBL"
+          ],
+          "dotfile_hazard": "Selects the first non-dot/dotdot regular file in directory order; hidden macOS AppleDouble files (._*) will be picked up and fail checksum."
+        },
+        "foreign_family_cleanup": {
+          "handler_address": "0x00030b10",
+          "preserves_family": "X2J",
+          "target_root": "/dev1/"
+        },
+        "app_installer": {
+          "wrapper_address": "0x000315a0",
+          "installer_address": "0x00031414",
+          "load_buffer_address": "0x08002000",
+          "max_file_size_bytes": 67100672,
+          "eac_function_address": "0x0001c158",
+          "eac_start_address": "0x08002004",
+          "target_triple_address": "0x00117324",
+          "target_paths": [
+            "/dev1/X2J/APP/APP.BIN",
+            "/dev1/X2J/APP/APP.TMP",
+            "/dev1/X2J/APP/APP.BAK"
+          ],
+          "writes_bin_and_bak_via_tmp": true,
+          "wipes_existing_app_dir_before_write": true
+        },
+        "halt_completion": {
+          "handler_address": "0x00031a90",
+          "success_led_pattern": "0x5555",
+          "error_led_pattern": "0xaaaa",
+          "led_mask": "0xffff",
+          "blink_period_ms": 1000,
+          "behavior_without_skin_or_bot": "Enters an intentional infinite halt loop without launching APP.BIN; remove the USB drive and cycle IGN so normal boot runs the new APP.BIN."
+        }
+      },
+      "eu_code_parity": {
+        "early_application_recovery": {
+          "region_count": 10,
+          "all_byte_identical_to_eu": true,
+          "regions": [
+            {
+              "id": "component_selector",
+              "eu_address": "0x00030ec0",
+              "x2j_address": "0x00030b04",
+              "size_bytes": 12,
+              "sha256": "c476e67730cceeb41b7754a188cfa745288205236d0f82b4db602763130b633d"
+            },
+            {
+              "id": "transactional_write",
+              "eu_address": "0x00031f9c",
+              "x2j_address": "0x00031be0",
+              "size_bytes": 98,
+              "sha256": "8420aaaa7b5318470e751fa6022226cc616a077a28ab03b4548433e0f54dbf55"
+            },
+            {
+              "id": "candidate_probe",
+              "eu_address": "0x00032144",
+              "x2j_address": "0x00031d88",
+              "size_bytes": 74,
+              "sha256": "becafac08ef6cad90328eafd747c926919cf8d7d5f8458d450aed04cfcdb0294"
+            },
+            {
+              "id": "bin_normalize",
+              "eu_address": "0x000321a4",
+              "x2j_address": "0x00031de8",
+              "size_bytes": 210,
+              "sha256": "7e37af7d32a22ba4bf5af09b2a036a734b3fc8a6979eb4784bfae1d940e71df2"
+            },
+            {
+              "id": "bak_recovery",
+              "eu_address": "0x000322a4",
+              "x2j_address": "0x00031ee8",
+              "size_bytes": 114,
+              "sha256": "e7f5e69480a324bdf55bee51c5f9eb73572f68cc6e8a41ba5fd6a5bd740b75a1"
+            },
+            {
+              "id": "tmp_recovery",
+              "eu_address": "0x0003232c",
+              "x2j_address": "0x00031f70",
+              "size_bytes": 162,
+              "sha256": "f234a431f79dabcc91b964cdada960bfb61137180c19743672110f19f6e5c148"
+            },
+            {
+              "id": "selection",
+              "eu_address": "0x000323f0",
+              "x2j_address": "0x00032034",
+              "size_bytes": 322,
+              "sha256": "fcb98bc4cd7672f779e0f90cee282a9f6ac9325c1d11e7cdd9548928f89cf430"
+            },
+            {
+              "id": "normalization_dispatch",
+              "eu_address": "0x00032558",
+              "x2j_address": "0x0003219c",
+              "size_bytes": 86,
+              "sha256": "1e3ff5c45b518fa6144e67214738e5e7e713567238adf82541a8cc1eade7af2d"
+            },
+            {
+              "id": "select_entry",
+              "eu_address": "0x0003279c",
+              "x2j_address": "0x000323e0",
+              "size_bytes": 64,
+              "sha256": "a163c1ad2f9cb881d808f7cd80a7c73d3a5ad2b7886f4f6bb43c1aad66964ada"
+            },
+            {
+              "id": "normalize_entry",
+              "eu_address": "0x0003292c",
+              "x2j_address": "0x00032570",
+              "size_bytes": 58,
+              "sha256": "9be2547c074f0288b4215766c5394f8ee8f709e07bab0d50c2aaee72d920eba0"
+            }
+          ]
+        },
+        "restart_handoff": {
+          "region_count": 4,
+          "all_byte_identical_to_eu": true,
+          "regions": [
+            {
+              "id": "restart_vector",
+              "eu_address": "0x00000030",
+              "x2j_address": "0x00000030",
+              "size_bytes": 148,
+              "sha256": "f51ddcdf824d94f2272319a01632423d103767a3e48ac50e2fd97b45e81b30ad"
+            },
+            {
+              "id": "loading_mode_marker_consumer",
+              "eu_address": "0x0001da28",
+              "x2j_address": "0x0001d9e0",
+              "size_bytes": 94,
+              "sha256": "0aaa8383a94519bcd8f76f74933b46f1acd7324ec3c0f0636e9542794dcc718c"
+            },
+            {
+              "id": "reset_wrapper_code",
+              "eu_address": "0x000265f4",
+              "x2j_address": "0x00026064",
+              "size_bytes": 64,
+              "sha256": "b0df39d674c7343dca926704165919b50c503f8a909ee7cfd8fdb4b2e69df2a0"
+            },
+            {
+              "id": "reset_primitive",
+              "eu_address": "0x00032b98",
+              "x2j_address": "0x000327dc",
+              "size_bytes": 122,
+              "sha256": "00508d46737c39442aa7e075ad05f442d6f29e46e8badba15131f25d6233ddd9"
+            }
+          ]
+        },
+        "boot_mode": {
+          "region_count": 6,
+          "all_byte_identical_to_eu": true,
+          "regions": [
+            {
+              "id": "system_initializer",
+              "eu_address": "0x0001c2f4",
+              "x2j_address": "0x0001c2ac",
+              "size_bytes": 194,
+              "sha256": "b70c7dc34cbad03e1a4e5bdd9810b14e5b916febf2f570c610c24915764f35e8"
+            },
+            {
+              "id": "boot_mode_getter",
+              "eu_address": "0x0001f37c",
+              "x2j_address": "0x0001f468",
+              "size_bytes": 14,
+              "sha256": "2b84fa981115a939630b289f4361a22a361b79725cb2c2d14959a4338ef20268"
+            },
+            {
+              "id": "boot_mode_setter",
+              "eu_address": "0x0001f390",
+              "x2j_address": "0x0001f47c",
+              "size_bytes": 16,
+              "sha256": "6a098c495264faf23ea88c2b290211628ff368f9ee4f385a96c3b76e8a2a84a6"
+            },
+            {
+              "id": "boot_mode_decoder",
+              "eu_address": "0x0001f3c0",
+              "x2j_address": "0x0001f4ac",
+              "size_bytes": 162,
+              "sha256": "4063c5a9e7c2824a57f9aed14db3d280e2914f8ca2a55f3553e071b3a61dde38"
+            },
+            {
+              "id": "debug_run_message_command",
+              "eu_address": "0x000291b8",
+              "x2j_address": "0x00028c28",
+              "size_bytes": 192,
+              "sha256": "2a76d914899dedb5e638dc24a54e1f6a0b29671c5ac35a04f53d8b58f66256d0"
+            },
+            {
+              "id": "removable_source_selector",
+              "eu_address": "0x000307d8",
+              "x2j_address": "0x0003041c",
+              "size_bytes": 286,
+              "sha256": "ee1e2246fffb7be2ddf1752069e273c769ac89f14dcdaac9bdcbcbd4472aed0a"
+            }
+          ]
+        },
+        "startup_predicate": {
+          "region_count": 12,
+          "all_byte_identical_to_eu": true,
+          "regions": [
+            {
+              "id": "sram_system_block_initializer",
+              "eu_address": "0x0001cd78",
+              "x2j_address": "0x0001cd30",
+              "size_bytes": 60,
+              "sha256": "946ec1cd7bd96b59f73e273ab536c6b57f51ecf657c5ff5b511dcc37758fd0d3"
+            },
+            {
+              "id": "sram_run_mode_setter",
+              "eu_address": "0x0001d046",
+              "x2j_address": "0x0001cffe",
+              "size_bytes": 66,
+              "sha256": "7a4aacbdfcd5520d547b48d00bd4ec09e3c4d6dbd29d7542398e0ce6a70ea11c"
+            },
+            {
+              "id": "sram_run_mode_getter",
+              "eu_address": "0x0001d09c",
+              "x2j_address": "0x0001d054",
+              "size_bytes": 54,
+              "sha256": "adc3e3be10e97159bd3505fde054db790366220ced477fb579bec80ac71b629a"
+            },
+            {
+              "id": "startup_predicate_reader",
+              "eu_address": "0x0001d118",
+              "x2j_address": "0x0001d0d0",
+              "size_bytes": 66,
+              "sha256": "afec1ce07d4a12440619f8f884e13c5e2946596a74b0611fa3bfd78cda7216ab"
+            },
+            {
+              "id": "startup_predicate_writer",
+              "eu_address": "0x0001d164",
+              "x2j_address": "0x0001d11c",
+              "size_bytes": 94,
+              "sha256": "414a000651340e1f52e77322cc14f114ec6d61a786f3328db5492a5790c488f3"
+            },
+            {
+              "id": "backup_region_registrar",
+              "eu_address": "0x0001d1cc",
+              "x2j_address": "0x0001d184",
+              "size_bytes": 86,
+              "sha256": "91c29ff0cfbb05d6c9f5fa7d34c05b11046e885b76a9e39cc3d8a711147d4003"
+            },
+            {
+              "id": "backup_region_lookup",
+              "eu_address": "0x0001d238",
+              "x2j_address": "0x0001d1f0",
+              "size_bytes": 44,
+              "sha256": "22f54b8860ca40f61886a72a200114453622c79256b642ac6dda219f39c0f2ed"
+            },
+            {
+              "id": "sram_system_block_binder",
+              "eu_address": "0x0001d2a0",
+              "x2j_address": "0x0001d258",
+              "size_bytes": 132,
+              "sha256": "95a1b1345edae29f1db28d13dc57019c575449562c735c30afe37617e1b30b84"
+            },
+            {
+              "id": "predicate_reader_wrapper",
+              "eu_address": "0x000317b4",
+              "x2j_address": "0x000313f8",
+              "size_bytes": 22,
+              "sha256": "e2833688e4292b862cd1b203ee7eb1632fa3c0eac509b4fa30fcb5fc0e36c3ec"
+            },
+            {
+              "id": "usb_component_loader",
+              "eu_address": "0x00031bc4",
+              "x2j_address": "0x00031808",
+              "size_bytes": 518,
+              "sha256": "35d31c446ed0f8dd95335c29c54bec070f75915e8510d1eae4640491ebb47d57"
+            },
+            {
+              "id": "usb_loading_orchestrator",
+              "eu_address": "0x00031e98",
+              "x2j_address": "0x00031adc",
+              "size_bytes": 166,
+              "sha256": "7c8330cc4ed1c3159f83a60fbc4349fdd5eaab70c2c59fd6689118e36382f5d6"
+            },
+            {
+              "id": "predicate_clear_path",
+              "eu_address": "0x00032994",
+              "x2j_address": "0x000325d8",
+              "size_bytes": 36,
+              "sha256": "ead3e705edd6a9dadcb03eb0a7fef22362cc59969cab8b615c48937ea0925816"
+            }
+          ]
+        }
+      }
+    },
+    "safety_constraints": [
+      "Deletes /dev1/<FAMILY>/APP (APP.BIN and APP.BAK) before writing the USB file; cannot back up an unknown stock APP.BIN.",
+      "Deletes foreign family directories under /dev1/ via foreign_family_cleanup before staging.",
+      "First-regular-file scanner skips only '.' and '..'; hidden macOS AppleDouble files (._*) break APP loading unless excluded.",
+      "BOT/ and SKIN/ directories must be omitted to keep NOR Flash untouched and avoid triggering PUD_PromUSBLoader.",
+      "Without BOT/ or SKIN/, the loader halts indefinitely in usb_halt_loop (0x5555 LED blink); remove USB and cycle IGN to boot the new APP.BIN."
+    ],
+    "conclusion": "All six European BOT images and the owned hardware-dumped X2J90012 NOR Flash Bank 0 image contain byte-identical code across all 15 reviewed cold-boot USB loader regions. Production boot_mode == 1 is explicitly tested by usb_boot_dispatch (0x00026db8 in EU / 0x00026828 in X2J90012), which dispatches Normal mode!! -> usb_loading_orchestrator -> 8-directory /x/<FAMILY>/... scan -> EAC-validated double write to APP.BIN and APP.BAK -> intentional halt loop."
+  },
   "candidate_family_startup_flash_commit": {
     "owned_reference": {
       "family": "X2J",
@@ -29572,6 +31733,7 @@
     "The five reviewed APP persistence routines are byte-identical to their counterparts in all six BOT images at a single address delta. The predicate writer that no reachable APP code calls is called by the BOT component loader after the SKIN stage and after the BOT copy, and by the reviewed BOT reset path.",
     "Those three call sites are the complete reference set of the predicate writer in every acquired loader image: two aligned words hold its address, three pool loads resolve them into r1, each load is followed by an indirect call, and no direct branch reaches it. No acquired European loader sets the predicate outside USB component staging.",
     "The owned APP and all six BOT images link the same boot-mode module and system initializer at their own constant address deltas, decode the same external register once per start, and keep the result in program-local words. No loader image references an application boot-mode address, and the only loader reference to the boot-mode setter is a debug console command.",
+    "All six European BOT images and the owned X2J90012 NOR Flash Bank 0 dump contain byte-identical cold-boot USB-to-HDD loader code: production boot_mode == 1 dispatches Normal mode!! -> usb_loading_orchestrator -> 8-directory /x/<FAMILY>/... scan -> EAC-validated double write to APP.BIN and APP.BAK -> intentional halt loop when BOT/ and SKIN/ are absent.",
     "The owned APP mode-1 completion handler reboots on DVD media payload 0x10 and requests eject on payload 0x20; its separate direct auto-eject condition recognizes the synthetic SAFE recovery marker 0x3030 rather than a package field.",
     "All six European APP images contain direct MFD, Nismo, lap-log, and English UI markers.",
     "All six European APP images and the owned X2J APP contain byte-identical reviewed startup BOOT and SPLASH flash-commit code. Each European APP binds that code to its own family under /dev1.",
