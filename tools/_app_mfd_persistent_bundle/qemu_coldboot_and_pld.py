@@ -245,7 +245,9 @@ def _verify_e2e_can_mfdm_mon_parity(
     can_ids_4e = struct.unpack("<16H", remote.read_memory(0x0ECCD560 + 0x60, 32))
     id_to_mb_4e = {cid: idx for idx, cid in enumerate(can_ids_4e)}
     e2e_frames = {
+        0x174: bytes([0, 0, 0, 4, 0, 0, 0, 0]),
         0x280: struct.pack(">IH2B", 0, 8450, 0, 0),
+        0x421: bytes([4 << 3, 0, 0, 0, 0, 0, 0, 0]),
         0x6F3: struct.pack(">HHHBB", 8050, 7350, 16384, 0, 2),
         0x6F7: struct.pack(">BBBBHH", 88, 179, 143, 0, 25600, 25600),
     }
@@ -261,6 +263,8 @@ def _verify_e2e_can_mfdm_mon_parity(
     require_registers_preserved(r4e, special=False, scenario="cb4e_e2e_mfdm_mon_tick")
     assert _read_i32(remote, MFD_MON_STATE_VA + 0x280 + 8 * 4) == 85
     assert _read_i32(remote, MFD_MON_STATE_VA + 0x080 + 8 * 4) == 85
+    assert _read_i32(remote, MFD_MON_STATE_VA + 0x280 + 20 * 4) == ((0x40 | 4) << 22)
+    assert remote.read_memory(MFD_MON_STATE_VA + 0x3C0 + 20, 1)[0] == 0
     assert _read_i32(remote, MFD_MON_STATE_VA + 0x280 + 3 * 4) == 129
     assert remote.read_memory(MFD_MON_STATE_VA + 0x400 + 3, 1)[0] == 1
     assert _read_i32(remote, MFD_MON_STATE_VA + 0x280 + 44 * 4) == 114

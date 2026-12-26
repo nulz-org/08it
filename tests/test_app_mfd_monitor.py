@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import struct
 from typing import TYPE_CHECKING
@@ -41,6 +42,7 @@ from tests._mfd_monitor_harness import (
     create_monitor_harness,
 )
 from tools.app_mfd_monitor import (
+    EXPECTED_MFD_MON_SHA256,
     MFD_MON_ABI_VERSION,
     MFD_MON_MAGIC,
     MFD_MON_STATE_VA,
@@ -62,6 +64,7 @@ def _verify_cold_install_and_table_editor(harness: MfdMonHarness) -> None:
     assert h["magic"] == MFD_MON_MAGIC
     assert h["abi_ver"] == MFD_MON_ABI_VERSION
     assert h["state_va"] == MFD_MON_STATE_VA
+    assert hashlib.sha256(harness.blob).hexdigest() == EXPECTED_MFD_MON_SHA256
 
     assert harness.call(h["install_va"], {4: 0}) == 0
     assert _u32(q, MFD_MON_STATE_VA + OFF_INSTALLED) == 1
@@ -236,15 +239,22 @@ def _verify_tick_sensor_decode_and_hysteresis(harness: MfdMonHarness) -> None:
         "Out-of-bounds EXT_INPUT_VALUE[30] MUST stay zero!"
     )
 
+    gear_word = ((0x40 | 4) << 22) | 0x1234
     harness.set_sensor(8, 0, valid=True, val1=8450)
     harness.set_sensor(15, 0x0C601234, valid=True)
     harness.set_sensor(50, 3, valid=True)
-    harness.set_sensor(20, 4, valid=True)
+    harness.set_sensor(
+        20,
+        0xAAAA0000 | ((gear_word >> 16) & 0xFFFF),
+        valid=True,
+        val1=0xBBBB0000 | (gear_word & 0xFFFF),
+    )
     assert harness.call(h["tick_va"], {4: 99, 5: 0}) == 0
     assert _s32(q, MFD_MON_STATE_VA + 0x280 + 8 * 4) == 85
     assert _s32(q, MFD_MON_STATE_VA + OFF_PEAK_HI + 8 * 4) == 85
     assert _u8(q, MFD_MON_STATE_VA + 0x380 + 15) == 0
     assert _s32(q, MFD_MON_STATE_VA + 0x280 + 50 * 4) == 3
+    assert _s32(q, MFD_MON_STATE_VA + 0x280 + 20 * 4) == gear_word
     assert _u8(q, MFD_MON_STATE_VA + OFF_PEAK_VALID + 50) == 0
     assert _u8(q, MFD_MON_STATE_VA + OFF_PEAK_VALID + 20) == 0
     for cid in (8, 15, 50, 20):

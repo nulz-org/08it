@@ -28,7 +28,7 @@ MFD_MON_CODE_MAX_SIZE = int(ABI["slots"]["mfd_mon_code"]["size"])
 MFD_MON_STATE_VA = int(ABI["slots"]["mfd_mon_state"]["start_va"])
 MFD_MON_STATE_SIZE = int(ABI["slots"]["mfd_mon_state"]["size"])
 EXPECTED_MFD_MON_SHA256 = (
-    "48d94ae7efba8d0b45985298b22718eea5f6b46348ac9d35e40d716ea54b0b81"
+    "881196693ce6592041c99c240a79533512a0959f20c8c763c58b30f7af7bf8cc"
 )
 
 DEFAULT_MFD_MON_ASM = ROOT / "patches" / "app-mfd-monitor.s"
