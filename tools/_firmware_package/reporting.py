@@ -322,6 +322,27 @@ def analyze_packages(inputs: PackageAnalysisInputs) -> dict[str, Any]:
         iso_sets, inputs.owned_root, inputs.manifest_path
     )
     owned_sha256 = owned_comparison["owned"]["app"]["sha256"]
+    cold_boot_usb = build_cold_boot_usb_loader(
+        iso_sets,
+        owned_bot_path=inputs.owned_bot_path,
+        nor_crc_map_path=inputs.owned_nor_crc_map_path,
+    )
+    if cold_boot_usb["owned_x2j_bot_verified"]:
+        cold_boot_observation = (
+            "All six European BOT images and the owned X2J90012 NOR Flash Bank 0 dump "
+            "contain byte-identical cold-boot USB-to-HDD loader code: production "
+            "boot_mode == 1 dispatches Normal mode!! -> usb_loading_orchestrator -> "
+            "8-directory /x/<FAMILY>/... scan -> EAC-validated double write to "
+            "APP.BIN and APP.BAK -> intentional halt loop when BOT/ and SKIN/ are absent."
+        )
+    else:
+        cold_boot_observation = (
+            "All six European BOT images contain byte-identical cold-boot USB-to-HDD "
+            "loader code (owned X2J90012 Bank 0 not supplied): production "
+            "boot_mode == 1 dispatches Normal mode!! -> usb_loading_orchestrator -> "
+            "8-directory /x/<FAMILY>/... scan -> EAC-validated double write to "
+            "APP.BIN and APP.BAK -> intentional halt loop when BOT/ and SKIN/ are absent."
+        )
     return {
         "schema_version": SCHEMA_VERSION,
         "transport": transport,
@@ -348,11 +369,7 @@ def analyze_packages(inputs: PackageAnalysisInputs) -> dict[str, Any]:
             inputs.staging_evidence_path,
             owned_sha256,
         ),
-        "cold_boot_usb_loader": build_cold_boot_usb_loader(
-            iso_sets,
-            owned_bot_path=inputs.owned_bot_path,
-            nor_crc_map_path=inputs.owned_nor_crc_map_path,
-        ),
+        "cold_boot_usb_loader": cold_boot_usb,
         "candidate_family_startup_flash_commit": (
             build_candidate_family_startup_flash_commit(
                 iso_sets,
@@ -408,13 +425,7 @@ def analyze_packages(inputs: PackageAnalysisInputs) -> dict[str, Any]:
                 "image references an application boot-mode address, and the only loader reference "
                 "to the boot-mode setter is a debug console command."
             ),
-            (
-                "All six European BOT images and the owned X2J90012 NOR Flash Bank 0 dump "
-                "contain byte-identical cold-boot USB-to-HDD loader code: production "
-                "boot_mode == 1 dispatches Normal mode!! -> usb_loading_orchestrator -> "
-                "8-directory /x/<FAMILY>/... scan -> EAC-validated double write to "
-                "APP.BIN and APP.BAK -> intentional halt loop when BOT/ and SKIN/ are absent."
-            ),
+            cold_boot_observation,
             (
                 "The owned APP mode-1 completion handler reboots on DVD media payload 0x10 and "
                 "requests eject on payload 0x20; its separate direct auto-eject condition recognizes "

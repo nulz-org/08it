@@ -1246,17 +1246,21 @@ On production units (`boot_mode == 1`, strap `0xb80f0022` selector `0x00`),
 ROM-table directories `/x/<FAMILY>/{APP,DSP,LANG,XTP,BOT,ECU_UP,SKIN,CNFTBL}/`
 (`0x00145e40` in `X2ED0001`, `0x00145d40` in `X2EC0001`, `0x00147054` in
 `X2J90012`). When a regular file is present under `/x/<FAMILY>/APP/` (selected
-by `0x00031360` / `0x00030fa4`, skipping only `.` and `..`), the loader deletes
-foreign family directories under `/dev1/`, deletes and recreates
-`/dev1/<FAMILY>/APP`, reads the file into `0x08002000` (size limit
-`0x03ffe000`), verifies the 32-bit LE end-around-carry checksum via
-`0x0001c1a0(0x08002004, size - 4, 0) == 0` (`0x0001c158` in `X2J90012`), and
-writes both `APP.BIN` and `APP.BAK` via `APP.TMP`. When `BOT/` and `SKIN/` are
-omitted from the USB drive, NOR Flash is untouched and the loader halts in
-`0x00031e4c(0)` (`0x00031a90(0)` in `X2J90012`, blinking `0x5555` every
-`1000 ms`) until the USB drive is removed and IGN is cycled. Key operational
-constraints: `/dev1/<FAMILY>/APP` is wiped without creating a backup first,
-foreign `/dev1/` family directories are deleted, `BOT/` and `SKIN/` must be
+by `0x00031360` / `0x00030fa4`, skipping only `.` and `..`), the loader runs
+`foreign_family_cleanup` (`0x00030ecc` EU / `0x00030b10` X2J) before
+`usb_component_loader` and before checking `APP0001` size or EAC, recursively
+deleting every visible subdirectory (`S_IFDIR`) under `/dev1/` whose name
+differs from `<FAMILY>` (without filtering by family-name format). It then
+deletes and recreates `/dev1/<FAMILY>/APP` before reading the file into
+`0x08002000` (size limit `0x03ffe000`), verifying the 32-bit LE
+end-around-carry checksum via `0x0001c1a0(0x08002004, size - 4, 0) == 0`
+(`0x0001c158` in `X2J90012`), and writing both `APP.BIN` and `APP.BAK` via
+`APP.TMP`. When `BOT/` and `SKIN/` are omitted from the USB drive, NOR Flash
+is untouched and the loader halts in `0x00031e4c(0)` (`0x00031a90(0)` in
+`X2J90012`, blinking `0x5555` every `1000 ms`) until the USB drive is removed
+and IGN is cycled. Key operational constraints: every visible `/dev1/`
+subdirectory other than `<FAMILY>` is deleted and `/dev1/<FAMILY>/APP` is
+wiped without backup before `APP0001` is validated, `BOT/` and `SKIN/` must be
 omitted, and hidden macOS `._*` AppleDouble files must be absent from
 `/x/<FAMILY>/APP/`.
 
