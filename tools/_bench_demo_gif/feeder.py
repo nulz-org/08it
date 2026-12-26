@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
-from pathlib import Path
+import shutil
 import struct
 import time
 from typing import TYPE_CHECKING, Any, Self
@@ -13,12 +13,16 @@ from tools._bench_serial_flash.protocol import (
     OSM_FREE_VA,
     OSM_MALLOC_VA,
     SerialFlashError,
-    _assemble_sh4_pic,
 )
 from tools._bench_serial_flash.session import (
     call_u32,
     stage_miniloader,
     upload_ram_bytes,
+)
+from tools._build_firmware.manifest import (
+    CAN_FEEDER_MAX_SIZE,
+    DEFAULT_CAN_FEEDER_ASM,
+    DEFAULT_CAN_FEEDER_BIN,
 )
 from tools.app_console_serial_adapter import (
     ConsoleResponseFrameBuffer,
@@ -32,15 +36,10 @@ from tools.mfd_abi import ABI
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
+    from pathlib import Path
 
     from tools.serial_transport import ByteTransport
 
-ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CAN_FEEDER_ASM = ROOT / "patches" / "bench-can-feeder.s"
-DEFAULT_CAN_FEEDER_BIN = (
-    ROOT / "work" / "ghidra-exports" / "demo-gif" / "bench-can-feeder.bin"
-)
-CAN_FEEDER_MAX_SIZE = 512
 DFED_MAGIC_U32 = 0x44454644  # "DFED"
 DFED_CTX_SIZE = 64
 DFED_RECORD_SIZE = 12
@@ -63,8 +62,28 @@ def assemble_can_feeder(
     asm_path: Path = DEFAULT_CAN_FEEDER_ASM,
     out_path: Path = DEFAULT_CAN_FEEDER_BIN,
 ) -> dict[str, Any]:
-    """Assemble position-independent SH-4 DFED feeder via Ghidra AssembleSh4."""
-    return _assemble_sh4_pic(asm_path, out_path, CAN_FEEDER_MAX_SIZE)
+    """Assemble position-independent SH-4 DFED feeder via synthetic Ghidra project."""
+    from tools.build_firmware import assemble_all  # noqa: PLC0415
+
+    if asm_path.resolve() != DEFAULT_CAN_FEEDER_ASM.resolve():
+        raise ValueError(
+            f"Unsupported custom asm_path {asm_path}; expected {DEFAULT_CAN_FEEDER_ASM}"
+        )
+    result = assemble_all(
+        module_ids=("bench_can_feeder",),
+        synthetic_project=True,
+        force=True,
+    )
+    mod_info = result["modules"][0]
+    if out_path.resolve() != DEFAULT_CAN_FEEDER_BIN.resolve():
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(DEFAULT_CAN_FEEDER_BIN, out_path)
+    return {
+        "out_path": str(out_path),
+        "size_bytes": mod_info["size_bytes"],
+        "headroom_bytes": mod_info["headroom_bytes"],
+        "sha256": mod_info["sha256"],
+    }
 
 
 def load_can_feeder_blob(
@@ -205,6 +224,7 @@ class RamCanFeederSession:
         self._mini_va: int = 0
         self._buf_va: int = 0
         self._ctx_va: int = 0
+        self._delay_ticks: int = 5
         self._active: bool = False
 
     def __enter__(self) -> Self:
@@ -216,14 +236,15 @@ class RamCanFeederSession:
         self.close()
 
     def close(self) -> None:
-        with contextlib.suppress(Exception):
+        try:
             self.stop_schedule()
-        if self._mini_va != 0:
-            with contextlib.suppress(SerialFlashError, OSError, RuntimeError):
-                call_u32(
-                    self.transport, OSM_FREE_VA, self._mini_va, timeout_seconds=3.0
-                )
-            self._mini_va = 0
+        finally:
+            if self._mini_va != 0:
+                with contextlib.suppress(SerialFlashError, OSError, RuntimeError):
+                    call_u32(
+                        self.transport, OSM_FREE_VA, self._mini_va, timeout_seconds=3.0
+                    )
+                self._mini_va = 0
 
     def start_schedule(
         self,
@@ -247,6 +268,7 @@ class RamCanFeederSession:
         ctx_va = alloc_va + code_padded_len
         data_va = ctx_va + DFED_CTX_SIZE
         self._ctx_va = ctx_va
+        self._delay_ticks = max(1, delay_ticks)
 
         code_block = self.feeder_blob.ljust(code_padded_len, b"\x00")
         ctx_block = pack_feeder_ctx(
@@ -325,12 +347,23 @@ class RamCanFeederSession:
                 verify_crc=False,
                 sync_icache=False,
             )
-            deadline = time.monotonic() + 2.0
+            timeout_s = max(2.0, self._delay_ticks * 0.01 * 3 + 1.0)
+            deadline = time.monotonic() + timeout_s
+            exited = False
+            last_status: dict[str, int] | None = None
             while time.monotonic() < deadline:
-                st = self.read_status()
-                if st["state"] == 2:
+                last_status = self.read_status()
+                if last_status["state"] == 2:
+                    exited = True
                     break
                 time.sleep(0.05)
+            if not exited:
+                raise RuntimeError(
+                    f"DFED worker did not exit within {timeout_s:.1f}s "
+                    f"(leaving executable buffer allocated): {last_status}"
+                )
+            # Yield SYS_shell (prio 102) so lower-priority DFD (prio 125) completes epilogue + rts
+            call_u32(self.transport, TASK_DELAY_VA, 2, timeout_seconds=3.0)
             self._active = False
         if self._buf_va != 0:
             with contextlib.suppress(SerialFlashError, OSError, RuntimeError):

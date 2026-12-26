@@ -6,12 +6,17 @@ import struct
 from typing import TYPE_CHECKING
 import zlib
 
+import pytest
+
 from tools import bench_screenshot as mod
+from tools._bench_serial_flash.session import call_u32
+from tools.app_console_serial_adapter import (
+    BenchConsoleError,
+    ConsoleResponseSessionError,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
 
 def test_pixel16_to_rgb888_rgb555_and_rgb565() -> None:
@@ -100,3 +105,167 @@ def test_read_until_prompt_handles_trailing_async_log_after_prompt() -> None:
         b"call 0x0905d4e0",
     )
     assert mod.parse_call_result(trimmed) == 42
+
+
+def test_call_u32_ignores_stale_value_before_command_echo() -> None:
+    class _ChunkedTransport:
+        def __init__(self, chunks: list[bytes]) -> None:
+            self._chunks = list(chunks)
+
+        def read(self, max_bytes: int, timeout_seconds: float) -> bytes:
+            del max_bytes, timeout_seconds
+            return self._chunks.pop(0) if self._chunks else b""
+
+        def write(self, data: bytes) -> int:
+            return len(data)
+
+        def close(self) -> None:
+            pass
+
+    stale = b"call 0x0905d4e0\r\nvalue = 999, = 0x3e7\r\nxanavi> "
+    tail = b"[ASYNC] " + b"Z" * 100 + b"\r\n"
+    fresh = b"call 0x08209608,256\r\nvalue = 1234, = 0x4d2\r\nxanavi> " + tail
+
+    assert mod._call_u32(_ChunkedTransport([stale, fresh]), 0x08209608, 256) == 1234
+    assert (
+        call_u32(
+            _ChunkedTransport([stale, fresh]), 0x08209608, 256, timeout_seconds=1.0
+        )
+        == 1234
+    )
+
+
+class _IoctlTransport:
+    def __init__(self, fail_enter: bool) -> None:
+        self.fail_enter = fail_enter
+        self.writes: list[bytes] = []
+        self._rx = bytearray()
+
+    def write(self, data: bytes) -> int:
+        self.writes.append(data)
+        tail = b"[ASYNC_LOG] " + b"A" * 100 + b"\r\n"
+        if b"0x41" in data and not self.fail_enter:
+            self._rx.extend(
+                data.rstrip(b"\r\n") + b"\r\nvalue = 0, = 0x0\r\nxanavi> " + tail
+            )
+        elif b"0x7f" in data:
+            self._rx.extend(
+                data.rstrip(b"\r\n") + b"\nvalue = 0, = 0x0\nxanavi> " + tail
+            )
+        elif b"0x0933faa0" in data:
+            self._rx.extend(data + b"ABCD" + b"\nvalue = 4, = 0x4\nxanavi> " + tail)
+        return len(data)
+
+    def read(self, max_bytes: int, timeout_seconds: float) -> bytes:
+        del timeout_seconds
+        if not self._rx:
+            return b""
+        out = bytes(self._rx[:max_bytes])
+        del self._rx[:max_bytes]
+        return out
+
+    def close(self) -> None:
+        pass
+
+
+def test_binary_read_region_restores_stock_options_on_enter_timeout_and_long_tail(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    req = mod._BinaryReadRequest(
+        start_addr=0x0C800000,
+        total_bytes=4,
+        chunk_bytes=4,
+        timeout_seconds=0.5,
+        verify_crc=False,
+    )
+
+    tr_ok = _IoctlTransport(fail_enter=False)
+    data, retries = mod._binary_read_region(tr_ok, req)
+    assert data == b"ABCD"
+    assert retries == 0
+    assert any(b"0x41" in w for w in tr_ok.writes)
+    assert any(b"0x7f" in w for w in tr_ok.writes)
+
+    orig_read_until = mod._read_until_prompt
+
+    def _fast_read_until(
+        transport: mod.ByteTransport,
+        *,
+        min_bytes: int = 0,
+        timeout_seconds: float = 15.0,
+        require_value: bool = False,
+        cmd_prefix: bytes | None = None,
+    ) -> bytes:
+        del timeout_seconds
+        return orig_read_until(
+            transport,
+            min_bytes=min_bytes,
+            timeout_seconds=0.05,
+            require_value=require_value,
+            cmd_prefix=cmd_prefix,
+        )
+
+    monkeypatch.setattr(mod, "_read_until_prompt", _fast_read_until)
+    tr_fail = _IoctlTransport(fail_enter=True)
+    with pytest.raises(BenchConsoleError):
+        mod._binary_read_region(tr_fail, req)
+    assert any(b"0x7f" in w for w in tr_fail.writes), (
+        "OPT_TERMINAL_STOCK must be restored even when OPT_BINARY_LINE wait times out"
+    )
+
+
+def test_screenshot_session_retries_session_error_and_always_closes_transport(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    closed = False
+
+    class _DummyTransport:
+        def read(self, max_bytes: int, timeout_seconds: float) -> bytes:
+            del max_bytes, timeout_seconds
+            return b""
+
+        def write(self, data: bytes) -> int:
+            return len(data)
+
+        def close(self) -> None:
+            nonlocal closed
+            closed = True
+
+    session = mod.ScreenshotSession(device_path="/dev/null", freeze=True)
+    session._transport = _DummyTransport()
+    session._owns_transport = True
+    session.tmp_buf = 0x0EF00000
+
+    attempts = 0
+    synced = 0
+
+    def _fake_capture_once(
+        *, buf_index: int | None = None
+    ) -> tuple[bytes, dict[str, object]]:
+        nonlocal attempts
+        del buf_index
+        attempts += 1
+        if attempts == 1:
+            raise ConsoleResponseSessionError("stale call result")
+        return b"\x00\x00\x00", {"ok": True}
+
+    def _fake_sync(_timeout: float = 5.0) -> mod.ConsoleResponseFrameBuffer:
+        nonlocal synced
+        synced += 1
+        return mod.ConsoleResponseFrameBuffer()
+
+    monkeypatch.setattr(session, "_capture_rgb_once", _fake_capture_once)
+    monkeypatch.setattr(session, "sync_prompt", _fake_sync)
+    rgb, meta = session.capture_rgb()
+    assert rgb == b"\x00\x00\x00"
+    assert meta["ok"] is True
+    assert attempts == 2
+    assert synced == 1
+
+    def _failing_free(*_args: object) -> int:
+        raise ConsoleResponseSessionError("bad free response")
+
+    monkeypatch.setattr(mod, "_call_u32", _failing_free)
+    session.close()
+    assert closed is True
+    assert session.tmp_buf == 0

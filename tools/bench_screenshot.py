@@ -34,14 +34,17 @@ from tools.app_console_serial_adapter import (  # noqa: E402
     BenchReadOnlyCollector,
     ByteTransport,
     ConsoleResponseFrameBuffer,
+    ConsoleResponseSessionError,
     _encode_console_line,
     _read_until_root_prompt,
     display_call_line,
     find_default_08it_device,
+    has_call_response,
     hex32,
     open_serial_transport,
     parse_call_result,
     parse_display_words,
+    trim_call_response,
 )
 
 DU_BASE = 0xFFF80000
@@ -158,6 +161,7 @@ def _read_until_prompt(
     min_bytes: int = 0,
     timeout_seconds: float = 15.0,
     require_value: bool = False,
+    cmd_prefix: bytes | None = None,
 ) -> bytes:
     buf = bytearray()
     deadline = time.monotonic() + timeout_seconds
@@ -167,8 +171,7 @@ def _read_until_prompt(
             buf.extend(chunk)
             if len(buf) >= min_bytes:
                 if require_value:
-                    val_idx = buf.find(b"value =")
-                    if val_idx >= 0 and b"xanavi>" in buf[val_idx:]:
+                    if has_call_response(buf, cmd_prefix):
                         return bytes(buf)
                 elif min_bytes > 0:
                     tail_start = max(0, min_bytes - 16)
@@ -182,17 +185,7 @@ def _read_until_prompt(
 
 
 def _trim_call_response(raw: bytes, cmd_prefix: bytes | None = None) -> bytes:
-    view = raw
-    if cmd_prefix is not None:
-        echo_idx = view.rfind(cmd_prefix)
-        if echo_idx >= 0:
-            view = view[echo_idx:]
-    val_idx = view.find(b"value =")
-    if val_idx >= 0:
-        prompt_idx = view.find(b"xanavi>", val_idx)
-        if prompt_idx >= 0:
-            return b"\n" + view[: prompt_idx + len(b"xanavi>")]
-    return view
+    return trim_call_response(raw, cmd_prefix)
 
 
 def _call_u32(transport: ByteTransport, func_va: int, *args: int) -> int:
@@ -200,7 +193,9 @@ def _call_u32(transport: ByteTransport, func_va: int, *args: int) -> int:
     cmd = f"call {hex32(func_va)}" + (f",{arg_str}" if arg_str else "")
     cmd_bytes = cmd.encode("ascii")
     transport.write(cmd_bytes + b"\r")
-    raw = _read_until_prompt(transport, timeout_seconds=5.0, require_value=True)
+    raw = _read_until_prompt(
+        transport, timeout_seconds=5.0, require_value=True, cmd_prefix=cmd_bytes
+    )
     return parse_call_result(_trim_call_response(raw, cmd_bytes))
 
 
@@ -260,16 +255,19 @@ def _recover_corrupted_chunks(
     offset = 0
     while offset < req.total_bytes:
         n = min(req.chunk_bytes, req.total_bytes - offset)
-        cmd_crc = (
-            f"call 0x{CRC32_VA:08x},0,0x{req.start_addr + offset:08x},{n}\n".encode(
-                "ascii"
-            )
+        cmd_crc = f"call 0x{CRC32_VA:08x},0,0x{req.start_addr + offset:08x},{n}".encode(
+            "ascii"
         )
-        transport.write(cmd_crc)
+        transport.write(cmd_crc + b"\n")
         hw_chunk_crc = parse_call_result(
             _trim_call_response(
-                _read_until_prompt(transport, timeout_seconds=5.0, require_value=True),
-                cmd_crc.rstrip(b"\n"),
+                _read_until_prompt(
+                    transport,
+                    timeout_seconds=5.0,
+                    require_value=True,
+                    cmd_prefix=cmd_crc,
+                ),
+                cmd_crc,
             )
         )
         if (zlib.crc32(out[offset : offset + n]) & 0xFFFFFFFF) != hw_chunk_crc:
@@ -305,16 +303,26 @@ def _binary_read_region(
         else 0
     )
 
-    transport.write(
-        f"call 0x{VX_IOCTL_VA:08x},1,{FIOSETOPTIONS},0x{OPT_BINARY_LINE:02x}\r".encode(
+    enter_cmd = (
+        f"call 0x{VX_IOCTL_VA:08x},1,{FIOSETOPTIONS},0x{OPT_BINARY_LINE:02x}".encode(
             "ascii"
         )
     )
-    _read_until_prompt(transport, timeout_seconds=5.0)
-
+    exit_cmd = (
+        f"call 0x{VX_IOCTL_VA:08x},1,{FIOSETOPTIONS},0x{OPT_TERMINAL_STOCK:02x}".encode(
+            "ascii"
+        )
+    )
     out = bytearray(req.total_bytes)
     retries = 0
     try:
+        transport.write(enter_cmd + b"\r")
+        _read_until_prompt(
+            transport,
+            timeout_seconds=5.0,
+            require_value=True,
+            cmd_prefix=enter_cmd,
+        )
         offset = 0
         while offset < req.total_bytes:
             n = min(req.chunk_bytes, req.total_bytes - offset)
@@ -326,13 +334,14 @@ def _binary_read_region(
         if req.verify_crc and (zlib.crc32(out) & 0xFFFFFFFF) != hw_total_crc:
             retries = _recover_corrupted_chunks(transport, req, out, hw_total_crc)
     finally:
-        transport.write(
-            f"call 0x{VX_IOCTL_VA:08x},1,{FIOSETOPTIONS},0x{OPT_TERMINAL_STOCK:02x}\n".encode(
-                "ascii"
+        with contextlib.suppress(BenchConsoleError, OSError):
+            transport.write(exit_cmd + b"\n")
+            _read_until_prompt(
+                transport,
+                timeout_seconds=5.0,
+                require_value=True,
+                cmd_prefix=exit_cmd,
             )
-        )
-        with contextlib.suppress(BenchConsoleError):
-            _read_until_prompt(transport, timeout_seconds=5.0)
 
     return bytes(out), retries
 
@@ -455,14 +464,21 @@ class ScreenshotSession:
         return self
 
     def close(self) -> None:
-        if self._transport is not None:
+        transport = self._transport
+        if transport is None:
+            return
+        try:
             if self.tmp_buf != 0:
-                with contextlib.suppress(BenchConsoleError, OSError):
-                    _call_u32(self._transport, OSM_FREE_VA, self.tmp_buf)
+                buf = self.tmp_buf
                 self.tmp_buf = 0
+                with contextlib.suppress(
+                    BenchConsoleError, ConsoleResponseSessionError, OSError
+                ):
+                    _call_u32(transport, OSM_FREE_VA, buf)
+        finally:
             if self._owns_transport:
-                self._transport.close()
                 self._transport = None
+                transport.close()
 
     def __exit__(self, *_exc: object) -> None:
         self.close()
@@ -472,11 +488,11 @@ class ScreenshotSession:
         *,
         buf_index: int | None = None,
     ) -> tuple[bytes, dict[str, object]]:
-        last_err: BenchConsoleError | None = None
+        last_err: Exception | None = None
         for attempt in range(2):
             try:
                 return self._capture_rgb_once(buf_index=buf_index)
-            except BenchConsoleError as err:
+            except (BenchConsoleError, ConsoleResponseSessionError) as err:
                 last_err = err
                 if attempt == 0:
                     self.sync_prompt()

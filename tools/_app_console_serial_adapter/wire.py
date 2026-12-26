@@ -93,6 +93,39 @@ def require_root_prompt(response: str | bytes) -> str:
     return text[:prompt_offset]
 
 
+def has_call_response(
+    raw: bytes | bytearray,
+    cmd_prefix: bytes | None = None,
+) -> bool:
+    """Return True once `value = ... xanavi>` appears after the echoed command."""
+    start = 0
+    if cmd_prefix is not None:
+        echo_idx = raw.rfind(cmd_prefix)
+        if echo_idx < 0:
+            return False
+        start = echo_idx + len(cmd_prefix)
+    val_idx = raw.find(b"value =", start)
+    return val_idx >= 0 and raw.find(b"xanavi>", val_idx) >= 0
+
+
+def trim_call_response(
+    raw: bytes,
+    cmd_prefix: bytes | None = None,
+) -> bytes:
+    """Isolate a single `call` response frame between command echo and `xanavi>`."""
+    view = raw
+    if cmd_prefix is not None:
+        echo_idx = view.rfind(cmd_prefix)
+        if echo_idx >= 0:
+            view = view[echo_idx:]
+    val_idx = view.find(b"value =")
+    if val_idx >= 0:
+        prompt_idx = view.find(b"xanavi>", val_idx)
+        if prompt_idx >= 0:
+            return b"\n" + view[: prompt_idx + len(b"xanavi>")]
+    return view
+
+
 def parse_call_result(response: str | bytes) -> int:
     """Parse the exact signed/hexadecimal pair emitted by stock `call`."""
     body = require_root_prompt(response)

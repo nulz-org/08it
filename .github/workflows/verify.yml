@@ -101,7 +101,9 @@ jobs:
           uv run python -c '
           from pathlib import Path
           import tempfile
+          from tools._bench_demo_gif.feeder import load_can_feeder_blob
           from tools.build_firmware import SH4_MODULES, _safe_extract_zip, verify_blobs_manifest
+          load_can_feeder_blob(auto_assemble=False)
           with tempfile.TemporaryDirectory() as td:
               _safe_extract_zip(Path("tmp/blobs/sh4-blobs.zip"), Path(td))
               manifest = verify_blobs_manifest(Path(td))
@@ -111,7 +113,7 @@ jobs:
               )
               print(f"Verified sh4-blobs.zip ({expected} files)")
           '
-          uv run pytest -q tests/test_build_and_install.py tests/test_bench_serial_flash.py
+          uv run pytest -q tests/test_build_and_install.py tests/test_bench_serial_flash.py tests/test_bench_demo_gif.py
 
       - name: Upload sh4-blobs.zip artifact
         uses: actions/upload-artifact@v7
