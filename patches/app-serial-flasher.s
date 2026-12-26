@@ -29,7 +29,8 @@
 //   Request (Host -> 08IT):
 //     [0..3]   magic = "SFL1" (0x314C4653)
 //     [4..5]   cmd   (u16: 1=PROBE, 2=OPEN_TMP, 3=COPY_BASE, 4=WRITE_DATA,
-//                          5=CLOSE_AND_VERIFY_TMP, 6=PROMOTE, 7=QUIT, 8=READ_BASE)
+//                          5=CLOSE_AND_VERIFY_TMP, 6=PROMOTE, 7=QUIT, 8=READ_BASE,
+//                          9=READ_MEM)
 //     [6..7]   seq   (u16)
 //     [8..11]  arg0  (u32)
 //     [12..15] arg1  (u32)
@@ -296,6 +297,8 @@ cmp/eq #0x7,r0
 bt sfl_cmd_quit_tramp
 cmp/eq #0x8,r0
 bt sfl_cmd_read_base_tramp
+cmp/eq #0x9,r0
+bt sfl_cmd_read_mem_tramp
 
 // Unknown command
 mov r8,r4
@@ -324,6 +327,9 @@ bra sfl_cmd_quit
 nop
 sfl_cmd_read_base_tramp:
 bra sfl_cmd_read_base
+nop
+sfl_cmd_read_mem_tramp:
+bra sfl_cmd_read_mem
 nop
 
 // ---------------------------------------------------------------------------
@@ -1735,6 +1741,7 @@ add r13,r0
 mov.l r0,@(0x0C,r14)
 
 // Compute crc32(0, io_buf, filled) when filled > 0
+sfl_rb_crc_and_send:
 tst r13,r13
 bt sfl_rb_crc_zero
 mov #0x0,r4
@@ -1779,6 +1786,38 @@ nop
 
 sfl_rb_done:
 bra sfl_main_loop
+nop
+
+// ---------------------------------------------------------------------------
+// CMD 9: READ_MEM (arg0=va, arg1=length in 1..65536)
+//   Copies `length` bytes from [arg0..arg0+length) into io_buf,
+//   replies with SFR1(status=0, val0=length, val1=crc32(io_buf[0..length])),
+//   followed immediately by `length` raw payload bytes on fd 1.
+// ---------------------------------------------------------------------------
+sfl_cmd_read_mem:
+tst r10,r10
+bt sfl_rm_bad_arg
+mov.l sfl_iobuf_size4,r0
+cmp/hi r0,r10               // length > 65536?
+bt sfl_rm_bad_arg
+
+mov r9,r1                   // src = arg0
+mov.l sfl_iobuf_off4,r2
+add r14,r2                  // dst = io_buf
+mov r10,r3                  // count = length
+sfl_rm_copy_loop:
+mov.b @r1+,r0
+mov.b r0,@r2
+add #0x1,r2
+dt r3
+bf sfl_rm_copy_loop
+
+mov r10,r13                 // r13 = filled = length
+bra sfl_rb_crc_and_send
+nop
+
+sfl_rm_bad_arg:
+bra sfl_rb_bad_arg
 nop
 
 .align 4

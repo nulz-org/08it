@@ -18,6 +18,7 @@ from tools._bench_serial_flash.protocol import (
     CMD_PROMOTE,
     CMD_QUIT,
     CMD_READ_BASE,
+    CMD_READ_MEM,
     CMD_READY,
     CMD_WRITE_DATA,
     ERR_ARG,
@@ -384,8 +385,60 @@ def _run_cmd_read_base_scenario(rem: GdbRemote, base_img: bytes) -> None:
     assert env7.du_calls == []
 
 
+def _run_cmd_read_mem_scenario(rem: GdbRemote) -> None:
+    mem_va = STAGER_VA + 0xA000
+    sample = bytes(((i * 53 + 17) & 0xFF) for i in range(4096))
+    rem.write_memory(mem_va, sample)
+    s_mem = b"".join(
+        (
+            encode_request(CMD_READ_MEM, 1, mem_va, 0),
+            encode_request(CMD_READ_MEM, 2, mem_va, MAX_READ_CHUNK + 1),
+            encode_request(CMD_READ_MEM, 3, mem_va, 512),
+            encode_request(CMD_READ_MEM, 4, mem_va + 513, 777),
+            encode_request(CMD_QUIT, 5, 0, 0),
+        )
+    )
+    env_mem = MockVxWorksEnv(files={}, rx_stream=s_mem, max_tty_read_chunk=64)
+    seed_registers(rem, pc=STAGER_VA, arguments={4: SFL1_MAGIC_U32, 5: STAGER_VA})
+    _stop, regs = run_with_hooks(rem, env_mem, "cmd_read_mem")
+    require_registers_preserved(regs, special=False, scenario="cmd_read_mem")
+    assert regs[0] == 0
+    assert env_mem.open_fds == {}
+    assert env_mem.du_calls == []
+    tx = bytes(env_mem.tx)
+    pos = 0
+    r_ready = decode_response(tx[pos : pos + RESP_SIZE])
+    pos += RESP_SIZE
+    assert r_ready.cmd == CMD_READY
+    assert r_ready.status == 0
+    for expected_seq in (1, 2):
+        r_err = decode_response(tx[pos : pos + RESP_SIZE])
+        pos += RESP_SIZE
+        assert r_err.cmd == CMD_READ_MEM
+        assert r_err.seq == expected_seq
+        assert r_err.status == ERR_ARG
+    for exp_seq, exp_off, exp_len in ((3, 0, 512), (4, 513, 777)):
+        rr = decode_response(tx[pos : pos + RESP_SIZE])
+        pos += RESP_SIZE
+        assert rr.cmd == CMD_READ_MEM
+        assert rr.seq == exp_seq
+        assert rr.status == 0
+        assert rr.val0 == exp_len
+        chunk = tx[pos : pos + exp_len]
+        pos += exp_len
+        expected_slice = sample[exp_off : exp_off + exp_len]
+        assert chunk == expected_slice
+        assert rr.val1 == crc32_u32(expected_slice)
+    r_quit = decode_response(tx[pos : pos + RESP_SIZE])
+    pos += RESP_SIZE
+    assert r_quit.cmd == CMD_QUIT
+    assert r_quit.status == 0
+    assert pos == len(tx)
+
+
 def _run_read_base_and_hud_scenarios(rem: GdbRemote, base_img: bytes) -> dict[str, str]:
     _run_cmd_read_base_scenario(rem, base_img)
+    _run_cmd_read_mem_scenario(rem)
 
     s8a = encode_request(CMD_OPEN_TMP, 1, 1, len(base_img)) + encode_request(
         CMD_QUIT, 2, 1, 0
@@ -438,6 +491,7 @@ def _run_read_base_and_hud_scenarios(rem: GdbRemote, base_img: bytes) -> dict[st
     assert all(r.status == 0 for r in _parse_all_tx(bytes(env8b.tx)))
     return {
         "cmd_read_base": "PASS",
+        "cmd_read_mem": "PASS",
         "hud_keep_on_reboot": "PASS",
         "hud_fail_open": "PASS",
     }
