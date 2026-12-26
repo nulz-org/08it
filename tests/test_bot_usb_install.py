@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+from typing import Any
 
 import pytest
 
@@ -151,7 +152,7 @@ def test_verify_bot_usb_tree_rejects_bot_skin_pld_appledouble_and_extra_files(
     # 5. Foreign second family directory
     foreign = tree_dir / "X2E"
     foreign.mkdir()
-    with pytest.raises(bf.BuildError, match="Expected exactly one 3-character family"):
+    with pytest.raises(bf.BuildError, match="Expected exactly one 08IT family"):
         bot_usb.verify_bot_usb_tree(tree_dir)
     foreign.rmdir()
 
@@ -193,7 +194,7 @@ def test_stage_bot_usb_to_volume_dry_run_write_cleanup_and_conflict_guards(
 
     # Refuse staging onto a volume containing runtime PLD or BOT/SKIN or foreign family
     (usb_vol / "X2J" / "BOT").mkdir()
-    with pytest.raises(bf.BuildError, match="forbidden X2J/BOT"):
+    with pytest.raises(bf.BuildError, match="Forbidden BOT component"):
         bot_usb.stage_bot_usb_to_volume(tree_dir, usb_vol)
     (usb_vol / "X2J" / "BOT").rmdir()
 
@@ -205,6 +206,122 @@ def test_stage_bot_usb_to_volume_dry_run_write_cleanup_and_conflict_guards(
     (usb_vol / "X2E").mkdir()
     with pytest.raises(bf.BuildError, match="different family directory"):
         bot_usb.stage_bot_usb_to_volume(tree_dir, usb_vol)
+    (usb_vol / "X2E").rmdir()
+
+    # Lowercase FAT32 foreign family (x2e/) must also be rejected
+    (usb_vol / "x2e").mkdir()
+    with pytest.raises(bf.BuildError, match="different family directory"):
+        bot_usb.stage_bot_usb_to_volume(tree_dir, usb_vol)
+    (usb_vol / "x2e").rmdir()
+
+
+def test_stage_bot_usb_preflight_atomicity_mfd_compat_and_cleanup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app_bytes = _make_valid_bot_usb_app(family=b"X2J")
+    tree_dir = tmp_path / "bot-usb-install"
+    bot_usb.emit_bot_usb_tree(tree_dir, app_bytes)
+
+    # 1. /MFD/config.bin hot-reload dir must coexist cleanly on FAT32 USB volume
+    usb_vol = tmp_path / "USB_WITH_MFD"
+    (usb_vol / "MFD").mkdir(parents=True)
+    (usb_vol / "MFD" / "config.bin").write_bytes(b"MFDC")
+    staged = bot_usb.stage_bot_usb_to_volume(tree_dir, usb_vol, dry_run=False)
+    assert staged["action"] == "written_and_verified"
+    assert staged["family"] == "X2J"
+    assert (usb_vol / "MFD" / "config.bin").read_bytes() == b"MFDC"
+    assert not list(usb_vol.glob(".08it-bot-usb-stage-*.tmp"))
+
+    # 2. Unexpected file X2J/README.txt fails preflight before dry_run AND leaves no APP0001
+    dirty_vol = tmp_path / "USB_DIRTY"
+    (dirty_vol / "X2J").mkdir(parents=True)
+    (dirty_vol / "X2J" / "README.txt").write_text("notes\n", encoding="utf-8")
+    with pytest.raises(
+        bf.BuildError, match=r"Unexpected entry inside .*X2J: 'README\.txt'"
+    ):
+        bot_usb.stage_bot_usb_to_volume(tree_dir, dirty_vol, dry_run=True)
+    with pytest.raises(
+        bf.BuildError, match=r"Unexpected entry inside .*X2J: 'README\.txt'"
+    ):
+        bot_usb.stage_bot_usb_to_volume(tree_dir, dirty_vol, dry_run=False)
+    assert not (dirty_vol / "X2J" / "APP").exists()
+
+    # 3. Hidden file in X2J/, hidden root entry, or non-directory X2J/APP fail preflight
+    (dirty_vol / "X2J" / "README.txt").unlink()
+    (dirty_vol / "X2J" / ".hidden").write_bytes(b"x")
+    with pytest.raises(bf.BuildError, match="Hidden/AppleDouble entry forbidden"):
+        bot_usb.stage_bot_usb_to_volume(tree_dir, dirty_vol, dry_run=True)
+    (dirty_vol / "X2J" / ".hidden").unlink()
+
+    (dirty_vol / "X2J" / "APP").write_bytes(b"not-a-dir")
+    with pytest.raises(bf.BuildError, match="must be a regular directory"):
+        bot_usb.stage_bot_usb_to_volume(tree_dir, dirty_vol, dry_run=True)
+    (dirty_vol / "X2J" / "APP").unlink()
+
+    (dirty_vol / ".unexpected_root").write_bytes(b"x")
+    with pytest.raises(bf.BuildError, match="Unexpected hidden entry at root"):
+        bot_usb.stage_bot_usb_to_volume(tree_dir, dirty_vol, dry_run=True)
+    (dirty_vol / ".unexpected_root").unlink()
+
+    # 4. If final verify_bot_usb_tree raises after os.replace, dst APP0001 and tmp are cleaned up
+    fail_vol = tmp_path / "USB_FAIL_VERIFY"
+    fail_vol.mkdir()
+    real_verify = bot_usb.verify_bot_usb_tree
+    calls = {"n": 0}
+
+    def _fail_on_second(
+        path: Path,
+        *,
+        expected_family: str | None = None,
+        expected_sha256: str | None = None,
+        allow_foreign_top_level: bool = False,
+    ) -> dict[str, Any]:
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise bf.BuildError("simulated post-replace readback failure")
+        return real_verify(
+            path,
+            expected_family=expected_family,
+            expected_sha256=expected_sha256,
+            allow_foreign_top_level=allow_foreign_top_level,
+        )
+
+    monkeypatch.setattr(bot_usb, "verify_bot_usb_tree", _fail_on_second)
+    with pytest.raises(bf.BuildError, match="simulated post-replace readback failure"):
+        bot_usb.stage_bot_usb_to_volume(tree_dir, fail_vol, dry_run=False)
+    assert not (fail_vol / "X2J" / "APP" / "APP0001").exists()
+    assert not list(fail_vol.glob(".08it-bot-usb-stage-*.tmp"))
+
+
+def test_verify_bot_usb_cli_strict_local_vs_volume_flag_and_lowercase_fat32(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    app_bytes = _make_valid_bot_usb_app(family=b"X2J")
+    tree_dir = tmp_path / "local-tree"
+    bot_usb.emit_bot_usb_tree(tree_dir, app_bytes)
+
+    # Local tree verification (no --volume) must reject extra.txt, .DS_Store, ._X2J
+    for stray in ("extra.txt", ".DS_Store", "._X2J"):
+        stray_path = tree_dir / stray
+        stray_path.write_bytes(b"junk")
+        assert bf.main(["--verify-bot-usb", str(tree_dir)]) == 1
+        capsys.readouterr()
+        stray_path.unlink()
+
+    assert bf.main(["--verify-bot-usb", str(tree_dir)]) == 0
+    assert json.loads(capsys.readouterr().out)["verified"] is True
+
+    # Mounted FAT32 volume (--volume) accepts lowercase x2j/app/ + MFD/ + .DS_Store
+    vol_dir = tmp_path / "fat32-vol"
+    (vol_dir / "x2j" / "app").mkdir(parents=True)
+    (vol_dir / "x2j" / "app" / "APP0001").write_bytes(app_bytes)
+    (vol_dir / "MFD").mkdir()
+    (vol_dir / ".DS_Store").write_bytes(b"mac")
+    assert bf.main(["--verify-bot-usb", str(vol_dir), "--volume"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["verified"] is True
+    assert out["family"] == "X2J"
 
 
 def test_build_firmware_bot_usb_flag_and_cli_modes(

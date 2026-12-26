@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import array as _array
+import contextlib
 from datetime import UTC, datetime
 import json
 import os
@@ -25,7 +26,7 @@ BOT_USB_FORBIDDEN_COMPONENTS = frozenset(
     {"BOT", "SKIN", "DSP", "LANG", "XTP", "ECU_UP", "CNFTBL"}
 )
 BOT_USB_PLD_CONFLICT_NAMES = frozenset({"MMAIN001.DAT", "ZZPROG"})
-_FAMILY_RE = re.compile(r"^[A-Z0-9]{3}$")
+_FAMILY_RE = re.compile(r"^X[1-9][A-Z]$")
 _SAFE_FILENAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _OS_VOLUME_IGNORE_NAMES = frozenset(
     {
@@ -185,7 +186,7 @@ def _check_top_level_entries(
     *,
     expected_family: str | None,
     allow_foreign_top_level: bool,
-) -> str:
+) -> tuple[str, str]:
     top_names = _sorted_names(tree_dir)
     conflicts = [n for n in top_names if n.upper() in BOT_USB_PLD_CONFLICT_NAMES]
     if conflicts:
@@ -193,7 +194,7 @@ def _check_top_level_entries(
             f"Cold-boot BOT USB tree contains conflicting runtime PLD entry: {conflicts[0]!r}"
         )
 
-    family_dirs: list[str] = []
+    family_dirs: list[tuple[str, str]] = []
     unexpected_entries: list[str] = []
     for name in top_names:
         if _is_ignored_volume_entry(
@@ -201,8 +202,13 @@ def _check_top_level_entries(
         ):
             continue
         path = tree_dir / name
-        if path.is_dir() and not path.is_symlink() and _FAMILY_RE.fullmatch(name):
-            family_dirs.append(name)
+        match_name = name.upper() if allow_foreign_top_level else name
+        if _FAMILY_RE.fullmatch(match_name):
+            if path.is_symlink() or not path.is_dir():
+                raise BuildError(
+                    f"BOT USB family entry must be a regular directory: {path}"
+                )
+            family_dirs.append((match_name, name))
         elif name.startswith(".") or not allow_foreign_top_level:
             unexpected_entries.append(name)
 
@@ -212,22 +218,32 @@ def _check_top_level_entries(
             f"{', '.join(unexpected_entries)}"
         )
     if len(family_dirs) != 1:
+        found = [raw for _norm, raw in family_dirs]
         raise BuildError(
-            f"Expected exactly one 3-character family directory in {tree_dir}, "
-            f"found {family_dirs}"
+            f"Expected exactly one 08IT family directory in {tree_dir}, found {found}"
         )
-    family = family_dirs[0]
-    if expected_family is not None and family != expected_family.strip().upper():
+    family_norm, family_entry = family_dirs[0]
+    if expected_family is not None and family_norm != expected_family.strip().upper():
         raise BuildError(
-            f"BOT USB family directory mismatch: found {family!r}, "
+            f"BOT USB family directory mismatch: found {family_norm!r}, "
             f"expected {expected_family.strip().upper()!r}"
         )
-    return family
+    return family_norm, family_entry
 
 
-def _validate_family_dir_entries(family_dir: Path) -> Path:
-    family_entries = _sorted_names(family_dir)
-    for entry in family_entries:
+def _validate_family_dir_entries(
+    family_dir: Path,
+    *,
+    case_insensitive: bool = False,
+    require_app_dir: bool = True,
+) -> Path | None:
+    if family_dir.is_symlink() or not family_dir.is_dir():
+        raise BuildError(
+            f"BOT USB family entry must be a regular directory: {family_dir}"
+        )
+
+    app_entries: list[str] = []
+    for entry in _sorted_names(family_dir):
         if entry.startswith("."):
             raise BuildError(
                 f"Hidden/AppleDouble entry forbidden inside {family_dir}: {entry!r}"
@@ -237,14 +253,25 @@ def _validate_family_dir_entries(family_dir: Path) -> Path:
                 f"Forbidden BOT component directory/file inside {family_dir}: {entry!r} "
                 "(only APP/ is allowed for safe APP-only cold-boot installation)"
             )
-        if entry != "APP":
+        is_app = (entry.upper() == "APP") if case_insensitive else (entry == "APP")
+        if not is_app:
             raise BuildError(
                 f"Unexpected entry inside {family_dir}: {entry!r} (only 'APP' is allowed)"
             )
-    app_dir = family_dir / "APP"
-    if family_entries != ["APP"] or not app_dir.is_dir():
-        raise BuildError(f"Missing required directory: {app_dir}")
-    return app_dir
+        app_path = family_dir / entry
+        if app_path.is_symlink() or not app_path.is_dir():
+            raise BuildError(
+                f"BOT USB APP entry must be a regular directory: {app_path}"
+            )
+        app_entries.append(entry)
+
+    if len(app_entries) > 1:
+        raise BuildError(f"Multiple APP directories inside {family_dir}: {app_entries}")
+    if not app_entries:
+        if require_app_dir:
+            raise BuildError(f"Missing required directory: {family_dir / 'APP'}")
+        return None
+    return family_dir / app_entries[0]
 
 
 def verify_bot_usb_tree(
@@ -258,12 +285,17 @@ def verify_bot_usb_tree(
     if not tree_dir.is_dir():
         raise BuildError(f"BOT USB directory does not exist: {tree_dir}")
 
-    family = _check_top_level_entries(
+    family_norm, family_entry = _check_top_level_entries(
         tree_dir,
         expected_family=expected_family,
         allow_foreign_top_level=allow_foreign_top_level,
     )
-    app_dir = _validate_family_dir_entries(tree_dir / family)
+    app_dir = _validate_family_dir_entries(
+        tree_dir / family_entry,
+        case_insensitive=allow_foreign_top_level,
+        require_app_dir=True,
+    )
+    assert app_dir is not None
     app_entries = _sorted_names(app_dir)
     hidden = [name for name in app_entries if name.startswith(".")]
     if hidden:
@@ -282,7 +314,7 @@ def verify_bot_usb_tree(
         raise BuildError(f"BOT USB APP target must be a regular file: {app_file}")
 
     app_bytes = app_file.read_bytes()
-    app_info = validate_cold_boot_usb_app(app_bytes, expected_family=family)
+    app_info = validate_cold_boot_usb_app(app_bytes, expected_family=family_norm)
     if expected_sha256 is not None and app_info["sha256"] != expected_sha256.lower():
         raise BuildError(
             f"BOT USB readback SHA-256 mismatch for {app_file}: "
@@ -291,8 +323,8 @@ def verify_bot_usb_tree(
 
     return {
         "tree_dir": str(tree_dir),
-        "family": family,
-        "app_relpath": f"{family}/APP/{app_file.name}",
+        "family": family_norm,
+        "app_relpath": f"{family_entry}/{app_dir.name}/{app_file.name}",
         "app_path": str(app_file),
         "verified": True,
         "app": app_info,
@@ -315,7 +347,7 @@ def emit_bot_usb_tree(
     _check_no_pld_tree_conflict(out_dir)
     if out_dir.exists():
         for existing in list(out_dir.iterdir()):
-            if existing.is_dir():
+            if existing.is_dir() and not existing.is_symlink():
                 shutil.rmtree(existing)
             else:
                 existing.unlink()
@@ -342,7 +374,7 @@ def emit_bot_usb_tree(
         "safety_notes": [
             "Copy only the family directory (<FAMILY>/APP/APP0001) to the root of a FAT32 USB drive.",
             "Do not add BOT/ or SKIN/ directories and do not allow macOS AppleDouble (._*) files inside <FAMILY>/APP/.",
-            "Cold-boot wipes /dev1/<FAMILY>/APP before writing APP.BIN and APP.BAK, then halts; unplug USB and cycle IGN.",
+            "Cold-boot deletes any /dev1/ subdirectory other than <FAMILY> and wipes /dev1/<FAMILY>/APP before checking APP0001, then halts; unplug USB and cycle IGN.",
         ],
     }
     receipt_path = _write_receipt_alongside(out_dir, receipt_payload)
@@ -360,37 +392,67 @@ def emit_bot_usb_tree(
     }
 
 
-def _check_usb_volume_clean_for_family(usb_mount: Path, family: str) -> None:
+def _check_usb_root_entry(usb_mount: Path, name: str, family: str) -> Path | None:
+    upper = name.upper()
+    if upper in BOT_USB_PLD_CONFLICT_NAMES:
+        raise BuildError(
+            f"USB volume {usb_mount} contains runtime PLD file/dir {name!r}; "
+            "use a dedicated FAT32 USB drive for cold-boot BOT installation"
+        )
+    if _is_ignored_volume_entry(name, allow_foreign_top_level=True):
+        return None
+    if name.startswith("."):
+        raise BuildError(
+            f"Unexpected hidden entry at root of USB volume {usb_mount}: {name!r}"
+        )
+    if not _FAMILY_RE.fullmatch(upper):
+        return None
+    entry_path = usb_mount / name
+    if upper != family:
+        raise BuildError(
+            f"USB volume {usb_mount} contains a different family directory "
+            f"{name!r} (expected only {family!r})"
+        )
+    if entry_path.is_symlink() or not entry_path.is_dir():
+        raise BuildError(f"USB volume entry {entry_path} must be a regular directory")
+    return entry_path
+
+
+def _preflight_usb_volume(usb_mount: Path, family: str) -> tuple[Path, Path]:
+    """Validate target USB mount completely before dry-run or any write."""
     if not usb_mount.is_dir():
         raise BuildError(
             f"USB mount path does not exist or is not a directory: {usb_mount}"
         )
 
-    for name in _sorted_names(usb_mount):
-        upper = name.upper()
-        if upper in BOT_USB_PLD_CONFLICT_NAMES:
-            raise BuildError(
-                f"USB volume {usb_mount} contains runtime PLD file/dir {name!r}; "
-                "use a dedicated FAT32 USB drive for cold-boot BOT installation"
-            )
-        if (
-            _FAMILY_RE.fullmatch(name)
-            and name != family
-            and (usb_mount / name).is_dir()
-        ):
-            raise BuildError(
-                f"USB volume {usb_mount} contains a different family directory {name!r} "
-                f"(expected only {family!r})"
-            )
+    matched_family_dirs = [
+        entry_path
+        for name in _sorted_names(usb_mount)
+        if (entry_path := _check_usb_root_entry(usb_mount, name, family)) is not None
+    ]
+    if len(matched_family_dirs) > 1:
+        raise BuildError(
+            f"Multiple family directories matching {family!r} on {usb_mount}: "
+            f"{[p.name for p in matched_family_dirs]}"
+        )
 
-    family_dir = usb_mount / family
-    if family_dir.is_dir():
-        for entry in _sorted_names(family_dir):
-            if entry.upper() in BOT_USB_FORBIDDEN_COMPONENTS:
-                raise BuildError(
-                    f"USB volume {usb_mount} contains forbidden {family}/{entry} directory; "
-                    "remove BOT/SKIN and other components before staging APP-only install"
-                )
+    dst_family_dir = (
+        matched_family_dirs[0] if matched_family_dirs else (usb_mount / family)
+    )
+    if dst_family_dir.exists():
+        existing_app_dir = _validate_family_dir_entries(
+            dst_family_dir,
+            case_insensitive=True,
+            require_app_dir=False,
+        )
+        dst_app_dir = (
+            existing_app_dir
+            if existing_app_dir is not None
+            else (dst_family_dir / "APP")
+        )
+    else:
+        dst_app_dir = dst_family_dir / "APP"
+    return dst_family_dir, dst_app_dir
 
 
 def _prune_appledouble(directory: Path) -> list[str]:
@@ -406,6 +468,35 @@ def _prune_appledouble(directory: Path) -> list[str]:
     return removed
 
 
+def _clear_directory_contents(directory: Path) -> None:
+    for existing in list(directory.iterdir()):
+        if existing.is_dir() and not existing.is_symlink():
+            shutil.rmtree(existing)
+        else:
+            existing.unlink()
+
+
+def _write_and_verify_temp_stage(
+    tmp_file: Path,
+    app_bytes: bytes,
+    *,
+    family: str,
+    expected_sha: str,
+) -> None:
+    with tmp_file.open("wb") as handle:
+        handle.write(app_bytes)
+        handle.flush()
+        os.fsync(handle.fileno())
+
+    staged_bytes = tmp_file.read_bytes()
+    staged_info = validate_cold_boot_usb_app(staged_bytes, expected_family=family)
+    if staged_info["sha256"] != expected_sha:
+        raise BuildError(
+            f"Staged temp file readback SHA-256 mismatch for {tmp_file}: "
+            f"got {staged_info['sha256']}, expected {expected_sha}"
+        )
+
+
 def stage_bot_usb_to_volume(
     tree_dir: Path,
     usb_mount: Path,
@@ -419,10 +510,7 @@ def stage_bot_usb_to_volume(
     src_file = Path(source_check["app_path"])
     expected_sha = str(source_check["app"]["sha256"])
 
-    _check_usb_volume_clean_for_family(usb_mount, family)
-
-    dst_family_dir = usb_mount / family
-    dst_app_dir = dst_family_dir / "APP"
+    dst_family_dir, dst_app_dir = _preflight_usb_volume(usb_mount, family)
     dst_file = dst_app_dir / src_file.name
     if dry_run:
         return {
@@ -438,25 +526,32 @@ def stage_bot_usb_to_volume(
         }
 
     app_bytes = src_file.read_bytes()
-    dst_app_dir.mkdir(parents=True, exist_ok=True)
-    for existing in list(dst_app_dir.iterdir()):
-        if existing.is_dir() and not existing.is_symlink():
-            shutil.rmtree(existing)
-        else:
-            existing.unlink()
+    tmp_file = usb_mount / f".08it-bot-usb-stage-{os.getpid()}.tmp"
+    moved_to_dst = False
+    try:
+        _write_and_verify_temp_stage(
+            tmp_file, app_bytes, family=family, expected_sha=expected_sha
+        )
+        dst_app_dir.mkdir(parents=True, exist_ok=True)
+        _clear_directory_contents(dst_app_dir)
+        tmp_file.replace(dst_file)
+        moved_to_dst = True
 
-    with dst_file.open("wb") as handle:
-        handle.write(app_bytes)
-        handle.flush()
-        os.fsync(handle.fileno())
+        pruned = _prune_appledouble(dst_app_dir) + _prune_appledouble(dst_family_dir)
+        readback = verify_bot_usb_tree(
+            usb_mount,
+            expected_family=family,
+            expected_sha256=expected_sha,
+            allow_foreign_top_level=True,
+        )
+    except BaseException:
+        with contextlib.suppress(OSError):
+            tmp_file.unlink(missing_ok=True)
+        if moved_to_dst:
+            with contextlib.suppress(OSError):
+                dst_file.unlink(missing_ok=True)
+        raise
 
-    pruned = _prune_appledouble(dst_app_dir) + _prune_appledouble(dst_family_dir)
-    readback = verify_bot_usb_tree(
-        usb_mount,
-        expected_family=family,
-        expected_sha256=expected_sha,
-        allow_foreign_top_level=True,
-    )
     return {
         "action": "written_and_verified",
         "source_tree": str(tree_dir),
