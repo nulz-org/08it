@@ -273,12 +273,12 @@ def _run_3layer_touch_sw_chain(remote: GdbRemote, ctx: QemuBundleContext) -> Non
     remote.write_memory(0x08AAAA18, b"\x09\x00\x09\x00")
     cp_chain_stubs: dict[int, ExtraStub] = {0x08AAAA18: lambda _q, _r: 0x0C823000}
 
-    # Hidden: touch chains CARPLAY -> ECU_CTRL -> MFD_UI top-bar Bank 3 circle
+    # Hidden: touch chains CARPLAY -> ECU_CTRL -> MFD_UI compact header bank button
     ch_hooks = PersistentV6Hooks({}, tick=1146, extra_stubs=cp_chain_stubs)
     seed_registers(
         remote,
         pc=CARPLAY_VA + CARPLAY_ENTRY_TOUCH_HOOK,
-        arguments={4: 0, 5: 755, 6: 450},
+        arguments={4: 0, 5: 590, 6: 450},
     )
     _stop, t0regs = run_with_hooks(remote, ch_hooks, "chain_touch_carplay_hidden")
     require_registers_preserved(
@@ -327,7 +327,7 @@ def _run_3layer_touch_sw_chain(remote: GdbRemote, ctx: QemuBundleContext) -> Non
     seed_registers(
         remote,
         pc=CARPLAY_VA + CARPLAY_ENTRY_TOUCH_HOOK,
-        arguments={4: 0, 5: 755, 6: 450},
+        arguments={4: 0, 5: 590, 6: 450},
     )
     _stop, t1regs = run_with_hooks(remote, ch_t1, "chain_touch_carplay_visible")
     assert t1regs[0] == 0
