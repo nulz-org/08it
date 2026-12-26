@@ -3469,8 +3469,9 @@ mn_iv_pal_va:
 //     -> r0 = scaled display s32, r1 = valid (1=ok, 0=offline/invalid)
 //     Reads INPUT_VALUE[cid] (cid < 33) or EXT_INPUT_VALUE[cid-34] (cid >= 34).
 //     cid == 33 is Blank (returns invalid). Rejects VM_FLAG_GRAPH_F32_PTR (bit 2).
-//     Unpacks VM_FLAG_SPEED_CENTI (bit 3) PACKED_PAIR (value0<<16)|(value1&0xFFFF)
-//     and rounds to nearest integer / 100 matching MFDM v6_pb_read_val.
+//     Unpacks SLOT_KIND_PACKED_PAIR ((value0<<16)|(value1&0xFFFF)) for both
+//     VM_FLAG_SPEED_CENTI (bit 3, then rounds / 100 matching MFDM v6_pb_read_val)
+//     and DIAL_FMT_GEAR (vm.fmt == 8, raw 32-bit R35 gear word for mon_fmt_val).
 // ---------------------------------------------------------------------------
 .align 2
 mon_read_cid_val:
@@ -3512,13 +3513,21 @@ bt mn_rc_inv
 mov.b @(0x03,r5),r0
 tst #0x04,r0
 bf mn_rc_inv
-// Scale VM_FLAG_SPEED_CENTI (bit 3 = 0x08): PACKED_PAIR (value0<<16)|(value1&0xFFFF), round(/100)
+// Unpack SLOT_KIND_PACKED_PAIR for VM_FLAG_SPEED_CENTI (bit 3) and DIAL_FMT_GEAR (vm.fmt == 8)
+mov r0,r3                     // save vm.flags
 tst #0x08,r0
-bt mn_rc_nodiv
+bf mn_rc_unpack
+mov.b @(0x01,r5),r0           // vm.fmt
+cmp/eq #0x8,r0                // DIAL_FMT_GEAR?
+bf mn_rc_nodiv
+mn_rc_unpack:
 mov.l @(0x08,r2),r1           // value1 (low 16 bits)
 extu.w r1,r1
 shll16 r4
-or r1,r4                      // signed 32-bit centi-km/h
+or r1,r4                      // 32-bit (value0<<16)|(value1&0xFFFF)
+mov r3,r0
+tst #0x08,r0                  // VM_FLAG_SPEED_CENTI -> round(/100); DIAL_FMT_GEAR -> raw word
+bt mn_rc_nodiv
 cmp/pz r4
 bt mn_rc_spos
 neg r4,r4

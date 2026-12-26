@@ -70,14 +70,19 @@ def _verify_tabular_and_gear_paint(harness: MfdMonHarness, l2_hook: int) -> None
         (8 << 22, True, "R"),
         (9 << 22, True, "N"),
         (0x40 << 22, True, "D"),
-        ((0x40 | 3) << 22, True, "D3"),
+        (((0x40 | 3) << 22) | 0x1234, True, "D3"),
         (4 << 22, True, "M4"),
         (0, True, "-"),
         (10 << 22, True, "-"),
         (0, False, "---"),
     ]
     for idx_g, (raw_word, is_valid, expected_txt) in enumerate(gear_cases):
-        harness.set_sensor(20, raw_word, valid=is_valid)
+        harness.set_sensor(
+            20,
+            (raw_word >> 16) & 0xFFFF,
+            valid=is_valid,
+            val1=raw_word & 0xFFFF,
+        )
         assert harness.call(h["tick_va"], {4: 500 + idx_g, 5: 0}) == 0
         harness.draw_texts.clear()
         harness.call(l2_hook, {4: w_t3, 5: 0x0C703000, 6: 534, 7: 234})
@@ -96,7 +101,7 @@ def _verify_gear_and_bar_overlays(harness: MfdMonHarness, l2_hook: int) -> None:
     harness.widget_cids[w_gear] = 20
     harness.widget_sizes[w_gear] = (260, 182)
     q.write_memory(SLOT_VIEW_VA + 3, bytes([0]))
-    harness.set_sensor(20, 3, valid=True)
+    harness.set_sensor(20, (3 << 22) >> 16, valid=True)
     assert harness.call(h["tick_va"], {4: 4, 5: 0}) == 0
     harness.draw_rects.clear()
     harness.draw_texts.clear()

@@ -331,17 +331,16 @@ class MfdMonHarness:
 
     def set_sensor(self, cid: int, val: int, valid: bool = True, val1: int = 0) -> None:
         """Write live value into stock INPUT_VALUE (cid < 33) or EXT_INPUT_VALUE[cid-34] (cid >= 34)."""
+        packed = struct.pack(
+            "<III", 2 if valid else 0, val & 0xFFFFFFFF, val1 & 0xFFFFFFFF
+        )
         if 0 <= cid < 33:
             va = 0x0A1709E0 + cid * 12
-            self.qemu.write_memory(
-                va, struct.pack("<Iii", 2 if valid else 0, val, val1)
-            )
+            self.qemu.write_memory(va, packed)
         elif 34 <= cid <= 55:
             slot = cid - 34
             va = EXT_INPUT_VALUE_VA + slot * 12
-            self.qemu.write_memory(
-                va, struct.pack("<Iii", 2 if valid else 0, val, val1)
-            )
+            self.qemu.write_memory(va, packed)
         else:
             raise ValueError(f"Unsupported test cid={cid} (cid 33 is Blank)")
 
