@@ -50,6 +50,7 @@ from tools._bench_serial_flash.protocol import (  # noqa: E402
     CMD_PROMOTE,
     CMD_QUIT,
     CMD_READ_BASE,
+    CMD_READ_MEM,
     CMD_READY,
     CMD_WRITE_DATA,
     CONSOLE_LOCK_CO_VA,
@@ -128,9 +129,11 @@ from tools._bench_serial_flash.qemu_verify import (  # noqa: E402
 from tools._bench_serial_flash.session import call_u32 as _call_u32  # noqa: E402
 from tools._bench_serial_flash.session import (  # noqa: E402
     dump_base_app,
+    dump_memory_region,
     execute_flash_session,
     exit_and_free_sfl1,
     find_default_device,
+    load_nor_sector_crc_map,
     stage_and_enter_sfl1,
 )
 from tools.app_console_serial_adapter import hex32  # noqa: E402
@@ -150,6 +153,7 @@ __all__ = [
     "CMD_QUIT",
     "CMD_READY",
     "CMD_READ_BASE",
+    "CMD_READ_MEM",
     "CMD_WRITE_DATA",
     "CONSOLE_LOCK_CO_VA",
     "CONSOLE_UNLOCK_CF_VA",
@@ -225,12 +229,14 @@ __all__ = [
     "crc32_u32",
     "decode_response",
     "dump_base_app",
+    "dump_memory_region",
     "encode_request",
     "execute_flash_session",
     "exit_and_free_sfl1",
     "find_default_device",
     "hex32",
     "load_miniloader_blob",
+    "load_nor_sector_crc_map",
     "load_serial_flasher_blob",
     "main",
     "select_matching_base",
@@ -291,7 +297,31 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--dump-chunk",
         type=int,
         default=DEFAULT_DUMP_CHUNK,
-        help=f"Chunk size for --dump-base in bytes (1..{MAX_READ_CHUNK}, default: {DEFAULT_DUMP_CHUNK})",
+        help=f"Chunk size for --dump-base/--dump-mem in bytes (1..{MAX_READ_CHUNK}, default: {DEFAULT_DUMP_CHUNK})",
+    )
+    parser.add_argument(
+        "--dump-mem",
+        type=Path,
+        default=None,
+        help="Read-only download of raw target address space (e.g. NOR Flash) over USB CDC",
+    )
+    parser.add_argument(
+        "--mem-addr",
+        type=lambda s: int(s, 0),
+        default=0xA0000000,
+        help="Start virtual address for --dump-mem / --verify-nor-map (default: 0xa0000000)",
+    )
+    parser.add_argument(
+        "--mem-size",
+        type=lambda s: int(s, 0),
+        default=0x00180000,
+        help="Byte length for --dump-mem / --verify-nor-map (default: 0x180000 = 1.5 MiB Bank 0)",
+    )
+    parser.add_argument(
+        "--verify-nor-map",
+        type=Path,
+        default=None,
+        help="JSON per-sector CRC-32 map (e.g. work/x2j-nor-crc32-map.json) to verify during --dump-mem or standalone",
     )
     parser.add_argument(
         "--stage-only",
@@ -413,6 +443,57 @@ def _run_dump_base(
     return 0
 
 
+def _run_dump_mem(
+    port: str,
+    args: argparse.Namespace,
+    stager_blob: bytes,
+    miniloader_blob: bytes | None,
+) -> int:
+    expected_crcs = (
+        load_nor_sector_crc_map(args.verify_nor_map)
+        if args.verify_nor_map is not None
+        else None
+    )
+    dest_desc = str(args.dump_mem) if args.dump_mem is not None else "verify-only"
+    print(
+        f"[open] {port} (read-only memory dump {hex32(args.mem_addr)}+"
+        f"{hex32(args.mem_size)} -> {dest_desc})"
+    )
+    transport = open_serial_transport(port, error_cls=SerialFlashError)
+    try:
+        alloc_va, client, ready = stage_and_enter_sfl1(
+            transport, stager_blob, miniloader_blob=miniloader_blob
+        )
+        print(
+            f"[ready] SFL1 stager @ {hex32(alloc_va)} "
+            f"(proto={hex32(ready.val0)}, max_chunk={ready.val1})"
+        )
+        last_pct = -1
+
+        def _prog(done: int, total: int) -> None:
+            nonlocal last_pct
+            pct = (done * 100) // total
+            if pct >= last_pct + 10 or done == total:
+                last_pct = pct
+                print(f"  mem {pct:3d}% ({done:,}/{total:,} B)")
+
+        report = dump_memory_region(
+            client,
+            args.mem_addr,
+            args.mem_size,
+            args.dump_mem,
+            chunk_size=args.dump_chunk,
+            expected_sector_crcs=expected_crcs,
+            progress_cb=_prog,
+        )
+        rc = exit_and_free_sfl1(transport, client, alloc_va)
+        print(f"[done] Clean exit (rc={rc}), RAM freed.")
+        print(json.dumps(report, indent=2))
+    finally:
+        transport.close()
+    return 0
+
+
 def _run_flash(
     port: str,
     args: argparse.Namespace,
@@ -494,6 +575,8 @@ def main(argv: list[str] | None = None) -> int:
         return _run_probe(port, stager_blob, miniloader_blob)
     if args.dump_base is not None:
         return _run_dump_base(port, args, stager_blob, miniloader_blob)
+    if args.dump_mem is not None or args.verify_nor_map is not None:
+        return _run_dump_mem(port, args, stager_blob, miniloader_blob)
     return _run_flash(port, args, stager_blob, miniloader_blob)
 
 

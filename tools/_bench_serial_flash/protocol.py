@@ -68,6 +68,7 @@ CMD_CLOSE_AND_VERIFY_TMP = 5
 CMD_PROMOTE = 6
 CMD_QUIT = 7
 CMD_READ_BASE = 8
+CMD_READ_MEM = 9
 
 PROBE_TARGET_BIN = 0
 PROBE_TARGET_BAK = 1
@@ -93,9 +94,9 @@ MINILOADER_READY_TOKEN = b"RDY1"
 DEFAULT_TARGET_IMAGE = ROOT / "work" / "app-mfd-persistent-bundle" / "APP0001"
 DEFAULT_STOCK_BASE = ROOT / "work" / "hdd1-root" / "X2J" / "APP" / "APP.BIN"
 DEFAULT_LAST_FLASHED_CACHE = ROOT / "work" / "serial-flasher" / "last-flashed-app.bin"
-EXPECTED_STAGER_SIZE = 12628
+EXPECTED_STAGER_SIZE = 12672
 EXPECTED_STAGER_SHA256 = (
-    "229bb7d53da432569eaa1d59755759a9ce22a907e0dd9bbea7f56e6ec4af0770"
+    "a9a4a9808cf86bb645ed0c43140f6f981e3a67013205d67dd88a942fd6b8eeca"
 )
 EXPECTED_MINILOADER_SIZE = 108
 EXPECTED_MINILOADER_SHA256 = (
@@ -505,6 +506,40 @@ class Sfl1Client:
                     f"got {hex32(crc32_u32(data))}, expected {hex32(resp.val1)}"
                 )
         raise SerialFlashError(f"Exceeded CRC retries in read_base at {hex32(offset)}")
+
+    def read_mem(
+        self,
+        address: int,
+        length: int,
+        *,
+        timeout_seconds: float = 15.0,
+    ) -> bytes:
+        """Read ``length`` (1..65536) bytes from target address space with CRC-32 check."""
+        if not (1 <= length <= MAX_READ_CHUNK):
+            raise SerialFlashError(
+                f"read_mem length {length} outside [1, {MAX_READ_CHUNK}]"
+            )
+        for attempt in range(self._max_crc_retries + 1):
+            resp = self.request(
+                CMD_READ_MEM,
+                address & 0xFFFFFFFF,
+                length,
+                timeout_seconds=timeout_seconds,
+            )
+            actual = resp.val0
+            if actual != length:
+                raise SerialFlashError(
+                    f"Target returned read_mem length {actual} != requested {length}"
+                )
+            data = self._read_exact(actual, timeout_seconds)
+            if crc32_u32(data) == resp.val1:
+                return data
+            if attempt >= self._max_crc_retries:
+                raise SerialFlashError(
+                    f"read_mem CRC mismatch at {hex32(address)}: "
+                    f"got {hex32(crc32_u32(data))}, expected {hex32(resp.val1)}"
+                )
+        raise SerialFlashError(f"Exceeded CRC retries in read_mem at {hex32(address)}")
 
     def drain_buffered(self) -> bytes:
         out = bytes(self._rx_buf)

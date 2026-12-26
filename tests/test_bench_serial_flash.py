@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import re
 import shutil
@@ -18,6 +19,7 @@ from tools.bench_serial_flash import (
     CMD_PROMOTE,
     CMD_QUIT,
     CMD_READ_BASE,
+    CMD_READ_MEM,
     CMD_READY,
     CMD_WRITE_DATA,
     CRC32_VA,
@@ -48,10 +50,12 @@ from tools.bench_serial_flash import (
     crc32_u32,
     decode_response,
     dump_base_app,
+    dump_memory_region,
     encode_request,
     execute_flash_session,
     exit_and_free_sfl1,
     load_miniloader_blob,
+    load_nor_sector_crc_map,
     load_serial_flasher_blob,
     sha256_bytes,
     stage_and_enter_sfl1,
@@ -68,9 +72,11 @@ class _MockTargetTransport:
         self,
         *,
         files: dict[str, bytes],
+        mem_regions: dict[int, bytes] | None = None,
         inject_crc_error_once_on_cmd: int | None = None,
     ) -> None:
         self.files: dict[str, bytearray] = {k: bytearray(v) for k, v in files.items()}
+        self.mem_regions: dict[int, bytes] = dict(mem_regions or {})
         self.ram: dict[int, bytearray] = {}
         self.alloc_va = 0x0E200000
         self.freed: list[int] = []
@@ -203,18 +209,20 @@ class _MockTargetTransport:
             return
         raise AssertionError(f"Unexpected console line: {line!r}")
 
-    def _handle_sfl1_cmd(
+    def _handle_read_mem(self, cmd: int, seq: int, arg0: int, arg1: int) -> None:
+        for base, blob in self.mem_regions.items():
+            if base <= arg0 and arg0 + arg1 <= base + len(blob):
+                off = arg0 - base
+                chunk = blob[off : off + arg1]
+                self._emit_sfr1(cmd, seq, 0, len(chunk), crc32_u32(chunk))
+                self.rx_out.extend(chunk)
+                return
+        raise AssertionError(f"CMD_READ_MEM out of mocked regions: 0x{arg0:08x}+{arg1}")
+
+    def _handle_sfl1_write_cmd(
         self, cmd: int, seq: int, arg0: int, arg1: int, payload: bytes
     ) -> None:
-        if cmd == CMD_PROBE:
-            path = {
-                0: "/dev1/X2J/APP/APP.BIN",
-                1: "/dev1/X2J/APP/APP.BAK",
-                2: "/dev1/X2J/APP/APP.TMP",
-            }[arg0]
-            data = bytes(self.files[path])
-            self._emit_sfr1(cmd, seq, 0, len(data), crc32_u32(data))
-        elif cmd == CMD_OPEN_TMP:
+        if cmd == CMD_OPEN_TMP:
             self.dst_buf = bytearray()
             self.src_data = bytes(self.files["/dev1/X2J/APP/APP.BIN"]) if arg0 else None
             self.verified_crc = None
@@ -236,18 +244,41 @@ class _MockTargetTransport:
             assert len(tmp) == arg0 and crc32_u32(tmp) == arg1
             self.verified_crc = crc32_u32(tmp)
             self._emit_sfr1(cmd, seq, 0, self.verified_crc, 0)
-        elif cmd == CMD_PROMOTE:
+        else:
+            assert cmd == CMD_PROMOTE
             assert arg0 == self.verified_crc and arg1 == PROMOTE_COMMIT_MAGIC
             tmp = self.files.pop("/dev1/X2J/APP/APP.TMP")
             self.files["/dev1/X2J/APP/APP.BIN"] = bytearray(tmp)
             self.files["/dev1/X2J/APP/APP.BAK"] = bytearray(tmp)
             self.verified_crc = None
             self._emit_sfr1(cmd, seq, 0, 6, arg0)
+
+    def _handle_sfl1_cmd(
+        self, cmd: int, seq: int, arg0: int, arg1: int, payload: bytes
+    ) -> None:
+        if cmd in (
+            CMD_OPEN_TMP,
+            CMD_COPY_BASE,
+            CMD_WRITE_DATA,
+            CMD_CLOSE_AND_VERIFY_TMP,
+            CMD_PROMOTE,
+        ):
+            self._handle_sfl1_write_cmd(cmd, seq, arg0, arg1, payload)
+        elif cmd == CMD_PROBE:
+            path = {
+                0: "/dev1/X2J/APP/APP.BIN",
+                1: "/dev1/X2J/APP/APP.BAK",
+                2: "/dev1/X2J/APP/APP.TMP",
+            }[arg0]
+            data = bytes(self.files[path])
+            self._emit_sfr1(cmd, seq, 0, len(data), crc32_u32(data))
         elif cmd == CMD_READ_BASE:
             data = bytes(self.files["/dev1/X2J/APP/APP.BIN"])
             chunk = data[arg0 : arg0 + arg1]
             self._emit_sfr1(cmd, seq, 0, len(chunk), crc32_u32(chunk))
             self.rx_out.extend(chunk)
+        elif cmd == CMD_READ_MEM:
+            self._handle_read_mem(cmd, seq, arg0, arg1)
         elif cmd == CMD_QUIT:
             self._emit_sfr1(cmd, seq, 0, 0, 0)
             self.mode = "console"
@@ -500,6 +531,70 @@ def test_host_read_base_and_dump_base_app_with_resume_and_crc_retry(
     assert progress[-1] == (len(app_img), len(app_img))
 
 
+def test_host_read_mem_and_nor_sector_verification(tmp_path: Path) -> None:
+    stager_blob, mini_blob = _test_stager_and_miniloader_blobs()
+    sec0 = bytes(((i * 17 + 3) & 0xFF) for i in range(0x10000))
+    sec1 = bytes(((i * 29 + 9) & 0xFF) for i in range(0x10000))
+    nor_blob = sec0 + sec1
+    nor_base = 0xA0000000
+
+    map_path = tmp_path / "nor-map.json"
+    map_path.write_text(
+        json.dumps(
+            {
+                "sectors": [
+                    {
+                        "index": 0,
+                        "addr": "0xa0000000",
+                        "crc32": f"0x{crc32_u32(sec0):08x}",
+                    },
+                    {
+                        "index": 1,
+                        "addr": "0xa0010000",
+                        "crc32": f"0x{crc32_u32(sec1):08x}",
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    crc_map = load_nor_sector_crc_map(map_path)
+
+    transport = _MockTargetTransport(
+        files={},
+        mem_regions={nor_base: nor_blob},
+        inject_crc_error_once_on_cmd=CMD_READ_MEM,
+    )
+    alloc_va, client, _ = stage_and_enter_sfl1(
+        transport, stager_blob, miniloader_blob=mini_blob
+    )
+    out_file = tmp_path / "nor-bank0.bin"
+    report = dump_memory_region(
+        client,
+        nor_base,
+        len(nor_blob),
+        out_file,
+        chunk_size=16384,
+        expected_sector_crcs=crc_map,
+    )
+    assert out_file.read_bytes() == nor_blob
+    assert report["sector_count"] == 2
+    assert report["sectors_verified"] == 2
+    assert report["sha256"] == sha256_bytes(nor_blob)
+
+    bad_map = {**crc_map, 0xA0010000: crc_map[0xA0010000] ^ 1}
+    with pytest.raises(SerialFlashError, match="NOR sector CRC-32 mismatch"):
+        dump_memory_region(
+            client,
+            nor_base,
+            len(nor_blob),
+            None,
+            chunk_size=32768,
+            expected_sector_crcs=bad_map,
+        )
+    assert exit_and_free_sfl1(transport, client, alloc_va) == 0
+
+
 def test_live_qemu_sh4_serial_flasher_all_scenarios() -> None:
     if not DEFAULT_STAGER_BIN.is_file() or not DEFAULT_MINILOADER_BIN.is_file():
         pytest.skip("assembled stager/miniloader blobs not present in work/")
@@ -518,5 +613,6 @@ def test_live_qemu_sh4_serial_flasher_all_scenarios() -> None:
     assert report["scenarios"]["pic_relocation"] == "PASS"
     assert report["scenarios"]["miniloader"] == "PASS"
     assert report["scenarios"]["cmd_read_base"] == "PASS"
+    assert report["scenarios"]["cmd_read_mem"] == "PASS"
     assert report["miniloader_size_bytes"] == EXPECTED_MINILOADER_SIZE
     assert report["miniloader_sha256"] == EXPECTED_MINILOADER_SHA256

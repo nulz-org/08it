@@ -9,18 +9,16 @@ mode or physically inserting a USB flash drive.
 ## 1. Design overview
 
 1. **Fast two-stage RAM staging over `xanavi>` (~1.6 s on live 08IT)**:
-   - Allocates one 4 KiB buffer (`alloc_va`) via `OSM_Malloc` (`0x08209608`).
-   - Uploads the 108-byte PIC SH-4 raw-binary micro-loader `MRL1`
-     (`patches/app-serial-miniloader.s`, `SHA-256`
-     `c8effc035cd6400b93d12692e9ff40346c5df2a5627a1b29571da07dbfe4d8e4`,
-     `CRC-32` `0x630c416d`, only 27 `u32` words) to `alloc_va + 0xF00` via
+   - Allocates one 16 KiB buffer (`alloc_va`) via `OSM_Malloc` (`0x08209608`).
+   - Uploads the PIC SH-4 raw-binary micro-loader `MRL1`
+     (`patches/app-serial-miniloader.s`) to `alloc_va + 0x3F00` via
      lockstep `m`, verifies its RAM CRC-32 (`0x0905d4e0`), and syncs I-cache
      via `cacheTextUpdate` (`0x092e2e40`).
-   - Streams the 2,272-byte PIC SH-4 `SFL1` stager (`SHA-256`
-     `5f8347fdcb09aaa895cc3e95abb6c044eb3141de0fa18aa981d0be8ace511427`,
-     `CRC-32` `0x6ffd4bec`) into `alloc_va` in `<= 1024`-byte raw-binary chunks
-     via `MRL1`, verifies full RAM CRC-32 (`0x0905d4e0`), syncs I-cache via
-     `cacheTextUpdate` (`0x092e2e40`), and invokes
+   - Streams the PIC SH-4 `SFL1` stager (`patches/app-serial-flasher.s`;
+     canonical size and SHA-256 pinned in
+     `tools/_bench_serial_flash/protocol.py`) into `alloc_va` in `<= 1024`-byte
+     raw-binary chunks via `MRL1`, verifies full RAM CRC-32 (`0x0905d4e0`),
+     syncs I-cache via `cacheTextUpdate` (`0x092e2e40`), and invokes
      `call <alloc_va>,0x314c4653,<alloc_va>`.
 2. **Framed raw-binary `SFL1`/`SFR1` session over `/tyCo/usb`**:
    - Acquires the console lock `co(0x1e)` (`0x0820b010`) to silence background
@@ -43,6 +41,10 @@ mode or physically inserting a USB flash drive.
    - `CMD_CLOSE_AND_VERIFY_TMP` (`5`) closes `/dev1/X2J/APP/APP.TMP`, re-opens
      it fresh from HDD1, and verifies exact size, full IEEE CRC-32, and the
      native 08IT trailing end-around-carry checksum (`validation_value == 0`).
+   - `CMD_READ_MEM` (`9`) performs read-only streaming reads of arbitrary
+     SH-4 memory regions (such as NOR Flash at `0xa0000000`) into the `io_buf`,
+     returns IEEE CRC-32 in `SFR1.val0`, and streams the raw bytes back over
+     `/tyCo/usb` without touching HDD or NOR state.
 4. **Atomic `PLD_Exe`-equivalent promotion and clean teardown**:
    - `CMD_PROMOTE` (`6`) requires the single-use `VERI` verification token,
      matching CRC-32, and `COMT` commit magic (`0x434F4D54`), then executes:
@@ -63,7 +65,7 @@ mode or physically inserting a USB flash drive.
 # Assemble the SH-4 stager via Ghidra
 uv run python tools/bench_serial_flash.py --assemble
 
-# Run live QEMU SH7751R verification (all 7 scenarios)
+# Run live QEMU SH7751R verification
 uv run python tools/bench_serial_flash.py --verify-qemu
 
 # Run unit + QEMU test suite
@@ -71,6 +73,12 @@ uv run pytest tests/test_bench_serial_flash.py -v
 
 # Read-only probe of live /dev1/X2J/APP/APP.BIN & APP.BAK over USB CDC
 uv run python tools/bench_serial_flash.py --probe
+
+# Read-only dump of NOR Flash Bank 0 (1.5 MiB) verified against a sector CRC map
+uv run python tools/bench_serial_flash.py \
+  --dump-mem work/x2j-bot-x2j90012-bank0.bin \
+  --mem-addr 0xa0000000 --mem-size 0x180000 \
+  --verify-nor-map work/x2j-nor-crc32-map.json
 
 # Stage & verify APP.TMP without promoting (cautious dry-stage)
 uv run python tools/bench_serial_flash.py --stage-only work/app-mfd-persistent-bundle/APP0001

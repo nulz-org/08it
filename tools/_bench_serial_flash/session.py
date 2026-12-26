@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import json
 import re
 import struct
 import time
@@ -572,5 +573,114 @@ def dump_base_app(
         "crc32": hex32(actual_crc),
         "sha256": sha256_bytes(raw),
         "trailing_checksum_valid": bool(eac["valid_as_complete_descriptor_region"]),
+        "elapsed_seconds": round(time.monotonic() - t0, 2),
+    }
+
+
+def load_nor_sector_crc_map(map_path: Path) -> dict[int, int]:
+    """Load per-64-KiB-sector expected NOR CRC-32 values keyed by start address."""
+    payload = json.loads(map_path.read_text(encoding="utf-8"))
+    sectors = payload.get("sectors")
+    if not isinstance(sectors, list) or not sectors:
+        raise SerialFlashError(f"Invalid NOR sector CRC map: {map_path}")
+    out: dict[int, int] = {}
+    for entry in sectors:
+        addr = int(str(entry["addr"]), 0)
+        crc = int(str(entry["crc32"]), 0)
+        out[addr] = crc
+    return out
+
+
+def _verify_memory_sectors(
+    raw: bytes,
+    start_va: int,
+    sector_size: int,
+    expected_sector_crcs: dict[int, int] | None,
+) -> list[dict[str, Any]]:
+    if sector_size <= 0 or len(raw) % sector_size != 0:
+        return []
+    sectors_report: list[dict[str, Any]] = []
+    mismatches: list[dict[str, Any]] = []
+    for sec_idx in range(len(raw) // sector_size):
+        sec_addr = (start_va + sec_idx * sector_size) & 0xFFFFFFFF
+        sec_bytes = raw[sec_idx * sector_size : (sec_idx + 1) * sector_size]
+        sec_crc = crc32_u32(sec_bytes)
+        sec_entry: dict[str, Any] = {
+            "index": sec_idx,
+            "addr": hex32(sec_addr),
+            "crc32": hex32(sec_crc),
+        }
+        if expected_sector_crcs is not None and sec_addr in expected_sector_crcs:
+            exp_crc = expected_sector_crcs[sec_addr]
+            matched = sec_crc == exp_crc
+            sec_entry["expected_crc32"] = hex32(exp_crc)
+            sec_entry["matches_expected"] = matched
+            if not matched:
+                mismatches.append(sec_entry)
+        sectors_report.append(sec_entry)
+    if mismatches:
+        raise SerialFlashError(
+            f"NOR sector CRC-32 mismatch across {len(mismatches)} sector(s): "
+            + ", ".join(
+                f"{m['addr']} got {m['crc32']} != {m['expected_crc32']}"
+                for m in mismatches[:4]
+            )
+        )
+    return sectors_report
+
+
+def dump_memory_region(  # noqa: PLR0913
+    client: Sfl1Client,
+    start_va: int,
+    total_size: int,
+    out_path: Path | None = None,
+    *,
+    chunk_size: int = DEFAULT_DUMP_CHUNK,
+    expected_sector_crcs: dict[int, int] | None = None,
+    sector_size: int = 0x10000,
+    progress_cb: Callable[[int, int], None] | None = None,
+) -> dict[str, Any]:
+    """Read-only stream of [start_va, start_va + total_size) over SFL1 CMD_READ_MEM."""
+    if total_size <= 0:
+        raise SerialFlashError(f"total_size must be positive, got {total_size}")
+    if not (1 <= chunk_size <= MAX_READ_CHUNK):
+        raise SerialFlashError(f"chunk_size {chunk_size} outside [1, {MAX_READ_CHUNK}]")
+
+    t0 = time.monotonic()
+    buf = bytearray()
+    offset = 0
+    while offset < total_size:
+        want = min(chunk_size, total_size - offset)
+        chunk = client.read_mem((start_va + offset) & 0xFFFFFFFF, want)
+        buf.extend(chunk)
+        offset += len(chunk)
+        if progress_cb is not None:
+            progress_cb(offset, total_size)
+
+    raw = bytes(buf)
+    sectors_report = _verify_memory_sectors(
+        raw, start_va, sector_size, expected_sector_crcs
+    )
+
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        part_path = out_path.with_suffix(out_path.suffix + ".part")
+        part_path.write_bytes(raw)
+        if out_path.exists():
+            with contextlib.suppress(OSError):
+                out_path.chmod(0o644)
+        part_path.replace(out_path)
+
+    return {
+        "start_va": hex32(start_va),
+        "size_bytes": len(raw),
+        "out_path": str(out_path) if out_path is not None else None,
+        "crc32": hex32(crc32_u32(raw)),
+        "sha256": sha256_bytes(raw),
+        "sector_count": len(sectors_report),
+        "sectors_verified": sum(
+            1 for s in sectors_report if s.get("matches_expected") is True
+        ),
+        "sectors": sectors_report,
         "elapsed_seconds": round(time.monotonic() - t0, 2),
     }
