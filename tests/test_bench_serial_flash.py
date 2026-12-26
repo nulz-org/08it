@@ -579,6 +579,7 @@ def test_host_read_mem_and_nor_sector_verification(tmp_path: Path) -> None:
     )
     assert out_file.read_bytes() == nor_blob
     assert report["sector_count"] == 2
+    assert report["sectors_expected_in_map"] == 2
     assert report["sectors_verified"] == 2
     assert report["sha256"] == sha256_bytes(nor_blob)
 
@@ -593,6 +594,110 @@ def test_host_read_mem_and_nor_sector_verification(tmp_path: Path) -> None:
             expected_sector_crcs=bad_map,
         )
     assert exit_and_free_sfl1(transport, client, alloc_va) == 0
+
+
+def test_verify_memory_sectors_and_dump_mem_range_are_fail_closed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tools import bench_serial_flash as bsf  # noqa: PLC0415
+    from tools._bench_serial_flash.session import _verify_memory_sectors  # noqa: PLC0415
+
+    sec_map = {
+        0xA0000000: crc32_u32(b"\x00" * 0x10000),
+        0xA0010000: crc32_u32(b"\x00" * 0x10000),
+        0xA0020000: crc32_u32(b"\x00" * 0x10000),
+    }
+
+    # Fail-closed checks in _verify_memory_sectors
+    with pytest.raises(SerialFlashError, match="NOR sector CRC map is empty"):
+        _verify_memory_sectors(b"\x00" * 0x10000, 0xA0000000, 0x10000, {})
+    with pytest.raises(SerialFlashError, match="sector_size must be positive"):
+        _verify_memory_sectors(b"\x00" * 0x10000, 0xA0000000, 0, sec_map)
+    with pytest.raises(SerialFlashError, match="not aligned"):
+        _verify_memory_sectors(b"\x00" * 0x10000, 0xA0001000, 0x10000, sec_map)
+    with pytest.raises(SerialFlashError, match="positive multiple"):
+        _verify_memory_sectors(b"\x00" * 0x1000, 0xA0000000, 0x10000, sec_map)
+    with pytest.raises(SerialFlashError, match="missing 1 requested sector"):
+        _verify_memory_sectors(b"\x00" * 0x10000, 0x80000000, 0x10000, sec_map)
+
+    # Standalone --verify-nor-map covers entire contiguous map (not just 24 sectors)
+    assert bsf.resolve_dump_mem_range(None, None, None, sec_map) == (
+        0xA0000000,
+        0x30000,
+    )
+    # Non-contiguous map rejected for standalone --verify-nor-map
+    gap_map = {0xA0000000: 1, 0xA0020000: 2}
+    with pytest.raises(SerialFlashError, match="non-contiguous"):
+        bsf.resolve_dump_mem_range(None, None, None, gap_map)
+    # --dump-mem without explicit range preserves 0xa0000000 / 0x180000 defaults
+    assert bsf.resolve_dump_mem_range(tmp_path / "out.bin", None, None, sec_map) == (
+        0xA0000000,
+        0x00180000,
+    )
+
+    # _run_dump_mem validates parameters BEFORE open_serial_transport
+    open_calls = {"n": 0}
+
+    def _boom_open(*_a: object, **_kw: object) -> object:
+        open_calls["n"] += 1
+        raise AssertionError("open_serial_transport must not be called")
+
+    monkeypatch.setattr(bsf, "open_serial_transport", _boom_open)
+    bad_args = bsf.build_arg_parser().parse_args(
+        ["--dump-mem", str(tmp_path / "x.bin"), "--mem-size", "0"]
+    )
+    with pytest.raises(SerialFlashError, match="--mem-size must be positive"):
+        bsf._run_dump_mem("/dev/null", bad_args, b"S", None)
+    assert open_calls["n"] == 0
+
+    bad_chunk_args = bsf.build_arg_parser().parse_args(
+        ["--dump-mem", str(tmp_path / "x.bin"), "--dump-chunk", "0"]
+    )
+    with pytest.raises(SerialFlashError, match="--dump-chunk"):
+        bsf._run_dump_mem("/dev/null", bad_chunk_args, b"S", None)
+    assert open_calls["n"] == 0
+
+    # On failure inside dump_memory_region, _run_dump_mem MUST call exit_and_free_sfl1 and close transport
+    closed = {"n": 0}
+    exited = {"n": 0}
+
+    class _DummyTransport:
+        def close(self) -> None:
+            closed["n"] += 1
+
+    monkeypatch.setattr(
+        bsf, "open_serial_transport", lambda *_a, **_kw: _DummyTransport()
+    )
+    monkeypatch.setattr(
+        bsf,
+        "stage_and_enter_sfl1",
+        lambda *_a, **_kw: (
+            0x0E100000,
+            object(),
+            bsf.Sfr1Response(0, 0, 0, 0x10000, 1024),
+        ),
+    )
+    monkeypatch.setattr(
+        bsf,
+        "dump_memory_region",
+        lambda *_a, **_kw: (_ for _ in ()).throw(
+            SerialFlashError("simulated read failure")
+        ),
+    )
+
+    def _fake_exit(*_a: object, **_kw: object) -> int:
+        exited["n"] += 1
+        return 0
+
+    monkeypatch.setattr(bsf, "exit_and_free_sfl1", _fake_exit)
+    ok_args = bsf.build_arg_parser().parse_args(
+        ["--dump-mem", str(tmp_path / "x.bin"), "--mem-size", "0x1000"]
+    )
+    with pytest.raises(SerialFlashError, match="simulated read failure"):
+        bsf._run_dump_mem("/dev/null", ok_args, b"S", None)
+    assert exited["n"] == 1
+    assert closed["n"] == 1
 
 
 def test_live_qemu_sh4_serial_flasher_all_scenarios() -> None:

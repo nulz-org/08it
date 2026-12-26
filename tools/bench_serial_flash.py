@@ -20,6 +20,7 @@ CRC-32, synchronizes I-cache, and runs a CRC-32-framed binary session over
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 from pathlib import Path
 import shutil
@@ -134,10 +135,15 @@ from tools._bench_serial_flash.session import (  # noqa: E402
     exit_and_free_sfl1,
     find_default_device,
     load_nor_sector_crc_map,
+    resolve_nor_map_contiguous_range,
     stage_and_enter_sfl1,
+    validate_nor_sector_verification_args,
 )
 from tools.app_console_serial_adapter import hex32  # noqa: E402
-from tools.serial_transport import open_serial_transport  # noqa: E402
+from tools.serial_transport import (  # noqa: E402
+    SerialTransportError,
+    open_serial_transport,
+)
 
 # Verified reboot primitives (never invoke MapRenew mode 2)
 SRAM_SET_REBOOT_MODE_VA = 0x082BDD5C
@@ -239,11 +245,14 @@ __all__ = [
     "load_nor_sector_crc_map",
     "load_serial_flasher_blob",
     "main",
+    "resolve_dump_mem_range",
+    "resolve_nor_map_contiguous_range",
     "select_matching_base",
     "sha256_bytes",
     "stage_and_enter_sfl1",
     "status_label",
     "summarize_ops",
+    "validate_nor_sector_verification_args",
     "validate_target_app_image",
     "verify_serial_flasher_in_qemu",
 ]
@@ -308,14 +317,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--mem-addr",
         type=lambda s: int(s, 0),
-        default=0xA0000000,
-        help="Start virtual address for --dump-mem / --verify-nor-map (default: 0xa0000000)",
+        default=None,
+        help="Start virtual address for --dump-mem / --verify-nor-map (default: map start for standalone --verify-nor-map, 0xa0000000 for --dump-mem)",
     )
     parser.add_argument(
         "--mem-size",
         type=lambda s: int(s, 0),
-        default=0x00180000,
-        help="Byte length for --dump-mem / --verify-nor-map (default: 0x180000 = 1.5 MiB Bank 0)",
+        default=None,
+        help="Byte length for --dump-mem / --verify-nor-map (default: full contiguous map span for standalone --verify-nor-map, 0x180000 for --dump-mem)",
     )
     parser.add_argument(
         "--verify-nor-map",
@@ -443,6 +452,27 @@ def _run_dump_base(
     return 0
 
 
+def resolve_dump_mem_range(
+    dump_mem: Path | None,
+    mem_addr: int | None,
+    mem_size: int | None,
+    expected_crcs: dict[int, int] | None,
+    *,
+    sector_size: int = 0x10000,
+) -> tuple[int, int]:
+    """Resolve (start_va, total_size) for --dump-mem and standalone --verify-nor-map."""
+    if (
+        dump_mem is None
+        and expected_crcs is not None
+        and mem_addr is None
+        and mem_size is None
+    ):
+        return resolve_nor_map_contiguous_range(expected_crcs, sector_size=sector_size)
+    start = 0xA0000000 if mem_addr is None else mem_addr
+    size = 0x00180000 if mem_size is None else mem_size
+    return start, size
+
+
 def _run_dump_mem(
     port: str,
     args: argparse.Namespace,
@@ -454,10 +484,21 @@ def _run_dump_mem(
         if args.verify_nor_map is not None
         else None
     )
+    mem_addr, mem_size = resolve_dump_mem_range(
+        args.dump_mem, args.mem_addr, args.mem_size, expected_crcs
+    )
+    if mem_size <= 0:
+        raise SerialFlashError(f"--mem-size must be positive, got {mem_size}")
+    if not (1 <= args.dump_chunk <= MAX_READ_CHUNK):
+        raise SerialFlashError(
+            f"--dump-chunk {args.dump_chunk} outside [1, {MAX_READ_CHUNK}]"
+        )
+    validate_nor_sector_verification_args(mem_addr, mem_size, 0x10000, expected_crcs)
+
     dest_desc = str(args.dump_mem) if args.dump_mem is not None else "verify-only"
     print(
-        f"[open] {port} (read-only memory dump {hex32(args.mem_addr)}+"
-        f"{hex32(args.mem_size)} -> {dest_desc})"
+        f"[open] {port} (read-only memory dump {hex32(mem_addr)}+"
+        f"{hex32(mem_size)} -> {dest_desc})"
     )
     transport = open_serial_transport(port, error_cls=SerialFlashError)
     try:
@@ -477,16 +518,24 @@ def _run_dump_mem(
                 last_pct = pct
                 print(f"  mem {pct:3d}% ({done:,}/{total:,} B)")
 
-        report = dump_memory_region(
-            client,
-            args.mem_addr,
-            args.mem_size,
-            args.dump_mem,
-            chunk_size=args.dump_chunk,
-            expected_sector_crcs=expected_crcs,
-            progress_cb=_prog,
-        )
+        try:
+            report = dump_memory_region(
+                client,
+                mem_addr,
+                mem_size,
+                args.dump_mem,
+                chunk_size=args.dump_chunk,
+                expected_sector_crcs=expected_crcs,
+                progress_cb=_prog,
+            )
+        except BaseException:
+            with contextlib.suppress(
+                SerialFlashError, SerialTransportError, OSError, RuntimeError
+            ):
+                exit_and_free_sfl1(transport, client, alloc_va)
+            raise
         rc = exit_and_free_sfl1(transport, client, alloc_va)
+
         print(f"[done] Clean exit (rc={rc}), RAM freed.")
         print(json.dumps(report, indent=2))
     finally:

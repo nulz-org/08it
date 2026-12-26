@@ -591,13 +591,80 @@ def load_nor_sector_crc_map(map_path: Path) -> dict[int, int]:
     return out
 
 
+def resolve_nor_map_contiguous_range(
+    expected_sector_crcs: dict[int, int],
+    *,
+    sector_size: int = 0x10000,
+) -> tuple[int, int]:
+    """Return (start_va, total_size) for a non-empty contiguous NOR sector map."""
+    if sector_size <= 0:
+        raise SerialFlashError(f"sector_size must be positive, got {sector_size}")
+    if not expected_sector_crcs:
+        raise SerialFlashError("NOR sector CRC map is empty")
+    addrs = sorted(expected_sector_crcs)
+    for addr in addrs:
+        if addr % sector_size != 0:
+            raise SerialFlashError(
+                f"NOR map sector {hex32(addr)} is not aligned to {hex32(sector_size)}"
+            )
+    expected_span = [
+        (addrs[0] + idx * sector_size) & 0xFFFFFFFF for idx in range(len(addrs))
+    ]
+    if addrs != expected_span:
+        raise SerialFlashError(
+            f"NOR sector CRC map is non-contiguous between {hex32(addrs[0])} "
+            f"and {hex32(addrs[-1])}"
+        )
+    return addrs[0], len(addrs) * sector_size
+
+
+def validate_nor_sector_verification_args(
+    start_va: int,
+    total_size: int,
+    sector_size: int,
+    expected_sector_crcs: dict[int, int] | None,
+) -> None:
+    """Fail-closed validation of range alignment and coverage against a NOR CRC map."""
+    if expected_sector_crcs is None:
+        return
+    if not expected_sector_crcs:
+        raise SerialFlashError("NOR sector CRC map is empty")
+    if sector_size <= 0:
+        raise SerialFlashError(
+            f"sector_size must be positive for NOR verification, got {sector_size}"
+        )
+    if start_va % sector_size != 0:
+        raise SerialFlashError(
+            f"start_va {hex32(start_va)} is not aligned to sector size {hex32(sector_size)}"
+        )
+    if total_size <= 0 or total_size % sector_size != 0:
+        raise SerialFlashError(
+            f"read size {hex32(total_size)} must be a positive multiple of "
+            f"sector size {hex32(sector_size)} for NOR map verification"
+        )
+    missing = [
+        hex32((start_va + idx * sector_size) & 0xFFFFFFFF)
+        for idx in range(total_size // sector_size)
+        if ((start_va + idx * sector_size) & 0xFFFFFFFF) not in expected_sector_crcs
+    ]
+    if missing:
+        raise SerialFlashError(
+            f"NOR sector CRC map is missing {len(missing)} requested sector(s): "
+            + ", ".join(missing[:4])
+        )
+
+
 def _verify_memory_sectors(
     raw: bytes,
     start_va: int,
     sector_size: int,
     expected_sector_crcs: dict[int, int] | None,
 ) -> list[dict[str, Any]]:
-    if sector_size <= 0 or len(raw) % sector_size != 0:
+    if expected_sector_crcs is not None:
+        validate_nor_sector_verification_args(
+            start_va, len(raw), sector_size, expected_sector_crcs
+        )
+    elif sector_size <= 0 or len(raw) % sector_size != 0:
         return []
     sectors_report: list[dict[str, Any]] = []
     mismatches: list[dict[str, Any]] = []
@@ -610,7 +677,7 @@ def _verify_memory_sectors(
             "addr": hex32(sec_addr),
             "crc32": hex32(sec_crc),
         }
-        if expected_sector_crcs is not None and sec_addr in expected_sector_crcs:
+        if expected_sector_crcs is not None:
             exp_crc = expected_sector_crcs[sec_addr]
             matched = sec_crc == exp_crc
             sec_entry["expected_crc32"] = hex32(exp_crc)
@@ -645,6 +712,9 @@ def dump_memory_region(  # noqa: PLR0913
         raise SerialFlashError(f"total_size must be positive, got {total_size}")
     if not (1 <= chunk_size <= MAX_READ_CHUNK):
         raise SerialFlashError(f"chunk_size {chunk_size} outside [1, {MAX_READ_CHUNK}]")
+    validate_nor_sector_verification_args(
+        start_va, total_size, sector_size, expected_sector_crcs
+    )
 
     t0 = time.monotonic()
     buf = bytearray()
@@ -678,6 +748,9 @@ def dump_memory_region(  # noqa: PLR0913
         "crc32": hex32(crc32_u32(raw)),
         "sha256": sha256_bytes(raw),
         "sector_count": len(sectors_report),
+        "sectors_expected_in_map": (
+            len(expected_sector_crcs) if expected_sector_crcs is not None else 0
+        ),
         "sectors_verified": sum(
             1 for s in sectors_report if s.get("matches_expected") is True
         ),
