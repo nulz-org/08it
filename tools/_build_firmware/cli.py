@@ -37,6 +37,18 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Compile standalone USB hot-reloadable /MFD/config.bin",
     )
+    mode.add_argument(
+        "--verify-bot-usb",
+        type=Path,
+        metavar="BOT_USB_DIR",
+        help="Verify a cold-boot BOT USB tree or mounted FAT32 USB drive offline",
+    )
+    mode.add_argument(
+        "--write-bot-usb",
+        type=Path,
+        metavar="USB_MOUNT",
+        help="Stage a verified cold-boot BOT USB tree onto a FAT32 USB mount with readback verification",
+    )
 
     p.add_argument(
         "--force",
@@ -79,6 +91,32 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--no-en",
         action="store_true",
         help="Use Option A Compact localization instead of Full EN overlay",
+    )
+    p.add_argument(
+        "--no-mfd-gate-patch",
+        action="store_true",
+        help="Keep stock VehicleType == 0x5245 MFD startup gates unpatched",
+    )
+    p.add_argument(
+        "--bot-usb",
+        action="store_true",
+        help="Also emit cold-boot BOT FAT32 USB install and stock rollback trees (with --build)",
+    )
+    p.add_argument(
+        "--bot-usb-tree",
+        type=Path,
+        default=None,
+        help="Source cold-boot BOT USB tree for --write-bot-usb (default: work/out/bot-usb-install)",
+    )
+    p.add_argument(
+        "--family",
+        default=None,
+        help="Expected 3-character firmware family (e.g. X2J) for --verify-bot-usb / --write-bot-usb",
+    )
+    p.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate without writing files (with --write-bot-usb)",
     )
     p.add_argument(
         "--verify-qemu",

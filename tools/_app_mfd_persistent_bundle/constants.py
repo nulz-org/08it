@@ -195,6 +195,35 @@ CARWINGS_PATCH_SITES: tuple[tuple[str, int], ...] = (
     ("table11_key33_fallback_0xd0", 0x09EC732C),
 )
 
+# Default-on MFD VehicleType == 0x5245 startup gate bypasses in secondary_app_entry
+# (leaves EMS_mgr gates at 0x08212bb4 / 0x08212f7a and NOR PROM VehicleType intact)
+MFD_TASK_GATE_ENTRY_VA = 0x08212AF6
+MFD_TASK_GATE_BRANCH_VA = 0x08212AFC
+MFD_TASK_GATE_EXIT_VA = 0x08212B4A
+MFD_TASK_GATE_ORIG = bytes.fromhex("258b")
+MFD_TASK_GATE_PATCHED = bytes.fromhex("0900")
+
+MFD_ROOT_INIT_GATE_ENTRY_VA = 0x08212F54
+MFD_ROOT_INIT_GATE_BRANCH_VA = 0x08212F5A
+MFD_ROOT_INIT_GATE_EXIT_VA = 0x08212F94
+MFD_ROOT_INIT_GATE_ORIG = bytes.fromhex("058b")
+MFD_ROOT_INIT_GATE_PATCHED = bytes.fromhex("0900")
+
+MFD_VEHICLE_TYPE_GATE_PATCHES: tuple[tuple[str, int, bytes, bytes], ...] = (
+    (
+        "mfd_task_creation_gate",
+        MFD_TASK_GATE_BRANCH_VA,
+        MFD_TASK_GATE_ORIG,
+        MFD_TASK_GATE_PATCHED,
+    ),
+    (
+        "mfd_root_init_gate",
+        MFD_ROOT_INIT_GATE_BRANCH_VA,
+        MFD_ROOT_INIT_GATE_ORIG,
+        MFD_ROOT_INIT_GATE_PATCHED,
+    ),
+)
+
 DEFAULT_AUTOLOAD_BIN = Path(
     "work/ghidra-exports/embedded-autoload/app-mfd-embedded-autoload-v6.bin"
 )

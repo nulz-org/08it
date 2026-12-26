@@ -13,6 +13,14 @@ from tools._app_mfd_persistent_bundle.constants import (
     EJECT_OSM_SEND_VA,
     EMBEDDED_CODE_VA,
     FILTER_DOTFILE_VA,
+    MFD_ROOT_INIT_GATE_BRANCH_VA,
+    MFD_ROOT_INIT_GATE_ENTRY_VA,
+    MFD_ROOT_INIT_GATE_EXIT_VA,
+    MFD_ROOT_INIT_GATE_PATCHED,
+    MFD_TASK_GATE_BRANCH_VA,
+    MFD_TASK_GATE_ENTRY_VA,
+    MFD_TASK_GATE_EXIT_VA,
+    MFD_TASK_GATE_PATCHED,
     PLD_OPEN_NONEMPTY_VA,
     PLD_READ_CHUNKED_EXACT_VA,
     REBOOT_CB_PTR_VA,
@@ -51,7 +59,9 @@ from tools.qemu_sh4_execution import (
     CONTROL_BASE,
     MODULE_BASE,
     REGISTER_SR,
+    RETURN_SENTINEL,
     SPECIAL_SEEDS,
+    STACK_TOP,
     STAGE0_INIT_ENTRY,
     STAGE0_WORKER_ENTRY,
     QemuProcess,
@@ -565,6 +575,143 @@ def run_scenario_usb_pld_primitives(
     return dotfile_results
 
 
+@dataclass
+class _MfdGateHarness:
+    hooks: PersistentV6Hooks
+    events: list[tuple[str, tuple[int, ...]]]
+    next_handle: list[int]
+    bypassed: bool
+
+
+def _run_mfd_gate_case(
+    remote: GdbRemote,
+    h: _MfdGateHarness,
+    *,
+    label: str,
+    vehicle_type: int,
+) -> dict[str, Any]:
+    cfg_r14 = 0x0C900E00
+    remote.write_memory(cfg_r14, struct.pack("<4I", vehicle_type, 0, 0, 0))
+    remote.write_memory(0x0CBFED44, struct.pack("<I", 0))
+    remote.write_memory(0x0CBFEB08, struct.pack("<I", 0))
+    h.next_handle[0] = 0x11110001
+    h.events.clear()
+    seed_registers(remote, pc=MFD_TASK_GATE_ENTRY_VA)
+    remote.write_register(14, cfg_r14)
+    _stop, tregs = run_with_hooks(remote, h.hooks, f"mfd_task_gate_{label}")
+    assert tregs[14] == cfg_r14
+    assert tregs[15] == STACK_TOP
+    expect_mfd = h.bypassed or vehicle_type == 0x5245
+    created = [args for kind, args in h.events if kind == "create_task"]
+    if expect_mfd:
+        assert created == [
+            (0x093A6B74, 0x33, 0, 0x2710, 0x09200C1C, 0x40),
+            (0x093A6B80, 0x40, 0, 0x1F40, 0x09216510, 0x40),
+        ], f"Unexpected MFD task creations for {label}: {created}"
+        assert _read_u32(remote, 0x0CBFED44) == 0x11110001
+        assert _read_u32(remote, 0x0CBFEB08) == 0x11110002
+    else:
+        assert created == []
+        assert _read_u32(remote, 0x0CBFED44) == 0
+        assert _read_u32(remote, 0x0CBFEB08) == 0
+
+    h.events.clear()
+    seed_registers(remote, pc=MFD_ROOT_INIT_GATE_ENTRY_VA)
+    remote.write_register(14, cfg_r14)
+    _stop, rregs = run_with_hooks(remote, h.hooks, f"mfd_root_gate_{label}")
+    assert rregs[14] == cfg_r14
+    assert rregs[15] == STACK_TOP
+    kinds = [kind for kind, _ in h.events]
+    assert ("hdlmfd_root_init" in kinds) is expect_mfd
+    assert "mid_init" in kinds
+    assert ("ems_root_init" in kinds) is (vehicle_type != 0x5245)
+    return {
+        "vehicle_type": f"0x{vehicle_type:04x}",
+        "mfd_tasks_created": len(created),
+        "hdlmfd_root_init_called": "hdlmfd_root_init" in kinds,
+        "ems_root_init_called": "ems_root_init" in kinds,
+    }
+
+
+def run_scenario_mfd_vehicle_type_gates(
+    remote: GdbRemote, ctx: QemuBundleContext
+) -> dict[str, Any]:
+    """Scenario 7: Live QEMU verification of secondary_app_entry 0x5245 MFD gates."""
+    task_slice_start, task_slice_end = MFD_TASK_GATE_ENTRY_VA, 0x08212C80
+    root_slice_start, root_slice_end = MFD_ROOT_INIT_GATE_ENTRY_VA, 0x082130F0
+    task_off = ctx.amap.address_to_offset(task_slice_start)
+    root_off = ctx.amap.address_to_offset(root_slice_start)
+    remote.write_memory(
+        task_slice_start,
+        ctx.persistent_app[task_off : task_off + (task_slice_end - task_slice_start)],
+    )
+    remote.write_memory(
+        root_slice_start,
+        ctx.persistent_app[root_off : root_off + (root_slice_end - root_slice_start)],
+    )
+    for exit_va in (MFD_TASK_GATE_EXIT_VA, MFD_ROOT_INIT_GATE_EXIT_VA):
+        pad = b"\x09\x00" if (exit_va % 4) != 0 else b""
+        trampoline = (
+            pad + bytes.fromhex("01d02b4009000900") + struct.pack("<I", RETURN_SENTINEL)
+        )
+        remote.write_memory(exit_va, trampoline)
+
+    task_branch_off = ctx.amap.address_to_offset(MFD_TASK_GATE_BRANCH_VA)
+    root_branch_off = ctx.amap.address_to_offset(MFD_ROOT_INIT_GATE_BRANCH_VA)
+    task_bypassed = (
+        ctx.persistent_app[task_branch_off : task_branch_off + 2]
+        == MFD_TASK_GATE_PATCHED
+    )
+    root_bypassed = (
+        ctx.persistent_app[root_branch_off : root_branch_off + 2]
+        == MFD_ROOT_INIT_GATE_PATCHED
+    )
+    assert task_bypassed == root_bypassed
+
+    events: list[tuple[str, tuple[int, ...]]] = []
+    next_handle = [0x11110001]
+
+    def _stub_create_task(q: GdbRemote, r: list[int]) -> int:
+        sp = r[15]
+        entry_va = _read_u32(q, sp)
+        final_arg = _read_u32(q, sp + 24)
+        events.append(("create_task", (r[4], r[5], r[6], r[7], entry_va, final_arg)))
+        handle = next_handle[0]
+        next_handle[0] += 1
+        return handle
+
+    gate_stubs: dict[int, ExtraStub] = {
+        0x082D47B0: lambda _q, _r: (events.append(("wdt", ())), 0)[1],
+        0x082099DC: _stub_create_task,
+        0x09200ECC: lambda _q, _r: (events.append(("hdlmfd_root_init", ())), 0)[1],
+        0x09269818: lambda _q, _r: (events.append(("mid_init", ())), 0)[1],
+        0x0928953C: lambda _q, _r: (events.append(("ems_root_init", ())), 0)[1],
+    }
+    for sva in gate_stubs:
+        remote.write_memory(sva, b"\x0b\x00\x09\x00")
+        remote.insert_breakpoint(sva)
+
+    results: dict[str, Any] = {"bypass_enabled": task_bypassed, "cases": {}}
+    try:
+        harness = _MfdGateHarness(
+            hooks=PersistentV6Hooks({}, extra_stubs=gate_stubs),
+            events=events,
+            next_handle=next_handle,
+            bypassed=task_bypassed,
+        )
+        for label, vehicle_type in (("non_gtr_0x5341", 0x5341), ("gtr_0x5245", 0x5245)):
+            results["cases"][label] = _run_mfd_gate_case(
+                remote,
+                harness,
+                label=label,
+                vehicle_type=vehicle_type,
+            )
+    finally:
+        for sva in gate_stubs:
+            remote.remove_breakpoint(sva)
+    return results
+
+
 def verify_persistent_bundle_in_qemu(
     persistent_app: bytes,
     *,
@@ -588,6 +735,7 @@ def verify_persistent_bundle_in_qemu(
         run_scenario_sync_cold_boot_e2e(remote, ctx)
         run_scenario_error_branches(remote, ctx)
         dotfile_results = run_scenario_usb_pld_primitives(remote, ctx)
+        mfd_gate_results = run_scenario_mfd_vehicle_type_gates(remote, ctx)
 
     return {
         "cold_boot_no_usb": {
@@ -606,6 +754,7 @@ def verify_persistent_bundle_in_qemu(
         },
         "graph_slots_decoded": {str(k): v for k, v in graph_values.items()},
         "dial_digital_fmt_hook": dial_fmt_results,
+        "mfd_vehicle_type_gates": mfd_gate_results,
         "usb_mfdc_hot_reload_verified": True,
         "usb_pld_auto_trigger_verified": True,
         "usb_pld_dotfile_filter": dotfile_results,

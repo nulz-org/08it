@@ -86,6 +86,17 @@ from tools._app_mfd_persistent_bundle.constants import (
     MEDIA_PROBE_ORIG,
     MEDIA_PROBE_PATCH_VA,
     MEDIA_PROBE_PATCHED,
+    MFD_ROOT_INIT_GATE_BRANCH_VA,
+    MFD_ROOT_INIT_GATE_ENTRY_VA,
+    MFD_ROOT_INIT_GATE_EXIT_VA,
+    MFD_ROOT_INIT_GATE_ORIG,
+    MFD_ROOT_INIT_GATE_PATCHED,
+    MFD_TASK_GATE_BRANCH_VA,
+    MFD_TASK_GATE_ENTRY_VA,
+    MFD_TASK_GATE_EXIT_VA,
+    MFD_TASK_GATE_ORIG,
+    MFD_TASK_GATE_PATCHED,
+    MFD_VEHICLE_TYPE_GATE_PATCHES,
     MMAIN001_BYTES,
     NEEDLE_LINEAR_EXT6_ORIG,
     NEEDLE_LINEAR_EXT6_PATCHED,
@@ -242,6 +253,17 @@ __all__ = [
     "MEDIA_PROBE_ORIG",
     "MEDIA_PROBE_PATCHED",
     "MEDIA_PROBE_PATCH_VA",
+    "MFD_ROOT_INIT_GATE_BRANCH_VA",
+    "MFD_ROOT_INIT_GATE_ENTRY_VA",
+    "MFD_ROOT_INIT_GATE_EXIT_VA",
+    "MFD_ROOT_INIT_GATE_ORIG",
+    "MFD_ROOT_INIT_GATE_PATCHED",
+    "MFD_TASK_GATE_BRANCH_VA",
+    "MFD_TASK_GATE_ENTRY_VA",
+    "MFD_TASK_GATE_EXIT_VA",
+    "MFD_TASK_GATE_ORIG",
+    "MFD_TASK_GATE_PATCHED",
+    "MFD_VEHICLE_TYPE_GATE_PATCHES",
     "MMAIN001_BYTES",
     "NEEDLE_LINEAR_EXT6_ORIG",
     "NEEDLE_LINEAR_EXT6_PATCHED",
@@ -351,9 +373,17 @@ def main(argv: list[str] | None = None) -> int:
         help="Write standalone USB hot-reload MFD/config.bin into directory",
     )
     p.add_argument("--emit-app", type=Path, help="Write standalone APP.BIN file")
+    p.add_argument(
+        "--no-mfd-gate-patch",
+        action="store_true",
+        help="Keep stock VehicleType == 0x5245 MFD startup gates unpatched",
+    )
     args = p.parse_args(argv)
 
-    app_bytes, meta = compose_persistent_app(config_toml_path=args.config_toml)
+    app_bytes, meta = compose_persistent_app(
+        config_toml_path=args.config_toml,
+        bypass_mfd_vehicle_type_gate=not args.no_mfd_gate_patch,
+    )
     out: dict[str, Any] = {"bundle": meta}
 
     if args.verify_qemu:

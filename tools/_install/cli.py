@@ -84,6 +84,11 @@ def build_arg_parser(
         help="Use Option A Compact localization instead of Full EN overlay",
     )
     p.add_argument(
+        "--no-mfd-gate-patch",
+        action="store_true",
+        help="Keep stock VehicleType == 0x5245 MFD startup gates unpatched",
+    )
+    p.add_argument(
         "--yes",
         "-y",
         action="store_true",

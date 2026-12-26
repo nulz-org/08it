@@ -148,6 +148,24 @@ the owned unit. The separately verified read-only baseline candidates and
 `ConfigTable` to `DefaultTable` precedence are documented in
 [`app-configuration-selection.md`](app-configuration-selection.md).
 
+## Persistent APP.BIN MFD gate patch
+
+The persistent bundle builder (`tools/app_mfd_persistent_bundle.py`,
+`tools/build_firmware.py`, and `tools/install.py`) bypasses the two MFD
+`VehicleType == 0x5245` branches by default (opt-out via `--no-mfd-gate-patch`):
+
+| Branch VA | File offset | Stock instruction | Patched instruction | Effect |
+|---:|---:|---|---|---|
+| `0x08212afc` | `0x00210afc` | `25 8b` (`bf 0x08212b4a`) | `09 00` (`nop`) | Always creates `HDLMFD_Task` (`0x09200c1c`) and `HDLMFD_File` (`0x09216510`) |
+| `0x08212f5a` | `0x00210f5a` | `05 8b` (`bf 0x08212f68`) | `09 00` (`nop`) | Always calls `HDLMFD_RootInit` (`0x09200ecc`) |
+
+The two `EMS_mgr` gates (`0x08212bb4` and `0x08212f7a`) remain unpatched, and
+NOR PROM Block 3 `VehicleType` stays at its factory vehicle value. This allows
+cold-boot FAT32 USB installation to activate MFD on non-GT-R vehicles without a
+USB CDC `sys 2 9 1 1 0x5245` session and without platform-wide side effects on
+non-MFD `VehicleType` consumers (such as IOM speed-pulse filtering or CONSULT
+identification).
+
 ## Safety and interpretation boundary
 
 - No application image, configuration table, storage medium, or target

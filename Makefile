@@ -12,12 +12,14 @@ OUTPUT ?= work/out
 BLOBS ?=
 IMAGE ?= work/out/APP0001
 PORT ?=
+USB ?=
+BOT_USB_TREE ?= $(OUTPUT)/bot-usb-install
 
 .PHONY: help setup hooks-install check lint format-check typecheck deptry vulture
 .PHONY: actionlint shellcheck tombi file-limits
 .PHONY: test test-fast test-full test-changed verify
 .PHONY: graph-up graph-down graph-preflight graph-sync
-.PHONY: assemble build config-build package-blobs install flash panel screenshot demo-gif
+.PHONY: assemble build build-bot-usb verify-bot-usb write-bot-usb config-build package-blobs install flash panel screenshot demo-gif
 
 help:
 	@printf '%s\n' \
@@ -30,6 +32,9 @@ help:
 		'  install             One-command USB CDC install (backup -> patch -> delta flash).' \
 		'  assemble            Assemble SH-4 modules via Ghidra (developers).' \
 		'  build               Build patched APP0001 and USB update tree.' \
+		'  build-bot-usb       Build APP0001 plus cold-boot BOT FAT32 USB install and rollback trees.' \
+		'  verify-bot-usb      Verify a cold-boot BOT USB tree or mounted USB drive offline.' \
+		'  write-bot-usb       Copy a verified cold-boot BOT USB tree onto USB=/Volumes/... with readback check.' \
 		'  config-build        Compile a TOML MFD config into binary MFDC.' \
 		'  package-blobs       Package prebuilt SH-4 blobs ZIP for Ghidra-free installs.' \
 		'  flash               Flash a built APP0001 over USB CDC serial.' \
@@ -65,6 +70,8 @@ help:
 		'  OUTPUT              Output directory or file path (default: work/out).' \
 		'  IMAGE               Target APP0001 image for make flash (default: work/out/APP0001).' \
 		'  PORT                Serial device path (default: auto-detect VID:PID 04A4:0083).' \
+		'  USB                 Mounted FAT32 USB drive path for make write-bot-usb / verify-bot-usb.' \
+		'  BOT_USB_TREE        Cold-boot BOT USB tree path (default: work/out/bot-usb-install).' \
 		'  DOCKER_CONTEXT      Docker context for Memgraph Compose (default: desktop-linux).' \
 		'  GHIDRA_HOME, GHIDRA_JAVA_HOME  Ghidra and JDK >= 21 roots; unset paths use Homebrew.'
 
@@ -149,6 +156,19 @@ build:
 	$(PYTHON) tools/build_firmware.py --build --app "$(APP)" --output "$(OUTPUT)" \
 		$(if $(strip $(CONFIG)),--config "$(CONFIG)",) \
 		$(if $(strip $(BLOBS)),--blobs-dir "$(BLOBS)",)
+
+build-bot-usb:
+	@test -n "$(strip $(APP))" || { printf '%s\n' 'APP=path/to/APP.BIN is required' >&2; exit 2; }
+	$(PYTHON) tools/build_firmware.py --build --bot-usb --app "$(APP)" --output "$(OUTPUT)" \
+		$(if $(strip $(CONFIG)),--config "$(CONFIG)",) \
+		$(if $(strip $(BLOBS)),--blobs-dir "$(BLOBS)",)
+
+verify-bot-usb:
+	$(PYTHON) tools/build_firmware.py --verify-bot-usb "$(if $(strip $(USB)),$(USB),$(BOT_USB_TREE))"
+
+write-bot-usb:
+	@test -n "$(strip $(USB))" || { printf '%s\n' 'USB=/path/to/mounted/fat32/drive is required' >&2; exit 2; }
+	$(PYTHON) tools/build_firmware.py --write-bot-usb "$(USB)" --bot-usb-tree "$(BOT_USB_TREE)"
 
 config-build:
 	$(PYTHON) tools/build_firmware.py --config-only \

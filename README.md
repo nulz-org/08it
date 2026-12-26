@@ -37,7 +37,7 @@ Platform capabilities for Nissan and Infiniti 08IT head units. Status: ✅ Imple
 | **Acceleration Timer** | ✅ | Automatically time `0-60`, `0-100`, `100-200 km/h`, and `0-400 m` runs (with trap speed) from raw `0.01 km/h` CAN vehicle speed using `1 ms` linear interpolation and trapezoidal distance integration. |
 | [**Modular ECU Control Widgets**](docs/app-ecu-control-0x6ff.md) | ✅ | Place native touchscreen and IT-Commander rotary/D-pad widgets for **Engine Map (1-5)**, **Launch Control RPM**, **Rotational Idle**, and **Telemetry Stream/Autostart** on any MFD page or dedicated Page `H`, exchanging CRC-protected `0x6FF`/`0x6F8` frames with [`nulz-org/vq`](https://github.com/nulz-org/vq). |
 | [**Full English Localization (JDM)**](docs/app-localization-full-en.md) | ✅ | Translate all 8,815 active Japanese UI string slots in `X2J92044` (including JDM-only menus and Voice Recognition entries) into pure ASCII English while preserving metric units (`km/h`, `°C`, `km/L`) and `printf` format safety – self-contained in [`defs/`](defs/README.md) with no EU firmware image required. |
-| [**USB CDC Flasher & Stock Backup**](docs/bench-serial-flasher.md) | ✅ | Back up stock `APP.BIN` read-only with SHA-256 receipts and delta-flash updates over the built-in USB CDC console (`04A4:0083`) on Windows, macOS, and Linux (`SFL1`/`MRL1`) with HDD1 readback verification, atomic rollback, OEM progress HUD, and clean reboot – plus a 14-byte [USB PLD update patch](docs/app-pld-usb-object5-patch.md) and `Auto USB Serial` setting. |
+| [**USB CDC Flasher, Cold-Boot USB & Backup**](docs/bench-serial-flasher.md) | ✅ | Back up stock `APP.BIN` read-only with SHA-256 receipts and delta-flash updates over the built-in USB CDC console (`04A4:0083`) on Windows, macOS, and Linux (`SFL1`/`MRL1`) with HDD1 readback verification, atomic rollback, OEM progress HUD, and clean reboot – plus [cold-boot FAT32 USB install/recovery](docs/update-without-hdd.md#cold-boot-fat32-usb-packaging-and-rollback) via the native `BOT` loader (with default-on in-`APP` `0x5245` MFD gate activation), a 14-byte [USB PLD update patch](docs/app-pld-usb-object5-patch.md), and `Auto USB Serial`. |
 | [**USB CarPlay Streamer (`CP08`)**](docs/carplay-usb-protocol.md) | 🛠️ | Layer 2 SH-4 USB 2.0 High-Speed bulk client rendering double-buffered `800 x 480` RGB565 video on hardware `Plane 3` (with volume/climate OSD clipping), streaming digital `48 kHz` PCM to `IOM_Dsp`, and forwarding touch, buttons, steering-wheel keys, and rotary dial input to a Linux FunctionFS USB gadget + Carlinkit CPC200-CCPA bridge ([`tools/carplay-gadget/`](tools/carplay-gadget/README.md)). |
 
 ## Supported firmware
@@ -92,10 +92,51 @@ uv run python tools/install.py --blobs-dir sh4-blobs.zip
 ```
 
 `make install` auto-detects the 08IT USB CDC interface (`04A4:0083`), dumps a
-CRC-verified backup of your stock `APP.BIN` into `work/backups/`, patches it,
+CRC-verified backup of your stock `APP.BIN` into `work/backups/`, patches it
+(including the default-on in-`APP` bypass of the two `VehicleType == 0x5245`
+MFD startup gates, keeping NOR PROM Block 3 and `EMS_mgr` untouched),
 delta-flashes the updated image with readback verification, and performs a
 clean normal reboot. Omit `BLOBS=...` when building locally with Ghidra, or
 pass `APP=path/to/APP.BIN` to build from an existing dump.
+
+### 3. Cold-boot FAT32 USB install & recovery (`X2J92044`)
+
+When you already have a verified local backup of your stock `APP.BIN`, you can
+install or recover `APP.BIN` from a dedicated FAT32 USB flash drive via the
+native `BOT` cold-boot USB loader (no USB A-to-A cable or `xanavi>` session
+required; use `make install` above first if you do not yet have a stock
+backup, because the `BOT` loader wipes `/dev1/X2J/APP` before writing):
+
+```sh
+# 1. Build patched APP0001 plus validated cold-boot install and stock rollback trees
+make build-bot-usb APP=work/backups/APP_<crc32>.bin BLOBS=sh4-blobs.zip
+
+# 2. Write and SHA-256-verify X2J/APP/APP0001 onto a dedicated FAT32 USB drive
+make write-bot-usb USB=/Volumes/08IT_USB
+
+# Optional: write the stock rollback tree instead for recovery
+make write-bot-usb USB=/Volumes/08IT_USB BOT_USB_TREE=work/out/bot-usb-rollback
+```
+
+- **Install procedure:** safely eject the FAT32 drive, insert it into the 08IT
+  USB port with IGN OFF, turn IGN ON, wait for `BOT` loading to finish and
+  enter its post-install halt state (`0x5555` LED blink), unplug the USB
+  drive, and cycle IGN OFF -> ON to boot the newly written `APP.BIN`.
+- **Safety rules enforced by `build-bot-usb` / `verify-bot-usb` /
+  `write-bot-usb`:** keeps cold-boot trees (`work/out/bot-usb-install/` and
+  `work/out/bot-usb-rollback/`) strictly separate from the post-install
+  runtime PLD tree (`work/out/usb-update/`), omits `BOT/` and `SKIN/` so NOR
+  Flash is never modified, validates exact family (`X2J`), size bounds
+  `[0x80, 0x03ffe000]`, and 32-bit LE end-around-carry checksum, and strips
+  hidden macOS `._*` AppleDouble files inside `X2J/APP/` (which would
+  otherwise break `BOT`'s first-regular-file scanner).
+- **Non-GT-R activation:** built images patch the two `0x5245` MFD startup
+  gates inside `APP.BIN` by default (opt out with `--no-mfd-gate-patch`), so
+  MFD activates after a USB-only install without writing `VehicleType = 0x5245`
+  to NOR PROM Block 3.
+- **Post-install workflow:** once patched, subsequent firmware updates can be
+  applied at runtime via `work/out/usb-update/` (patched USB PLD `object 5`)
+  and gauge/CAN layouts hot-reload directly from `/MFD/config.toml`.
 
 ## Customizing gauges
 
@@ -116,6 +157,8 @@ To bake your own defaults into `APP0001`, edit
 ```sh
 make assemble
 make build APP=work/backups/APP_<crc32>.bin CONFIG=configs/custom-mfd.toml
+make build-bot-usb APP=work/backups/APP_<crc32>.bin CONFIG=configs/custom-mfd.toml
+make verify-bot-usb USB=/Volumes/08IT_USB
 make config-build CONFIG=configs/custom-mfd.toml OUTPUT=work/out/config.bin
 make panel
 make screenshot
@@ -124,8 +167,13 @@ make demo-gif
 
 - `make assemble` incrementally assembles all active SH-4 `.s` modules via
   Ghidra `AssembleSh4.java` (`make package-blobs` exports a portable ZIP).
-- `make build` composes a patched `APP0001` and USB update tree into `work/out`
-  (accepts `BLOBS=sh4-blobs.zip` to skip Ghidra).
+- `make build` composes a patched `APP0001` and runtime USB PLD update tree
+  into `work/out` (accepts `BLOBS=sh4-blobs.zip` to skip Ghidra).
+- `make build-bot-usb` additionally emits validated cold-boot `BOT` FAT32 USB
+  install (`work/out/bot-usb-install/`) and stock rollback
+  (`work/out/bot-usb-rollback/`) trees (`make verify-bot-usb` validates a tree
+  or mounted USB volume; `make write-bot-usb USB=/Volumes/...` copies and
+  readback-verifies it without AppleDouble dotfiles).
 - `make config-build` compiles a TOML MFD configuration into a standalone
   `MFDC` binary (`/MFD/config.bin`).
 - `make panel` launches the interactive desktop bench control panel over USB
