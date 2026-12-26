@@ -4,14 +4,14 @@
 
 # nulz 08it
 
-**A custom firmware platform that extends and transforms the Nissan/Infiniti 08IT GT-R Multi-Function Display into a genuinely useful in-car telemetry, logging, and control instrument.**
-Build custom CAN gauge screens, track live warnings and peaks, log runs at 50 Hz, and control your ECU directly from the factory touchscreen.
+**Custom firmware platform for the Nissan/Infiniti 08IT GT-R Multi-Function Display.**
+Build custom CAN gauges and live tables, track warnings and peaks, log runs at 50 Hz, and control your ECU from the factory touchscreen.
+
+<p>
+  <img src="docs/assets/demo.gif" alt="nulz 08it live on 08IT hardware: custom dials with Peak Hold and warnings, 6-gauge fuel and trims, bar graphs, 20-second scrolling AFR graph, 14-channel live tables, ECU Control widgets, and Acceleration Timer" width="100%" />
+</p>
 
 </div>
-
-<br>
-
-<img src="docs/assets/demo.gif" alt="nulz 08it live on 08IT hardware: custom dials with Peak Hold and warnings, 6-gauge fuel and trims, bar graphs, 20-second scrolling AFR graph, 14-channel live tables, ECU Control widgets, and Acceleration Timer" width="100%" />
 
 > [!WARNING]
 > This is a personal research project.
@@ -20,50 +20,46 @@ Build custom CAN gauge screens, track live warnings and peaks, log runs at 50 Hz
 > driving. Keep a verified backup of your stock firmware and validate changes
 > on a bench before road use.
 
-**Contents:** [At a glance](#at-a-glance) · [Features](#features) · [Supported firmware](#supported-firmware) · [Quick start](#quick-start) · [Customizing gauges](#customizing-gauges) · [Building from source](#building-from-source) · [Repository map](#repository-map) · [License](#license)
-
-## At a glance
-
-```text
-Problem  Activating the factory R35 GT-R MFD on other Nissan/Infiniti 08IT head units is
-         nothing new, but the stock display is stuck showing a handful of fixed factory
-         signals in a rigid layout. In practice, it is mostly eye candy.
-
-nulz     Replaces those limits with a full native runtime: arbitrary CAN signals, 33
-         screens across 3 banks, live multi-parameter tables, Peak Hold / Peak Replay,
-         visual and audible warnings, 50 Hz HDD logging with an Acceleration Timer,
-         modular ECU Control widgets, English UI for JDM units, and USB serial flashing.
-
-Setup    Connect a USB cable to the head unit, open the console, and run
-         `make install BLOBS=sh4-blobs.zip`. It backs up your stock firmware, patches it,
-         flashes only the changed delta with readback verification, and reboots cleanly.
-```
+**Contents:** [Features](#features) · [Supported firmware](#supported-firmware) · [Engineering platform](#engineering-platform) · [Quick start](#quick-start) · [Customizing gauges](#customizing-gauges) · [Build and verify](#build-and-verify) · [Repository map](#repository-map) · [License](#license)
 
 ## Features
 
-| | |
-| --- | --- |
-| **Custom CAN gauges & 3 banks** | Up to 33 screens across 3 banks, native 3-step in-car gauge picker, custom scales, dials, bar graphs, and numeric tiles |
-| **Tabular monitor & Peak Replay** | Multi-parameter live tables with per-channel status, Peak Hold ticks on dials and bars, and full Peak Max / Peak Min replay |
-| **Warnings & audible alerts** | Configurable min/max thresholds with crimson tile/footer alerts, buzzer cues, and off-page warning carousel |
-| **Any CAN sensor, USB hot-reload** | Add any OEM or aftermarket sensor available on the vehicle CAN bus via a plain `/MFD/config.toml` file on a FAT32 USB stick; compiled on-device with no reflashing |
-| **50 Hz logger & Accel Timer** | 44-channel MLVLG v2 HDD data logger with automatic USB offload plus 0-60, 0-100, 100-200 km/h, and 0-400 m timing |
-| **Modular ECU Control widgets** | Native touchscreen and rotary controls for Map Switching, Launch Control, Rotational Idle, and live telemetry; integrates with [`nulz-org/vq`](https://github.com/nulz-org/vq) |
-| **English localization (JDM)** | Self-contained translation dictionaries in [`defs/`](defs/README.md) for JDM `X2J92044` with regional metric units preserved; no European firmware image required |
-| **USB CDC flasher & dumper** | Cross-platform Windows, macOS, and Linux serial flasher (`SFL1`/`MRL1`) with `04A4:0083` auto-detection, read-only `APP.BIN` backup, and CRC-32 verified delta flashing |
-| **Bench panel & screenshots** | Interactive desktop control panel for bench testing plus tear-free `800 x 480` PNG screenshot capture directly from the Display Unit |
-| **USB CarPlay streamer 🚧** | Position-independent SH-4 USB 2.0 High-Speed bulk RGB565/PCM client (`CP08`) paired with a Linux FunctionFS USB gadget ([`tools/carplay-gadget/`](tools/carplay-gadget/README.md)) |
+Platform capabilities for Nissan and Infiniti 08IT head units. Status: ✅ Implemented · 🛠️ In development. See [Supported firmware](#supported-firmware) for per-build coverage.
+
+| Feature | Status | What you can do |
+| --- | :---: | --- |
+| [**Custom CAN Gauges & 3-Bank Layouts**](patches/README.md#active-modules) | ✅ | Activate and extend the factory R35 GT-R MFD with up to 33 screens across 1-3 selectable banks plus a customizable Page `H`. Mix analog dials (with linearized needles and per-dial digital readouts), segmented/gradient bars, numeric tiles, and 20-second scrolling graphs in `6-small` or `1-big + 2-small` layouts using the native 3-step in-car picker, page renaming, and atomic A/B persistence. |
+| [**Any CAN Sensor & USB Hot-Reload**](configs/README.md) | ✅ | Map any OEM, aftermarket, or computed dual-bank CAN signal (custom bitfields, scaling, offsets, validity bounds, `avg`/`diff`/`hypot`) from [`signals-catalog.toml`](configs/signals-catalog.toml) or inline TOML definitions. Drop a plain `/MFD/config.toml` (or precompiled `/MFD/config.bin`) onto a FAT32 USB stick and let the on-device SH-4 TOML compiler apply it in seconds with no reflashing. |
+| **Multi-Parameter Tables & Inspector** | ✅ | Monitor up to 6 live channels in Big slots or 4 in Small slots across 4 customizable tables (`Table 1..4`), edit table rows directly on the head unit via a native checkbox picker, and inspect active CAN scaling and thresholds in `Settings -> Other -> GT-R MFD -> Parameter Config`. |
+| **Warnings & Audible Alerts** | ✅ | Set per-channel min/max warning thresholds with style-matched visual alerts (red dial readouts and peak ticks, crimson numeric cards, tinted table rows, bar highlights), a footer warning carousel for off-page alarms (with instant knock trigger), and optional buzzer cues (`OFF` / `Once` / `Repeat`). |
+| **Peak Hold & Peak Replay** | ✅ | Track session or 5-second decaying peaks with arc ticks on dials, peak lines on bars, and corner readouts on numeric tiles. Cycle `Live -> Peak Max -> Peak Min` replay directly from the MFD button and long-press to reset peaks. |
+| **50 Hz HDD Data Logger & USB Offload** | ✅ | Record 44-channel, 50 Hz **MLVLG v2** (`.mlg`) logs continuously to a rotating internal HDD ring buffer (`32 x 16 MB`) ready for [`nulz studio`](https://github.com/nulz-org/studio) or MegaLogViewer, with automatic background offload to `/MFD/MLOG/` whenever a FAT32 USB stick is inserted. |
+| **Acceleration Timer** | ✅ | Automatically time `0-60`, `0-100`, `100-200 km/h`, and `0-400 m` runs (with trap speed) from raw `0.01 km/h` CAN vehicle speed using `1 ms` linear interpolation and trapezoidal distance integration. |
+| [**Modular ECU Control Widgets**](docs/app-ecu-control-0x6ff.md) | ✅ | Place native touchscreen and IT-Commander rotary/D-pad widgets for **Engine Map (1-5)**, **Launch Control RPM**, **Rotational Idle**, and **Telemetry Stream/Autostart** on any MFD page or dedicated Page `H`, exchanging CRC-protected `0x6FF`/`0x6F8` frames with [`nulz-org/vq`](https://github.com/nulz-org/vq). |
+| [**Full English Localization (JDM)**](docs/app-localization-full-en.md) | ✅ | Translate all 8,815 active Japanese UI string slots in `X2J92044` (including JDM-only menus and Voice Recognition entries) into pure ASCII English while preserving metric units (`km/h`, `°C`, `km/L`) and `printf` format safety – self-contained in [`defs/`](defs/README.md) with no EU firmware image required. |
+| [**USB CDC Flasher & Stock Backup**](docs/bench-serial-flasher.md) | ✅ | Back up stock `APP.BIN` read-only with SHA-256 receipts and delta-flash updates over the built-in USB CDC console (`04A4:0083`) on Windows, macOS, and Linux (`SFL1`/`MRL1`) with HDD1 readback verification, atomic rollback, OEM progress HUD, and clean reboot – plus a 14-byte [USB PLD update patch](docs/app-pld-usb-object5-patch.md) and `Auto USB Serial` setting. |
+| [**USB CarPlay Streamer (`CP08`)**](docs/carplay-usb-protocol.md) | 🛠️ | Layer 2 SH-4 USB 2.0 High-Speed bulk client rendering double-buffered `800 x 480` RGB565 video on hardware `Plane 3` (with volume/climate OSD clipping), streaming digital `48 kHz` PCM to `IOM_Dsp`, and forwarding touch, buttons, steering-wheel keys, and rotary dial input to a Linux FunctionFS USB gadget + Carlinkit CPC200-CCPA bridge ([`tools/carplay-gadget/`](tools/carplay-gadget/README.md)). |
 
 ## Supported firmware
 
-Match the exact 08IT `APP.BIN` build before flashing. Target address maps and
-structural layout checks live in [`defs/targets/`](defs/targets/README.md).
+Match the exact 08IT `APP.BIN` build before flashing. Target address maps,
+masked-opcode signatures, and structural layout checks live in
+[`defs/targets/`](defs/targets/README.md).
 
 | Firmware build | Region / family | Status | Software support |
-| --- | --- | --- | --- |
-| `X2J92044` | JDM 2016 (`X2J`) | Hardware verified | Full Layer 1/2 MFD, English localization, USB CDC dump/flash (`SFL1`) |
-| `X2ED2001`, `X3E82004`, `X1EH2001`, `X2EC2001`, `X3E52005`, `X1EG2001` | EU 2014 (`X1E`/`X2E`/`X3E`) | Experimental / QEMU | Target maps in [`defs/targets/`](defs/targets/README.md), serial dump/flash (`SFL1`) ready, Layer 2 structural deltas documented |
-| Other 08IT `APP.BIN` builds | Any | Discovery | Generate a target map offline with [`tools/resolve_target.py`](tools/resolve_target.py) using `defs/targets/signatures.json` (no reference binary required) |
+| --- | --- | :---: | --- |
+| `X2J92044` | JDM 2016 (`X2J`) | ✅ | Hardware verified: full Layer 1/2 MFD runtime, all plugins, full English localization, USB PLD patch, and USB CDC dump/flash (`SFL1`) |
+| `X2ED2001`, `X3E82004`, `X1EH2001`, `X2EC2001`, `X3E52005`, `X1EG2001` | EU 2014 (`X1E`/`X2E`/`X3E`) | 🛠️ | Experimental / QEMU: complete target maps in [`defs/targets/`](defs/targets/README.md) and `SFL1` serial dump/flash ready; Layer 2 structural deltas documented |
+| Other 08IT `APP.BIN` builds | Any | 🔍 | Discovery: generate a target map offline with [`tools/resolve_target.py`](tools/resolve_target.py) using `defs/targets/signatures.json` (no reference binary required) |
+
+## Engineering platform
+
+| Component | Details |
+| --- | --- |
+| **Layer 2 SH-4 plugin runtime (`ABI v2.0`)** | Fixed-RAM Stage 0/1 bootstrap (`MFD1`/`MFS1`), zero-FPU `MFDM-v6` CAN decoder, on-device SH-4 TOML compiler, and five decoupled plugins (`MFD_UI`, `MFD_LOG`, `ECU_CTRL`, `MFD_MON`, `CP08`) communicating over typed `ctrl_cmd` RPCs with static cave bounds enforced by [`defs/mfd-abi.toml`](defs/mfd-abi.toml) |
+| **Multi-target resolver & retargeting** | Offline masked-opcode signature database (`defs/targets/signatures.json`) in [`tools/resolve_target.py`](tools/resolve_target.py) and assembly symbol rewriter in [`tools/patch_template.py`](tools/patch_template.py) to map and retarget `APP.BIN` builds without a local reference binary |
+| **Bench panel, screenshots & replay** | Interactive desktop bench control panel (`make panel`) replicating the 08IT touchscreen, IT-Commander rotary dial, and console switches, tear-free `800 x 480` Display Unit PNG capture (`make screenshot`), PCAN `.trc` V-CAN replay ([`tools/bench_can_trc_player.py`](tools/bench_can_trc_player.py)), and live `CP08` desktop viewer ([`tools/carplay_mac_viewer.py`](tools/carplay_mac_viewer.py)) |
+| **QEMU SH7751R verification & semantic graph** | Independent instruction-level [`qemu-system-sh4`](docs/app-mfd-qemu-execution.md) test harnesses tracking instruction and branch-outcome coverage across SH-4 modules, paired with a preflighted [Memgraph](tools/memgraph/README.md) projection over pinned Ghidra exports and hash-bound evidence in [`defs/`](defs/README.md) and [`refs/`](refs/README.md) |
 
 ## Quick start
 
@@ -71,9 +67,10 @@ structural layout checks live in [`defs/targets/`](defs/targets/README.md).
 
 Install Git, Make (optional on Windows), and [`uv`](https://docs.astral.sh/uv/)
 (Python 3.11 is managed automatically). Download a prebuilt SH-4 blobs archive
-(`sh4-blobs.zip`) from GitHub Releases to skip Ghidra; Ghidra 12.1.4 with
-JDK 21+ and `qemu-system-sh4` are only needed when assembling or verifying
-custom SH-4 modules from source.
+(`sh4-blobs.zip`) from GitHub Releases to skip Ghidra; Ghidra with JDK 21+
+(see [`tools/ghidra/`](tools/ghidra/README.md) for the pinned release) and
+`qemu-system-sh4` are only needed when assembling or verifying custom SH-4
+modules from source.
 
 ### 2. One-command install over USB (`X2J92044`)
 
@@ -104,15 +101,17 @@ pass `APP=path/to/APP.BIN` to build from an existing dump.
 
 Place `/MFD/config.toml` on any FAT32 USB stick to compile and hot-reload
 custom gauges, tables, and warnings when the stick is inserted (or copy a
-precompiled `/MFD/config.bin`).
+precompiled `/MFD/config.bin`). Page layouts, display styles, titles, and
+table rows can also be edited directly on the head unit through the in-car
+picker.
 
 To bake your own defaults into `APP0001`, edit
 [`configs/custom-mfd.toml`](configs/custom-mfd.toml) using signals from
 [`configs/signals-catalog.toml`](configs/signals-catalog.toml) (`nissan.*`,
-`jk08a.*`, or inline `[signal.<name>]` blocks) and pass
+`jk08a.*`, computed signals, or inline `[signal.<name>]` blocks) and pass
 `CONFIG=configs/custom-mfd.toml` to `make install` or `make build`.
 
-## Building from source
+## Build and verify
 
 ```sh
 make assemble
@@ -157,7 +156,7 @@ Run `make help` for the complete list of targets and variables (including
 | [`configs/`](configs/README.md) | Declarative MFD TOML configurations (`custom-mfd.toml`) and CAN signal catalog (`signals-catalog.toml`) |
 | [`defs/`](defs/README.md) | Canonical Layer 2 ABI (`mfd-abi.toml`), English localization dictionaries, multi-target maps (`targets/`), and Memgraph semantic sources |
 | [`docs/`](docs/README.md) | Byte-identified reverse-engineering findings, binary contracts, update analysis, and protocol specifications |
-| [`patches/`](patches/README.md) | SH-4 assembly sources for Stage 0/1, `MFDM-v6`, Layer 2 plugins (`MFD_UI`, `MFD_LOG`, `ECU_CTRL`, `MFD_MON`), `SFL1`/`MRL1`, and `CP08` |
+| [`patches/`](patches/README.md) | SH-4 assembly sources for Stage 0/1, `MFDM-v6`, on-device `TOML` compiler, Layer 2 plugins (`MFD_UI`, `MFD_LOG`, `ECU_CTRL`, `MFD_MON`, `CP08`), and `SFL1`/`MRL1` |
 | [`refs/`](refs/README.md) | Hash-bound provenance records, extraction manifests, and deterministic JSON evidence reports |
 | [`tests/`](tests/README.md) | Offline unit, contract, and QEMU SH7751R verification suites |
 | [`tools/`](tools/README.md) | Firmware builder, USB CDC installer, target resolver, bench GUI/flasher/screenshot utilities, CarPlay gadget, Ghidra and Memgraph tooling |
