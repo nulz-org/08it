@@ -126,6 +126,7 @@ class _InstallContext:
     stage_only: bool
     no_reboot: bool
     no_en: bool
+    no_mfd_gate_patch: bool
     yes: bool
     log: Callable[[str], None]
     confirm: Callable[[str], bool]
@@ -324,6 +325,7 @@ def _build_local_app(
         output_dir=ctx.out_dir,
         blobs_dir=ctx.blobs_dir,
         full_en=not ctx.no_en,
+        bypass_mfd_vehicle_type_gate=not ctx.no_mfd_gate_patch,
         root=ctx.root,
     )
     return info, build_source, summary
@@ -518,6 +520,7 @@ def _run_live_probe_install(ctx: _InstallContext) -> dict[str, Any]:
             output_dir=ctx.out_dir,
             blobs_dir=ctx.blobs_dir,
             full_en=not ctx.no_en,
+            bypass_mfd_vehicle_type_gate=not ctx.no_mfd_gate_patch,
             root=ctx.root,
         )
         target_path = Path(build_summary["output_app"])
@@ -607,6 +610,7 @@ def run_installer(  # noqa: PLR0913
     stage_only: bool = False,
     no_reboot: bool = False,
     no_en: bool = False,
+    no_mfd_gate_patch: bool = False,
     yes: bool = False,
     log: Callable[[str], None] = print,
     confirm_fn: Callable[[str], bool] | None = None,
@@ -629,6 +633,7 @@ def run_installer(  # noqa: PLR0913
         stage_only=stage_only,
         no_reboot=no_reboot,
         no_en=no_en,
+        no_mfd_gate_patch=no_mfd_gate_patch,
         yes=yes,
         log=log,
         confirm=confirm_fn if confirm_fn is not None else default_confirm,
@@ -665,6 +670,7 @@ def main(argv: list[str] | None = None) -> int:
             stage_only=args.stage_only,
             no_reboot=args.no_reboot,
             no_en=args.no_en,
+            no_mfd_gate_patch=args.no_mfd_gate_patch,
             yes=args.yes,
         )
     except (InstallError, SerialFlashError, SerialTransportError, BuildError) as exc:

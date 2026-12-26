@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 import zipfile
 
 from tools import app_mfd_persistent_bundle as _bundle
+from tools._build_firmware.bot_usb import emit_bot_usb_tree
 from tools._build_firmware.manifest import (
     BLOBS_MANIFEST_NAME,
     BLOBS_MANIFEST_SCHEMA_VERSION,
@@ -233,6 +234,8 @@ def build_firmware(  # noqa: PLR0913
     output_dir: Path = DEFAULT_BUILD_OUTPUT,
     blobs_dir: Path | None = None,
     full_en: bool = True,
+    bypass_mfd_vehicle_type_gate: bool = True,
+    emit_bot_usb: bool = False,
     verify_qemu: bool = False,
     qemu_executable: str = "qemu-system-sh4",
     root: Path = ROOT,
@@ -282,6 +285,7 @@ def build_firmware(  # noqa: PLR0913
                 v6_code_path=blobs.path_for("mfdm_v6"),
                 config_toml_path=cfg_path,
                 full_en=full_en,
+                bypass_mfd_vehicle_type_gate=bypass_mfd_vehicle_type_gate,
             )
 
             qemu_report: dict[str, Any] | None = None
@@ -306,6 +310,7 @@ def build_firmware(  # noqa: PLR0913
         "source_app": str(app_path),
         "config_toml": str(cfg_path),
         "full_en": full_en,
+        "bypass_mfd_vehicle_type_gate": bypass_mfd_vehicle_type_gate,
         "blobs_source": str(blobs_dir) if blobs_dir is not None else "work/",
         "output_app": str(app_out),
         "usb_update_dir": str(usb_tree_dir),
@@ -319,6 +324,19 @@ def build_firmware(  # noqa: PLR0913
         ),
         "bundle": bundle_meta,
     }
+    if emit_bot_usb:
+        stock_bytes = app_path.read_bytes()
+        summary["bot_usb_install"] = emit_bot_usb_tree(
+            output_dir / "bot-usb-install",
+            app_bytes,
+            role="install",
+        )
+        summary["bot_usb_rollback"] = emit_bot_usb_tree(
+            output_dir / "bot-usb-rollback",
+            stock_bytes,
+            role="rollback",
+            expected_family=summary["bot_usb_install"]["family"],
+        )
     if qemu_report is not None:
         summary["qemu_verification"] = qemu_report
     return summary

@@ -26,6 +26,7 @@ from tools._app_mfd_persistent_bundle.constants import (
     MEDIA_PROBE_ORIG,
     MEDIA_PROBE_PATCH_VA,
     MEDIA_PROBE_PATCHED,
+    MFD_VEHICLE_TYPE_GATE_PATCHES,
     NEEDLE_LINEAR_EXT6_ORIG,
     NEEDLE_LINEAR_EXT6_PATCHED,
     NEEDLE_LINEAR_EXT6_VA,
@@ -360,3 +361,33 @@ def apply_mfd_and_vcan_patches(patcher: AppPatcher) -> None:
     )
     for label, va, orig, patched in VCAN_INIT_SKIP_DEAD_R35_PATCHES:
         patcher.exact(va, orig, patched, label)
+
+
+def apply_mfd_vehicle_type_gate_patches(
+    patcher: AppPatcher, *, enabled: bool = True
+) -> dict[str, Any]:
+    """Bypass the two MFD VehicleType == 0x5245 startup gates (leave EMS_mgr intact)."""
+    sites_meta: list[dict[str, str]] = []
+    for label, va, orig, patched in MFD_VEHICLE_TYPE_GATE_PATCHES:
+        off = patcher.amap.address_to_offset(va)
+        cur = bytes(patcher.buf[off : off + len(orig)])
+        if cur != orig:
+            raise ValueError(
+                f"{label} at {hex32(va)}: expected {orig.hex()}, got {cur.hex()}"
+            )
+        if enabled:
+            patcher.exact(va, orig, patched, label)
+        sites_meta.append(
+            {
+                "id": label,
+                "address": hex32(va),
+                "file_offset": hex32(off),
+                "original": orig.hex(),
+                "applied": (patched if enabled else orig).hex(),
+            }
+        )
+    return {
+        "enabled": enabled,
+        "preserved_ems_mgr_gates": ["0x08212bb4", "0x08212f7a"],
+        "sites": sites_meta,
+    }

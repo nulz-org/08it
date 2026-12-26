@@ -791,9 +791,11 @@ to every interruption point gives one exact commit boundary:
   is selected and normalized;
 - normal completion selects the candidate APP.
 
-No target `X2J` BOT image is available. The same early selection rule on the
-owned unit therefore remains an inference from six byte-identical European
-controls rather than target proof.
+The owned `X2J90012` NOR Flash Bank 0 dump (`work/x2j-bot-x2j90012-bank0.bin`,
+SHA-256 `3cdc4c6eff3fb6d47d495dbb1aa0f60ce9fd751f65f50d0a1d7008f7aee9e195`)
+contains byte-identical APP selection and normalization code at constant delta
+`-0x3bc` (`0x00031be0..0x00032570`), establishing this commit boundary directly
+on the owned unit.
 
 `/LOADING.DAT` is exactly 92 bytes. It stores four-byte installed and candidate
 family slots at offsets `0x00` and `0x04`; three family bytes are copied into
@@ -989,14 +991,14 @@ identical, but that primitive is a separate BOT-internal path ending at
 `0xa0000000`. It is not the target of the owned APP call. Two package revisions
 relocate only version-local loading state and diagnostic literal pools.
 
-The owned APP producer and the six European BOT consumers therefore agree on
-the exact persistent handoff marker and vector offset. The APP control-flow
-edge through SYS_ctrl is closed to physical BOT offset `0x30`. The ordinary
-operator route is SYS_Load mode `1` and PLD mode `0`; state-14 DVD media
-payload `0x10` supplies its exact reboot edge. The missing target `X2J` BOT
-prevents target-equivalent proof of the code executed at offset `0x30`, and the
-missing X2J package prevents package-exact proof of the eject notification
-sequence.
+The owned APP producer, all six European BOT controls, and the owned `X2J90012`
+Bank 0 dump agree on the exact persistent handoff marker, byte-identical
+148-byte restart vector at `0x00000030` (sector 0 CRC-32 `0xc46fdf90`), and
+internal reset path. The APP control-flow edge through SYS_ctrl is closed to
+physical BOT offset `0x30`. The ordinary operator optical route is SYS_Load
+mode `1` and PLD mode `0`; state-14 DVD media payload `0x10` supplies its exact
+reboot edge. An exact X2J optical package remains unacquired for runtime DVD
+eject notification timing.
 
 ## File checksum
 
@@ -1231,9 +1233,32 @@ must read as 1. The APP stores the result at `0x09f74810` behind one-shot guard
 boot-mode address. The APP setter `0x082c01d8` has no reference, and the loader
 setter `0x0001f390` has exactly one: debug command table entry `0x000291b8`,
 described as `SYS Run dummy message(for boot).`, whose command 20 writes 1 to
-the loader-private word. The loader consumes its own mode for source selection,
-resolving `/x/{family}/SKIN` for mode 5 and `/dev1/{family}/SKIN` otherwise, and
-no reviewed loader path tests mode 1.
+the loader-private word. The loader consumes its own boot mode on two verified paths: skin source
+selector `0x000307d8` (`0x0003041c` in `X2J90012`) resolves `/x/{family}/SKIN`
+for mode `5` and `/dev1/{family}/SKIN` otherwise, and cold-boot USB dispatcher
+`0x00026db8` (`0x00026828` in `X2J90012`) explicitly tests **both**
+`boot_mode == 1` (`Normal mode!!` -> `0x000329cc(0)` / `0x00032610(0)`) and
+`boot_mode == 5` (`Console mode!!` -> `0x000329cc(1)` / `0x00032610(1)`)
+whenever `USB2_mgr` mounts a FAT USB volume at `/x`.
+
+On production units (`boot_mode == 1`, strap `0xb80f0022` selector `0x00`),
+`usb_loading_orchestrator` (`0x00031e98` EU / `0x00031adc` X2J) scans the eight
+ROM-table directories `/x/<FAMILY>/{APP,DSP,LANG,XTP,BOT,ECU_UP,SKIN,CNFTBL}/`
+(`0x00145e40` in `X2ED0001`, `0x00145d40` in `X2EC0001`, `0x00147054` in
+`X2J90012`). When a regular file is present under `/x/<FAMILY>/APP/` (selected
+by `0x00031360` / `0x00030fa4`, skipping only `.` and `..`), the loader deletes
+foreign family directories under `/dev1/`, deletes and recreates
+`/dev1/<FAMILY>/APP`, reads the file into `0x08002000` (size limit
+`0x03ffe000`), verifies the 32-bit LE end-around-carry checksum via
+`0x0001c1a0(0x08002004, size - 4, 0) == 0` (`0x0001c158` in `X2J90012`), and
+writes both `APP.BIN` and `APP.BAK` via `APP.TMP`. When `BOT/` and `SKIN/` are
+omitted from the USB drive, NOR Flash is untouched and the loader halts in
+`0x00031e4c(0)` (`0x00031a90(0)` in `X2J90012`, blinking `0x5555` every
+`1000 ms`) until the USB drive is removed and IGN is cycled. Key operational
+constraints: `/dev1/<FAMILY>/APP` is wiped without creating a backup first,
+foreign `/dev1/` family directories are deleted, `BOT/` and `SKIN/` must be
+omitted, and hidden macOS `._*` AppleDouble files must be absent from
+`/x/<FAMILY>/APP/`.
 
 The predicate itself is loader-owned. All six acquired BOT images carry the
 byte-identical writer at `0x0001d164` together with the predicate reader, the
@@ -1250,8 +1275,8 @@ followed by `jsr @r1`; and no direct `bra` or `bsr` lies within SH-4
 displacement reach of the writer. Both set-value sites belong to USB component
 staging, so no acquired European loader sets the predicate outside that path.
 The scan does not cover an address computed at runtime from smaller immediates.
-No `X2J` BOT image is acquired, so the same behavior on the owned unit is not
-established.
+The owned `X2J90012` Bank 0 dump confirms byte-identical predicate persistence
+and USB staging code at constant deltas `-0x48` and `-0x3bc`.
 
 An X2E BOT can therefore be carried by an accepted X2J wrapper without adding
 `/ZZPROG/X2E` to the disc. The outer source namespace and inner destination
@@ -1284,6 +1309,45 @@ or establish that a complete European conversion is safe. A constructed X2J
 package containing a different-family BOT selects this path only after all
 earlier package gates accept it.
 
+## Cold-boot FAT32 USB packaging and rollback
+
+`tools/build_firmware.py` and `Makefile` support packaging and verifying
+dedicated cold-boot BOT FAT32 USB trees separately from the runtime PLD
+`work/out/usb-update/` tree:
+
+```sh
+# Build APP0001 + cold-boot install and stock rollback trees
+make build-bot-usb APP=work/backups/APP_<crc32>.bin BLOBS=sh4-blobs.zip
+
+# Verify a prepared tree or mounted FAT32 USB drive offline
+make verify-bot-usb USB=/Volumes/08IT_USB
+
+# Stage bot-usb-install/ onto a mounted FAT32 drive with readback SHA-256 check
+make write-bot-usb USB=/Volumes/08IT_USB
+
+# Stage the stock rollback tree instead
+make write-bot-usb USB=/Volumes/08IT_USB BOT_USB_TREE=work/out/bot-usb-rollback
+```
+
+- `build-bot-usb` emits `work/out/bot-usb-install/<FAMILY>/APP/APP0001` (with
+  the default-on `0x5245` MFD startup gate patch; pass `--no-mfd-gate-patch`
+  to opt out) and `work/out/bot-usb-rollback/<FAMILY>/APP/APP0001` (exact stock
+  `APP.BIN`) plus `.sha256.json` receipts stored outside the USB directory
+  trees.
+- Preflight validation enforces `APP.BIN` size bounds `[0x80, 0x03ffe000]`
+  (4-byte aligned), header/section contract, valid 32-bit LE end-around-carry
+  checksum, exact 3-byte ASCII family match (`0x110`), absence of `BOT/` and
+  `SKIN/` (and all non-`APP` BOT components), absence of runtime PLD files
+  (`MMAIN001.DAT`, `ZZPROG/`), and absence of hidden/AppleDouble (`._*`) files
+  inside `<FAMILY>/APP/`.
+- `write-bot-usb` writes the binary directly without copying extended
+  attributes, prunes any macOS `._*` / `.DS_Store` inside `<FAMILY>/` and
+  `<FAMILY>/APP/`, and verifies full readback SHA-256.
+- Installation procedure: safely eject the USB drive, insert into the 08IT USB
+  port with IGN OFF, power IGN ON, wait for BOT loading to complete and enter
+  the post-install halt state (`0x5555` LED blink), remove the USB drive, and
+  cycle IGN OFF -> ON to boot the newly written `APP.BIN`.
+
 ## Next acceptance gate
 
 The disc inventory and stock transport selection are recovered far enough to
@@ -1296,9 +1360,11 @@ read-only and proceeds in this order:
    external origin and no acquired loader references an application boot-mode
    address, and the predicate writer's complete reference set in every acquired
    loader is two USB staging commits plus one reset-path clear.
-2. Obtain or read an exact target `X2J` BOT and X2J update package. Verify the
-   BOT vector and the mode-1 `0x20` / `0x10` DVD notification sequence against
-   those exact bytes and target-equivalent execution.
+2. Owned `X2J90012` NOR Flash Bank 0 is dumped and verified across all 24
+   64 KiB sectors, confirming the restart vector, APP fallback recovery, and
+   cold-boot `boot_mode == 1` USB-to-HDD loader directly on the owned unit.
+   An exact X2J optical update package remains unacquired for runtime DVD eject
+   notification timing.
 3. Preserve the exact all-zero `ZZATTRIB.DAT` baseline. Treat bytes `2..7` as
    opaque and `0x3030` separately as a verified synthetic SAFE marker. Require
    APP in every full mode-0 or mode-2 package and permit absent optional

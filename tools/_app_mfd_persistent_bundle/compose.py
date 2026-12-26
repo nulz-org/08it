@@ -45,6 +45,7 @@ from tools._app_mfd_persistent_bundle.constants import (
 from tools._app_mfd_persistent_bundle.patches import (
     AppPatcher,
     apply_mfd_and_vcan_patches,
+    apply_mfd_vehicle_type_gate_patches,
     apply_usb_and_button_patches,
     compose_triple_app,
 )
@@ -423,6 +424,7 @@ def compose_persistent_app(  # noqa: PLR0913
     v6_code_path: Path = DEFAULT_V6_CODE_BIN,
     config_toml_path: Path = DEFAULT_CUSTOM_TOML,
     full_en: bool = True,
+    bypass_mfd_vehicle_type_gate: bool = True,
 ) -> tuple[bytes, dict[str, Any]]:
     """Compose the Stage 1 persistent APP.BIN and verify every byte contract."""
     x2j_bytes = x2j_path.read_bytes()
@@ -455,6 +457,9 @@ def compose_persistent_app(  # noqa: PLR0913
     _embed_all_payloads(patcher, payloads)
     button_sites_meta = apply_usb_and_button_patches(patcher)
     apply_mfd_and_vcan_patches(patcher)
+    mfd_gate_meta = apply_mfd_vehicle_type_gate_patches(
+        patcher, enabled=bypass_mfd_vehicle_type_gate
+    )
 
     body_sum = end_around_word_sum(bytes(buf[:-4]))
     struct.pack_into("<I", buf, len(buf) - 4, (-body_sum) & 0xFFFFFFFF)
@@ -470,6 +475,7 @@ def compose_persistent_app(  # noqa: PLR0913
         "trailing_checksum": chk,
         "localization": localization_meta,
         "button_remap": button_sites_meta,
+        "mfd_vehicle_type_gate_patch": mfd_gate_meta,
         "stage1_patches": {
             "unit_updater_tbl": hex32(UNIT_UPDATER_TBL_VA),
             "needle_linear_ext6": hex32(NEEDLE_LINEAR_EXT6_VA),

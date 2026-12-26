@@ -9,7 +9,7 @@ environment (`make setup`).
 
 | Tool | Responsibility |
 |---|---|
-| [`build_firmware.py`](build_firmware.py) | Unified SH-4 build CLI: list modules (`--list`), incrementally assemble via Ghidra (`--assemble`), package prebuilt blobs ZIP (`--package-blobs`), build patched `APP0001` + USB update tree (`--build`, supports `--blobs-dir` without Ghidra), and compile standalone `MFDC` configs (`--config-only`) |
+| [`build_firmware.py`](build_firmware.py) | Unified SH-4 build CLI: list modules (`--list`), incrementally assemble via Ghidra (`--assemble`), package prebuilt blobs ZIP (`--package-blobs`), build patched `APP0001` + runtime USB PLD tree (`--build`, optional `--bot-usb` cold-boot install/rollback trees, `--blobs-dir` without Ghidra, `--no-mfd-gate-patch`), validate/stage cold-boot FAT32 USB media (`--verify-bot-usb`, `--write-bot-usb`), and compile standalone `MFDC` configs (`--config-only`) |
 | [`install.py`](install.py) | Cross-platform one-command USB CDC installer (`make install`): auto-detects `04A4:0083`, stages `SFL1`, backs up `APP.BIN` with SHA-256 receipt, patches it, and delta-flashes it back with clean normal reboot |
 | [`resolve_target.py`](resolve_target.py) | Deterministic multi-target `APP.BIN` symbol and layout resolver using compact `defs/targets/signatures.json` masked-opcode signatures (`--all-local`, `--input <APP.BIN>`, `--check`) |
 | [`patch_template.py`](patch_template.py) | SH-4 assembly symbol and family-path preprocessor rewriting `X2J92044` `.s` sources or `@SYM` templates for any target map in [`../defs/targets/`](../defs/targets/README.md) |
@@ -21,7 +21,7 @@ environment (`make setup`).
 
 | Tool | Responsibility |
 |---|---|
-| [`bench_serial_flash.py`](bench_serial_flash.py) | Persistent `SFL1` / `MRL1` USB CDC flasher and read-only dumper (`make flash`): CRC-32 framed delta/full write to `APP.TMP`, HDD1 readback and trailing-checksum verification, atomic promote, fullscreen OEM update display, and clean reboot |
+| [`bench_serial_flash.py`](bench_serial_flash.py) | Persistent `SFL1` / `MRL1` USB CDC flasher and read-only dumper (`make flash`): CRC-32 framed delta/full write to `APP.TMP`, HDD1 readback and trailing-checksum verification, atomic promote, fullscreen OEM update display, read-only arbitrary SH-4 memory/NOR Flash dumping (`CMD_READ_MEM`, `--dump-mem`, `--verify-nor-map`), and clean reboot |
 | [`gen_sfl1_oem_font.py`](gen_sfl1_oem_font.py) | Generator for the 4-bit antialiased RLE font tables and XRGB1555 LUTs embedded in `patches/app-serial-flasher.s` |
 | [`bench_control_panel.py`](bench_control_panel.py) | Desktop GUI bench control panel (`make panel`) replicating the 08IT touchscreen, IT-Commander rotary dial, and center-console switches with press-hold-release over USB CDC |
 | [`bench_screenshot.py`](bench_screenshot.py) | Tear-free `800 x 480` SH7770 Display Unit front-buffer PNG capture over USB CDC (`make screenshot`) |

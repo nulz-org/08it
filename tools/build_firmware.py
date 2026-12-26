@@ -20,7 +20,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import argparse
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -34,6 +37,15 @@ from tools._build_firmware.blobs import (  # noqa: E402
     package_blobs,
     resolved_blobs_context,
     verify_blobs_manifest,
+)
+from tools._build_firmware.bot_usb import (  # noqa: E402
+    BOT_USB_APP_MAX_SIZE,
+    BOT_USB_APP_MIN_SIZE,
+    BOT_USB_DEFAULT_FILENAME,
+    emit_bot_usb_tree,
+    stage_bot_usb_to_volume,
+    validate_cold_boot_usb_app,
+    verify_bot_usb_tree,
 )
 from tools._build_firmware.cli import build_arg_parser  # noqa: E402
 from tools._build_firmware.manifest import (  # noqa: E402
@@ -73,6 +85,9 @@ from tools.bench_serial_flash import DEFAULT_STOCK_BASE  # noqa: E402
 __all__ = [
     "BLOBS_MANIFEST_NAME",
     "BLOBS_MANIFEST_SCHEMA_VERSION",
+    "BOT_USB_APP_MAX_SIZE",
+    "BOT_USB_APP_MIN_SIZE",
+    "BOT_USB_DEFAULT_FILENAME",
     "BUILD_REQUIRED_IDS",
     "CARPLAY_MODULE",
     "DEFAULT_BUILD_OUTPUT",
@@ -101,6 +116,7 @@ __all__ = [
     "build_stage1_mfd1",
     "check_ghidra_available",
     "crc32_u32",
+    "emit_bot_usb_tree",
     "ensure_ghidra_project",
     "iter_modules",
     "list_modules_manifest",
@@ -111,7 +127,10 @@ __all__ = [
     "resolved_blobs_context",
     "sha256_bytes",
     "sha256_file",
+    "stage_bot_usb_to_volume",
+    "validate_cold_boot_usb_app",
     "verify_blobs_manifest",
+    "verify_bot_usb_tree",
 ]
 
 
@@ -493,47 +512,74 @@ def assemble_all(  # noqa: PLR0913
     }
 
 
+def _dispatch_cli(
+    parser: argparse.ArgumentParser, args: argparse.Namespace
+) -> dict[str, Any]:
+    if args.list:
+        result = list_modules_manifest(include_carplay=args.include_carplay)
+    elif args.assemble:
+        result = assemble_all(
+            force=args.force,
+            app_path=args.app,
+            synthetic_project=args.synthetic_project,
+            include_carplay=args.include_carplay,
+        )
+    elif args.package_blobs is not None:
+        result = package_blobs(
+            args.package_blobs,
+            include_carplay=args.include_carplay,
+        )
+    elif args.build:
+        if args.app is None:
+            parser.error("--build requires --app <APP.BIN>")
+        out_dir = args.output if args.output is not None else DEFAULT_BUILD_OUTPUT
+        result = build_firmware(
+            app_path=args.app,
+            config_path=args.config,
+            output_dir=out_dir,
+            blobs_dir=args.blobs_dir,
+            full_en=not args.no_en,
+            bypass_mfd_vehicle_type_gate=not args.no_mfd_gate_patch,
+            emit_bot_usb=args.bot_usb,
+            verify_qemu=args.verify_qemu,
+            qemu_executable=args.qemu,
+        )
+    elif args.config_only:
+        if args.output is None:
+            parser.error("--config-only requires --output <config.bin>")
+        result = build_config_only(
+            config_path=args.config,
+            output_path=args.output,
+        )
+    elif args.verify_bot_usb is not None:
+        result = verify_bot_usb_tree(
+            args.verify_bot_usb,
+            expected_family=args.family,
+            allow_foreign_top_level=True,
+        )
+    elif args.write_bot_usb is not None:
+        tree_dir = (
+            args.bot_usb_tree
+            if args.bot_usb_tree is not None
+            else DEFAULT_BUILD_OUTPUT / "bot-usb-install"
+        )
+        result = stage_bot_usb_to_volume(
+            tree_dir,
+            args.write_bot_usb,
+            expected_family=args.family,
+            dry_run=args.dry_run,
+        )
+    else:
+        parser.error("No action selected")
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
     try:
-        if args.list:
-            result = list_modules_manifest(include_carplay=args.include_carplay)
-        elif args.assemble:
-            result = assemble_all(
-                force=args.force,
-                app_path=args.app,
-                synthetic_project=args.synthetic_project,
-                include_carplay=args.include_carplay,
-            )
-        elif args.package_blobs is not None:
-            result = package_blobs(
-                args.package_blobs,
-                include_carplay=args.include_carplay,
-            )
-        elif args.build:
-            if args.app is None:
-                parser.error("--build requires --app <APP.BIN>")
-            out_dir = args.output if args.output is not None else DEFAULT_BUILD_OUTPUT
-            result = build_firmware(
-                app_path=args.app,
-                config_path=args.config,
-                output_dir=out_dir,
-                blobs_dir=args.blobs_dir,
-                full_en=not args.no_en,
-                verify_qemu=args.verify_qemu,
-                qemu_executable=args.qemu,
-            )
-        elif args.config_only:
-            if args.output is None:
-                parser.error("--config-only requires --output <config.bin>")
-            result = build_config_only(
-                config_path=args.config,
-                output_path=args.output,
-            )
-        else:
-            parser.error("No action selected")
+        result = _dispatch_cli(parser, args)
     except BuildError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
