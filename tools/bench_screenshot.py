@@ -22,6 +22,7 @@ from pathlib import Path
 import struct
 import sys
 import time
+from typing import Self
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -156,6 +157,7 @@ def _read_until_prompt(
     *,
     min_bytes: int = 0,
     timeout_seconds: float = 15.0,
+    require_value: bool = False,
 ) -> bytes:
     buf = bytearray()
     deadline = time.monotonic() + timeout_seconds
@@ -163,19 +165,43 @@ def _read_until_prompt(
         chunk = transport.read(16384, min(0.25, max(0.01, deadline - time.monotonic())))
         if chunk:
             buf.extend(chunk)
-            if len(buf) >= min_bytes and b"xanavi>" in buf[-64:]:
-                return bytes(buf)
+            if len(buf) >= min_bytes:
+                if require_value:
+                    val_idx = buf.find(b"value =")
+                    if val_idx >= 0 and b"xanavi>" in buf[val_idx:]:
+                        return bytes(buf)
+                elif min_bytes > 0:
+                    tail_start = max(0, min_bytes - 16)
+                    if b"xanavi>" in buf[tail_start:]:
+                        return bytes(buf)
+                elif b"xanavi>" in buf[-64:]:
+                    return bytes(buf)
     raise BenchConsoleError(
         f"Timed out waiting for xanavi> (received {len(buf)} B, need >= {min_bytes} B)"
     )
 
 
+def _trim_call_response(raw: bytes, cmd_prefix: bytes | None = None) -> bytes:
+    view = raw
+    if cmd_prefix is not None:
+        echo_idx = view.rfind(cmd_prefix)
+        if echo_idx >= 0:
+            view = view[echo_idx:]
+    val_idx = view.find(b"value =")
+    if val_idx >= 0:
+        prompt_idx = view.find(b"xanavi>", val_idx)
+        if prompt_idx >= 0:
+            return b"\n" + view[: prompt_idx + len(b"xanavi>")]
+    return view
+
+
 def _call_u32(transport: ByteTransport, func_va: int, *args: int) -> int:
     arg_str = ",".join(hex32(a) if a > 0xFFFF else str(a) for a in args)
     cmd = f"call {hex32(func_va)}" + (f",{arg_str}" if arg_str else "")
-    transport.write((cmd + "\r").encode("ascii"))
-    raw = _read_until_prompt(transport, timeout_seconds=5.0)
-    return parse_call_result(raw)
+    cmd_bytes = cmd.encode("ascii")
+    transport.write(cmd_bytes + b"\r")
+    raw = _read_until_prompt(transport, timeout_seconds=5.0, require_value=True)
+    return parse_call_result(_trim_call_response(raw, cmd_bytes))
 
 
 def _binary_read_chunk(
@@ -241,7 +267,10 @@ def _recover_corrupted_chunks(
         )
         transport.write(cmd_crc)
         hw_chunk_crc = parse_call_result(
-            _read_until_prompt(transport, timeout_seconds=5.0)
+            _trim_call_response(
+                _read_until_prompt(transport, timeout_seconds=5.0, require_value=True),
+                cmd_crc.rstrip(b"\n"),
+            )
         )
         if (zlib.crc32(out[offset : offset + n]) & 0xFFFFFFFF) != hw_chunk_crc:
             ok = False
@@ -355,25 +384,175 @@ def _copy_frozen_plane(
     return active_idx, dsa_addr
 
 
-def _freeze_plane_snapshot(
-    transport: ByteTransport,
-    plane: int,
-    buf_index: int | None,
-    geom: _DuPlaneGeometry,
-) -> tuple[int, int, int]:
-    total_bytes = geom.stride * geom.height * 2
+def _alloc_snapshot_buf(transport: ByteTransport, total_bytes: int) -> int:
     tmp_buf = _call_u32(transport, OSM_MALLOC_VA, total_bytes)
     if tmp_buf == 0:
         raise BenchConsoleError(f"OSM_Malloc({total_bytes}) failed")
-    try:
-        active_idx, dsa_addr = _copy_frozen_plane(
-            transport, tmp_buf, plane, buf_index, geom
+    return tmp_buf
+
+
+class ScreenshotSession:
+    """Persistent USB CDC capture session reusing one OSM_Malloc snapshot buffer."""
+
+    def __init__(  # noqa: PLR0913
+        self,
+        device_path: str | None = None,
+        *,
+        plane: int = 1,
+        chunk_bytes: int = 65536,
+        timeout_seconds: float = 15.0,
+        pixel_format: str = "rgb555",
+        freeze: bool = True,
+        transport: ByteTransport | None = None,
+    ) -> None:
+        self.device_path = device_path or (
+            "<transport>" if transport is not None else find_default_device()
         )
-    except Exception:
-        with contextlib.suppress(BenchConsoleError, OSError):
-            _call_u32(transport, OSM_FREE_VA, tmp_buf)
-        raise
-    return tmp_buf, active_idx, dsa_addr
+        self.plane = plane
+        self.chunk_bytes = chunk_bytes
+        self.timeout_seconds = timeout_seconds
+        self.pixel_format = pixel_format
+        self.freeze = freeze
+        self._owns_transport = transport is None
+        self._transport: ByteTransport | None = transport
+        self._geom: _DuPlaneGeometry | None = None
+        self.tmp_buf: int = 0
+
+    @property
+    def transport(self) -> ByteTransport:
+        if self._transport is None:
+            raise RuntimeError("ScreenshotSession is not open")
+        return self._transport
+
+    @property
+    def geom(self) -> _DuPlaneGeometry:
+        if self._geom is None:
+            raise RuntimeError("ScreenshotSession is not open")
+        return self._geom
+
+    def sync_prompt(self, timeout_seconds: float = 5.0) -> ConsoleResponseFrameBuffer:
+        self.transport.read(8192, 0.05)
+        collector = BenchReadOnlyCollector(
+            self.transport, timeout_seconds=timeout_seconds
+        )
+        collector.sync_prompt()
+        return collector.frames
+
+    def __enter__(self) -> Self:
+        if self._transport is None:
+            self._transport = open_serial_transport(
+                self.device_path, error_cls=BenchConsoleError
+            )
+        try:
+            frames = self.sync_prompt()
+            self._geom = _read_du_plane_geometry(self.transport, frames, self.plane)
+            if self.freeze:
+                total_bytes = self._geom.stride * self._geom.height * 2
+                self.tmp_buf = _alloc_snapshot_buf(self.transport, total_bytes)
+        except Exception:
+            self.close()
+            raise
+        return self
+
+    def close(self) -> None:
+        if self._transport is not None:
+            if self.tmp_buf != 0:
+                with contextlib.suppress(BenchConsoleError, OSError):
+                    _call_u32(self._transport, OSM_FREE_VA, self.tmp_buf)
+                self.tmp_buf = 0
+            if self._owns_transport:
+                self._transport.close()
+                self._transport = None
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
+
+    def capture_rgb(
+        self,
+        *,
+        buf_index: int | None = None,
+    ) -> tuple[bytes, dict[str, object]]:
+        last_err: BenchConsoleError | None = None
+        for attempt in range(2):
+            try:
+                return self._capture_rgb_once(buf_index=buf_index)
+            except BenchConsoleError as err:
+                last_err = err
+                if attempt == 0:
+                    self.sync_prompt()
+        assert last_err is not None
+        raise last_err
+
+    def _capture_rgb_once(
+        self,
+        *,
+        buf_index: int | None = None,
+    ) -> tuple[bytes, dict[str, object]]:
+        geom = self.geom
+        total_bytes = geom.stride * geom.height * 2
+        self.transport.read(8192, 0.01)
+        t0 = time.monotonic()
+
+        if self.freeze:
+            active_idx, dsa_addr = _copy_frozen_plane(
+                self.transport, self.tmp_buf, self.plane, buf_index, geom
+            )
+            read_src = self.tmp_buf
+        else:
+            active_idx = 0 if buf_index is None else buf_index
+            dsa_addr = geom.dsas[active_idx]
+            read_src = dsa_addr
+
+        raw_fb, crc_retries = _binary_read_region(
+            self.transport,
+            _BinaryReadRequest(
+                start_addr=read_src,
+                total_bytes=total_bytes,
+                chunk_bytes=self.chunk_bytes,
+                timeout_seconds=self.timeout_seconds,
+                verify_crc=self.freeze,
+            ),
+        )
+        elapsed = time.monotonic() - t0
+        rgb = pixel16_to_rgb888(
+            raw_fb, geom.width, geom.height, geom.stride, fmt=self.pixel_format
+        )
+        meta: dict[str, object] = {
+            "device": self.device_path,
+            "plane": self.plane,
+            "active_buf_index": active_idx,
+            "frozen_snapshot": self.freeze,
+            "crc_verified": self.freeze,
+            "crc_retries": crc_retries,
+            "ds1pr": hex32(geom.ds1pr),
+            "pnmr": hex32(geom.pnmr),
+            "buffer_address": hex32(dsa_addr),
+            "width": geom.width,
+            "height": geom.height,
+            "stride_pixels": geom.stride,
+            "elapsed_seconds": round(elapsed, 2),
+            "throughput_kib_s": round((total_bytes / elapsed) / 1024.0, 1)
+            if elapsed > 0
+            else 0.0,
+        }
+        return rgb, meta
+
+    def capture_png(
+        self,
+        out_path: Path,
+        *,
+        buf_index: int | None = None,
+    ) -> dict[str, object]:
+        rgb, meta = self.capture_rgb(buf_index=buf_index)
+        geom = self.geom
+        png = encode_rgb888_png(rgb, geom.width, geom.height)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(png)
+        return {
+            **meta,
+            "output_path": str(out_path),
+            "png_bytes": len(png),
+        }
 
 
 def capture_screenshot(  # noqa: PLR0913
@@ -387,71 +566,15 @@ def capture_screenshot(  # noqa: PLR0913
     pixel_format: str = "rgb555",
     freeze: bool = True,
 ) -> dict[str, object]:
-    resolved_dev = device_path or find_default_device()
-    transport = open_serial_transport(resolved_dev, error_cls=BenchConsoleError)
-    tmp_buf = 0
-    try:
-        transport.read(8192, 0.05)
-        collector = BenchReadOnlyCollector(transport, timeout_seconds=5.0)
-        collector.sync_prompt()
-        geom = _read_du_plane_geometry(transport, collector.frames, plane)
-
-        total_bytes = geom.stride * geom.height * 2
-        t0 = time.monotonic()
-
-        if freeze:
-            tmp_buf, active_idx, dsa_addr = _freeze_plane_snapshot(
-                transport, plane, buf_index, geom
-            )
-            read_src = tmp_buf
-        else:
-            active_idx = 0 if buf_index is None else buf_index
-            dsa_addr = geom.dsas[active_idx]
-            read_src = dsa_addr
-
-        raw_fb, crc_retries = _binary_read_region(
-            transport,
-            _BinaryReadRequest(
-                start_addr=read_src,
-                total_bytes=total_bytes,
-                chunk_bytes=chunk_bytes,
-                timeout_seconds=timeout_seconds,
-                verify_crc=freeze,
-            ),
-        )
-        elapsed = time.monotonic() - t0
-    finally:
-        if tmp_buf != 0:
-            with contextlib.suppress(BenchConsoleError, OSError):
-                _call_u32(transport, OSM_FREE_VA, tmp_buf)
-        transport.close()
-
-    rgb = pixel16_to_rgb888(
-        raw_fb, geom.width, geom.height, geom.stride, fmt=pixel_format
-    )
-    png = encode_rgb888_png(rgb, geom.width, geom.height)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_bytes(png)
-    return {
-        "device": resolved_dev,
-        "output_path": str(out_path),
-        "plane": plane,
-        "active_buf_index": active_idx,
-        "frozen_snapshot": freeze,
-        "crc_verified": freeze,
-        "crc_retries": crc_retries,
-        "ds1pr": hex32(geom.ds1pr),
-        "pnmr": hex32(geom.pnmr),
-        "buffer_address": hex32(dsa_addr),
-        "width": geom.width,
-        "height": geom.height,
-        "stride_pixels": geom.stride,
-        "elapsed_seconds": round(elapsed, 2),
-        "throughput_kib_s": round((total_bytes / elapsed) / 1024.0, 1)
-        if elapsed > 0
-        else 0.0,
-        "png_bytes": len(png),
-    }
+    with ScreenshotSession(
+        device_path,
+        plane=plane,
+        chunk_bytes=chunk_bytes,
+        timeout_seconds=timeout_seconds,
+        pixel_format=pixel_format,
+        freeze=freeze,
+    ) as session:
+        return session.capture_png(out_path, buf_index=buf_index)
 
 
 def main(argv: list[str] | None = None) -> int:

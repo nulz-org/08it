@@ -86,6 +86,21 @@ def _sync_root_prompt(transport: ByteTransport, timeout_seconds: float = 5.0) ->
         pass
 
 
+def _trim_call_response(raw: bytes, cmd_prefix: bytes | None = None) -> bytes:
+    """Isolate a single `call` response frame between command echo and `xanavi>`."""
+    view = raw
+    if cmd_prefix is not None:
+        echo_idx = view.rfind(cmd_prefix)
+        if echo_idx >= 0:
+            view = view[echo_idx:]
+    val_idx = view.find(b"value =")
+    if val_idx >= 0:
+        prompt_idx = view.find(b"xanavi>", val_idx)
+        if prompt_idx >= 0:
+            return b"\n" + view[: prompt_idx + len(b"xanavi>")]
+    return view
+
+
 def call_u32(
     transport: ByteTransport,
     func_va: int,
@@ -94,13 +109,14 @@ def call_u32(
 ) -> int:
     arg_str = ",".join(hex32(a) if a > 0xFFFF else str(a) for a in args)
     cmd = f"call {hex32(func_va)}" + (f",{arg_str}" if arg_str else "")
-    transport.write((cmd + "\r").encode("ascii"))
+    cmd_bytes = cmd.encode("ascii")
+    transport.write(cmd_bytes + b"\r")
     raw = _read_until(
         transport,
-        lambda b: b"value =" in b and b"xanavi>" in b[-64:],
+        lambda b: b"value =" in b and b"xanavi>" in b[b.find(b"value =") :],
         timeout_seconds=timeout_seconds,
     )
-    return parse_call_result(raw)
+    return parse_call_result(_trim_call_response(raw, cmd_bytes))
 
 
 def _upload_blob_via_m(
@@ -168,11 +184,11 @@ def _upload_blob_via_miniloader(
         transport.write(chunk)
         raw = _read_until(
             transport,
-            lambda b: b"xanavi>" in b[-64:],
+            lambda b: b"value =" in b and b"xanavi>" in b[b.find(b"value =") :],
             timeout_seconds=10.0,
             seed=leftover,
         )
-        rc = parse_call_result(b"\n" + raw)
+        rc = parse_call_result(_trim_call_response(b"\n" + raw))
         if rc != 0:
             raise SerialFlashError(
                 f"MRL1 failed at offset {offset} (len={len(chunk)}): remaining={rc}"
@@ -185,6 +201,8 @@ def _verify_ram_blob_and_sync(
     va: int,
     blob: bytes,
     label: str,
+    *,
+    sync_icache: bool = True,
 ) -> None:
     hw_crc = call_u32(transport, CRC32_VA, 0, va, len(blob))
     exp_crc = crc32_u32(blob)
@@ -193,9 +211,65 @@ def _verify_ram_blob_and_sync(
             f"{label} RAM CRC mismatch at {hex32(va)}: "
             f"hw={hex32(hw_crc)} expected={hex32(exp_crc)}"
         )
-    sync_rc = call_u32(transport, CACHE_TEXT_UPDATE_VA, va, len(blob))
-    if sync_rc != 0:
-        raise SerialFlashError(f"cacheTextUpdate({label}) failed: {sync_rc}")
+    if sync_icache:
+        sync_rc = call_u32(transport, CACHE_TEXT_UPDATE_VA, va, len(blob))
+        if sync_rc != 0:
+            raise SerialFlashError(f"cacheTextUpdate({label}) failed: {sync_rc}")
+
+
+def stage_miniloader(
+    transport: ByteTransport,
+    *,
+    miniloader_blob: bytes | None = None,
+) -> int:
+    """Allocate 256 B via OSM_Malloc, upload & CRC-verify MRL1, sync I-cache."""
+    mini = (
+        miniloader_blob
+        if miniloader_blob is not None
+        else load_miniloader_blob(auto_assemble=True)
+    )
+    if len(mini) > 256:
+        raise SerialFlashError(f"Miniloader size {len(mini)} exceeds 256 B")
+    _sync_root_prompt(transport)
+    mini_va = call_u32(transport, OSM_MALLOC_VA, 256)
+    if mini_va == 0 or (mini_va & 3) != 0:
+        raise SerialFlashError(f"OSM_Malloc(256) failed for MRL1: {hex32(mini_va)}")
+    try:
+        _upload_blob_via_m(transport, mini_va, mini)
+        _verify_ram_blob_and_sync(transport, mini_va, mini, "Miniloader")
+    except Exception:
+        with contextlib.suppress(SerialFlashError, OSError, RuntimeError):
+            _sync_root_prompt(transport, timeout_seconds=2.0)
+            call_u32(transport, OSM_FREE_VA, mini_va, timeout_seconds=2.0)
+        raise
+    return mini_va
+
+
+def upload_ram_bytes(  # noqa: PLR0913
+    transport: ByteTransport,
+    dest_va: int,
+    data: bytes,
+    *,
+    mini_va: int | None = None,
+    verify_crc: bool = True,
+    sync_icache: bool = False,
+    label: str = "RAM",
+) -> None:
+    """Upload bytes into 08IT RAM via staged MRL1 (fast) or lockstep `m`."""
+    if not data:
+        return
+    if mini_va is not None:
+        _upload_blob_via_miniloader(transport, mini_va, dest_va, data)
+    else:
+        _upload_blob_via_m(transport, dest_va, data)
+    if verify_crc:
+        _verify_ram_blob_and_sync(
+            transport, dest_va, data, label, sync_icache=sync_icache
+        )
+    elif sync_icache:
+        sync_rc = call_u32(transport, CACHE_TEXT_UPDATE_VA, dest_va, len(data))
+        if sync_rc != 0:
+            raise SerialFlashError(f"cacheTextUpdate({label}) failed: {sync_rc}")
 
 
 def _upload_and_enter_sfl1(

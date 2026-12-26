@@ -63,3 +63,40 @@ def test_cli_accepts_both_device_out_and_makefile_port_output(
     out2 = tmp_path / "shot2.png"
     assert mod.main(["--device", "/dev/ttyACM0", "--out", str(out2)]) == 0
     assert captured[-1] == ("/dev/ttyACM0", out2)
+
+
+def test_read_until_prompt_handles_trailing_async_log_after_prompt() -> None:
+    class _FakeTransport:
+        def __init__(self, payload: bytes) -> None:
+            self._buf = payload
+            self._pos = 0
+
+        def read(self, max_bytes: int, timeout_seconds: float) -> bytes:
+            del timeout_seconds
+            chunk = self._buf[self._pos : self._pos + max_bytes]
+            self._pos += len(chunk)
+            return chunk
+
+        def write(self, data: bytes) -> int:
+            return len(data)
+
+        def close(self) -> None:
+            pass
+
+    async_tail = b"[HMI_ASYNC] " + b"X" * 120 + b"\r\n"
+    payload = (
+        b"call 0x0933faa0,1,0x0c800000,16\n"
+        + (b"\xaa" * 16)
+        + b"\nvalue = 16, = 0x10\r\nxanavi> "
+        + async_tail
+    )
+    got = mod._read_until_prompt(
+        _FakeTransport(payload), min_bytes=32 + 16 + 10, timeout_seconds=1.0
+    )
+    assert got == payload
+
+    trimmed = mod._trim_call_response(
+        b"[PRIOR]\ncall 0x0905d4e0\r\nvalue = 42, = 0x2a\r\nxanavi> " + async_tail,
+        b"call 0x0905d4e0",
+    )
+    assert mod.parse_call_result(trimmed) == 42
