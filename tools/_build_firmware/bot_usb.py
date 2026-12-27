@@ -468,6 +468,22 @@ def _prune_appledouble(directory: Path) -> list[str]:
     return removed
 
 
+def _prune_root_appledouble(
+    usb_mount: Path, *, family: str, tmp_name: str
+) -> list[str]:
+    targets = {f"._{family.upper()}", f"._{tmp_name.upper()}"}
+    removed: list[str] = []
+    if not usb_mount.is_dir():
+        return removed
+    for name in _sorted_names(usb_mount):
+        if name.upper() in targets:
+            target = usb_mount / name
+            if target.is_file() and not target.is_symlink():
+                target.unlink()
+                removed.append(str(target))
+    return removed
+
+
 def _clear_directory_contents(directory: Path) -> None:
     for existing in list(directory.iterdir()):
         if existing.is_dir() and not existing.is_symlink():
@@ -537,7 +553,11 @@ def stage_bot_usb_to_volume(
         tmp_file.replace(dst_file)
         moved_to_dst = True
 
-        pruned = _prune_appledouble(dst_app_dir) + _prune_appledouble(dst_family_dir)
+        pruned = (
+            _prune_appledouble(dst_app_dir)
+            + _prune_appledouble(dst_family_dir)
+            + _prune_root_appledouble(usb_mount, family=family, tmp_name=tmp_file.name)
+        )
         readback = verify_bot_usb_tree(
             usb_mount,
             expected_family=family,
@@ -547,6 +567,8 @@ def stage_bot_usb_to_volume(
     except BaseException:
         with contextlib.suppress(OSError):
             tmp_file.unlink(missing_ok=True)
+        with contextlib.suppress(OSError):
+            (usb_mount / f"._{tmp_file.name}").unlink(missing_ok=True)
         if moved_to_dst:
             with contextlib.suppress(OSError):
                 dst_file.unlink(missing_ok=True)
@@ -566,7 +588,7 @@ def stage_bot_usb_to_volume(
         "next_steps": [
             "Safely eject the FAT32 USB drive before unplugging it from the computer.",
             "With IGN OFF, insert the USB drive into the 08IT USB port and power IGN ON.",
-            "Wait for cold-boot BOT loading to finish and enter the post-install halt state.",
-            "Remove the USB drive and cycle IGN OFF -> ON to boot the installed APP.BIN.",
+            "Wait at least 3-5 minutes from IGN ON while BOT reads APP0001 into RAM and writes both APP.BIN and APP.BAK to HDD1. BOT draws no progress bar: the boot splash turns black after ~1 minute independently of disk writes, and a USB activity LED (if present) stops once the USB read finishes while HDD1 writes still continue.",
+            "After waiting 3-5 minutes total, turn IGN OFF, unplug the USB drive, and turn IGN ON to boot the installed APP.BIN. If power is cut too early, NOR Flash (BOT) is untouched and repeating cold-boot recovers cleanly.",
         ],
     }
