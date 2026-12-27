@@ -700,6 +700,221 @@ def test_verify_memory_sectors_and_dump_mem_range_are_fail_closed(
     assert closed["n"] == 1
 
 
+def test_skip_nor_range_parsing_and_planning() -> None:
+    from tools import bench_serial_flash as bsf  # noqa: PLC0415
+
+    assert bsf.parse_nor_range_spec("0xa0380000:0x40000") == (0xA0380000, 0x40000)
+    assert bsf.parse_nor_range_spec(" 0xa0380000 : 262144 ") == (0xA0380000, 0x40000)
+    for bad_spec in (
+        "",
+        "0xa0380000",
+        "0xa0380000:0x10000:0x10000",
+        "nothex:0x10000",
+        "-0x10000:0x10000",
+        "0xa0380000:0",
+        "0xa0380000:-0x10000",
+        "0xffff0000:0x20000",
+    ):
+        with pytest.raises(SerialFlashError, match="--skip-nor-range"):
+            bsf.parse_nor_range_spec(bad_spec)
+
+    nor_base = 0xA0000000
+    crc_map = {nor_base + idx * 0x10000: 0x1000 + idx for idx in range(6)}
+
+    # Adjacent and unordered skip ranges merge cleanly and split verification into two runs
+    plan = bsf.plan_nor_verification_runs(
+        nor_base,
+        6 * 0x10000,
+        crc_map,
+        [(0xA0030000, 0x10000), (0xA0020000, 0x10000)],
+    )
+    assert plan.runs == ((0xA0000000, 0x20000), (0xA0040000, 0x20000))
+    assert plan.skipped_sectors == (0xA0020000, 0xA0030000)
+    assert plan.skipped_ranges == ((0xA0020000, 0x20000),)
+
+    # Fail-closed plan errors: misalignment, out-of-map, out-of-slice, excluding all
+    with pytest.raises(SerialFlashError, match="not aligned"):
+        bsf.plan_nor_verification_runs(
+            nor_base, 6 * 0x10000, crc_map, [(0xA0021000, 0x10000)]
+        )
+    with pytest.raises(SerialFlashError, match="not aligned"):
+        bsf.plan_nor_verification_runs(
+            nor_base, 6 * 0x10000, crc_map, [(0xA0020000, 0x1000)]
+        )
+    with pytest.raises(SerialFlashError, match="not in NOR map"):
+        bsf.plan_nor_verification_runs(
+            nor_base, 6 * 0x10000, crc_map, [(0xA0060000, 0x10000)]
+        )
+    with pytest.raises(SerialFlashError, match="outside requested NOR range"):
+        bsf.plan_nor_verification_runs(
+            nor_base, 2 * 0x10000, crc_map, [(0xA0020000, 0x10000)]
+        )
+    with pytest.raises(SerialFlashError, match="All sectors"):
+        bsf.plan_nor_verification_runs(
+            nor_base, 6 * 0x10000, crc_map, [(0xA0000000, 6 * 0x10000)]
+        )
+
+
+def _make_six_sector_nor_fixture(
+    tmp_path: Path,
+) -> tuple[int, list[bytes], dict[int, int], Path]:
+    nor_base = 0xA0000000
+    expected_secs = [
+        bytes(((i * (13 + idx * 7) + idx) & 0xFF) for i in range(0x10000))
+        for idx in range(6)
+    ]
+    live_secs = list(expected_secs)
+    live_secs[2] = bytes((b ^ 0x5A) for b in expected_secs[2])
+    live_secs[3] = bytes((b ^ 0xA5) for b in expected_secs[3])
+    crc_map = {
+        nor_base + idx * 0x10000: crc32_u32(sec)
+        for idx, sec in enumerate(expected_secs)
+    }
+    map_path = tmp_path / "nor-6sec-map.json"
+    map_path.write_text(
+        json.dumps(
+            {
+                "sectors": [
+                    {
+                        "index": idx,
+                        "addr": f"0x{nor_base + idx * 0x10000:08x}",
+                        "crc32": f"0x{crc32_u32(sec):08x}",
+                    }
+                    for idx, sec in enumerate(expected_secs)
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    return nor_base, live_secs, crc_map, map_path
+
+
+def test_skip_nor_range_single_session_verify(tmp_path: Path) -> None:
+    from tools import bench_serial_flash as bsf  # noqa: PLC0415
+
+    nor_base, live_secs, crc_map, _map_path = _make_six_sector_nor_fixture(tmp_path)
+    plan = bsf.plan_nor_verification_runs(
+        nor_base, 6 * 0x10000, crc_map, [(0xA0020000, 0x20000)]
+    )
+    stager_blob, mini_blob = _test_stager_and_miniloader_blobs()
+    transport = _MockTargetTransport(
+        files={},
+        mem_regions={nor_base: b"".join(live_secs)},
+    )
+    alloc_va, client, _ = stage_and_enter_sfl1(
+        transport, stager_blob, miniloader_blob=mini_blob
+    )
+    progress: list[tuple[int, int]] = []
+    report = bsf.verify_nor_map_runs(
+        client,
+        plan,
+        crc_map,
+        chunk_size=32768,
+        progress_cb=lambda done, total: progress.append((done, total)),
+    )
+    assert report["sectors_expected_in_map"] == 6
+    assert report["sectors_verified"] == 4
+    assert report["sectors_skipped"] == 2
+    assert report["sector_count"] == 4
+    assert report["verified_bytes"] == 4 * 0x10000
+    assert report["skipped_sectors"] == ["0xa0020000", "0xa0030000"]
+    assert report["skipped_ranges"] == [
+        {"start_va": "0xa0020000", "size_bytes": 0x20000}
+    ]
+    assert len(report["runs"]) == 2
+    assert [sec["index"] for sec in report["sectors"]] == [0, 1, 4, 5]
+    assert progress[-1] == (4 * 0x10000, 4 * 0x10000)
+
+    # Corruption in a non-skipped sector on the second run must fail closed
+    bad_map = {**crc_map, 0xA0050000: crc_map[0xA0050000] ^ 1}
+    with pytest.raises(SerialFlashError, match="NOR sector CRC-32 mismatch"):
+        bsf.verify_nor_map_runs(client, plan, bad_map, chunk_size=32768)
+    assert exit_and_free_sfl1(transport, client, alloc_va) == 0
+
+
+def test_skip_nor_range_cli_guards_and_run_dump_mem(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tools import bench_serial_flash as bsf  # noqa: PLC0415
+
+    nor_base, live_secs, _crc_map, map_path = _make_six_sector_nor_fixture(tmp_path)
+    open_calls = {"n": 0}
+
+    def _no_open(*_a: object, **_kw: object) -> object:
+        open_calls["n"] += 1
+        raise AssertionError("open_serial_transport must not be called")
+
+    monkeypatch.setattr(bsf, "open_serial_transport", _no_open)
+    with pytest.raises(SerialFlashError, match="cannot be combined with --dump-mem"):
+        bsf.main(
+            [
+                "--dump-mem",
+                str(tmp_path / "dump.bin"),
+                "--verify-nor-map",
+                str(map_path),
+                "--skip-nor-range",
+                "0xa0020000:0x20000",
+            ]
+        )
+    with pytest.raises(SerialFlashError, match="requires --verify-nor-map"):
+        bsf.main(["--skip-nor-range", "0xa0020000:0x20000"])
+
+    gap_path = tmp_path / "nor-gap.json"
+    gap_path.write_text(
+        json.dumps(
+            {
+                "sectors": [
+                    {"index": 0, "addr": "0xa0000000", "crc32": "0x11111111"},
+                    {"index": 2, "addr": "0xa0020000", "crc32": "0x22222222"},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    gap_args = bsf.build_arg_parser().parse_args(
+        ["--verify-nor-map", str(gap_path), "--skip-nor-range", "0xa0020000:0x10000"]
+    )
+    with pytest.raises(SerialFlashError, match="non-contiguous"):
+        bsf._run_dump_mem("/dev/null", gap_args, b"S", None)
+    assert open_calls["n"] == 0
+
+    # End-to-end _run_dump_mem executes both runs in one SFL1 session and exits cleanly
+    stager_blob, mini_blob = _test_stager_and_miniloader_blobs()
+    stage_calls = {"n": 0}
+    real_stage = bsf.stage_and_enter_sfl1
+
+    def _counting_stage(
+        transport: _MockTargetTransport,
+        stager: bytes,
+        *,
+        miniloader_blob: bytes | None = None,
+    ) -> tuple[int, bsf.Sfl1Client, bsf.Sfr1Response]:
+        stage_calls["n"] += 1
+        return real_stage(transport, stager, miniloader_blob=miniloader_blob)
+
+    monkeypatch.setattr(bsf, "stage_and_enter_sfl1", _counting_stage)
+    monkeypatch.setattr(
+        bsf,
+        "open_serial_transport",
+        lambda *_a, **_kw: _MockTargetTransport(
+            files={}, mem_regions={nor_base: b"".join(live_secs)}
+        ),
+    )
+    cli_args = bsf.build_arg_parser().parse_args(
+        [
+            "--verify-nor-map",
+            str(map_path),
+            "--skip-nor-range",
+            "0xa0020000:0x20000",
+            "--dump-chunk",
+            "32768",
+        ]
+    )
+    assert bsf._run_dump_mem("/dev/null", cli_args, stager_blob, mini_blob) == 0
+    assert stage_calls["n"] == 1
+
+
 def test_live_qemu_sh4_serial_flasher_all_scenarios() -> None:
     if not DEFAULT_STAGER_BIN.is_file() or not DEFAULT_MINILOADER_BIN.is_file():
         pytest.skip("assembled stager/miniloader blobs not present in work/")

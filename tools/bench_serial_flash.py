@@ -42,6 +42,17 @@ from tools._bench_serial_flash.delta import (  # noqa: E402
 from tools._bench_serial_flash.delta import (  # noqa: E402
     make_valid_eac_image as _make_valid_eac_image,
 )
+from tools._bench_serial_flash.nor_verify import (  # noqa: E402
+    DEFAULT_NOR_SECTOR_SIZE,
+    NorVerificationPlan,
+    dump_memory_region,
+    load_nor_sector_crc_map,
+    parse_nor_range_spec,
+    plan_nor_verification_runs,
+    resolve_nor_map_contiguous_range,
+    validate_nor_sector_verification_args,
+    verify_nor_map_runs,
+)
 from tools._bench_serial_flash.protocol import (  # noqa: E402
     CACHE_TEXT_UPDATE_VA,
     CMD_CLOSE_AND_VERIFY_TMP,
@@ -130,14 +141,10 @@ from tools._bench_serial_flash.qemu_verify import (  # noqa: E402
 from tools._bench_serial_flash.session import call_u32 as _call_u32  # noqa: E402
 from tools._bench_serial_flash.session import (  # noqa: E402
     dump_base_app,
-    dump_memory_region,
     execute_flash_session,
     exit_and_free_sfl1,
     find_default_device,
-    load_nor_sector_crc_map,
-    resolve_nor_map_contiguous_range,
     stage_and_enter_sfl1,
-    validate_nor_sector_verification_args,
 )
 from tools.app_console_serial_adapter import hex32  # noqa: E402
 from tools.serial_transport import (  # noqa: E402
@@ -169,6 +176,7 @@ __all__ = [
     "DEFAULT_MINILOADER_ASM",
     "DEFAULT_MINILOADER_BIN",
     "DEFAULT_MINILOADER_MAX_SIZE",
+    "DEFAULT_NOR_SECTOR_SIZE",
     "DEFAULT_STAGER_ASM",
     "DEFAULT_STAGER_BIN",
     "DEFAULT_STAGER_MAX_SIZE",
@@ -221,6 +229,7 @@ __all__ = [
     "XGL_SWAP_LAYER_POS_VA",
     "CopyOp",
     "DeltaOp",
+    "NorVerificationPlan",
     "SerialFlashError",
     "Sfl1Client",
     "Sfr1Response",
@@ -245,6 +254,8 @@ __all__ = [
     "load_nor_sector_crc_map",
     "load_serial_flasher_blob",
     "main",
+    "parse_nor_range_spec",
+    "plan_nor_verification_runs",
     "resolve_dump_mem_range",
     "resolve_nor_map_contiguous_range",
     "select_matching_base",
@@ -254,6 +265,7 @@ __all__ = [
     "summarize_ops",
     "validate_nor_sector_verification_args",
     "validate_target_app_image",
+    "verify_nor_map_runs",
     "verify_serial_flasher_in_qemu",
 ]
 
@@ -331,6 +343,16 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help="JSON per-sector CRC-32 map (e.g. work/x2j-nor-crc32-map.json) to verify during --dump-mem or standalone",
+    )
+    parser.add_argument(
+        "--skip-nor-range",
+        action="append",
+        default=[],
+        metavar="ADDR:SIZE",
+        help=(
+            "Repeatable sector-aligned ADDR:SIZE range to exclude during standalone "
+            "--verify-nor-map (e.g. 0xa0380000:0x40000 for rotating SRAM backup)"
+        ),
     )
     parser.add_argument(
         "--stage-only",
@@ -473,12 +495,22 @@ def resolve_dump_mem_range(
     return start, size
 
 
-def _run_dump_mem(
-    port: str,
+def _validate_skip_nor_flags(args: argparse.Namespace) -> list[str]:
+    skip_specs = [str(spec) for spec in args.skip_nor_range]
+    if skip_specs:
+        if args.dump_mem is not None:
+            raise SerialFlashError(
+                "--skip-nor-range cannot be combined with --dump-mem"
+            )
+        if args.verify_nor_map is None:
+            raise SerialFlashError("--skip-nor-range requires --verify-nor-map")
+    return skip_specs
+
+
+def _prepare_dump_mem_request(
     args: argparse.Namespace,
-    stager_blob: bytes,
-    miniloader_blob: bytes | None,
-) -> int:
+) -> tuple[int, int, dict[int, int] | None, NorVerificationPlan | None]:
+    skip_specs = _validate_skip_nor_flags(args)
     expected_crcs = (
         load_nor_sector_crc_map(args.verify_nor_map)
         if args.verify_nor_map is not None
@@ -493,13 +525,40 @@ def _run_dump_mem(
         raise SerialFlashError(
             f"--dump-chunk {args.dump_chunk} outside [1, {MAX_READ_CHUNK}]"
         )
-    validate_nor_sector_verification_args(mem_addr, mem_size, 0x10000, expected_crcs)
-
-    dest_desc = str(args.dump_mem) if args.dump_mem is not None else "verify-only"
-    print(
-        f"[open] {port} (read-only memory dump {hex32(mem_addr)}+"
-        f"{hex32(mem_size)} -> {dest_desc})"
+    if skip_specs:
+        if expected_crcs is None:
+            raise SerialFlashError("--skip-nor-range requires --verify-nor-map")
+        parsed_skips = [parse_nor_range_spec(spec) for spec in skip_specs]
+        plan = plan_nor_verification_runs(
+            mem_addr, mem_size, expected_crcs, parsed_skips
+        )
+        return mem_addr, mem_size, expected_crcs, plan
+    validate_nor_sector_verification_args(
+        mem_addr, mem_size, DEFAULT_NOR_SECTOR_SIZE, expected_crcs
     )
+    return mem_addr, mem_size, expected_crcs, None
+
+
+def _run_dump_mem(
+    port: str,
+    args: argparse.Namespace,
+    stager_blob: bytes,
+    miniloader_blob: bytes | None,
+) -> int:
+    mem_addr, mem_size, expected_crcs, plan = _prepare_dump_mem_request(args)
+
+    if plan is not None:
+        print(
+            f"[open] {port} (read-only NOR verify {hex32(mem_addr)}+"
+            f"{hex32(mem_size)}, {len(plan.runs)} run(s), "
+            f"skipping {len(plan.skipped_sectors)} sector(s))"
+        )
+    else:
+        dest_desc = str(args.dump_mem) if args.dump_mem is not None else "verify-only"
+        print(
+            f"[open] {port} (read-only memory dump {hex32(mem_addr)}+"
+            f"{hex32(mem_size)} -> {dest_desc})"
+        )
     transport = open_serial_transport(port, error_cls=SerialFlashError)
     try:
         alloc_va, client, ready = stage_and_enter_sfl1(
@@ -519,15 +578,24 @@ def _run_dump_mem(
                 print(f"  mem {pct:3d}% ({done:,}/{total:,} B)")
 
         try:
-            report = dump_memory_region(
-                client,
-                mem_addr,
-                mem_size,
-                args.dump_mem,
-                chunk_size=args.dump_chunk,
-                expected_sector_crcs=expected_crcs,
-                progress_cb=_prog,
-            )
+            if plan is not None and expected_crcs is not None:
+                report = verify_nor_map_runs(
+                    client,
+                    plan,
+                    expected_crcs,
+                    chunk_size=args.dump_chunk,
+                    progress_cb=_prog,
+                )
+            else:
+                report = dump_memory_region(
+                    client,
+                    mem_addr,
+                    mem_size,
+                    args.dump_mem,
+                    chunk_size=args.dump_chunk,
+                    expected_sector_crcs=expected_crcs,
+                    progress_cb=_prog,
+                )
         except BaseException:
             with contextlib.suppress(
                 SerialFlashError, SerialTransportError, OSError, RuntimeError
@@ -617,6 +685,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.verify_qemu:
         print(json.dumps(verify_serial_flasher_in_qemu(), indent=2))
         return 0
+    _validate_skip_nor_flags(args)
 
     stager_blob, miniloader_blob = _load_cli_blobs(args.blobs_dir)
     port = args.port or find_default_device()
