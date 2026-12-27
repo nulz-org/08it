@@ -43,8 +43,9 @@ mode or physically inserting a USB flash drive.
      native 08IT trailing end-around-carry checksum (`validation_value == 0`).
    - `CMD_READ_MEM` (`9`) performs read-only streaming reads of arbitrary
      SH-4 memory regions (such as NOR Flash at `0xa0000000`) into the `io_buf`,
-     returns IEEE CRC-32 in `SFR1.val0`, and streams the raw bytes back over
-     `/tyCo/usb` without touching HDD or NOR state.
+     returns the read length in `SFR1.val0` and IEEE CRC-32 in `SFR1.val1`,
+     and streams the raw bytes back over `/tyCo/usb` without touching HDD or
+     NOR state.
 4. **Atomic `PLD_Exe`-equivalent promotion and clean teardown**:
    - `CMD_PROMOTE` (`6`) requires the single-use `VERI` verification token,
      matching CRC-32, and `COMT` commit magic (`0x434F4D54`), then executes:
@@ -79,6 +80,12 @@ uv run python tools/bench_serial_flash.py \
   --dump-mem work/x2j-bot-x2j90012-bank0.bin \
   --mem-addr 0xa0000000 --mem-size 0x180000 \
   --verify-nor-map work/x2j-nor-crc32-map.json
+
+# Standalone read-only verification of all static 4 MiB NOR sectors in one SFL1 session,
+# skipping the 4 rotating A/B OSM_prom SRAM-backup sectors (0xa0380000..0xa03bffff)
+uv run python tools/bench_serial_flash.py \
+  --verify-nor-map work/x2j-nor-crc32-map.json \
+  --skip-nor-range 0xa0380000:0x40000
 
 # Stage & verify APP.TMP without promoting (cautious dry-stage)
 uv run python tools/bench_serial_flash.py --stage-only work/app-mfd-persistent-bundle/APP0001
