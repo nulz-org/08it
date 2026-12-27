@@ -1344,13 +1344,29 @@ make write-bot-usb USB=/Volumes/08IT_USB BOT_USB_TREE=work/out/bot-usb-rollback
   `SKIN/` (and all non-`APP` BOT components), absence of runtime PLD files
   (`MMAIN001.DAT`, `ZZPROG/`), and absence of hidden/AppleDouble (`._*`) files
   inside `<FAMILY>/APP/`.
-- `write-bot-usb` writes the binary directly without copying extended
-  attributes, prunes any macOS `._*` / `.DS_Store` inside `<FAMILY>/` and
-  `<FAMILY>/APP/`, and verifies full readback SHA-256.
-- Installation procedure: safely eject the USB drive, insert into the 08IT USB
-  port with IGN OFF, power IGN ON, wait for BOT loading to complete and enter
-  the post-install halt state (`0x5555` LED blink), remove the USB drive, and
-  cycle IGN OFF -> ON to boot the newly written `APP.BIN`.
+- `write-bot-usb` writes the binary through a temporary staging file with
+  `fsync` and SHA-256 readback before replacing `<FAMILY>/APP/APP0001`, prunes
+  macOS `._*` / `.DS_Store` inside `<FAMILY>/APP/` and `<FAMILY>/` as well as
+  root `._<FAMILY>`, and verifies full readback SHA-256.
+- Installation procedure: safely eject the FAT32 USB drive, insert it into the
+  08IT USB port with IGN OFF, and power IGN ON. `BOT` renders no progress UI
+  and its post-install halt loop (`0x00031a90` in `X2J90012`) toggles only
+  internal debug-board LED register `0xb8020000`. The boot splash times out to
+  a black screen after ~1 minute independently of HDD1 writes, and a USB
+  activity LED stops after `APP0001` is read into RAM while `APP.BIN` and
+  `APP.BAK` are still being written sequentially to HDD1. Wait at least 3-5
+  minutes from IGN ON, then turn IGN OFF, remove the USB drive, and cycle IGN
+  ON to boot the newly written `APP.BIN`.
+- Hardware verification (owned X2J bench): both cold-boot install (patched
+  `X2J92044` with default MFD gate bypass, `CRC-32 = 0xd6f5055e`) and
+  cold-boot rollback (stock `X2J92044`, `CRC-32 = 0x18dfee39`) replaced both
+  `/dev1/X2J/APP/APP.BIN` and `/dev1/X2J/APP/APP.BAK` byte-identically while
+  leaving `/dev1/X2J/{CNFTBL,DSP,LANG,SKIN}` intact and all 60 static 64 KiB
+  NOR Flash sectors (`0xa0000000..0xa037ffff` and `0xa03c0000..0xa03fffff`,
+  including `X2J90012` BOT Banks 0-1 and factory NOR PROM `xrcnf` at
+  `0xa03f0000`) byte-identical to pre-test baseline. Only runtime A/B
+  SRAM-backup NOR sectors `0xa0380000..0xa03bffff` (`CMPL`/`OPEN` `X2J02-00`)
+  rotated normally across IGN cycles in `APP`.
 
 ## Next acceptance gate
 

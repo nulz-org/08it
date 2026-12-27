@@ -519,9 +519,22 @@ loader regions (recorded in `refs/firmware-package-evidence.json` under
 6. When neither `SKIN/` nor `BOT/` is present on USB, the persistent startup
    predicate stays clear and `usb_loading_orchestrator` enters the intentional
    infinite halt loop `usb_halt_loop(0)` (`0x00031e4c` EU / `0x00031a90` X2J,
-   blinking debug LED mask `0x5555` on success or `0xaaaa` on error every
-   `1000 ms`) without launching `APP.BIN`. Removing the USB drive and cycling
-   IGN then boots the newly written `APP.BIN` normally.
+   toggling internal development-board LED register `0xb8020000` with mask
+   `0x5555` on success or `0xaaaa` on error every `1000 ms`) without updating
+   the LCD or launching `APP.BIN`. Because the boot splash times out to a
+   black screen after ~1 minute independently of `usb_binary_installer` HDD1
+   writes, production-enclosure installations require a timed wait (3-5
+   minutes from IGN ON) before turning IGN OFF, removing the USB drive, and
+   cycling IGN ON to boot the newly written `APP.BIN`.
+
+Hardware validation on the owned `X2J` bench confirms both directions of this
+path: cold-boot install (`CRC-32 = 0xd6f5055e`) and cold-boot rollback to
+stock `X2J92044` (`CRC-32 = 0x18dfee39`) each wrote identical `APP.BIN` and
+`APP.BAK` images to `/dev1/X2J/APP/`, preserved `/dev1/X2J/{CNFTBL,DSP,LANG,SKIN}`,
+and left all 60 static 64 KiB NOR Flash sectors (`0xa0000000..0xa037ffff` and
+`0xa03c0000..0xa03fffff`) byte-identical to baseline; only runtime A/B
+SRAM-backup sectors `0xa0380000..0xa03bffff` (`CMPL`/`OPEN` `X2J02-00`)
+rotated across normal `APP` IGN cycles.
 
 Safety constraints of this native cold-boot USB path:
 

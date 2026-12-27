@@ -121,17 +121,24 @@ make write-bot-usb USB=/Volumes/08IT_USB BOT_USB_TREE=work/out/bot-usb-rollback
 ```
 
 - **Install procedure:** safely eject the FAT32 drive, insert it into the 08IT
-  USB port with IGN OFF, turn IGN ON, wait for `BOT` loading to finish and
-  enter its post-install halt state (`0x5555` LED blink), unplug the USB
-  drive, and cycle IGN OFF -> ON to boot the newly written `APP.BIN`.
+  USB port with IGN OFF, and turn IGN ON. `BOT` draws no progress bar or
+  on-screen completion notice (its halt loop toggles only the internal
+  development-board LED register `0xb8020000`). The boot splash turns into a
+  black screen after ~1 minute independently of HDD writes, and any USB drive
+  activity LED stops as soon as the USB-to-RAM read completes while `APP.BIN`
+  and `APP.BAK` (70.8 MB total) are still being written to HDD1. Wait **3-5
+  minutes from IGN ON**, then turn IGN OFF, unplug the USB drive, and turn IGN
+  ON to boot the newly written `APP.BIN`. If power is removed too early, NOR
+  Flash (`BOT`) remains intact and repeating cold-boot recovers cleanly.
 - **Safety rules enforced by `build-bot-usb` / `verify-bot-usb` /
   `write-bot-usb`:** keeps cold-boot trees (`work/out/bot-usb-install/` and
   `work/out/bot-usb-rollback/`) strictly separate from the post-install
   runtime PLD tree (`work/out/usb-update/`), omits `BOT/` and `SKIN/` so NOR
   Flash is never modified, validates exact family (`X2J`), size bounds
   `[0x80, 0x03ffe000]`, and 32-bit LE end-around-carry checksum, and strips
-  hidden macOS `._*` AppleDouble files inside `X2J/APP/` (which would
-  otherwise break `BOT`'s first-regular-file scanner).
+  hidden macOS `._*` AppleDouble files inside `X2J/APP/`, `X2J/`, and the
+  root `._X2J` sidecar (files inside `X2J/APP/` would otherwise break `BOT`'s
+  first-regular-file scanner).
 - **Non-GT-R activation:** built images patch the two `0x5245` MFD startup
   gates inside `APP.BIN` by default (opt out with `--no-mfd-gate-patch`), so
   MFD activates after a USB-only install without writing `VehicleType = 0x5245`

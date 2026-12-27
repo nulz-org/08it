@@ -400,3 +400,23 @@ def test_build_firmware_bot_usb_flag_and_cli_modes(
     w_out = json.loads(capsys.readouterr().out)
     assert w_out["action"] == "written_and_verified"
     assert w_out["sha256"] == hashlib.sha256(stock_app).hexdigest()
+
+
+def test_stage_bot_usb_prunes_root_family_appledouble_preserves_foreign(
+    tmp_path: Path,
+) -> None:
+    app_bytes = _make_valid_bot_usb_app(family=b"X2J")
+    tree_dir = tmp_path / "tree"
+    bot_usb.emit_bot_usb_tree(tree_dir, app_bytes)
+
+    usb_vol = tmp_path / "FAT32"
+    (usb_vol / "X2J" / "APP").mkdir(parents=True)
+    (usb_vol / "._X2J").write_bytes(b"appledouble-x2j")
+    (usb_vol / "._OTHER.DAT").write_bytes(b"appledouble-other")
+
+    res = bot_usb.stage_bot_usb_to_volume(tree_dir, usb_vol)
+    assert res["action"] == "written_and_verified"
+    assert not (usb_vol / "._X2J").exists()
+    assert (usb_vol / "._OTHER.DAT").exists()
+    assert str(usb_vol / "._X2J") in res["pruned_hidden_files"]
+    assert any("black" in step and "3-5 minutes" in step for step in res["next_steps"])
