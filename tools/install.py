@@ -29,10 +29,22 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tools._bench_dump.discovery import (  # noqa: E402
+    UniversalDumpError,
+    discover_target_primitives,
+    read_live_app_header,
+)
+from tools._bench_dump.session import (  # noqa: E402
+    exit_and_free_urd1,
+    load_universal_dumper_blob,
+    load_universal_miniloader_blob,
+    stage_and_enter_urd1,
+)
 from tools._install.cli import build_arg_parser as _build_arg_parser  # noqa: E402
 from tools._install.helpers import (  # noqa: E402
     DEFAULT_BACKUP_DIR,
     DEFAULT_OUT_DIR,
+    BackupState,
     FlashPromptSpec,
     InstallError,
     cache_last_flashed,
@@ -70,6 +82,7 @@ from tools.bench_serial_flash import (  # noqa: E402
 )
 from tools.build_firmware import (  # noqa: E402
     BUILD_REQUIRED_IDS,
+    DUMPER_REQUIRED_IDS,
     FLASHER_REQUIRED_IDS,
     BuildError,
     assemble_all,
@@ -100,14 +113,18 @@ __all__ = [
     "build_firmware",
     "check_ghidra_available",
     "classify_app_image",
+    "discover_target_primitives",
     "dump_base_app",
     "execute_flash_session",
     "exit_and_free_sfl1",
+    "exit_and_free_urd1",
     "find_default_08it_device",
     "main",
     "open_serial_transport",
+    "read_live_app_header",
     "run_installer",
     "stage_and_enter_sfl1",
+    "stage_and_enter_urd1",
     "trigger_normal_reboot",
     "write_backup_receipt",
 ]
@@ -182,28 +199,25 @@ def _ensure_required_blobs(
     )
 
 
-def _load_flasher_blobs(
+def _load_blobs_pair(
+    required_ids: tuple[str, str],
+    loaders: tuple[Callable[..., bytes], Callable[..., bytes]],
+    ctx: _InstallContext,
     *,
-    blobs_dir: Path | None,
-    app_path: Path | None,
-    log: Callable[[str], None],
-    root: Path = ROOT,
+    app_path: Path | None = None,
 ) -> tuple[bytes, bytes]:
     _ensure_required_blobs(
-        FLASHER_REQUIRED_IDS,
-        blobs_dir=blobs_dir,
-        app_path=app_path,
-        log=log,
-        root=root,
+        required_ids,
+        blobs_dir=ctx.blobs_dir,
+        app_path=app_path if app_path is not None else ctx.app_path,
+        log=ctx.log,
+        root=ctx.root,
     )
-    with resolved_blobs_context(blobs_dir, root=root) as blobs:
-        stager = load_serial_flasher_blob(
-            blobs.path_for("serial_flasher"), auto_assemble=False
+    with resolved_blobs_context(ctx.blobs_dir, root=ctx.root) as blobs:
+        return (
+            loaders[0](blobs.path_for(required_ids[0]), auto_assemble=False),
+            loaders[1](blobs.path_for(required_ids[1]), auto_assemble=False),
         )
-        miniloader = load_miniloader_blob(
-            blobs.path_for("serial_miniloader"), auto_assemble=False
-        )
-    return stager, miniloader
 
 
 def _dump_or_reuse_backup(
@@ -211,13 +225,12 @@ def _dump_or_reuse_backup(
     backup_dir: Path,
     *,
     port: str,
+    source_unit_path: str = "/dev1/X2J/APP/APP.BIN",
     log: Callable[[str], None],
 ) -> tuple[Path, Path, bytes, dict[str, Any], bool]:
     """Probe live APP.BIN and reuse or stream a read-only backup + SHA-256 receipt."""
     live_size, live_crc = client.probe(PROBE_TARGET_BIN)
-    log(
-        f"[probe] Live /dev1/X2J/APP/APP.BIN: {live_size:,} B, CRC-32 {hex32(live_crc)}"
-    )
+    log(f"[probe] Live {source_unit_path}: {live_size:,} B, CRC-32 {hex32(live_crc)}")
     backup_dir.mkdir(parents=True, exist_ok=True)
     backup_path = backup_dir / f"APP_{live_crc:08x}.bin"
 
@@ -393,8 +406,11 @@ def _run_explicit_app_flash(ctx: _InstallContext, app_path: Path) -> dict[str, A
                 "rebooted": False,
             }
 
-    stager_blob, miniloader_blob = _load_flasher_blobs(
-        blobs_dir=ctx.blobs_dir, app_path=build_source, log=ctx.log, root=ctx.root
+    stager_blob, miniloader_blob = _load_blobs_pair(
+        (FLASHER_REQUIRED_IDS[0], FLASHER_REQUIRED_IDS[1]),
+        (load_serial_flasher_blob, load_miniloader_blob),
+        ctx,
+        app_path=build_source,
     )
     ctx.log(f"[open] Connecting to 08IT USB CDC on {resolved_port}...")
     transport = open_serial_transport(resolved_port, error_cls=InstallError)
@@ -444,45 +460,126 @@ def _run_explicit_app_flash(ctx: _InstallContext, app_path: Path) -> dict[str, A
     }
 
 
-@dataclass(frozen=True)
-class _BackupState:
-    port: str
-    backup_path: Path
-    receipt_path: Path
-    reused: bool
-    info: dict[str, Any]
+def _run_universal_backup_session(
+    ctx: _InstallContext,
+    transport: ByteTransport,
+    *,
+    port: str,
+    dumper_blob: bytes,
+    miniloader_blob: bytes,
+) -> tuple[BackupState, dict[str, Any]]:
+    target = discover_target_primitives(transport)
+    ctx.log(
+        f"[discover] {target.release} (family={target.family}, "
+        f"malloc={hex32(target.malloc_va)}, open={hex32(target.open_va)}, "
+        f"cacheTextUpdate={hex32(target.cache_text_update_va)})"
+    )
+    alloc_va, client, ready = stage_and_enter_urd1(
+        transport, target, dumper_blob, miniloader_blob
+    )
+    ctx.log(
+        f"[ready] URD1 read-only dumper @ {hex32(alloc_va)} "
+        f"(proto={hex32(ready.val0)}, flags={hex32(ready.val1)})"
+    )
+    try:
+        backup_path, receipt_path, _live_bytes, info, reused = _dump_or_reuse_backup(
+            client,
+            ctx.backup_dir,
+            port=port,
+            source_unit_path=target.path_bin,
+            log=ctx.log,
+        )
+    finally:
+        with contextlib.suppress(
+            UniversalDumpError,
+            SerialFlashError,
+            SerialTransportError,
+            OSError,
+            RuntimeError,
+        ):
+            rc = exit_and_free_urd1(transport, client, alloc_va, target.free_va)
+            ctx.log(f"[exit] URD1 exited cleanly (rc={rc}), RAM freed.")
+    return (
+        BackupState(
+            port=port,
+            backup_path=backup_path,
+            receipt_path=receipt_path,
+            reused=reused,
+            info=info,
+        ),
+        target.to_dict(),
+    )
 
-    def result(
-        self,
-        action: str,
-        *,
-        build_summary: dict[str, Any] | None = None,
-    ) -> dict[str, Any]:
-        payload: dict[str, Any] = {
-            "action": action,
-            "port": self.port,
-            "backup_path": str(self.backup_path),
-            "receipt_path": str(self.receipt_path),
-            "backup_reused": self.reused,
-            "firmware": self.info,
-            "flashed": False,
-            "rebooted": False,
-        }
-        if build_summary is not None:
-            payload["build"] = build_summary
-        return payload
+
+def _run_backup_only_install(
+    ctx: _InstallContext, resolved_port: str
+) -> dict[str, Any]:
+    dumper_blob, miniloader_blob = _load_blobs_pair(
+        (DUMPER_REQUIRED_IDS[0], DUMPER_REQUIRED_IDS[1]),
+        (load_universal_dumper_blob, load_universal_miniloader_blob),
+        ctx,
+    )
+    ctx.log(
+        f"[open] Connecting to 08IT USB CDC on {resolved_port} (universal read-only backup)..."
+    )
+    transport = open_serial_transport(resolved_port, error_cls=InstallError)
+    try:
+        backup, discovery = _run_universal_backup_session(
+            ctx,
+            transport,
+            port=resolved_port,
+            dumper_blob=dumper_blob,
+            miniloader_blob=miniloader_blob,
+        )
+        res = backup.result("backup_only")
+        res["discovery"] = discovery
+        return res
+    finally:
+        transport.close()
 
 
 def _run_live_probe_install(ctx: _InstallContext) -> dict[str, Any]:
     resolved_port = ctx.port or find_default_08it_device(InstallError)
-    stager_blob, miniloader_blob = _load_flasher_blobs(
-        blobs_dir=ctx.blobs_dir, app_path=ctx.app_path, log=ctx.log, root=ctx.root
+    if ctx.backup_only:
+        return _run_backup_only_install(ctx, resolved_port)
+
+    stager_blob, miniloader_blob = _load_blobs_pair(
+        (FLASHER_REQUIRED_IDS[0], FLASHER_REQUIRED_IDS[1]),
+        (load_serial_flasher_blob, load_miniloader_blob),
+        ctx,
     )
     ctx.log(f"[open] Connecting to 08IT USB CDC on {resolved_port}...")
     transport = open_serial_transport(resolved_port, error_cls=InstallError)
     alloc_va = 0
     active_client: Sfl1Client | None = None
     try:
+        live_hdr = read_live_app_header(transport)
+        if live_hdr.release != "X2J92044":
+            ctx.log(
+                f"[detect] Live firmware is {live_hdr.release} (family={live_hdr.family}, "
+                "not X2J92044); using universal read-only dumper for safe backup."
+            )
+            u_dumper, u_mini = _load_blobs_pair(
+                (DUMPER_REQUIRED_IDS[0], DUMPER_REQUIRED_IDS[1]),
+                (load_universal_dumper_blob, load_universal_miniloader_blob),
+                ctx,
+            )
+            backup, _discovery = _run_universal_backup_session(
+                ctx,
+                transport,
+                port=resolved_port,
+                dumper_blob=u_dumper,
+                miniloader_blob=u_mini,
+            )
+            _resolve_build_source(
+                backup.info,
+                backup.backup_path,
+                backup_dir=ctx.backup_dir,
+                log=ctx.log,
+                root=ctx.root,
+            )
+            return backup.result("backup_only")
+
         alloc_va, client, _ready = stage_and_enter_sfl1(
             transport, stager_blob, miniloader_blob=miniloader_blob
         )
@@ -491,15 +588,13 @@ def _run_live_probe_install(ctx: _InstallContext) -> dict[str, Any]:
         backup_path, receipt_path, _live_bytes, info, reused = _dump_or_reuse_backup(
             client, ctx.backup_dir, port=resolved_port, log=ctx.log
         )
-        backup = _BackupState(
+        backup = BackupState(
             port=resolved_port,
             backup_path=backup_path,
             receipt_path=receipt_path,
             reused=reused,
             info=info,
         )
-        if ctx.backup_only:
-            return backup.result("backup_only")
 
         build_source = _resolve_build_source(
             info, backup_path, backup_dir=ctx.backup_dir, log=ctx.log, root=ctx.root
@@ -673,7 +768,13 @@ def main(argv: list[str] | None = None) -> int:
             no_mfd_gate_patch=args.no_mfd_gate_patch,
             yes=args.yes,
         )
-    except (InstallError, SerialFlashError, SerialTransportError, BuildError) as exc:
+    except (
+        InstallError,
+        UniversalDumpError,
+        SerialFlashError,
+        SerialTransportError,
+        BuildError,
+    ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return exc.exit_code if isinstance(exc, InstallError) else 1
 

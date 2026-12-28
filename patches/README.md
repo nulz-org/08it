@@ -20,6 +20,8 @@ images belong under ignored `work/` directories and are not committed.
 | [`app-mfd-monitor.s`](app-mfd-monitor.s) | `MFD_MON` (ABI v2.0) | Multi-parameter tabular views (4 customizable tables), TOML warning thresholds and audible alerts, Peak Hold / Peak Replay, and atomic A/B persistence (`MFDMON.A/B`) |
 | [`app-serial-flasher.s`](app-serial-flasher.s) | `SFL1` | Position-independent RAM serial flasher and read-only dumper over USB CDC-ACM (`/tyCo/usb`): CRC-32 framed delta/full flashing, HDD1 readback verification, and atomic commit |
 | [`app-serial-miniloader.s`](app-serial-miniloader.s) | `MRL1` | Compact raw-binary micro-loader for fast USB 2.0 HS RAM staging of `SFL1` |
+| [`app-universal-dumper.s`](app-universal-dumper.s) | `URD1` | Target-independent strictly read-only USB CDC `APP.BIN`/NOR dumper with inline IEEE CRC-32, dynamic `/dev1/<FAMILY>/` paths, on-device `co`/`cf`/`taskDelay` signature scan, and zero write/unlink/rename opcodes |
+| [`app-universal-miniloader.s`](app-universal-miniloader.s) | `UMRL` | Target-independent raw-binary RAM micro-loader receiving `ioLib` pointers by struct and verifying each chunk with inline IEEE CRC-32 |
 | [`app-carplay-streamer.s`](app-carplay-streamer.s) | `CARPLAY` / `CP08` (ABI v2.0) | Layer 2 USB 2.0 HS Bulk CarPlay streamer plugin (`0x0A0EEC00`, PIC body `[0x20:]`): RGB565 `800 x 480` Plane 3 rendering, `IOM_Dsp` PCM audio, chained touch/switch/encoder hooks, and warm hot-reload preservation |
 
 Memory placement, cave bounds, and headroom invariants for all Layer 2 slots

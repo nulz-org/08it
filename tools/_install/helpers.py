@@ -179,6 +179,35 @@ def format_unrecognized_guidance(
 
 
 @dataclass(frozen=True)
+class BackupState:
+    port: str
+    backup_path: Path
+    receipt_path: Path
+    reused: bool
+    info: dict[str, Any]
+
+    def result(
+        self,
+        action: str,
+        *,
+        build_summary: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "action": action,
+            "port": self.port,
+            "backup_path": str(self.backup_path),
+            "receipt_path": str(self.receipt_path),
+            "backup_reused": self.reused,
+            "firmware": self.info,
+            "flashed": False,
+            "rebooted": False,
+        }
+        if build_summary is not None:
+            payload["build"] = build_summary
+        return payload
+
+
+@dataclass(frozen=True)
 class FlashPromptSpec:
     resolved_port: str
     target_path: Path

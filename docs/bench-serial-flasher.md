@@ -94,7 +94,48 @@ uv run python tools/bench_serial_flash.py --stage-only work/app-mfd-persistent-b
 uv run python tools/bench_serial_flash.py --reboot work/app-mfd-persistent-bundle/APP0001
 ```
 
-## 3. Why runtime USB CDC -> Mass Storage switching is not used
+## 3. Universal strictly read-only USB CDC dumper (`URD1` / `UMRL`)
+
+For unknown or non-`X2J92044` 08IT builds (such as `X1E`/`X2E`/`X3E`, `X1G`, or
+`X1U`/`X2U`), [`tools/bench_dump.py`](../tools/bench_dump.py) (`make dump`) and
+`tools/install.py --backup-only` perform a strictly read-only backup without
+relying on hardcoded `X2J92044` addresses or `/dev1/X2J/...` paths:
+
+1. **Read-only `d` bootstrap discovery (~1.5 KB read, zero RAM writes)**:
+   - Reads the live `APP.BIN` header at `0x08002000` (`entry_va`, section
+     bounds, 3-byte `family` at `+0x110`, release string at `+0x160`).
+   - Follows `entry_va -> usrInit -> cacheEnable -> cacheLib + 0x1c` for live
+     `cacheSh7750TextUpdate` and `usrInit -> usrRoot` for `memLib`
+     `malloc`/`free` and `ioLib` (`open`, `close`, `read`, `write`, `ioctl`,
+     `lseek`, plus fast-path `taskDelay`).
+   - Verifies every discovered primitive against masked SH-4 opcode signatures
+     from `defs/targets/signatures.json` before allocating RAM or staging code.
+2. **Target-independent `UMRL` + `URD1` staging (zero write opcodes)**:
+   - Allocates 8 KiB via discovered `malloc`, uploads `UMRL`
+     (`patches/app-universal-miniloader.s`) and its 16-byte `ioLib` pointer
+     struct via `m`, verifies exact readback via `d`, syncs I-cache, and streams
+     `URD1` (`patches/app-universal-dumper.s`) + its 128-byte `urd1_param`
+     struct (holding verified primitive VAs and dynamic
+     `/dev1/<FAMILY>/APP/APP.{BIN,BAK}` paths) with per-chunk inline IEEE
+     CRC-32 verification.
+   - `URD1` computes IEEE CRC-32 inline, optionally resolves `co`/`cf` (and
+     shifted `taskDelay`) on-device via unique 16-instruction masked signature
+     scans over `[text_start, text_end)`, and implements only `CMD_PROBE`,
+     `CMD_READ_BASE` (`O_RDONLY = 0`), `CMD_READ_MEM`, and `CMD_QUIT`
+     (unconditionally rejecting all write/promote commands with `ERR_CMD`).
+
+```sh
+# Universal read-only APP.BIN dump + target map resolution (no Ghidra needed with sh4-blobs.zip)
+uv run python tools/bench_dump.py --blobs-dir sh4-blobs.zip --resolve
+
+# Optional: read-only NOR Flash BOT Bank 0 dump (0xa0000000+0x180000) on any 08IT build
+uv run python tools/bench_dump.py --blobs-dir sh4-blobs.zip --dump-bot work/backups/bot-bank0.bin
+
+# Live QEMU SH7751R verification of UMRL and URD1
+uv run python tools/bench_dump.py --verify-qemu
+```
+
+## 4. Why runtime USB CDC -> Mass Storage switching is not used
 
 Static audit of `X2J92044 APP.BIN` shows that both USB Host (`s2r72c05` + OTG +
 `USB2_mscd` + `catFsUsb`) and USB Function/CDC (`0x084ef81c(2)` -> `0x084ece70`

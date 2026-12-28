@@ -113,7 +113,7 @@ jobs:
               )
               print(f"Verified sh4-blobs.zip ({expected} files)")
           '
-          uv run pytest -q tests/test_build_and_install.py tests/test_bench_serial_flash.py tests/test_bench_demo_gif.py
+          uv run pytest -q tests/test_build_and_install.py tests/test_bench_serial_flash.py tests/test_bench_dump.py tests/test_bench_demo_gif.py
 
       - name: Upload sh4-blobs.zip artifact
         uses: actions/upload-artifact@v7
