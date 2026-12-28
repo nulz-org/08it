@@ -82,9 +82,10 @@ environment (`make setup`).
   `AssembleSh4.java`, `AuditPaddingRegion.java`, `ExportGraph.java`, and
   `ExportXrefs.java`.
 - [`memgraph/`](memgraph/README.md): project-scoped Memgraph MAGE/Lab Compose
-  stack (`bolt://127.0.0.1:7688`), preflighted loader (`ingest.py`), repeatable
-  Cypher queries (`queries.cypher`), and offline provenance audits
-  (`provenance.py`).
+  stack (`bolt://127.0.0.1:7688`, opt-in `--profile lab`), on-demand lifecycle
+  helper and idle auto-stop watchdog (`lifecycle.py`, `mcp_launcher.py`),
+  preflighted loader (`ingest.py`), repeatable Cypher queries
+  (`queries.cypher`), and offline provenance audits (`provenance.py`).
 - [`run_checks.py`](run_checks.py): parallel offline checks (`compileall`,
   tracked JSON/TOML syntax, and `single_source.py --check`) for `make check`.
 - [`single_source.py`](single_source.py): enforces Memgraph image/port pins,

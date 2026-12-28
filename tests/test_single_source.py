@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def _copy_owner_files(destination: Path) -> Path:
     files = [
         "tools/memgraph/docker-compose.yml",
+        "tools/memgraph/lifecycle.py",
         "tools/memgraph/loader.py",
         "tools/ghidra/headless-analyze.sh",
         ".github/workflows/verify.yml",
