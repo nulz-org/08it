@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 TIMEOUT = pytest.StashKey[float]()
 BUDGET = pytest.StashKey[float]()
 STDERR = pytest.StashKey[int]()
+_REAL_MONOTONIC = time.monotonic
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -108,9 +109,9 @@ def pytest_runtest_call(item: pytest.Item) -> Generator[None, object, object]:
         or item.get_closest_marker("graph") is not None
     ):
         return (yield)
-    started = time.monotonic()
+    started = _REAL_MONOTONIC()
     result = yield
-    elapsed = time.monotonic() - started
+    elapsed = _REAL_MONOTONIC() - started
     if elapsed > budget:
         pytest.fail(
             f"fast test exceeded fast_test_budget ({elapsed:.2f}s > {budget:.2f}s); "
