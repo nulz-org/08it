@@ -31,7 +31,7 @@ help:
 		'  setup               Sync the locked uv Python environment.' \
 		'  hooks-install       Install local pre-commit git hooks via uv.' \
 		'  install             One-command USB CDC install (backup -> patch -> delta flash).' \
-		'  dump                Universal strictly read-only USB CDC APP.BIN backup (any 08IT build).' \
+		'  dump                Back up APP.BIN over USB CDC (any 08IT build).' \
 		'  assemble            Assemble SH-4 modules via Ghidra (developers).' \
 		'  build               Build patched APP0001 and USB update tree.' \
 		'  build-bot-usb       Build APP0001 plus cold-boot BOT FAT32 USB install and rollback trees.' \

@@ -50,7 +50,7 @@ masked-opcode signatures, and structural layout checks live in
 | --- | --- | :---: | --- |
 | `X2J92044` | JDM 2016 (`X2J`) | ✅ | Hardware verified: full Layer 1/2 MFD runtime, all plugins, full English localization, USB PLD patch, and USB CDC dump/flash (`SFL1`) |
 | `X2ED2001`, `X3E82004`, `X1EH2001`, `X2EC2001`, `X3E52005`, `X1EG2001` | EU 2014 (`X1E`/`X2E`/`X3E`) | 🛠️ | Experimental / QEMU: complete target maps in [`defs/targets/`](defs/targets/README.md) and `SFL1` serial dump/flash ready; Layer 2 structural deltas documented |
-| Other 08IT `APP.BIN` builds | Any | 🔍 | Read-only USB CDC backup (`make dump BLOBS=sh4-blobs.zip` / [`tools/bench_dump.py`](tools/bench_dump.py) `--resolve`) via target-independent `URD1` discovery, plus offline target-map generation with [`tools/resolve_target.py`](tools/resolve_target.py) using `defs/targets/signatures.json` |
+| Other 08IT `APP.BIN` builds | Any | 🔍 | USB CDC backup (`make dump BLOBS=sh4-blobs.zip`) and offline target-map generation ([`tools/resolve_target.py`](tools/resolve_target.py)) |
 
 ## Engineering platform
 
@@ -175,10 +175,9 @@ make screenshot
 make demo-gif
 ```
 
-- `make dump` performs a strictly read-only USB CDC backup of
-  `/dev1/<FAMILY>/APP/APP.BIN` (plus SHA-256 receipt; pass `--resolve` or
-  `--dump-bot` via [`tools/bench_dump.py`](tools/bench_dump.py)) on any 08IT
-  firmware build without hardcoded `X2J92044` addresses.
+- `make dump` backs up stock `APP.BIN` over USB CDC on any 08IT build
+  (accepts `BLOBS=sh4-blobs.zip`; use [`tools/bench_dump.py`](tools/bench_dump.py)
+  for `--resolve` or `--dump-bot`).
 - `make assemble` incrementally assembles all active SH-4 `.s` modules via
   Ghidra `AssembleSh4.java` (`make package-blobs` exports a portable ZIP).
 - `make build` composes a patched `APP0001` and runtime USB PLD update tree

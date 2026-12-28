@@ -1,20 +1,10 @@
-"""Universal strictly read-only USB CDC dumper for any Nissan/Infiniti 08IT build.
+"""Read-only USB CDC dumper for any Nissan/Infiniti 08IT firmware build.
 
-Works on any unknown 08IT firmware (JDM X2J*, EU X1E*/X2E*/X3E*, GCC X1G*,
-USDM X1U*/X2U*, etc.) without hardcoded X2J92044 function addresses or paths:
-
-  1. Syncs the built-in `xanavi>` USB CDC console (`04A4:0083`) and reads the
-     live APP.BIN header at `0x08002000` (`family`, `release`, section bounds)
-     plus minimal VxWorks kernel primitives (`malloc`, `free`, `cacheLib`,
-     `open`/`close`/`read`/`write`/`ioctl`/`lseek`) strictly via read-only `d`,
-     verifying every candidate against masked SH-4 opcode signatures.
-  2. Stages the tiny PIC SH-4 `UMRL` micro-loader and strictly read-only `URD1`
-     dumper into an 8 KiB RAM allocation (zero write/unlink/rename opcodes in
-     the binary), resolves `co`/`cf` (+ optional `taskDelay`) on-device via
-     unique signature scan, and streams `/dev1/<FAMILY>/APP/APP.BIN` (or
-     `APP.BAK` / NOR Flash `BOT`) with per-chunk IEEE CRC-32 and resume support.
-  3. Saves a read-only backup + SHA-256 receipt (and optionally runs
-     `tools/resolve_target.py` to generate a target symbol/layout report).
+Reads the live APP.BIN header and VxWorks boot chain over the `xanavi>` USB CDC
+console (`04A4:0083`), verifies discovered kernel primitives against
+`defs/targets/signatures.json`, stages the read-only RAM dumper (`UMRL`/`URD1`),
+and saves `APP.BIN`, `APP.BAK`, or NOR Flash (`BOT`) with a SHA-256 receipt
+(plus optional `tools/resolve_target.py` target-map generation via `--resolve`).
 """
 
 from __future__ import annotations
@@ -126,8 +116,8 @@ __all__ = [
 def build_arg_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         description=(
-            "Universal strictly read-only USB CDC dumper for any 08IT firmware "
-            "(auto-discovers family, paths, and VxWorks primitives via `d`)."
+            "Back up APP.BIN, APP.BAK, or NOR Flash over USB CDC from any 08IT "
+            "firmware build."
         )
     )
     p.add_argument(

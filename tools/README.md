@@ -10,8 +10,8 @@ environment (`make setup`).
 | Tool | Responsibility |
 |---|---|
 | [`build_firmware.py`](build_firmware.py) | Unified SH-4 build CLI: list modules (`--list`), incrementally assemble via Ghidra (`--assemble`), package prebuilt blobs ZIP (`--package-blobs`), build patched `APP0001` + runtime USB PLD tree (`--build`, optional `--bot-usb` cold-boot install/rollback trees, `--blobs-dir` without Ghidra, `--no-mfd-gate-patch`), validate/stage cold-boot FAT32 USB media (`--verify-bot-usb`, `--write-bot-usb`), and compile standalone `MFDC` configs (`--config-only`) |
-| [`install.py`](install.py) | Cross-platform one-command USB CDC installer (`make install`): auto-detects `04A4:0083`, uses strictly read-only `URD1` for `--backup-only` and non-`X2J92044` builds, or stages `SFL1` on `X2J92044` to back up, patch, delta-flash, and trigger clean normal reboot |
-| [`bench_dump.py`](bench_dump.py) | Target-independent strictly read-only USB CDC dumper (`make dump`): discovers family, section bounds, and signature-verified VxWorks primitives via `d`, stages `UMRL`/`URD1` with zero write opcodes, streams `APP.BIN`/`APP.BAK`/NOR Flash `BOT` with SHA-256 receipts, and optionally runs `resolve_target.py` (`--resolve`) |
+| [`install.py`](install.py) | One-command USB CDC installer (`make install`): backs up `APP.BIN` on any 08IT build, patches and delta-flashes on `X2J92044`, and reboots |
+| [`bench_dump.py`](bench_dump.py) | USB CDC backup tool (`make dump`): dumps `APP.BIN`, `APP.BAK`, or NOR Flash `BOT` from any 08IT build without flashing, and can run `resolve_target.py` (`--resolve`) |
 | [`resolve_target.py`](resolve_target.py) | Deterministic multi-target `APP.BIN` symbol and layout resolver using compact `defs/targets/signatures.json` masked-opcode signatures (`--all-local`, `--input <APP.BIN>`, `--check`) |
 | [`patch_template.py`](patch_template.py) | SH-4 assembly symbol and family-path preprocessor rewriting `X2J92044` `.s` sources or `@SYM` templates for any target map in [`../defs/targets/`](../defs/targets/README.md) |
 | [`mfd_abi.py`](mfd_abi.py) | Canonical loader and invariant checker for [`../defs/mfd-abi.toml`](../defs/mfd-abi.toml) |
