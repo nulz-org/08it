@@ -7,11 +7,22 @@ import csv
 import hashlib
 from pathlib import Path
 import sys
+import time
 from typing import TYPE_CHECKING, Any, LiteralString, cast
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from tools.memgraph.lifecycle import (
+    DEFAULT_BOLT,
+    LifecycleConfig,
+    LifecycleError,
+    activity_lease,
+    auto_start_enabled,
+    ensure_running,
+    is_managed_local_bolt,
+    touch_last_used,
+)
 from tools.memgraph.model import (
     CALL_EXPORT_FIELDS,
     RELATIONSHIP_TYPES,
@@ -22,12 +33,13 @@ from tools.memgraph.model import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator
+    from collections.abc import Callable, Iterable, Iterator
 
     from neo4j import Driver, Session
 
+    Heartbeat = Callable[[], None]
 
-DEFAULT_BOLT = "bolt://127.0.0.1:7688"
+_LOADER_HEARTBEAT_INTERVAL_SEC = 30.0
 
 
 class GraphLoadError(RuntimeError):
@@ -114,7 +126,13 @@ def _run_indexes(session: Session) -> None:
             session.run(statement).consume()
 
 
-def _load_structure(session: Session, projection: Projection, batch_size: int) -> None:
+def _load_structure(
+    session: Session,
+    projection: Projection,
+    batch_size: int,
+    *,
+    heartbeat: Heartbeat | None = None,
+) -> None:
     image = projection.image
     print("[1/6] Replace the program-owned graph scope", flush=True)
     session.run(
@@ -213,6 +231,8 @@ def _load_structure(session: Session, projection: Projection, batch_size: int) -
             """,
             rows=batch,
         ).consume()
+        if heartbeat is not None:
+            heartbeat()
 
     calls_path = projection.export.directory / "calls.csv"
     print(f"[3/6] Load {projection.export.call_count} call edges", flush=True)
@@ -228,6 +248,8 @@ def _load_structure(session: Session, projection: Projection, batch_size: int) -
             rows=batch,
             program_id=image.id,
         ).consume()
+        if heartbeat is not None:
+            heartbeat()
         loaded_calls += len(batch)
         if (
             loaded_calls % 100000 < len(batch)
@@ -269,6 +291,8 @@ def _load_structure(session: Session, projection: Projection, batch_size: int) -
             """,
             rows=batch,
         ).consume()
+        if heartbeat is not None:
+            heartbeat()
         loaded_xrefs += len(batch)
         if (
             loaded_xrefs % 200000 < len(batch)
@@ -281,7 +305,11 @@ def _load_structure(session: Session, projection: Projection, batch_size: int) -
 
 
 def _load_entities_and_relationships(
-    session: Session, projection: Projection, batch_size: int
+    session: Session,
+    projection: Projection,
+    batch_size: int,
+    *,
+    heartbeat: Heartbeat | None = None,
 ) -> None:
     program_id = projection.image.id
     entity_rows = [
@@ -313,6 +341,8 @@ def _load_entities_and_relationships(
             """,
             rows=batch,
         ).consume()
+        if heartbeat is not None:
+            heartbeat()
 
     by_type: dict[str, list[dict[str, str]]] = {}
     for row in projection.relationships:
@@ -343,11 +373,18 @@ def _load_entities_and_relationships(
         )
         for batch in _batches(rows, batch_size):
             session.run(rel_query, rows=batch).consume()
+            if heartbeat is not None:
+                heartbeat()
 
 
 def _load_claims_and_anchors(
-    session: Session, projection: Projection, batch_size: int
+    session: Session,
+    projection: Projection,
+    batch_size: int,
+    *,
+    heartbeat: Heartbeat | None = None,
 ) -> None:
+    beat: Heartbeat = (lambda: None) if heartbeat is None else heartbeat
     program_id = projection.image.id
     claim_rows = [_claim_row(claim, projection) for claim in projection.claims]
     for batch in _batches(claim_rows, batch_size):
@@ -388,6 +425,7 @@ def _load_claims_and_anchors(
                 """,
                 rows=object_rows,
             ).consume()
+        beat()
 
     anchors: dict[str, dict[str, str]] = {}
     claim_anchors: list[dict[str, str]] = []
@@ -430,6 +468,7 @@ def _load_claims_and_anchors(
             """,
             rows=batch,
         ).consume()
+        beat()
     for batch in _batches(claim_anchors, batch_size):
         session.run(
             """
@@ -440,6 +479,7 @@ def _load_claims_and_anchors(
             """,
             rows=batch,
         ).consume()
+        beat()
     for batch in _batches(claim_dependencies, batch_size):
         session.run(
             """
@@ -450,17 +490,26 @@ def _load_claims_and_anchors(
             """,
             rows=batch,
         ).consume()
+        beat()
 
 
-def _load_semantics(session: Session, projection: Projection, batch_size: int) -> None:
+def _load_semantics(
+    session: Session,
+    projection: Projection,
+    batch_size: int,
+    *,
+    heartbeat: Heartbeat | None = None,
+) -> None:
     print(
         f"[5/6] Load {len(projection.entities)} entities, "
         f"{len(projection.relationships)} relationships, and "
         f"{len(projection.claims)} claims",
         flush=True,
     )
-    _load_entities_and_relationships(session, projection, batch_size)
-    _load_claims_and_anchors(session, projection, batch_size)
+    _load_entities_and_relationships(
+        session, projection, batch_size, heartbeat=heartbeat
+    )
+    _load_claims_and_anchors(session, projection, batch_size, heartbeat=heartbeat)
 
 
 def _single_count(session: Session, query: LiteralString, program_id: str) -> int:
@@ -529,11 +578,53 @@ def audit_live_projection(session: Session, projection: Projection) -> dict[str,
     return actual
 
 
+def _prepare_lifecycle(
+    bolt: str,
+    *,
+    auto_start: bool | None,
+    idle_timeout_sec: int | None,
+) -> LifecycleConfig | None:
+    if not is_managed_local_bolt(bolt):
+        return None
+    should_auto_start = auto_start_enabled() if auto_start is None else auto_start
+    try:
+        cfg = LifecycleConfig.from_env(bolt=bolt, idle_timeout_sec=idle_timeout_sec)
+        if should_auto_start:
+            ensure_running(cfg, source="loader")
+    except LifecycleError as error:
+        raise GraphLoadError(f"Memgraph auto-start failed: {error}") from error
+    return cfg
+
+
+def _make_heartbeat(
+    lifecycle_cfg: LifecycleConfig | None,
+) -> tuple[Heartbeat, Heartbeat]:
+    last_heartbeat = [0.0]
+
+    def _force_touch() -> None:
+        if lifecycle_cfg is None:
+            return
+        last_heartbeat[0] = time.monotonic()
+        with contextlib.suppress(LifecycleError, OSError):
+            touch_last_used(lifecycle_cfg.state_dir, source="loader")
+
+    def _throttled_touch() -> None:
+        if lifecycle_cfg is None:
+            return
+        if time.monotonic() - last_heartbeat[0] < _LOADER_HEARTBEAT_INTERVAL_SEC:
+            return
+        _force_touch()
+
+    return _force_touch, _throttled_touch
+
+
 def load_projection(
     projection: Projection,
     *,
     bolt: str = DEFAULT_BOLT,
     batch_size: int = 10000,
+    auto_start: bool | None = None,
+    idle_timeout_sec: int | None = None,
 ) -> dict[str, int]:
     if batch_size <= 0:
         raise GraphLoadError("batch_size must be positive")
@@ -543,19 +634,34 @@ def load_projection(
         raise GraphLoadError(
             "the neo4j Python driver is required for live ingestion"
         ) from error
+
+    lifecycle_cfg = _prepare_lifecycle(
+        bolt, auto_start=auto_start, idle_timeout_sec=idle_timeout_sec
+    )
+    force_touch, throttled_touch = _make_heartbeat(lifecycle_cfg)
+
     driver: Driver | None = None
-    try:
-        driver = GraphDatabase.driver(bolt, auth=("", ""))
-        driver.verify_connectivity()
-        with driver.session() as session:
-            _run_indexes(session)
-            _load_structure(session, projection, batch_size)
-            _load_semantics(session, projection, batch_size)
-            return audit_live_projection(session, projection)
-    except Exception as error:
-        if isinstance(error, (GraphLoadError, GraphModelError)):
-            raise
-        raise GraphLoadError(f"Memgraph ingestion failed: {error}") from error
-    finally:
-        if driver is not None:
-            driver.close()
+    with contextlib.ExitStack() as stack:
+        if lifecycle_cfg is not None:
+            stack.enter_context(activity_lease(lifecycle_cfg.state_dir))
+            force_touch()
+        try:
+            driver = GraphDatabase.driver(bolt, auth=("", ""))
+            driver.verify_connectivity()
+            with driver.session() as session:
+                _run_indexes(session)
+                _load_structure(
+                    session, projection, batch_size, heartbeat=throttled_touch
+                )
+                _load_semantics(
+                    session, projection, batch_size, heartbeat=throttled_touch
+                )
+                return audit_live_projection(session, projection)
+        except Exception as error:
+            if isinstance(error, (GraphLoadError, GraphModelError)):
+                raise
+            raise GraphLoadError(f"Memgraph ingestion failed: {error}") from error
+        finally:
+            if driver is not None:
+                driver.close()
+            force_touch()

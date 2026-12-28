@@ -58,5 +58,5 @@ are bounded by `fast_test_timeout` and `fast_test_budget` in
   `test_app_mfd_storage_and_extensibility.py`.
 - **Repository platform, Ghidra, and Memgraph**: `test_run_checks.py`,
   `test_single_source.py`, `test_test_map.py`, `test_test_hygiene.py`,
-  `test_ghidra_decompile.py`, `test_memgraph_model.py`,
-  `test_memgraph_provenance.py`.
+  `test_ghidra_decompile.py`, `test_memgraph_lifecycle.py`,
+  `test_memgraph_model.py`, `test_memgraph_provenance.py`.

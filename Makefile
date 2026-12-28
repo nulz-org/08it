@@ -6,6 +6,7 @@ PYTHON ?= $(UV) run python
 PYTEST ?= $(UV) run pytest
 PYTEST_JOBS ?= 4
 DOCKER_CONTEXT ?= $(if $(filter Darwin,$(shell uname -s)),desktop-linux,default)
+GRAPH_DOCKER_CONTEXT := $(if $(filter command line,$(origin DOCKER_CONTEXT)),$(DOCKER_CONTEXT),$(if $(filter undefined,$(origin NULZ08IT_MEMGRAPH_DOCKER_CONTEXT)),$(DOCKER_CONTEXT),$(NULZ08IT_MEMGRAPH_DOCKER_CONTEXT)))
 APP ?=
 CONFIG ?=
 OUTPUT ?= work/out
@@ -18,7 +19,7 @@ BOT_USB_TREE ?= $(OUTPUT)/bot-usb-install
 .PHONY: help setup hooks-install check lint format-check typecheck deptry vulture
 .PHONY: actionlint shellcheck tombi file-limits
 .PHONY: test test-fast test-full test-changed verify
-.PHONY: graph-up graph-down graph-preflight graph-sync
+.PHONY: graph-up graph-lab-up graph-down graph-status graph-stop-idle graph-preflight graph-sync
 .PHONY: assemble build build-bot-usb verify-bot-usb write-bot-usb config-build package-blobs install flash panel screenshot demo-gif
 
 help:
@@ -56,8 +57,11 @@ help:
 		'  test-full           Run the complete offline pytest suite with xdist.' \
 		'  test-changed        Run fast tests selected by tools/test-map.toml for changed paths.' \
 		'  verify              Run check and test-full in sequence.' \
-		'  graph-up            Start the project-scoped Memgraph MAGE and Lab stack.' \
-		'  graph-down          Stop the project-scoped Memgraph MAGE and Lab stack.' \
+		'  graph-up            Start nulz08it-memgraph-mage, wait for Bolt, and arm idle auto-stop.' \
+		'  graph-lab-up        Start Memgraph + opt-in Lab UI (--profile lab) without idle auto-stop.' \
+		'  graph-down          Stop and remove the project-scoped Memgraph stack (including Lab).' \
+		'  graph-status        Print JSON status for Memgraph, Bolt readiness, idle age, and watchdog.' \
+		'  graph-stop-idle     Stop nulz08it-memgraph-mage cleanly if idle timeout has elapsed.' \
 		'  graph-preflight     Run Memgraph dry-run preflight for every locked program.' \
 		'  graph-sync          Replace and audit live Memgraph projections for every locked program.' \
 		'' \
@@ -133,10 +137,19 @@ verify:
 	+$(MAKE) test-full
 
 graph-up:
-	docker --context "$(DOCKER_CONTEXT)" compose -f tools/memgraph/docker-compose.yml up -d
+	$(PYTHON) tools/memgraph/lifecycle.py up --docker-context "$(GRAPH_DOCKER_CONTEXT)"
+
+graph-lab-up:
+	$(PYTHON) tools/memgraph/lifecycle.py up --with-lab --no-watchdog --docker-context "$(GRAPH_DOCKER_CONTEXT)"
 
 graph-down:
-	docker --context "$(DOCKER_CONTEXT)" compose -f tools/memgraph/docker-compose.yml down
+	docker $(if $(strip $(GRAPH_DOCKER_CONTEXT)),--context "$(GRAPH_DOCKER_CONTEXT)",) compose -f tools/memgraph/docker-compose.yml --profile lab down
+
+graph-status:
+	$(PYTHON) tools/memgraph/lifecycle.py status --docker-context "$(GRAPH_DOCKER_CONTEXT)"
+
+graph-stop-idle:
+	$(PYTHON) tools/memgraph/lifecycle.py stop-if-idle --docker-context "$(GRAPH_DOCKER_CONTEXT)"
 
 graph-preflight:
 	@for id in $$($(PYTHON) -c 'from tools.run_checks import locked_program_ids; print(" ".join(locked_program_ids()))'); do \
@@ -145,7 +158,7 @@ graph-preflight:
 
 graph-sync:
 	@for id in $$($(PYTHON) -c 'from tools.run_checks import locked_program_ids; print(" ".join(locked_program_ids()))'); do \
-		$(PYTHON) tools/memgraph/ingest.py "$$id" || exit 1; \
+		NULZ08IT_MEMGRAPH_DOCKER_CONTEXT="$(GRAPH_DOCKER_CONTEXT)" $(PYTHON) tools/memgraph/ingest.py "$$id" || exit 1; \
 	done
 
 assemble:

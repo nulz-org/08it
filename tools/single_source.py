@@ -37,7 +37,7 @@ class SingleSourceSummary(TypedDict):
 
 
 COMPOSE = "tools/memgraph/docker-compose.yml"
-LOADER = "tools/memgraph/loader.py"
+LIFECYCLE = "tools/memgraph/lifecycle.py"
 HEADLESS = "tools/ghidra/headless-analyze.sh"
 VERIFY_WORKFLOW = ".github/workflows/verify.yml"
 REGISTRY = "defs/firmware-images.toml"
@@ -94,12 +94,12 @@ def check_memgraph_compose_pins(root: Path = ROOT) -> tuple[str, str]:
 
 def check_graph_endpoints(root: Path = ROOT) -> str:
     port = bolt_port(root)
-    loader_bolt = _single(root, LOADER, r'^DEFAULT_BOLT\s*=\s*"([^"]+)"')
-    expected_loader = f"bolt://127.0.0.1:{port}"
-    if loader_bolt != expected_loader:
+    lifecycle_bolt = _single(root, LIFECYCLE, r'^DEFAULT_BOLT\s*=\s*"([^"]+)"')
+    expected_bolt = f"bolt://127.0.0.1:{port}"
+    if lifecycle_bolt != expected_bolt:
         raise SourceError(
-            f"{LOADER}: DEFAULT_BOLT is {loader_bolt!r}, "
-            f"{COMPOSE} publishes {expected_loader!r}"
+            f"{LIFECYCLE}: DEFAULT_BOLT is {lifecycle_bolt!r}, "
+            f"{COMPOSE} publishes {expected_bolt!r}"
         )
 
     for rel in (".mcp.json",):

@@ -20,11 +20,14 @@ services:
     volumes:
       - ./data/lib:/var/lib/memgraph
       - ./data/log:/var/log/memgraph
-    restart: unless-stopped
+    stop_grace_period: 60s
+    restart: "no"
 
   lab:
     image: memgraph/lab:3.11.0
     container_name: nulz08it-memgraph-lab
+    profiles:
+      - lab
     ports:
       - "127.0.0.1:3101:3000"
     depends_on:
@@ -32,4 +35,4 @@ services:
     environment:
       - QUICK_CONNECT_MG_HOST=memgraph
       - QUICK_CONNECT_MG_PORT=7687
-    restart: unless-stopped
+    restart: "no"

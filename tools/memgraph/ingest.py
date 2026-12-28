@@ -73,6 +73,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--bolt", default=DEFAULT_BOLT)
     parser.add_argument("--batch-size", type=int, default=10000)
     parser.add_argument(
+        "--no-auto-start",
+        action="store_true",
+        help="do not auto-start local Memgraph via Docker Compose before live ingestion",
+    )
+    parser.add_argument(
+        "--idle-timeout",
+        type=int,
+        default=None,
+        help="idle auto-stop timeout in seconds (0 disables the background watchdog)",
+    )
+    parser.add_argument(
         "--summary-output",
         type=Path,
         help="optional generated summary path; must not replace tracked sources",
@@ -97,7 +108,11 @@ def main() -> int:
             args.summary_output.write_text(encoded, encoding="utf-8")
         if not args.dry_run:
             counts = load_projection(
-                projection, bolt=args.bolt, batch_size=args.batch_size
+                projection,
+                bolt=args.bolt,
+                batch_size=args.batch_size,
+                auto_start=False if args.no_auto_start else None,
+                idle_timeout_sec=args.idle_timeout,
             )
             print("Live Memgraph audit: " + json.dumps(counts, sort_keys=True))
     except (GraphModelError, GraphLoadError, OSError) as error:
