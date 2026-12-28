@@ -20,7 +20,7 @@ BOT_USB_TREE ?= $(OUTPUT)/bot-usb-install
 .PHONY: actionlint shellcheck tombi file-limits
 .PHONY: test test-fast test-full test-changed verify
 .PHONY: graph-up graph-lab-up graph-down graph-status graph-stop-idle graph-preflight graph-sync
-.PHONY: assemble build build-bot-usb verify-bot-usb write-bot-usb config-build package-blobs install flash panel screenshot demo-gif
+.PHONY: assemble build build-bot-usb verify-bot-usb write-bot-usb config-build package-blobs dump install flash panel screenshot demo-gif
 
 help:
 	@printf '%s\n' \
@@ -31,6 +31,7 @@ help:
 		'  setup               Sync the locked uv Python environment.' \
 		'  hooks-install       Install local pre-commit git hooks via uv.' \
 		'  install             One-command USB CDC install (backup -> patch -> delta flash).' \
+		'  dump                Universal strictly read-only USB CDC APP.BIN backup (any 08IT build).' \
 		'  assemble            Assemble SH-4 modules via Ghidra (developers).' \
 		'  build               Build patched APP0001 and USB update tree.' \
 		'  build-bot-usb       Build APP0001 plus cold-boot BOT FAT32 USB install and rollback trees.' \
@@ -190,6 +191,11 @@ config-build:
 
 package-blobs:
 	$(PYTHON) tools/build_firmware.py --package-blobs "$(if $(filter work/out,$(OUTPUT)),work/out/sh4-blobs.zip,$(OUTPUT))"
+
+dump:
+	$(PYTHON) tools/bench_dump.py \
+		$(if $(strip $(PORT)),--port "$(PORT)",) \
+		$(if $(strip $(BLOBS)),--blobs-dir "$(BLOBS)",)
 
 install:
 	$(PYTHON) tools/install.py \

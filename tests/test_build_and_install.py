@@ -19,6 +19,7 @@ import pytest
 
 from tools import build_firmware as bf
 from tools import install as inst
+from tools._bench_dump.discovery import DiscoveredTarget, LiveAppHeader
 from tools.app_mfd_stage1 import DEFAULT_STAGE1_MFD1
 from tools.bench_serial_flash import (
     PROBE_TARGET_BIN,
@@ -108,11 +109,13 @@ def _make_synthetic_app(tag: bytes = b"TEST", family: bytes = b"X2J") -> bytes:
 
 
 def test_sh4_modules_manifest_integrity() -> None:
-    assert len(bf.SH4_MODULES) == 13
+    assert len(bf.SH4_MODULES) == 15
     all_specs = bf.iter_modules(include_carplay=True)
-    assert len(all_specs) == 13
+    assert len(all_specs) == 15
     assert "bench_can_feeder" not in bf.BUILD_REQUIRED_IDS
     assert "bench_can_feeder" not in bf.FLASHER_REQUIRED_IDS
+    assert "universal_dumper" in bf.DUMPER_REQUIRED_IDS
+    assert "universal_miniloader" in bf.DUMPER_REQUIRED_IDS
 
     ids: set[str] = set()
     outputs: set[Path] = set()
@@ -152,8 +155,8 @@ def test_list_cli_outputs_valid_manifest_json(
     rc = bf.main(["--list"])
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
-    assert payload["module_count"] == 13
-    assert len(payload["modules"]) == 13
+    assert payload["module_count"] == 15
+    assert len(payload["modules"]) == 15
     assert all(m["source_exists"] for m in payload["modules"])
     assert any(
         m["id"] == "carplay_streamer" and not m["optional"] for m in payload["modules"]
@@ -163,7 +166,7 @@ def test_list_cli_outputs_valid_manifest_json(
     rc_cp = bf.main(["--list", "--include-carplay"])
     assert rc_cp == 0
     payload_cp = json.loads(capsys.readouterr().out)
-    assert payload_cp["module_count"] == 13
+    assert payload_cp["module_count"] == 15
     assert any(m["id"] == "carplay_streamer" for m in payload_cp["modules"])
 
 
@@ -199,8 +202,8 @@ def test_package_blobs_and_blobs_dir_roundtrip(tmp_path: Path) -> None:
     pkg = bf.package_blobs(out_zip, include_carplay=False, root=fake_root)
     assert out_zip.is_file()
     assert (
-        pkg["file_count"] == 14
-    )  # 13 active SH-4 modules (incl. CarPlay + DFED) + MFD1
+        pkg["file_count"] == 16
+    )  # 15 active SH-4 modules (incl. CarPlay, DFED, URD1, UMRL) + MFD1
     assert set(pkg["manifest"]["files"].keys()) == set(expected_blobs.keys())
 
     # Roundtrip directly from zip archive
@@ -235,7 +238,7 @@ def test_package_blobs_with_carplay_and_missing_error(tmp_path: Path) -> None:
     pkg = bf.package_blobs(
         tmp_path / "with-cp.zip", include_carplay=True, root=fake_root
     )
-    assert pkg["file_count"] == 14
+    assert pkg["file_count"] == 16
     assert "app-carplay-streamer.bin" in pkg["manifest"]["files"]
 
 
@@ -372,18 +375,22 @@ def _patch_build_and_flash_mocks(
         monkeypatch.setattr(inst, "classify_app_image", _wrapped_classify)
 
 
-def _patch_installer_mocks(
+def _patch_installer_mocks(  # noqa: PLR0913
     monkeypatch: pytest.MonkeyPatch,
     *,
     live_image: bytes,
     target_image: bytes,
     out_dir: Path,
     classify_override: dict[str, str] | None = None,
+    live_release: str = "X2J92044",
+    live_family: str = "X2J",
 ) -> dict[str, Any]:
-    """Wire deterministic mocks for serial transport, SFL1, build_firmware, and reboot."""
+    """Wire deterministic mocks for serial transport, SFL1/URD1, build_firmware, and reboot."""
     state: dict[str, Any] = {
         "transport": None,
         "client": None,
+        "sfl1_stage_calls": 0,
+        "urd1_stage_calls": 0,
         "dump_calls": 0,
         "build_calls": [],
         "flash_calls": [],
@@ -403,6 +410,47 @@ def _patch_installer_mocks(
         state["transport"] = tr
         return tr
 
+    def _fake_read_hdr(_transport: _FakeTransport) -> LiveAppHeader:
+        return LiveAppHeader(
+            family=live_family,
+            release=live_release,
+            entry_va=0x08002500,
+            text_start=0x08002000,
+            text_end=0x09C00000,
+            data_start=0x09C00000,
+            data_end=0x09F00000,
+            bss_start=0x09F00000,
+            bss_end=0x0DF00000,
+        )
+
+    def _fake_discover(_transport: _FakeTransport) -> DiscoveredTarget:
+        return DiscoveredTarget(
+            family=live_family,
+            release=live_release,
+            entry_va=0x08002500,
+            text_start=0x08002000,
+            text_end=0x09C00000,
+            data_start=0x09C00000,
+            data_end=0x09F00000,
+            bss_start=0x09F00000,
+            bss_end=0x0DF00000,
+            usr_init_va=0x08F00000,
+            usr_root_va=0x08F00100,
+            cache_lib_vtable_va=0x09D10000,
+            malloc_va=0x08FA0FA0,
+            free_va=0x08FA0FC0,
+            cache_text_update_va=0x08F3E080,
+            open_va=0x08F9A000,
+            close_va=0x08F9A3E0,
+            read_va=0x08F9A4E0,
+            write_va=0x08F9A540,
+            ioctl_va=0x08F9A5A0,
+            lseek_va=0x08F9A5C0,
+            task_delay_va=0x08FCA020,
+            path_bin=f"/dev1/{live_family}/APP/APP.BIN",
+            path_bak=f"/dev1/{live_family}/APP/APP.BAK",
+        )
+
     def _fake_stage(
         transport: _FakeTransport,
         stager_blob: bytes,
@@ -410,12 +458,29 @@ def _patch_installer_mocks(
         miniloader_blob: bytes | None = None,
         progress_cb: object = None,
     ) -> tuple[int, _FakeSfl1Client, Sfr1Response]:
+        state["sfl1_stage_calls"] = int(state["sfl1_stage_calls"]) + 1
         client = _FakeSfl1Client(live_image)
         state["client"] = client
         return (
             0x0E100000,
             client,
             Sfr1Response(cmd=0, seq=0, status=0, val0=0x00010000, val1=1024),
+        )
+
+    def _fake_stage_urd1(
+        transport: _FakeTransport,
+        target: DiscoveredTarget,
+        dumper_blob: bytes,
+        miniloader_blob: bytes,
+        **_kwargs: object,
+    ) -> tuple[int, _FakeSfl1Client, Sfr1Response]:
+        state["urd1_stage_calls"] = int(state["urd1_stage_calls"]) + 1
+        client = _FakeSfl1Client(live_image)
+        state["client"] = client
+        return (
+            0x0E100000,
+            client,
+            Sfr1Response(cmd=0, seq=0, status=0, val0=0x00010001, val1=0x0F),
         )
 
     def _fake_dump(
@@ -437,13 +502,26 @@ def _patch_installer_mocks(
         state["exit_keep_ui"].append(keep_ui)
         return 0
 
+    def _fake_exit_urd1(
+        transport: _FakeTransport,
+        client: _FakeSfl1Client,
+        alloc_va: int,
+        free_va: int,
+    ) -> int:
+        state["exit_calls"] = int(state["exit_calls"]) + 1
+        return 0
+
     def _fake_reboot(transport: _FakeTransport) -> None:
         state["reboot_calls"] = int(state["reboot_calls"]) + 1
 
     monkeypatch.setattr(inst, "open_serial_transport", _fake_open)
+    monkeypatch.setattr(inst, "read_live_app_header", _fake_read_hdr)
+    monkeypatch.setattr(inst, "discover_target_primitives", _fake_discover)
     monkeypatch.setattr(inst, "stage_and_enter_sfl1", _fake_stage)
+    monkeypatch.setattr(inst, "stage_and_enter_urd1", _fake_stage_urd1)
     monkeypatch.setattr(inst, "dump_base_app", _fake_dump)
     monkeypatch.setattr(inst, "exit_and_free_sfl1", _fake_exit)
+    monkeypatch.setattr(inst, "exit_and_free_urd1", _fake_exit_urd1)
     monkeypatch.setattr(inst, "trigger_normal_reboot", _fake_reboot)
     _patch_build_and_flash_mocks(
         monkeypatch,
@@ -488,6 +566,8 @@ def test_install_backup_only_and_cache_reuse(
     assert report1["backup_reused"] is False
     assert report1["flashed"] is False
     assert report1["rebooted"] is False
+    assert state["urd1_stage_calls"] == 1
+    assert state["sfl1_stage_calls"] == 0
     assert state["dump_calls"] == 1
     assert state["build_calls"] == []
     assert state["flash_calls"] == []
@@ -648,6 +728,8 @@ def test_install_refuses_unrecognized_firmware_and_preserves_backup(
         live_image=unknown_img,
         target_image=target_img,
         out_dir=out_dir,
+        live_release="X2E99999",
+        live_family="X2E",
     )
 
     with pytest.raises(inst.InstallError) as exc_info:
@@ -663,6 +745,10 @@ def test_install_refuses_unrecognized_firmware_and_preserves_backup(
     msg = str(exc_info.value)
     assert "Unrecognized firmware image" in msg
     assert "tools/resolve_target.py" in msg
+
+    # Non-X2J92044 unit must use universal URD1 (never X2J92044-hardcoded SFL1!)
+    assert state["urd1_stage_calls"] == 1
+    assert state["sfl1_stage_calls"] == 0
 
     # Read-only backup + SHA-256 receipt must stay intact; zero builds or flashes; SFL1 exited cleanly
     saved_bins = list(backup_dir.glob("APP_*.bin"))

@@ -8,6 +8,14 @@ from pathlib import Path
 from typing import Any
 import zlib
 
+from tools._bench_dump.session import (
+    DEFAULT_UNIVERSAL_DUMPER_ASM,
+    DEFAULT_UNIVERSAL_DUMPER_BIN,
+    DEFAULT_UNIVERSAL_DUMPER_MAX_SIZE,
+    DEFAULT_UNIVERSAL_MINILOADER_ASM,
+    DEFAULT_UNIVERSAL_MINILOADER_BIN,
+    DEFAULT_UNIVERSAL_MINILOADER_MAX_SIZE,
+)
 from tools._bench_serial_flash.protocol import (
     DEFAULT_MINILOADER_ASM,
     DEFAULT_MINILOADER_BIN,
@@ -260,6 +268,26 @@ SH4_MODULES: tuple[Sh4ModuleSpec, ...] = (
         description="MRL1 raw-binary RAM micro-loader for fast SFL1 staging",
     ),
     Sh4ModuleSpec(
+        id="universal_dumper",
+        source=rel_to_root(DEFAULT_UNIVERSAL_DUMPER_ASM),
+        origin_va=0x00000000,
+        end_va=DEFAULT_UNIVERSAL_DUMPER_MAX_SIZE,
+        fill_pattern="0000",
+        output_path=rel_to_root(DEFAULT_UNIVERSAL_DUMPER_BIN),
+        trim_mode="used_align4",
+        description="URD1 target-independent read-only USB CDC APP.BIN/NOR dumper",
+    ),
+    Sh4ModuleSpec(
+        id="universal_miniloader",
+        source=rel_to_root(DEFAULT_UNIVERSAL_MINILOADER_ASM),
+        origin_va=0x00000000,
+        end_va=DEFAULT_UNIVERSAL_MINILOADER_MAX_SIZE,
+        fill_pattern="0000",
+        output_path=rel_to_root(DEFAULT_UNIVERSAL_MINILOADER_BIN),
+        trim_mode="used_align4",
+        description="UMRL target-independent raw-binary micro-loader with inline CRC-32",
+    ),
+    Sh4ModuleSpec(
         id="bench_can_feeder",
         source=rel_to_root(DEFAULT_CAN_FEEDER_ASM),
         origin_va=0x00000000,
@@ -285,6 +313,7 @@ BUILD_REQUIRED_IDS: tuple[str, ...] = (
     "carplay_streamer",
 )
 FLASHER_REQUIRED_IDS: tuple[str, ...] = ("serial_flasher", "serial_miniloader")
+DUMPER_REQUIRED_IDS: tuple[str, ...] = ("universal_dumper", "universal_miniloader")
 
 
 def iter_modules(*, include_carplay: bool = False) -> tuple[Sh4ModuleSpec, ...]:
