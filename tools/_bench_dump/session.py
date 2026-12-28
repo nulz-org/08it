@@ -21,6 +21,7 @@ from tools._bench_dump.discovery import (
 from tools._bench_serial_flash.nor_verify import dump_memory_region
 from tools._bench_serial_flash.protocol import (
     DEFAULT_DUMP_CHUNK,
+    MAX_READ_CHUNK,
     MAX_WRITE_CHUNK,
     MINILOADER_READY_TOKEN,
     PROBE_TARGET_BAK,
@@ -28,7 +29,6 @@ from tools._bench_serial_flash.protocol import (
     SerialFlashError,
     Sfl1Client,
     Sfr1Response,
-    _assemble_sh4_pic,
     crc32_u32,
     sha256_bytes,
 )
@@ -40,11 +40,16 @@ from tools._bench_serial_flash.session import (
     call_u32,
     dump_base_app,
 )
-from tools.app_console_serial_adapter import hex32, parse_call_result
+from tools.app_console_serial_adapter import (
+    ConsoleResponseSessionError,
+    hex32,
+    parse_call_result,
+)
 from tools.app_update_path import trailing_checksum_observation
+from tools.serial_transport import SerialTransportError
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Generator
 
     from tools.serial_transport import ByteTransport
 
@@ -85,19 +90,34 @@ BOT_NOR_BANK0_SIZE = 0x00180000
 
 
 def assemble_universal_dumper(
-    dumper_asm: Path = DEFAULT_UNIVERSAL_DUMPER_ASM,
     dumper_out: Path = DEFAULT_UNIVERSAL_DUMPER_BIN,
-    miniloader_asm: Path = DEFAULT_UNIVERSAL_MINILOADER_ASM,
     miniloader_out: Path = DEFAULT_UNIVERSAL_MINILOADER_BIN,
+    *,
+    force: bool = True,
+    root: Path = ROOT,
 ) -> dict[str, Any]:
-    """Assemble both URD1 read-only dumper and UMRL micro-loader via Ghidra."""
-    dumper = _assemble_sh4_pic(
-        dumper_asm, dumper_out, DEFAULT_UNIVERSAL_DUMPER_MAX_SIZE
+    """Assemble URD1 and UMRL via target-independent synthetic Ghidra project."""
+    from tools import build_firmware as bf  # noqa: PLC0415
+
+    result = bf.assemble_all(
+        force=force,
+        module_ids=bf.DUMPER_REQUIRED_IDS,
+        synthetic_project=True,
+        root=root,
     )
-    miniloader = _assemble_sh4_pic(
-        miniloader_asm, miniloader_out, DEFAULT_UNIVERSAL_MINILOADER_MAX_SIZE
-    )
-    return {"dumper": dumper, "miniloader": miniloader}
+    built_dumper = root / DEFAULT_UNIVERSAL_DUMPER_BIN.relative_to(ROOT)
+    built_mini = root / DEFAULT_UNIVERSAL_MINILOADER_BIN.relative_to(ROOT)
+    if dumper_out.resolve() != built_dumper.resolve():
+        dumper_out.parent.mkdir(parents=True, exist_ok=True)
+        dumper_out.write_bytes(built_dumper.read_bytes())
+    if miniloader_out.resolve() != built_mini.resolve():
+        miniloader_out.parent.mkdir(parents=True, exist_ok=True)
+        miniloader_out.write_bytes(built_mini.read_bytes())
+    by_id = {m["id"]: m for m in result["modules"]}
+    return {
+        "dumper": by_id["universal_dumper"],
+        "miniloader": by_id["universal_miniloader"],
+    }
 
 
 def load_universal_dumper_blob(
@@ -108,7 +128,7 @@ def load_universal_dumper_blob(
     if not path.is_file():
         if not auto_assemble:
             raise UniversalDumpError(f"Missing assembled universal dumper blob: {path}")
-        assemble_universal_dumper(dumper_out=path)
+        assemble_universal_dumper(dumper_out=path, force=False)
     blob = path.read_bytes()
     if (
         len(blob) == 0
@@ -129,7 +149,7 @@ def load_universal_miniloader_blob(
             raise UniversalDumpError(
                 f"Missing assembled universal miniloader blob: {path}"
             )
-        assemble_universal_dumper(miniloader_out=path)
+        assemble_universal_dumper(miniloader_out=path, force=False)
     blob = path.read_bytes()
     if (
         len(blob) == 0
@@ -325,7 +345,12 @@ def stage_and_enter_urd1(  # noqa: PLR0913
         ready = client.wait_ready(timeout_seconds=15.0)
     except Exception:
         with contextlib.suppress(
-            UniversalDumpError, SerialFlashError, OSError, RuntimeError
+            UniversalDumpError,
+            SerialFlashError,
+            SerialTransportError,
+            ConsoleResponseSessionError,
+            OSError,
+            RuntimeError,
         ):
             _sync_root_prompt(transport, timeout_seconds=2.0)
             call_u32(transport, target.free_va, alloc_va, timeout_seconds=2.0)
@@ -343,15 +368,73 @@ def exit_and_free_urd1(
     """Cleanly quit URD1, wait for xanavi>, and free the 8 KiB staging buffer."""
     client.quit(keep_ui=False)
     leftover = client.drain_buffered()
-    raw = _read_until(
-        transport,
-        lambda b: b"xanavi>" in b[-64:],
-        timeout_seconds=10.0,
-        seed=leftover,
-    )
-    rc = parse_call_result(b"\n" + raw)
+    try:
+        raw = _read_until(
+            transport,
+            lambda b: b"value =" in b and b"xanavi>" in b[b.find(b"value =") :],
+            timeout_seconds=10.0,
+            seed=leftover,
+        )
+        rc = parse_call_result(_trim_call_response(b"\n" + raw))
+    except (ConsoleResponseSessionError, SerialFlashError):
+        with contextlib.suppress(
+            ConsoleResponseSessionError,
+            SerialFlashError,
+            SerialTransportError,
+            OSError,
+            RuntimeError,
+        ):
+            _sync_root_prompt(transport, timeout_seconds=2.0)
+            call_u32(transport, free_va, alloc_va, timeout_seconds=2.0)
+        raise
     call_u32(transport, free_va, alloc_va)
     return rc
+
+
+@contextlib.contextmanager
+def urd1_session(  # noqa: PLR0913
+    transport: ByteTransport,
+    target: DiscoveredTarget,
+    dumper_blob: bytes,
+    miniloader_blob: bytes,
+    *,
+    path_bin_override: str | None = None,
+    progress_cb: Callable[[int, int], None] | None = None,
+    log: Callable[[str], None] = print,
+    stage_fn: Callable[..., tuple[int, Sfl1Client, Sfr1Response]] | None = None,
+    exit_fn: Callable[..., int] | None = None,
+) -> Generator[tuple[int, Sfl1Client, Sfr1Response], None, None]:
+    """Manage URD1 lifecycle: suppress teardown errors only when unwinding an exception."""
+    enter = stage_fn if stage_fn is not None else stage_and_enter_urd1
+    leave = exit_fn if exit_fn is not None else exit_and_free_urd1
+    alloc_va, client, ready = enter(
+        transport,
+        target,
+        dumper_blob,
+        miniloader_blob,
+        path_bin_override=path_bin_override,
+        progress_cb=progress_cb,
+    )
+    log(
+        f"[ready] URD1 read-only dumper @ {hex32(alloc_va)} "
+        f"(proto={hex32(ready.val0)}, flags={hex32(ready.val1)})"
+    )
+    try:
+        yield alloc_va, client, ready
+    except BaseException:
+        with contextlib.suppress(
+            UniversalDumpError,
+            SerialFlashError,
+            SerialTransportError,
+            ConsoleResponseSessionError,
+            OSError,
+            RuntimeError,
+        ):
+            leave(transport, client, alloc_va, target.free_va)
+        raise
+    else:
+        rc = leave(transport, client, alloc_va, target.free_va)
+        log(f"[exit] URD1 exited cleanly (rc={rc}), RAM freed.")
 
 
 def _make_readonly(path: Path) -> None:
@@ -435,7 +518,11 @@ def _dump_or_reuse_file(  # noqa: PLR0913
                 log(f"  [dump] {pct:3d}% ({done:,} / {total:,} B)")
 
         dump_report = dump_base_app(
-            client, dest_path, chunk_size=chunk_size, progress_cb=_prog
+            client,
+            dest_path,
+            chunk_size=chunk_size,
+            progress_cb=_prog,
+            preprobed=(bin_size, bin_crc),
         )
         _make_readonly(dest_path)
 
@@ -463,6 +550,42 @@ def _dump_or_reuse_file(  # noqa: PLR0913
     }
 
 
+def validate_dump_session_options(  # noqa: PLR0913
+    *,
+    chunk_size: int = DEFAULT_DUMP_CHUNK,
+    dump_bak: bool = False,
+    probe_only: bool = False,
+    dump_mem_path: Path | None = None,
+    mem_addr: int = BOT_NOR_BASE,
+    mem_size: int = BOT_NOR_BANK0_SIZE,
+) -> None:
+    """Validate session flags and numeric bounds before opening hardware or staging."""
+    if not (1 <= chunk_size <= MAX_READ_CHUNK):
+        raise UniversalDumpError(
+            f"chunk_size {chunk_size} outside [1, {MAX_READ_CHUNK}]"
+        )
+    if dump_mem_path is not None:
+        if probe_only:
+            raise UniversalDumpError(
+                "Cannot combine --probe-only with --dump-bot / --dump-mem"
+            )
+        if dump_bak:
+            raise UniversalDumpError(
+                "Cannot combine --dump-bak with --dump-bot / --dump-mem"
+            )
+        if mem_size <= 0:
+            raise UniversalDumpError(f"mem_size must be positive, got {mem_size}")
+        if not (0 <= mem_addr < (1 << 32)) or mem_addr + mem_size > (1 << 32):
+            raise UniversalDumpError(
+                f"Memory range 0x{mem_addr:x}+{mem_size:#x} exceeds 32-bit address space"
+            )
+    elif probe_only and dump_bak:
+        raise UniversalDumpError(
+            "Cannot combine --probe-only with --dump-bak "
+            "(--probe-only already probes both APP.BIN and APP.BAK)"
+        )
+
+
 def run_universal_dump_session(  # noqa: PLR0913
     transport: ByteTransport,
     *,
@@ -480,6 +603,14 @@ def run_universal_dump_session(  # noqa: PLR0913
     log: Callable[[str], None] = print,
 ) -> dict[str, Any]:
     """End-to-end read-only discovery + URD1 probe/dump over an open transport."""
+    validate_dump_session_options(
+        chunk_size=chunk_size,
+        dump_bak=dump_bak,
+        probe_only=probe_only,
+        dump_mem_path=dump_mem_path,
+        mem_addr=mem_addr,
+        mem_size=mem_size,
+    )
     target = discover_target_primitives(transport)
     log(
         f"[discover] {target.release} (family={target.family}, "
@@ -487,20 +618,18 @@ def run_universal_dump_session(  # noqa: PLR0913
         f"malloc={hex32(target.malloc_va)}, open={hex32(target.open_va)}, "
         f"cacheTextUpdate={hex32(target.cache_text_update_va)})"
     )
-    source_unit_path = target.path_bak if dump_bak else target.path_bin
-    alloc_va, client, ready = stage_and_enter_urd1(
+    source_unit_path = (
+        target.path_bak if (dump_bak and not probe_only) else target.path_bin
+    )
+
+    with urd1_session(
         transport,
         target,
         dumper_blob,
         miniloader_blob,
-        path_bin_override=source_unit_path if dump_bak else None,
-    )
-    log(
-        f"[ready] URD1 read-only dumper @ {hex32(alloc_va)} "
-        f"(proto={hex32(ready.val0)}, flags={hex32(ready.val1)})"
-    )
-
-    try:
+        path_bin_override=source_unit_path if (dump_bak and not probe_only) else None,
+        log=log,
+    ) as (_alloc_va, client, ready):
         if dump_mem_path is not None:
             last_pct = -1
 
@@ -569,6 +698,3 @@ def run_universal_dump_session(  # noqa: PLR0913
             ready_flags=ready.val1,
             log=log,
         )
-    finally:
-        rc = exit_and_free_urd1(transport, client, alloc_va, target.free_va)
-        log(f"[exit] URD1 exited cleanly (rc={rc}), RAM freed.")

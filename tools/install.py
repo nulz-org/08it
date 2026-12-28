@@ -18,7 +18,6 @@ entering the debug console (`PUSHAUDIO x3 -> MAP x3 -> PUSHAUDIO x3`), runs:
 from __future__ import annotations
 
 import contextlib
-from dataclasses import dataclass
 import json
 from pathlib import Path
 import sys
@@ -30,6 +29,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools._bench_dump.discovery import (  # noqa: E402
+    LiveAppHeader,
     UniversalDumpError,
     discover_target_primitives,
     read_live_app_header,
@@ -39,6 +39,7 @@ from tools._bench_dump.session import (  # noqa: E402
     load_universal_dumper_blob,
     load_universal_miniloader_blob,
     stage_and_enter_urd1,
+    urd1_session,
 )
 from tools._install.cli import build_arg_parser as _build_arg_parser  # noqa: E402
 from tools._install.helpers import (  # noqa: E402
@@ -46,6 +47,7 @@ from tools._install.helpers import (  # noqa: E402
     DEFAULT_OUT_DIR,
     BackupState,
     FlashPromptSpec,
+    InstallContext,
     InstallError,
     cache_last_flashed,
     classify_app_image,
@@ -62,6 +64,7 @@ from tools._install.helpers import (  # noqa: E402
 from tools._install.helpers import (  # noqa: E402
     make_readonly as _make_readonly,
 )
+from tools.app_console_serial_adapter import ConsoleResponseSessionError  # noqa: E402
 from tools.bench_serial_flash import (  # noqa: E402
     DEFAULT_LAST_FLASHED_CACHE,
     DEFAULT_STOCK_BASE,
@@ -130,26 +133,6 @@ __all__ = [
 ]
 
 
-@dataclass(frozen=True)
-class _InstallContext:
-    port: str | None
-    app_path: Path | None
-    config_path: Path
-    blobs_dir: Path | None
-    backup_dir: Path
-    out_dir: Path
-    backup_only: bool
-    dry_run: bool
-    stage_only: bool
-    no_reboot: bool
-    no_en: bool
-    no_mfd_gate_patch: bool
-    yes: bool
-    log: Callable[[str], None]
-    confirm: Callable[[str], bool]
-    root: Path
-
-
 def trigger_normal_reboot(transport: ByteTransport) -> None:
     """Clear SRAM boot mode (0) and invoke stock SYS_Reboot (never usbrb 0)."""
     _call_u32(transport, SRAM_SET_REBOOT_MODE_VA, 0)
@@ -186,7 +169,12 @@ def _ensure_required_blobs(
             f"[blobs] Missing {', '.join(missing)}; auto-assembling via Ghidra ({ghidra_detail})..."
         )
         try:
-            assemble_all(app_path=app_path, root=root)
+            assemble_all(
+                app_path=app_path,
+                module_ids=required_ids,
+                synthetic_project=(app_path is None),
+                root=root,
+            )
         except BuildError as exc:
             raise InstallError(f"Auto-assembly failed: {exc}") from exc
         return
@@ -202,7 +190,7 @@ def _ensure_required_blobs(
 def _load_blobs_pair(
     required_ids: tuple[str, str],
     loaders: tuple[Callable[..., bytes], Callable[..., bytes]],
-    ctx: _InstallContext,
+    ctx: InstallContext,
     *,
     app_path: Path | None = None,
 ) -> tuple[bytes, bytes]:
@@ -254,7 +242,12 @@ def _dump_or_reuse_backup(
                 last_pct = pct
                 log(f"  [dump] {pct:3d}% ({done:,} / {total:,} B)")
 
-        dump_base_app(client, backup_path, progress_cb=_prog)
+        dump_base_app(
+            client,
+            backup_path,
+            progress_cb=_prog,
+            preprobed=(live_size, live_crc),
+        )
         _make_readonly(backup_path)
         app_bytes = backup_path.read_bytes()
 
@@ -313,7 +306,7 @@ def _finalize_promoted_flash(
 
 
 def _build_local_app(
-    ctx: _InstallContext,
+    ctx: InstallContext,
     app_path: Path,
     required_blobs: tuple[str, ...],
 ) -> tuple[dict[str, Any], Path | None, dict[str, Any] | None]:
@@ -344,7 +337,7 @@ def _build_local_app(
     return info, build_source, summary
 
 
-def _run_offline_dry_run(ctx: _InstallContext, app_path: Path) -> dict[str, Any]:
+def _run_offline_dry_run(ctx: InstallContext, app_path: Path) -> dict[str, Any]:
     info, _build_source, build_summary = _build_local_app(
         ctx, app_path, (*BUILD_REQUIRED_IDS, "mfd1")
     )
@@ -369,7 +362,7 @@ def _run_offline_dry_run(ctx: _InstallContext, app_path: Path) -> dict[str, Any]
     }
 
 
-def _run_explicit_app_flash(ctx: _InstallContext, app_path: Path) -> dict[str, Any]:
+def _run_explicit_app_flash(ctx: InstallContext, app_path: Path) -> dict[str, Any]:
     info, build_source, build_summary = _build_local_app(
         ctx, app_path, (*BUILD_REQUIRED_IDS, "mfd1", *FLASHER_REQUIRED_IDS)
     )
@@ -416,6 +409,14 @@ def _run_explicit_app_flash(ctx: _InstallContext, app_path: Path) -> dict[str, A
     transport = open_serial_transport(resolved_port, error_cls=InstallError)
     rebooted = False
     try:
+        live_hdr = read_live_app_header(transport)
+        if live_hdr.release != "X2J92044":
+            raise InstallError(
+                f"Live unit firmware is {live_hdr.release} (family={live_hdr.family}), "
+                "not X2J92044; refusing to stage X2J92044 SFL1 flasher. "
+                "Use --backup-only or tools/bench_dump.py to back it up safely.",
+                exit_code=2,
+            )
         alloc_va, client, _ready = stage_and_enter_sfl1(
             transport, stager_blob, miniloader_blob=miniloader_blob
         )
@@ -461,7 +462,7 @@ def _run_explicit_app_flash(ctx: _InstallContext, app_path: Path) -> dict[str, A
 
 
 def _run_universal_backup_session(
-    ctx: _InstallContext,
+    ctx: InstallContext,
     transport: ByteTransport,
     *,
     port: str,
@@ -474,14 +475,15 @@ def _run_universal_backup_session(
         f"malloc={hex32(target.malloc_va)}, open={hex32(target.open_va)}, "
         f"cacheTextUpdate={hex32(target.cache_text_update_va)})"
     )
-    alloc_va, client, ready = stage_and_enter_urd1(
-        transport, target, dumper_blob, miniloader_blob
-    )
-    ctx.log(
-        f"[ready] URD1 read-only dumper @ {hex32(alloc_va)} "
-        f"(proto={hex32(ready.val0)}, flags={hex32(ready.val1)})"
-    )
-    try:
+    with urd1_session(
+        transport,
+        target,
+        dumper_blob,
+        miniloader_blob,
+        log=ctx.log,
+        stage_fn=stage_and_enter_urd1,
+        exit_fn=exit_and_free_urd1,
+    ) as (_alloc_va, client, _ready):
         backup_path, receipt_path, _live_bytes, info, reused = _dump_or_reuse_backup(
             client,
             ctx.backup_dir,
@@ -489,16 +491,6 @@ def _run_universal_backup_session(
             source_unit_path=target.path_bin,
             log=ctx.log,
         )
-    finally:
-        with contextlib.suppress(
-            UniversalDumpError,
-            SerialFlashError,
-            SerialTransportError,
-            OSError,
-            RuntimeError,
-        ):
-            rc = exit_and_free_urd1(transport, client, alloc_va, target.free_va)
-            ctx.log(f"[exit] URD1 exited cleanly (rc={rc}), RAM freed.")
     return (
         BackupState(
             port=port,
@@ -511,9 +503,18 @@ def _run_universal_backup_session(
     )
 
 
-def _run_backup_only_install(
-    ctx: _InstallContext, resolved_port: str
-) -> dict[str, Any]:
+def _probe_live_header(ctx: InstallContext, resolved_port: str) -> LiveAppHeader:
+    ctx.log(f"[open] Probing live firmware on {resolved_port} (read-only)...")
+    transport = open_serial_transport(resolved_port, error_cls=InstallError)
+    try:
+        return read_live_app_header(transport)
+    finally:
+        transport.close()
+
+
+def _open_and_run_universal_backup(
+    ctx: InstallContext, resolved_port: str
+) -> tuple[BackupState, dict[str, Any]]:
     dumper_blob, miniloader_blob = _load_blobs_pair(
         (DUMPER_REQUIRED_IDS[0], DUMPER_REQUIRED_IDS[1]),
         (load_universal_dumper_blob, load_universal_miniloader_blob),
@@ -524,24 +525,40 @@ def _run_backup_only_install(
     )
     transport = open_serial_transport(resolved_port, error_cls=InstallError)
     try:
-        backup, discovery = _run_universal_backup_session(
+        return _run_universal_backup_session(
             ctx,
             transport,
             port=resolved_port,
             dumper_blob=dumper_blob,
             miniloader_blob=miniloader_blob,
         )
-        res = backup.result("backup_only")
-        res["discovery"] = discovery
-        return res
     finally:
         transport.close()
 
 
-def _run_live_probe_install(ctx: _InstallContext) -> dict[str, Any]:
+def _run_live_probe_install(ctx: InstallContext) -> dict[str, Any]:
     resolved_port = ctx.port or find_default_08it_device(InstallError)
     if ctx.backup_only:
-        return _run_backup_only_install(ctx, resolved_port)
+        backup, discovery = _open_and_run_universal_backup(ctx, resolved_port)
+        res = backup.result("backup_only")
+        res["discovery"] = discovery
+        return res
+
+    live_hdr = _probe_live_header(ctx, resolved_port)
+    if live_hdr.release != "X2J92044":
+        ctx.log(
+            f"[detect] Live firmware is {live_hdr.release} (family={live_hdr.family}, "
+            "not X2J92044); using universal read-only dumper for safe backup."
+        )
+        backup, _discovery = _open_and_run_universal_backup(ctx, resolved_port)
+        _resolve_build_source(
+            backup.info,
+            backup.backup_path,
+            backup_dir=ctx.backup_dir,
+            log=ctx.log,
+            root=ctx.root,
+        )
+        return backup.result("backup_only")
 
     stager_blob, miniloader_blob = _load_blobs_pair(
         (FLASHER_REQUIRED_IDS[0], FLASHER_REQUIRED_IDS[1]),
@@ -553,33 +570,6 @@ def _run_live_probe_install(ctx: _InstallContext) -> dict[str, Any]:
     alloc_va = 0
     active_client: Sfl1Client | None = None
     try:
-        live_hdr = read_live_app_header(transport)
-        if live_hdr.release != "X2J92044":
-            ctx.log(
-                f"[detect] Live firmware is {live_hdr.release} (family={live_hdr.family}, "
-                "not X2J92044); using universal read-only dumper for safe backup."
-            )
-            u_dumper, u_mini = _load_blobs_pair(
-                (DUMPER_REQUIRED_IDS[0], DUMPER_REQUIRED_IDS[1]),
-                (load_universal_dumper_blob, load_universal_miniloader_blob),
-                ctx,
-            )
-            backup, _discovery = _run_universal_backup_session(
-                ctx,
-                transport,
-                port=resolved_port,
-                dumper_blob=u_dumper,
-                miniloader_blob=u_mini,
-            )
-            _resolve_build_source(
-                backup.info,
-                backup.backup_path,
-                backup_dir=ctx.backup_dir,
-                log=ctx.log,
-                root=ctx.root,
-            )
-            return backup.result("backup_only")
-
         alloc_va, client, _ready = stage_and_enter_sfl1(
             transport, stager_blob, miniloader_blob=miniloader_blob
         )
@@ -685,7 +675,11 @@ def _run_live_probe_install(ctx: _InstallContext) -> dict[str, Any]:
     finally:
         if active_client is not None:
             with contextlib.suppress(
-                SerialFlashError, SerialTransportError, OSError, RuntimeError
+                SerialFlashError,
+                SerialTransportError,
+                ConsoleResponseSessionError,
+                OSError,
+                RuntimeError,
             ):
                 rc = exit_and_free_sfl1(transport, active_client, alloc_va)
                 ctx.log(f"[exit] SFL1 exited cleanly (rc={rc}), stager RAM freed.")
@@ -712,7 +706,7 @@ def run_installer(  # noqa: PLR0913
     root: Path = ROOT,
 ) -> dict[str, Any]:
     """Execute the end-to-end backup, validate, build, flash, and reboot workflow."""
-    ctx = _InstallContext(
+    ctx = InstallContext(
         port=port,
         app_path=app_path,
         config_path=(
@@ -773,6 +767,7 @@ def main(argv: list[str] | None = None) -> int:
         UniversalDumpError,
         SerialFlashError,
         SerialTransportError,
+        ConsoleResponseSessionError,
         BuildError,
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)

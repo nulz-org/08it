@@ -27,6 +27,7 @@ from tools._bench_dump.discovery import (
     discover_target_primitives,
     discover_target_primitives_from_image,
     discover_target_primitives_with_reader,
+    make_console_reader,
     read_live_app_header,
 )
 from tools._bench_dump.session import (
@@ -41,12 +42,15 @@ from tools._bench_dump.session import (
     URD1_PARAM_OFFSET_IN_ALLOC,
     URD1_PARAM_SIZE,
     URD1_PROTO_VERSION,
+    assemble_universal_dumper,
+    exit_and_free_urd1,
     load_universal_dumper_blob,
     load_universal_miniloader_blob,
     pack_umrl_cfg,
     pack_urd1_param,
     run_universal_dump_session,
     stage_and_enter_urd1,
+    urd1_session,
 )
 from tools._bench_serial_flash.delta import make_valid_eac_image
 from tools._bench_serial_flash.protocol import (
@@ -62,11 +66,14 @@ from tools._bench_serial_flash.protocol import (
     PROBE_TARGET_BIN,
     SFL1_MAGIC_BYTES,
     SFR1_MAGIC_BYTES,
+    SerialFlashError,
+    Sfl1Client,
     crc32_u32,
 )
 from tools._resolve_target.catalog import LOCAL_APP_IMAGES, RUNTIME_BASE
-from tools._resolve_target.signatures import load_signatures
-from tools.build_firmware import BuildError
+from tools._resolve_target.signatures import ResolverError, load_signatures
+from tools.app_console_serial_adapter import ConsoleResponseSessionError
+from tools.build_firmware import DUMPER_REQUIRED_IDS, BuildError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -260,6 +267,8 @@ class _MockUniversalConsole:
         extra_mem: dict[int, bytes] | None = None,
         fail_umrl_crc: bool = False,
         fail_cache_sync: bool = False,
+        corrupt_mem_after_words: int | None = None,
+        quit_console_tail: bytes = b"\r\nvalue = 0, = 0x0\r\nxanavi>",
     ) -> None:
         self.mem = {k: bytearray(v) for k, v in mem.items()}
         if extra_mem is not None:
@@ -269,9 +278,13 @@ class _MockUniversalConsole:
         self.files = dict(files)
         self.fail_umrl_crc = fail_umrl_crc
         self.fail_cache_sync = fail_cache_sync
+        self.corrupt_mem_after_words = corrupt_mem_after_words
+        self.quit_console_tail = quit_console_tail
         self.alloc_va = 0x0E400000
         self.freed: list[int] = []
         self.cache_synced: list[tuple[int, int]] = []
+        self.probe_calls: list[int] = []
+        self.mem_words_written = 0
         self.mode = "console"
         self.mem_cursor = 0
         self.umrl_dst = 0
@@ -416,11 +429,23 @@ class _MockUniversalConsole:
             if s == "q":
                 self.mode = "console"
                 self.rx_out.extend(b"q\r\nxanavi>")
-            else:
-                self._write_bytes(self.mem_cursor, struct.pack("<I", int(s, 16)))
+            elif s == "":
                 self.mem_cursor += 4
                 self.rx_out.extend(
-                    f"{s}\r\n{self.mem_cursor:08x}:  00000000-".encode("ascii")
+                    f"\r\n{self.mem_cursor:08x}:  00000000-".encode("ascii")
+                )
+            else:
+                self._write_bytes(self.mem_cursor, struct.pack("<I", int(s, 16)))
+                self.mem_words_written += 1
+                self.mem_cursor += 4
+                reported_addr = self.mem_cursor
+                if (
+                    self.corrupt_mem_after_words is not None
+                    and self.mem_words_written == self.corrupt_mem_after_words
+                ):
+                    reported_addr += 0x100
+                self.rx_out.extend(
+                    f"{s}\r\n{reported_addr:08x}:  00000000-".encode("ascii")
                 )
             return
         if s == "":
@@ -447,6 +472,7 @@ class _MockUniversalConsole:
 
     def _dispatch_urd1_cmd(self, cmd: int, seq: int, arg0: int, arg1: int) -> bool:
         if cmd == CMD_PROBE:
+            self.probe_calls.append(arg0)
             path = (
                 self.active_path_bin
                 if arg0 == PROBE_TARGET_BIN
@@ -474,7 +500,7 @@ class _MockUniversalConsole:
         if cmd == CMD_QUIT:
             self._emit_sfr1(cmd, seq, 0, 0, 0)
             self.mode = "console"
-            self.rx_out.extend(b"\r\nvalue = 0, = 0x0\r\nxanavi>")
+            self.rx_out.extend(self.quit_console_tail)
             return True
         self._emit_sfr1(cmd, seq, ERR_CMD, cmd, 0)
         return False
@@ -630,6 +656,7 @@ def test_universal_dump_session_end_to_end_and_error_cleanup(tmp_path: Path) -> 
     assert receipt["trailing_checksum_valid"] is True
     assert tr.freed == [tr.alloc_va]
     assert len(tr.cache_synced) == 2
+    assert tr.probe_calls == [PROBE_TARGET_BIN]
 
     # Second run reuses verified cache
     rep2 = run_universal_dump_session(
@@ -734,6 +761,250 @@ def test_bench_dump_cli_errors_without_ghidra_or_conflicting_flags(
 
     assert URD1_ALLOC_SIZE > URD1_PARAM_OFFSET_IN_ALLOC + URD1_PARAM_SIZE
     assert isinstance(BuildError("ok"), Exception)
+
+
+def test_urd1_session_and_exit_and_free_robustness() -> None:
+    mem, addrs = _build_synthetic_target_memory(family="X1G", release="X1G22061")
+    fake_dumper = b"\x09\x00" * 64
+    fake_mini = b"\x09\x00" * 32
+
+    # 1. exit_and_free_urd1 tolerates async noise before value= and after xanavi>
+    tr_noisy = _MockUniversalConsole(
+        mem=mem,
+        addrs=addrs,
+        files={},
+        quit_console_tail=b"[async] cf released\r\nvalue = 0, = 0x0\r\nxanavi>[late] task log\r\n",
+    )
+    target = discover_target_primitives(tr_noisy)
+    alloc_va, client, _ready = stage_and_enter_urd1(
+        tr_noisy, target, fake_dumper, fake_mini
+    )
+    assert exit_and_free_urd1(tr_noisy, client, alloc_va, target.free_va) == 0
+    assert tr_noisy.freed == [tr_noisy.alloc_va]
+
+    # 2. exit_and_free_urd1 still frees alloc_va best-effort when rc parsing fails
+    tr_bad_rc = _MockUniversalConsole(
+        mem=mem,
+        addrs=addrs,
+        files={},
+        quit_console_tail=b"\r\nvalue = 1, = 0x99\r\nxanavi>",
+    )
+    target2 = discover_target_primitives(tr_bad_rc)
+    alloc_va2, client2, _ready2 = stage_and_enter_urd1(
+        tr_bad_rc, target2, fake_dumper, fake_mini
+    )
+    with pytest.raises(ConsoleResponseSessionError, match="disagree"):
+        exit_and_free_urd1(tr_bad_rc, client2, alloc_va2, target2.free_va)
+    assert tr_bad_rc.freed == [tr_bad_rc.alloc_va]
+
+    # 3. urd1_session suppresses teardown error on body exception, propagates on success
+    def _fail_exit(*_args: object) -> int:
+        raise SerialFlashError("teardown boom")
+
+    with (
+        pytest.raises(RuntimeError, match="body boom"),
+        urd1_session(
+            tr_noisy,
+            target,
+            fake_dumper,
+            fake_mini,
+            log=lambda _m: None,
+            exit_fn=_fail_exit,
+        ),
+    ):
+        raise RuntimeError("body boom")
+
+    tr_ok = _MockUniversalConsole(mem=mem, addrs=addrs, files={})
+    with (
+        pytest.raises(SerialFlashError, match="teardown boom"),
+        urd1_session(
+            tr_ok,
+            target,
+            fake_dumper,
+            fake_mini,
+            log=lambda _m: None,
+            exit_fn=_fail_exit,
+        ),
+    ):
+        pass
+
+
+def test_upload_blob_via_m_exits_mem_mode_and_frees_alloc_on_failure() -> None:
+    mem, addrs = _build_synthetic_target_memory(family="X1G", release="X1G22061")
+    tr = _MockUniversalConsole(
+        mem=mem, addrs=addrs, files={}, corrupt_mem_after_words=3
+    )
+    target = discover_target_primitives(tr)
+    with pytest.raises(ConsoleResponseSessionError, match="did not advance"):
+        stage_and_enter_urd1(tr, target, b"\x09\x00" * 64, b"\x09\x00" * 32)
+    assert tr.mode == "console"
+    assert tr.freed == [tr.alloc_va]
+
+
+def test_console_reader_framing_no_echo_and_retries() -> None:
+    mem, addrs = _build_synthetic_target_memory(family="X1G", release="X1G22061")
+    helper = _MockUniversalConsole(mem=mem, addrs=addrs, files={})
+    expected = helper._read_bytes(RUNTIME_BASE, 16)
+    valid_no_echo = helper._format_d(RUNTIME_BASE, 4)
+
+    class _ScriptedDisplayTransport:
+        def __init__(self, script: list[bytes]) -> None:
+            self.script = list(script)
+            self.writes: list[bytes] = []
+            self.rx = bytearray()
+
+        def write(self, data: bytes) -> int:
+            self.writes.append(data)
+            if data == b"\r":
+                self.rx.extend(b"\r\nxanavi>")
+            elif self.script:
+                self.rx.extend(self.script.pop(0))
+            return len(data)
+
+        def read(self, max_bytes: int, timeout_seconds: float) -> bytes:
+            _ = timeout_seconds
+            if not self.rx:
+                return b""
+            out = bytes(self.rx[:max_bytes])
+            del self.rx[:max_bytes]
+            return out
+
+        def close(self) -> None:
+            return None
+
+    # 1. No-echo response + trailing async log after xanavi>
+    tr1 = _ScriptedDisplayTransport([valid_no_echo + b"[async] after prompt\r\n"])
+    assert make_console_reader(tr1, max_retries=2)(RUNTIME_BASE, 16) == expected
+
+    # 2. First attempt corrupted -> _sync_root_prompt -> retry succeeds with echoed frame
+    cmd = f"d 0x{RUNTIME_BASE:08x},4,4".encode("ascii")
+    tr2 = _ScriptedDisplayTransport(
+        [
+            b"garbage row\r\nxanavi>",
+            b"stale noise\r\nxanavi>" + cmd + b"\r\n" + valid_no_echo + b"tail",
+        ]
+    )
+    assert make_console_reader(tr2, max_retries=3)(RUNTIME_BASE, 16) == expected
+    assert b"\r" in tr2.writes
+
+    # 3. Exhausting retries wraps error in UniversalDumpError
+    tr3 = _ScriptedDisplayTransport([b"broken\r\nxanavi>", b"still broken\r\nxanavi>"])
+    with pytest.raises(UniversalDumpError, match="after 2 attempts"):
+        make_console_reader(tr3, max_retries=2)(RUNTIME_BASE, 16)
+
+
+def test_assemble_universal_dumper_uses_synthetic_assemble_all(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tools import build_firmware as bf  # noqa: PLC0415
+
+    fake_root = tmp_path / "repo"
+    built_d = fake_root / DEFAULT_UNIVERSAL_DUMPER_BIN.relative_to(ROOT)
+    built_m = fake_root / DEFAULT_UNIVERSAL_MINILOADER_BIN.relative_to(ROOT)
+    calls: list[dict[str, object]] = []
+
+    def _fake_assemble_all(**kwargs: object) -> dict[str, object]:
+        calls.append(dict(kwargs))
+        built_d.parent.mkdir(parents=True, exist_ok=True)
+        built_d.write_bytes(b"\x09\x00" * 16)
+        built_m.write_bytes(b"\x09\x00" * 8)
+        return {
+            "modules": [
+                {"id": "universal_dumper", "action": "assembled"},
+                {"id": "universal_miniloader", "action": "assembled"},
+            ]
+        }
+
+    monkeypatch.setattr(bf, "assemble_all", _fake_assemble_all)
+    custom_d = tmp_path / "out" / "dumper.bin"
+    custom_m = tmp_path / "out" / "mini.bin"
+    res = assemble_universal_dumper(
+        dumper_out=custom_d, miniloader_out=custom_m, root=fake_root
+    )
+    assert calls == [
+        {
+            "force": True,
+            "module_ids": DUMPER_REQUIRED_IDS,
+            "synthetic_project": True,
+            "root": fake_root,
+        }
+    ]
+    assert res["dumper"]["id"] == "universal_dumper"
+    assert custom_d.read_bytes() == b"\x09\x00" * 16
+    assert custom_m.read_bytes() == b"\x09\x00" * 8
+
+
+def test_bench_dump_prevalidates_flags_and_handles_cli_errors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    opened: list[str] = []
+    monkeypatch.setattr(
+        bd,
+        "open_serial_transport",
+        lambda port, **_kw: opened.append(port),
+    )
+
+    bad_invocations = [
+        ["--dump-bak", "--probe-only"],
+        ["--chunk-size", "0"],
+        ["--chunk-size", "999999"],
+        ["--dump-mem", str(tmp_path / "m.bin"), "--mem-size", "0"],
+        [
+            "--dump-mem",
+            str(tmp_path / "m.bin"),
+            "--mem-addr",
+            "0xffffff00",
+            "--mem-size",
+            "0x200",
+        ],
+        ["--dump-bot", str(tmp_path / "b.bin"), "--probe-only"],
+        ["--dump-bot", str(tmp_path / "b.bin"), "--dump-bak"],
+        ["--dump-bot", str(tmp_path / "b.bin"), "--resolve"],
+        ["--dump-bot", str(tmp_path / "b.bin"), "--output", str(tmp_path / "x.bin")],
+        ["--probe-only", "--resolve"],
+        ["--probe-only", "--output", str(tmp_path / "x.bin")],
+    ]
+    for argv in bad_invocations:
+        assert bd.main(argv) == 1
+        assert "error:" in capsys.readouterr().err
+    assert opened == []
+
+    # Direct session API also rejects --dump-bak + --probe-only before touching transport
+    with pytest.raises(UniversalDumpError, match="Cannot combine --probe-only"):
+        run_universal_dump_session(
+            _MockUniversalConsole(mem={}, addrs={}, files={}),
+            port="/dev/cu.mock",
+            dumper_blob=b"\x09\x00" * 16,
+            miniloader_blob=b"\x09\x00" * 8,
+            dump_bak=True,
+            probe_only=True,
+        )
+
+    # CLI catches ConsoleResponseSessionError cleanly
+    monkeypatch.setattr(
+        bd, "load_cli_dumper_blobs", lambda _d: (b"\x09\x00" * 16, b"\x09\x00" * 8)
+    )
+
+    def _boom_open(_port: str, **_kw: object) -> object:
+        raise ConsoleResponseSessionError("malformed frame")
+
+    monkeypatch.setattr(bd, "open_serial_transport", _boom_open)
+    assert bd.main(["--port", "/dev/cu.mock"]) == 1
+    assert "malformed frame" in capsys.readouterr().err
+
+    # _attach_target_resolution catches ResolverError and preserves dump report
+    bad_dump = tmp_path / "bad.bin"
+    bad_dump.write_bytes(b"\x00" * 64)
+    monkeypatch.setattr(
+        bd,
+        "resolve_app_image",
+        lambda _data: (_ for _ in ()).throw(ResolverError("APP image too small")),
+    )
+    rep: dict[str, object] = {"action": "dumped", "backup_path": str(bad_dump)}
+    bd._attach_target_resolution(rep)
+    assert rep["target_resolution_error"] == "APP image too small"
+    assert "Skipped target map" in capsys.readouterr().err
+    assert isinstance(Sfl1Client, type)
 
 
 # ---------------------------------------------------------------------------

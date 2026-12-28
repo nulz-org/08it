@@ -49,6 +49,7 @@ from tools._bench_serial_flash.protocol import (
     sha256_bytes,
 )
 from tools.app_console_serial_adapter import (
+    ConsoleResponseSessionError,
     has_call_response,
     hex32,
     parse_call_result,
@@ -56,7 +57,11 @@ from tools.app_console_serial_adapter import (
     trim_call_response,
 )
 from tools.app_update_path import trailing_checksum_observation
-from tools.serial_transport import ByteTransport, find_default_08it_device
+from tools.serial_transport import (
+    ByteTransport,
+    SerialTransportError,
+    find_default_08it_device,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -135,26 +140,46 @@ def _upload_blob_via_m(
         raise SerialFlashError("Blob length must be divisible by 4")
     word_count = len(blob) // 4
     words = struct.unpack(f"<{word_count}I", blob)
-
-    transport.write(f"m {hex32(dest_va)},4\r".encode("ascii"))
     prompt_re = re.compile(rb"[0-9a-f]{8}:  [0-9a-f]{8}-\s*$")
-    raw = _read_until(
-        transport, lambda b: bool(prompt_re.search(b[-48:])), timeout_seconds=5.0
-    )
-    parse_memory_prompt(raw, dest_va, 4)
+    entered_mem = False
 
-    for idx, word in enumerate(words):
-        next_addr = dest_va + (idx + 1) * 4
-        transport.write(f"{word:08x}\r".encode("ascii"))
+    try:
+        transport.write(f"m {hex32(dest_va)},4\r".encode("ascii"))
+        entered_mem = True
         raw = _read_until(
             transport, lambda b: bool(prompt_re.search(b[-48:])), timeout_seconds=5.0
         )
-        parse_memory_prompt(raw, next_addr, 4)
-        if progress_cb and ((idx + 1) % 64 == 0 or idx + 1 == word_count):
-            progress_cb(idx + 1, word_count)
+        parse_memory_prompt(raw, dest_va, 4)
 
-    transport.write(b"q\r")
-    _read_until(transport, lambda b: b"xanavi>" in b[-64:], timeout_seconds=5.0)
+        for idx, word in enumerate(words):
+            next_addr = dest_va + (idx + 1) * 4
+            transport.write(f"{word:08x}\r".encode("ascii"))
+            raw = _read_until(
+                transport,
+                lambda b: bool(prompt_re.search(b[-48:])),
+                timeout_seconds=5.0,
+            )
+            parse_memory_prompt(raw, next_addr, 4)
+            if progress_cb and ((idx + 1) % 64 == 0 or idx + 1 == word_count):
+                progress_cb(idx + 1, word_count)
+
+        transport.write(b"q\r")
+        _read_until(transport, lambda b: b"xanavi>" in b[-64:], timeout_seconds=5.0)
+        entered_mem = False
+    except BaseException:
+        if entered_mem:
+            with contextlib.suppress(
+                SerialFlashError,
+                SerialTransportError,
+                ConsoleResponseSessionError,
+                OSError,
+                RuntimeError,
+            ):
+                transport.write(b"q\r")
+                _read_until(
+                    transport, lambda b: b"xanavi>" in b[-64:], timeout_seconds=2.0
+                )
+        raise
 
 
 def _upload_blob_via_miniloader(
@@ -242,7 +267,13 @@ def stage_miniloader(
         _upload_blob_via_m(transport, mini_va, mini)
         _verify_ram_blob_and_sync(transport, mini_va, mini, "Miniloader")
     except Exception:
-        with contextlib.suppress(SerialFlashError, OSError, RuntimeError):
+        with contextlib.suppress(
+            SerialFlashError,
+            SerialTransportError,
+            ConsoleResponseSessionError,
+            OSError,
+            RuntimeError,
+        ):
             _sync_root_prompt(transport, timeout_seconds=2.0)
             call_u32(transport, OSM_FREE_VA, mini_va, timeout_seconds=2.0)
         raise
@@ -332,7 +363,13 @@ def stage_and_enter_sfl1(
             progress_cb=progress_cb,
         )
     except Exception:
-        with contextlib.suppress(SerialFlashError, OSError, RuntimeError):
+        with contextlib.suppress(
+            SerialFlashError,
+            SerialTransportError,
+            ConsoleResponseSessionError,
+            OSError,
+            RuntimeError,
+        ):
             _sync_root_prompt(transport, timeout_seconds=2.0)
             call_u32(transport, OSM_FREE_VA, alloc_va, timeout_seconds=2.0)
         raise
@@ -538,11 +575,14 @@ def dump_base_app(
     *,
     chunk_size: int = DEFAULT_DUMP_CHUNK,
     progress_cb: Callable[[int, int], None] | None = None,
+    preprobed: tuple[int, int] | None = None,
 ) -> dict[str, Any]:
-    """Stream live /dev1/X2J/APP/APP.BIN over CMD_READ_BASE with resume & dual checksum verification."""
+    """Stream live APP.BIN over CMD_READ_BASE with resume & dual checksum verification."""
     if not (1 <= chunk_size <= MAX_READ_CHUNK):
         raise SerialFlashError(f"chunk_size {chunk_size} outside [1, {MAX_READ_CHUNK}]")
-    total_size, expected_crc = client.probe(PROBE_TARGET_BIN)
+    total_size, expected_crc = (
+        preprobed if preprobed is not None else client.probe(PROBE_TARGET_BIN)
+    )
     if total_size == 0:
         raise SerialFlashError("Target APP.BIN reported size 0")
     out_path.parent.mkdir(parents=True, exist_ok=True)
