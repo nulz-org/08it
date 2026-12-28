@@ -11,7 +11,10 @@ from pathlib import Path
 import shutil
 import stat
 import struct
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 from tools.app_mfd_persistent_bundle import (
     APP_RUNTIME_BASE,
@@ -176,6 +179,26 @@ def format_unrecognized_guidance(
         "Next step: inspect and port offsets for this firmware revision using:\n"
         f"  uv run python tools/resolve_target.py --input {target_ref}"
     )
+
+
+@dataclass(frozen=True)
+class InstallContext:
+    port: str | None
+    app_path: Path | None
+    config_path: Path
+    blobs_dir: Path | None
+    backup_dir: Path
+    out_dir: Path
+    backup_only: bool
+    dry_run: bool
+    stage_only: bool
+    no_reboot: bool
+    no_en: bool
+    no_mfd_gate_patch: bool
+    yes: bool
+    log: Callable[[str], None]
+    confirm: Callable[[str], bool]
+    root: Path
 
 
 @dataclass(frozen=True)

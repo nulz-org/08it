@@ -10,15 +10,18 @@ returning. Zero RAM, HDD, NOR, or PROM writes occur during discovery.
 
 from __future__ import annotations
 
+import contextlib
 from dataclasses import dataclass
 import re
 import struct
 from typing import TYPE_CHECKING, Any
 
+from tools._bench_serial_flash.protocol import SerialFlashError
 from tools._bench_serial_flash.session import _read_until, _sync_root_prompt
 from tools._resolve_target.catalog import RUNTIME_BASE
 from tools._resolve_target.signatures import load_signatures
 from tools.app_console_serial_adapter import (
+    ConsoleResponseSessionError,
     display_call_line,
     hex32,
     parse_display_words,
@@ -151,10 +154,63 @@ class DiscoveredTarget:
         }
 
 
+def _trim_display_response(raw: bytes, cmd_prefix: bytes) -> bytes:
+    """Isolate one `d` response frame, tolerating missing echo and trailing noise."""
+    view = raw
+    echo_idx = view.rfind(cmd_prefix)
+    if echo_idx >= 0:
+        view = view[echo_idx + len(cmd_prefix) :]
+    prompt_idx = view.find(b"xanavi>")
+    if prompt_idx >= 0:
+        return view[: prompt_idx + len(b"xanavi>")]
+    return view
+
+
+def _read_display_chunk(
+    transport: ByteTransport,
+    va: int,
+    chunk_words: int,
+    *,
+    timeout_seconds: float,
+    max_retries: int,
+) -> tuple[int, ...]:
+    cmd_bytes = display_call_line(va, chunk_words, 4).encode("ascii")
+
+    def _has_prompt(buf: bytes) -> bool:
+        echo_idx = buf.rfind(cmd_bytes)
+        start = echo_idx + len(cmd_bytes) if echo_idx >= 0 else 0
+        return buf.find(b"xanavi>", start) >= 0
+
+    attempts = max(1, max_retries)
+    last_error: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            transport.write(cmd_bytes + b"\r")
+            raw = _read_until(
+                transport,
+                _has_prompt,
+                timeout_seconds=timeout_seconds,
+            )
+            framed = _trim_display_response(raw, cmd_bytes)
+            return parse_display_words(framed, va, chunk_words, 4)
+        except (ConsoleResponseSessionError, SerialFlashError) as exc:
+            last_error = exc
+            if attempt + 1 < attempts:
+                with contextlib.suppress(ConsoleResponseSessionError, SerialFlashError):
+                    _sync_root_prompt(
+                        transport, timeout_seconds=min(5.0, timeout_seconds)
+                    )
+    raise UniversalDumpError(
+        f"Failed to read {chunk_words * 4} B at {hex32(va)} via `d` "
+        f"after {attempts} attempts: {last_error}"
+    ) from last_error
+
+
 def make_console_reader(
     transport: ByteTransport,
     *,
     timeout_seconds: float = 10.0,
+    max_retries: int = 3,
 ) -> MemReader:
     """Create a read-only `d <va>,<n>,4` memory reader over a live `xanavi>` console."""
 
@@ -168,14 +224,13 @@ def make_console_reader(
         rem_words = size_bytes // 4
         while rem_words > 0:
             chunk_words = min(rem_words, DISPLAY_MAX_U32_PER_CALL)
-            cmd = display_call_line(cur, chunk_words, 4)
-            transport.write(cmd.encode("ascii") + b"\r")
-            raw = _read_until(
+            words = _read_display_chunk(
                 transport,
-                lambda b: b"xanavi>" in b[-64:],
+                cur,
+                chunk_words,
                 timeout_seconds=timeout_seconds,
+                max_retries=max_retries,
             )
-            words = parse_display_words(raw, cur, chunk_words, 4)
             out.extend(struct.pack(f"<{chunk_words}I", *words))
             cur += chunk_words * 4
             rem_words -= chunk_words

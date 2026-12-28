@@ -61,6 +61,8 @@ from tools._bench_dump.session import (  # noqa: E402
     pack_urd1_param,
     run_universal_dump_session,
     stage_and_enter_urd1,
+    urd1_session,
+    validate_dump_session_options,
     write_universal_receipt,
 )
 from tools._bench_serial_flash.protocol import (  # noqa: E402
@@ -68,6 +70,8 @@ from tools._bench_serial_flash.protocol import (  # noqa: E402
     MAX_READ_CHUNK,
     SerialFlashError,
 )
+from tools._resolve_target.signatures import ResolverError  # noqa: E402
+from tools.app_console_serial_adapter import ConsoleResponseSessionError  # noqa: E402
 from tools.build_firmware import (  # noqa: E402
     DUMPER_REQUIRED_IDS,
     BuildError,
@@ -112,6 +116,8 @@ __all__ = [
     "read_live_app_header",
     "run_universal_dump_session",
     "stage_and_enter_urd1",
+    "urd1_session",
+    "validate_dump_session_options",
     "verify_universal_dumper_in_qemu",
     "write_universal_receipt",
 ]
@@ -261,7 +267,15 @@ def _attach_target_resolution(report: dict[str, Any]) -> None:
     if not isinstance(backup_str, str):
         return
     backup_path = Path(backup_str)
-    doc = resolve_app_image(backup_path.read_bytes())
+    try:
+        doc = resolve_app_image(backup_path.read_bytes())
+    except ResolverError as exc:
+        print(
+            f"[resolve] Skipped target map for {backup_path}: {exc}",
+            file=sys.stderr,
+        )
+        report["target_resolution_error"] = str(exc)
+        return
     toml_path = backup_path.with_suffix(".target.toml")
     toml_path.write_text(format_target_toml(doc), encoding="utf-8")
     st = doc["status"]
@@ -276,24 +290,51 @@ def _attach_target_resolution(report: dict[str, Any]) -> None:
     report["target_layout"] = doc["layout"]
 
 
+def _validate_cli_args(args: argparse.Namespace) -> tuple[Path | None, int, int]:
+    if args.dump_bot is not None and args.dump_mem is not None:
+        raise UniversalDumpError("Cannot combine --dump-bot and --dump-mem")
+    raw_mem_path = args.dump_bot if args.dump_bot is not None else args.dump_mem
+    dump_mem_path = Path(raw_mem_path) if raw_mem_path is not None else None
+    mem_addr = BOT_NOR_BASE if args.dump_bot is not None else int(args.mem_addr)
+    mem_size = BOT_NOR_BANK0_SIZE if args.dump_bot is not None else int(args.mem_size)
+
+    if dump_mem_path is not None:
+        if args.resolve:
+            raise UniversalDumpError(
+                "Cannot combine --resolve with --dump-bot / --dump-mem"
+            )
+        if args.output is not None:
+            raise UniversalDumpError(
+                "Cannot combine --output with --dump-bot / --dump-mem"
+            )
+    elif args.probe_only:
+        if args.resolve:
+            raise UniversalDumpError("Cannot combine --probe-only with --resolve")
+        if args.output is not None:
+            raise UniversalDumpError("Cannot combine --probe-only with --output")
+
+    validate_dump_session_options(
+        chunk_size=args.chunk_size,
+        dump_bak=args.dump_bak,
+        probe_only=args.probe_only,
+        dump_mem_path=dump_mem_path,
+        mem_addr=mem_addr,
+        mem_size=mem_size,
+    )
+    return dump_mem_path, mem_addr, mem_size
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
-    if args.assemble:
-        print(json.dumps(assemble_universal_dumper(), indent=2))
-        return 0
-    if args.verify_qemu:
-        print(json.dumps(verify_universal_dumper_in_qemu(), indent=2))
-        return 0
-
-    if args.dump_bot is not None and args.dump_mem is not None:
-        print("error: Cannot combine --dump-bot and --dump-mem", file=sys.stderr)
-        return 1
-
     try:
-        dump_mem_path = args.dump_bot if args.dump_bot is not None else args.dump_mem
-        mem_addr = BOT_NOR_BASE if args.dump_bot is not None else args.mem_addr
-        mem_size = BOT_NOR_BANK0_SIZE if args.dump_bot is not None else args.mem_size
+        if args.assemble:
+            print(json.dumps(assemble_universal_dumper(), indent=2))
+            return 0
+        if args.verify_qemu:
+            print(json.dumps(verify_universal_dumper_in_qemu(), indent=2))
+            return 0
 
+        dump_mem_path, mem_addr, mem_size = _validate_cli_args(args)
         dumper_blob, miniloader_blob = load_cli_dumper_blobs(args.blobs_dir)
         port = args.port or find_default_08it_device(UniversalDumpError)
         print(f"[open] {port} (universal read-only USB CDC dumper)")
@@ -322,6 +363,7 @@ def main(argv: list[str] | None = None) -> int:
         UniversalDumpError,
         SerialFlashError,
         SerialTransportError,
+        ConsoleResponseSessionError,
         BuildError,
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)

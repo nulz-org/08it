@@ -20,9 +20,11 @@ import pytest
 from tools import build_firmware as bf
 from tools import install as inst
 from tools._bench_dump.discovery import DiscoveredTarget, LiveAppHeader
+from tools.app_console_serial_adapter import ConsoleResponseSessionError
 from tools.app_mfd_stage1 import DEFAULT_STAGE1_MFD1
 from tools.bench_serial_flash import (
     PROBE_TARGET_BIN,
+    SerialFlashError,
     Sfr1Response,
     crc32_u32,
 )
@@ -388,10 +390,12 @@ def _patch_installer_mocks(  # noqa: PLR0913
     """Wire deterministic mocks for serial transport, SFL1/URD1, build_firmware, and reboot."""
     state: dict[str, Any] = {
         "transport": None,
+        "transports": [],
         "client": None,
         "sfl1_stage_calls": 0,
         "urd1_stage_calls": 0,
         "dump_calls": 0,
+        "dump_preprobed": [],
         "build_calls": [],
         "flash_calls": [],
         "exit_calls": 0,
@@ -408,6 +412,7 @@ def _patch_installer_mocks(  # noqa: PLR0913
     def _fake_open(port: str, **_kwargs: object) -> _FakeTransport:
         tr = _FakeTransport()
         state["transport"] = tr
+        state["transports"].append(tr)
         return tr
 
     def _fake_read_hdr(_transport: _FakeTransport) -> LiveAppHeader:
@@ -484,9 +489,10 @@ def _patch_installer_mocks(  # noqa: PLR0913
         )
 
     def _fake_dump(
-        client: _FakeSfl1Client, out_path: Path, **_kwargs: object
+        client: _FakeSfl1Client, out_path: Path, **kwargs: object
     ) -> dict[str, object]:
         state["dump_calls"] = int(state["dump_calls"]) + 1
+        state["dump_preprobed"].append(kwargs.get("preprobed"))
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_bytes(client.live_image)
         return {"out_path": str(out_path), "size_bytes": len(client.live_image)}
@@ -913,3 +919,154 @@ def test_unrecognized_guidance_includes_resolve_target_input_flag(
         tmp_path / "APP_12345678.bin",
     )
     assert "tools/resolve_target.py --input " in msg
+
+
+def test_install_explicit_app_refuses_non_x2j92044_live_unit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_root = tmp_path / "repo"
+    _make_fake_blobs_workspace(fake_root)
+    blobs_zip = tmp_path / "blobs.zip"
+    bf.package_blobs(blobs_zip, root=fake_root)
+
+    stock_img = _make_synthetic_app(b"STOCK_X2J92044")
+    target_img = _make_synthetic_app(b"PATCHED_L2")
+    app_file = tmp_path / "stock_APP.BIN"
+    app_file.write_bytes(stock_img)
+
+    state = _patch_installer_mocks(
+        monkeypatch,
+        live_image=stock_img,
+        target_image=target_img,
+        out_dir=tmp_path / "out",
+        classify_override={hashlib.sha256(stock_img).hexdigest(): "stock_x2j92044"},
+        live_release="X1G22061",
+        live_family="X1G",
+    )
+
+    with pytest.raises(inst.InstallError) as exc_info:
+        inst.run_installer(
+            app_path=app_file,
+            blobs_dir=blobs_zip,
+            backup_dir=tmp_path / "backups",
+            out_dir=tmp_path / "out",
+            yes=True,
+            log=lambda _m: None,
+        )
+    assert exc_info.value.exit_code == 2
+    assert "X1G22061" in str(exc_info.value)
+    assert state["sfl1_stage_calls"] == 0
+    assert state["flash_calls"] == []
+    assert state["transport"].closed is True
+
+
+def test_install_live_probe_closes_tty_before_auto_assemble_for_non_x2j(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    empty_root = tmp_path / "repo"
+    (empty_root / "configs").mkdir(parents=True)
+    (empty_root / "configs" / "custom-mfd.toml").write_text("# cfg\n", encoding="utf-8")
+
+    unknown_img = _make_synthetic_app(b"X1G22061", family=b"X1G")
+    target_img = _make_synthetic_app(b"PATCHED")
+    state = _patch_installer_mocks(
+        monkeypatch,
+        live_image=unknown_img,
+        target_image=target_img,
+        out_dir=tmp_path / "out",
+        live_release="X1G22061",
+        live_family="X1G",
+    )
+
+    assemble_calls: list[dict[str, object]] = []
+    monkeypatch.setattr(inst, "check_ghidra_available", lambda _r=ROOT: (True, "mock"))
+
+    def _fake_assemble_all(
+        *,
+        app_path: Path | None = None,
+        module_ids: tuple[str, ...] | None = None,
+        synthetic_project: bool = False,
+        root: Path = ROOT,
+    ) -> dict[str, object]:
+        # TTY opened for live header probe must already be closed before Ghidra runs!
+        assert state["transports"]
+        assert all(t.closed for t in state["transports"])
+        assemble_calls.append(
+            {
+                "app_path": app_path,
+                "module_ids": module_ids,
+                "synthetic_project": synthetic_project,
+            }
+        )
+        for mod_id in module_ids or ():
+            spec = bf.module_by_id(mod_id)
+            out = root / spec.output_path
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(b"\x09\x00" * 16)
+        return {"assembled_count": len(module_ids or ())}
+
+    monkeypatch.setattr(inst, "assemble_all", _fake_assemble_all)
+
+    with pytest.raises(inst.InstallError) as exc_info:
+        inst.run_installer(
+            blobs_dir=None,
+            backup_dir=tmp_path / "backups",
+            out_dir=tmp_path / "out",
+            yes=True,
+            log=lambda _m: None,
+            root=empty_root,
+        )
+    assert exc_info.value.exit_code == 2
+    assert assemble_calls == [
+        {
+            "app_path": None,
+            "module_ids": bf.DUMPER_REQUIRED_IDS,
+            "synthetic_project": True,
+        }
+    ]
+    assert state["urd1_stage_calls"] == 1
+    assert state["sfl1_stage_calls"] == 0
+    assert state["dump_preprobed"] == [(len(unknown_img), crc32_u32(unknown_img))]
+    assert all(t.closed for t in state["transports"])
+
+
+def test_install_backup_propagates_urd1_teardown_error_and_cli_catches_wire_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_root = tmp_path / "repo"
+    _make_fake_blobs_workspace(fake_root)
+    blobs_zip = tmp_path / "blobs.zip"
+    bf.package_blobs(blobs_zip, root=fake_root)
+
+    live_img = _make_synthetic_app(b"X1G22061", family=b"X1G")
+    _patch_installer_mocks(
+        monkeypatch,
+        live_image=live_img,
+        target_image=live_img,
+        out_dir=tmp_path / "out",
+        live_release="X1G22061",
+        live_family="X1G",
+    )
+
+    def _fail_exit(*_args: object) -> int:
+        raise SerialFlashError("URD1 teardown failed")
+
+    monkeypatch.setattr(inst, "exit_and_free_urd1", _fail_exit)
+    with pytest.raises(SerialFlashError, match="URD1 teardown failed"):
+        inst.run_installer(
+            blobs_dir=blobs_zip,
+            backup_dir=tmp_path / "backups",
+            out_dir=tmp_path / "out",
+            backup_only=True,
+            log=lambda _m: None,
+        )
+
+    monkeypatch.setattr(
+        inst,
+        "run_installer",
+        lambda **_kw: (_ for _ in ()).throw(
+            ConsoleResponseSessionError("corrupt console line")
+        ),
+    )
+    assert inst.main([]) == 1
+    assert "corrupt console line" in capsys.readouterr().err
