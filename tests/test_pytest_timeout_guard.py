@@ -57,6 +57,14 @@ def test_graph_is_exempt_from_fast_budget():
     time.sleep(0.35)
 """
 
+PATCHED_CLOCK = """
+import time
+
+
+def test_monkeypatching_monotonic_does_not_trip_budget(monkeypatch):
+    monkeypatch.setattr(time, "monotonic", lambda: 1e12)
+"""
+
 
 def _run(
     tmp_path: Path, source: str, *options: str
@@ -127,3 +135,9 @@ def test_fast_test_budget_fails_only_unmarked_slow_calls(tmp_path: Path) -> None
     assert "1 failed, 2 passed" in result.stdout
     assert "exceeded fast_test_budget" in result.stdout
     assert "test_exceeds_fast_budget" in result.stdout
+
+
+def test_fast_test_budget_ignores_monkeypatched_time_monotonic(tmp_path: Path) -> None:
+    result, _elapsed = _run(tmp_path, PATCHED_CLOCK, "-o", "fast_test_budget=0.2")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "1 passed" in result.stdout
