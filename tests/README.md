@@ -21,42 +21,19 @@ are bounded by `fast_test_timeout` and `fast_test_budget` in
 
 ## Suite coverage
 
-- **Build, install, and multi-target resolution**: `test_build_and_install.py`,
-  `test_resolve_target.py`, `test_mfd_abi.py`, `test_serial_transport.py`.
-- **Layer 2 SH-4 runtime and plugins**: `test_app_mfd_ram_layout.py`,
-  `test_app_mfd_ram_module.py`, `test_app_mfd_stage1.py`,
-  `test_app_mfd_v6_config_module.py`, `test_app_mfd_toml_compiler.py`,
-  `test_app_mfd_ui.py`, `test_app_mfd_phase_c.py`,
-  `test_app_mfd_ecu_control.py`, `test_app_mfd_monitor.py`,
-  `test_app_mfd_persistent_bundle.py`, `test_qemu_sh4_execution.py`, and
-  `test_mfd_config.py`.
-- **Bench and serial tooling**: `test_bench_serial_flash.py`,
-  `test_bench_screenshot.py`, `test_bench_control_panel.py`,
-  `test_bench_can_trc_player.py`, `test_app_console_serial_adapter.py`,
-  `test_app_console_ram_transport.py`.
-- **CarPlay USB streamer (WIP)**: `test_carplay_streamer.py`.
-- **Localization and update path**: `test_app_localization_compare.py`,
-  `test_app_localization_bot_contracts.py`,
-  `test_app_localization_option_a_patch.py`,
-  `test_app_localization_voice_compact.py`, `test_app_localization_full_en.py`,
-  `test_app_update_path.py`, `test_app_pld_usb_object5_patch.py`,
-  `test_firmware_package.py`, `test_firmware_update_sources.py`.
-- **Static firmware, CAN, HMI, and platform contracts**:
-  `test_hdd1_manifest.py`, `test_graphics_extract.py`, `test_app_image.py`,
-  `test_cnftbl_decoder.py`, `test_app_console_evidence.py`,
-  `test_bot_console_evidence.py`, `test_app_config_selection.py`,
-  `test_app_vehicle_type_consumers.py`, `test_app_platform_contracts.py`,
-  `test_app_runtime_contracts.py`, `test_app_sh4_core_bot_contracts.py`,
-  `test_app_usb_console_runtime_contracts.py`, `test_app_mfd_activation.py`,
-  `test_app_mfd_entry.py`, `test_app_mfd_entry_v36_contracts.py`,
-  `test_app_mfd_can.py`, `test_app_mfd_can_manager.py`,
-  `test_app_mfd_can_platform.py`, `test_app_mfd_can_hmi.py`,
-  `test_subcpu_vcan_contracts.py`, `test_app_mfd_hmi_sources.py`,
-  `test_app_mfd_hmi_contracts.py`, `test_app_mfd_ui_touch_contracts.py`,
-  `test_app_mfd_nismo.py`, `test_app_mfd_laplog.py`,
-  `test_app_mfd_nismo_laplog_contracts.py`, `test_app_mfd_parameter_hooks.py`,
-  `test_app_mfd_storage_and_extensibility.py`.
-- **Repository platform, Ghidra, and Memgraph**: `test_run_checks.py`,
-  `test_single_source.py`, `test_test_map.py`, `test_test_hygiene.py`,
-  `test_ghidra_decompile.py`, `test_memgraph_lifecycle.py`,
-  `test_memgraph_model.py`, `test_memgraph_provenance.py`.
+- **Build, install, and multi-target resolution**: firmware assembly, USB/BOT
+  installers, ABI validation, serial transport, and multi-target address
+  resolution.
+- **Layer 2 SH-4 runtime and plugins**: RAM layout, Stage-0/1 bootstrap,
+  `MFDM-v6`, `MFD_UI`, `MFD_LOG`, `ECU_CTRL`, `MFD_MON`, on-device TOML
+  compiler, persistent bundle composition, and `qemu-system-sh4` execution.
+- **Bench and serial tooling**: USB CDC flasher/dumper, control panel,
+  screenshot capture, demo GIF generation, CAN trace replay, and `xanavi>`
+  console adapters.
+- **CarPlay USB streamer (WIP)**: `CP08` protocol and SH-4 streamer module.
+- **Localization and update path**: English overlays, voice/compact contracts,
+  PLD/USB update routing, and firmware package parsers.
+- **Static firmware, CAN, HMI, and platform contracts**: offline verification
+  of recovered firmware evidence and platform invariants.
+- **Repository platform, Ghidra, and Memgraph**: static checks, single-source
+  invariants, test mapping/hygiene, release notes, and semantic-graph tooling.

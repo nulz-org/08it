@@ -11,7 +11,7 @@ program discs confirm the outer ISO and component layout used by this path.
 
 This result identifies a delivery mechanism, not an installable modified
 package. The acquired discs omit the `X2J` family selected by the owned unit.
-Target-X2J BOT behavior, exact package construction rules, and
+Exact package construction rules, runtime DVD eject notification timing, and
 cross-destination compatibility must be resolved before creating any disc.
 
 ## Evidence identity
@@ -1374,37 +1374,34 @@ The disc inventory and stock transport selection are recovered far enough to
 separate release delivery from development iteration. Analysis remains
 read-only and proceeds in this order:
 
-1. Obtain an exact target loader and establish whether it writes the
-   `PUD_PromUSBLoader` predicate outside USB staging. Both remaining startup
-   conditions are settled on the acquired evidence: boot mode 1 has one
-   external origin and no acquired loader references an application boot-mode
-   address, and the predicate writer's complete reference set in every acquired
-   loader is two USB staging commits plus one reset-path clear.
-2. Owned `X2J90012` NOR Flash Bank 0 is dumped and verified across all 24
+1. Owned `X2J90012` NOR Flash Bank 0 is dumped and verified across all 24
    64 KiB sectors, confirming the restart vector, APP fallback recovery, and
-   cold-boot `boot_mode == 1` USB-to-HDD loader directly on the owned unit.
-   An exact X2J optical update package remains unacquired for runtime DVD eject
-   notification timing.
-3. Preserve the exact all-zero `ZZATTRIB.DAT` baseline. Treat bytes `2..7` as
+   cold-boot `boot_mode == 1` USB-to-HDD loader directly on the owned unit
+   (matching the acquired loaders where boot mode 1 has one external origin,
+   no loader references an application boot-mode address, and the
+   `PUD_PromUSBLoader` predicate writer is referenced only by two USB staging
+   commits plus one reset-path clear). An exact X2J optical update package
+   remains unacquired for runtime DVD eject notification timing.
+2. Preserve the exact all-zero `ZZATTRIB.DAT` baseline. Treat bytes `2..7` as
    opaque and `0x3030` separately as a verified synthetic SAFE marker. Require
    APP in every full mode-0 or mode-2 package and permit absent optional
    components only through their verified result-8 `SKIP` paths. Reject the
    ECU no-medium branch as result-1 failure rather than source absence.
-4. Define an exact X2J package verifier and constructor. Preserve the checked
+3. Define an exact X2J package verifier and constructor. Preserve the checked
    logical peripheral paths, common segment and BTFW record geometry, trailing
    checksums, bounded enumeration, source-absence policy, and interruption
    model. Bind component unit gates and version policies to exact X2J bytes.
    Reject malformed, foreign-family, wrong-version, and interrupted candidates
    before producing any concrete image.
-5. Define the English X2J component set and evaluate the preserved-X2J and
+4. Define the English X2J component set and evaluate the preserved-X2J and
    European-APP candidates against the same harness.
-6. Prove fixed-RAM and allocated-RAM execution, cache synchronization, and
+5. Prove fixed-RAM and allocated-RAM execution, cache synchronization, and
    publication ordering on a target-equivalent stand. Independent QEMU
    instruction and branch-outcome coverage is complete.
-7. Select an explicit reload request transport and recover a safe lifecycle for
+6. Select an explicit reload request transport and recover a safe lifecycle for
    changed CAN ID registrations. USB removal and reinsertion remains the
    initial ready-edge reload trigger.
-8. Evaluate the object-5-to-USB adaptation as a separate persistent transport.
+7. Evaluate the object-5-to-USB adaptation as a separate persistent transport.
 
 No ISO should be burned and no target should be updated until this gate is
 complete and an exact hardware operation is separately approved.

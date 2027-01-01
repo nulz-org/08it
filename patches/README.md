@@ -22,6 +22,7 @@ images belong under ignored `work/` directories and are not committed.
 | [`app-serial-miniloader.s`](app-serial-miniloader.s) | `MRL1` | Compact raw-binary micro-loader for fast USB 2.0 HS RAM staging of `SFL1` |
 | [`app-universal-dumper.s`](app-universal-dumper.s) | `URD1` | Position-independent read-only USB CDC dumper for `APP.BIN`, `APP.BAK`, and NOR Flash on any 08IT build (runtime-resolved primitives and `/dev1/<FAMILY>/` paths) |
 | [`app-universal-miniloader.s`](app-universal-miniloader.s) | `UMRL` | Raw-binary micro-loader for staging `URD1` into RAM with runtime-supplied `ioLib` pointers and inline CRC-32 checks |
+| [`bench-can-feeder.s`](bench-can-feeder.s) | `DFED` | Position-independent background CAN mailbox feeder for bench demo recording over USB CDC without external CAN hardware |
 | [`app-carplay-streamer.s`](app-carplay-streamer.s) | `CARPLAY` / `CP08` (ABI v2.0) | Layer 2 USB 2.0 HS Bulk CarPlay streamer plugin (`0x0A0EEC00`, PIC body `[0x20:]`): RGB565 `800 x 480` Plane 3 rendering, `IOM_Dsp` PCM audio, chained touch/switch/encoder hooks, and warm hot-reload preservation |
 
 Memory placement, cave bounds, and headroom invariants for all Layer 2 slots

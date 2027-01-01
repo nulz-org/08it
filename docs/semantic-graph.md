@@ -59,99 +59,35 @@ Claims connect to their subject through `ASSERTS`, to an optional object through
 computed during preflight from the weakest dependency and stored only as a
 projection result.
 
-## Current exact projections
+## Locked projections
 
-Two programs have complete locked projections. The application projection
-covers the installed X2J system application. The loader projection covers
-`x2e-bot-x2ed0001`, the reviewed representative of the three European
-containers that share the `loader-data-13a8e4` data layout.
+Two programs carry locked projections in
+[`../defs/projection-locks.toml`](../defs/projection-locks.toml), which is the
+canonical source for exact row counts and projection digests (checked by
+`make check`):
 
-| Layer | `x2j-app-x2j92044` | `x2e-bot-x2ed0001` |
-|---|---:|---:|
-| Ghidra functions | 51,917 | 5,975 |
-| Resolved calls | 161,982 | 12,481 |
-| Direct and literal-pool xrefs | 1,282,042 | 85,486 |
-| Reviewed functions | 231 | 10 |
-| Domain entities | 154 | 11 |
-| Reviewed semantic relationships | 434 | 26 |
-| Claims | 1,047 | 55 |
-
-The application projection digest is
-`f5f78a3c9c14e0a0c04025b9c81f068c8b7d4b944c3f30714f7e3c98971b4fd2`. The loader
-projection digest is
-`bfcfcdaa308864f832f0b315f7a90a9ca09762021943c95c715ae8de8557749b`.
-
-The loader command registry reaches its handlers through data pointers rather
-than call instructions, so its executable command entries are created from the
-verified registry with `SeedFunctions.java` before the export.
+- `x2j-app-x2j92044` – installed X2J system application.
+- `x2e-bot-x2ed0001` – reviewed representative of the three European loader
+  containers sharing the `loader-data-13a8e4` data layout. Its command registry
+  reaches handlers through data pointers rather than call instructions, so
+  executable command entries are seeded with `SeedFunctions.java` before export.
 
 ## Migration policy
 
-New semantic knowledge is written to a narrow reviewed source before graph
-ingestion. Large JSON reports are not extended solely to support lookup. An
-existing JSON field may remain the machine evidence for a reviewed row, but
-the searchable identity and relationship belong in `defs/`.
+New semantic knowledge is written to a narrow reviewed source in
+[`../defs/`](../defs/README.md) before graph ingestion. Large JSON reports are
+not extended solely to support lookup. An existing JSON field may remain the
+machine evidence for a reviewed row, but the searchable identity and
+relationship belong in `defs/`.
 
 Execution matrices stay outside the semantic graph because their individual
 scenarios verify implementation coverage rather than describe firmware domain
 relationships. Memgraph stores only reviewed summary claims that need graph
 queries.
 
-The current migration slice covers MFD availability, the UI string localization
-and codec runtime stack (`0x08aea774`, `0x08aead84`, `0x08aeaf0c`, `0x08ae8b5c`),
-embedded DynaComware `FDL Font` lookup/metrics (`0x080cbbd4`, `0x080cca98`,
-`0x081ee970`, `0x081efb78`) and the HMI word-wrap codec gate (`0x08adce70`,
-`0x08adcb00`, `0x08ade16c`), compile-time AM/FM tuner band validators
-(`0x08808ae0`, `0x08808b06`, `0x0880b2c8`),
-the complete `CNFTBL` selection, two-step checksum validation, 38-item
-`0x07d0 -> 0x07b6` transform, and `SYS_CNF` `DefaultTable`/`ConfigTable` loading
-and auto-select pipeline (`0x08d7e99e`..`0x08d7ee30`, `0x082c5a74`..`0x082bcdec`,
-`0x082c5824`, `0x082c5330`), SRAM layout validation and minor/major reset
-boundaries (`0x0820b190`..`0x0820b5a0`), HVAC `VehicleType` `0x6141`/`0x6142`
-consumers (`0x08c7db70`, `0x08c7e1b8`, `0x08c76858`), `IOM_Stg` device
-registration (`devNo 1..4`, `6`, `7 -> /x`) and detailed `TLOG` native USB
-binding (`0x089daf2c`, `0x089db040`, `0x09218570`, `0x0921a6f4`), the `MGR_BT`
-`NaviType_Const` predicate (`0x091d6ce8`), and startup DVD record-0
-registration (`0x082dc8e8 -> 0x082dc7f4 -> 0x082dda28`), Nismo mode, all twelve
-compiled MFD CAN registrations, all twelve `VcanInfoGet_*` decoders and 44
-decoded `CanSignal` definitions, `HDLMFD_Update20ms`, `HDLMFD_Getval` numeric
-and discrete switches, the source-aware HMI retrieval dispatcher
-(`0x091e44b8`), 22 `MfdMetric` consumers (including the packed gear-position
-and three-frame fuel-remainder composites and four-mode pressure converter),
-downstream gauge scale/unit tables (`0x091f3c68`, `0x091f3d80`, `0x091f3e20`),
-widget status flags (`0x091e6824`, `0x091e3158`, `0x091e38dc`), G-force
-`float32*` pointer-slot renderers (`0x091f6e04`, `0x091f5bcc`), gear RCL
-section-15 icon bindings (`0x091f574c`), and SCPU command `0x64` (`0x0885b62c`
--> `0x0885b764`) RX diagnostic status `0x33`/`0x34`/`0x35` plus `IGN OFF`
-(`0x0920c378`) CAN loss handling, exhaustive `MGR_CAN` handle/SCPU occupancy,
-the 9-block `OSM_prom` (`0xa0380000`) table and `SYS_CNF_write` NOR Flash
-persistence chain, `VehicleType` label/EcoScore/speed-pulse tails, the complete
-32-bit `HDLMFD` status word (`0x0920ee48`, `0x05f0` mask, `0x091e6e38` reducer,
-GPS clock bit 15, `OBJ_DriveInfo` `RecogSts`/`ObstSts`/`MediaType` enums),
-Time Logger USB banner and `0x11c5` error-popup string bindings (`0x1fd4`,
-`0x2048..0x204a`, `0x2171`, `0x2179..0x217b`), isolated `TLOG` write-failure
-handling (`0x09214488 -> 0x09215b64`), and HDD `/USER/MFD/MTR/MTRINFO.dat`
-persistence for `0x119e`/`0x119f`,
-the three update tasks plus `SYS_ctrl`, ten recovered PLD peripheral component
-paths, three exact European peripheral payload identities, the cross-family
-loading selector, the six standard SKIN, BOT, SPLASH, APP, DSP, and XTP
-component routes, candidate-family SKIN and BOT destinations, the 4-region
-dual-bank + `OPNG` `BOT0001` 3-phase NOR Flash committer (`0x082da2d8`,
-`0x082df0ec`..`0x082df978`, table `0x0962d724`), the complete 6-consumer
-`/LOADING.DAT` post-restart probe and conditional cleanup lifecycle
-(`0x082c8cb4 -> 0x082d2534`, `0x082db2e0`..`0x082db470`, `0x082de302`,
-`0x082de458`), PLD component 9 `ECU_PROG` tree staging (`0x082da438`,
-`0x082e26b4`, `0x082e2794`), component 18 `ECU_AFTER` cleanup (`0x082da6f8`,
-`0x082e6408`), and component 20 `AFTER_PROC` old-family deletion (`0x082e0be4`),
-the same-pass installed-family SPLASH source, the dedicated DVD_MEC and BTFW package-trigger,
-registration, dispatch, transfer, and completion owners, and the full update
-completion restart chain (`PLD_Mgr` -> `SYS_Load` state 14 -> `IOM_Dsp_ejectDisc`
-/ `SYS_requestSystemReboot` -> persistent `BOOT` marker `0xb5ffff84` ->
-`SYS_ctrl` -> `SYS_powerFinalizer` -> `SYS_resetWrapper` -> `SYS_lowLevelReset`
--> SH-4 P2 `0xa0000030`). The loader slice covers the service console device
-binding, the memory transport and its sticky state, the `0xa0380000` PROM
-parameter area, the SCIF register base and peripheral clock, and the registry
-records that bind console names to handlers.
+Active reviewed slices (application subsystems, MFD/CAN/HMI paths, update and
+restart chains, and loader/USB boot integrity) are tracked directly in the CSV
+sources under `defs/`.
 
 ## Reproduction
 
