@@ -20,7 +20,7 @@ Build custom CAN gauges and live tables, track warnings and peaks, log runs at 5
 > driving. Keep a verified backup of your stock firmware and validate changes
 > on a bench before road use.
 
-**Contents:** [Features](#features) · [Supported firmware](#supported-firmware) · [Engineering platform](#engineering-platform) · [Quick start](#quick-start) · [Customizing gauges](#customizing-gauges) · [Build and verify](#build-and-verify) · [Repository map](#repository-map) · [Support](#support) · [License](#license)
+**Contents:** [Features](#features) · [Supported firmware](#supported-firmware) · [Engineering platform](#engineering-platform) · [Quick start](#quick-start) · [Customizing gauges](#customizing-gauges) · [Build and verify](#build-and-verify) · [Repository map](#repository-map) · [Donate](#donate) · [License](#license)
 
 ## Features
 
@@ -227,9 +227,9 @@ Run `make help` for the complete list of targets and variables (including
 | [`tools/`](tools/README.md) | Firmware builder, USB CDC installer, target resolver, bench GUI/flasher/screenshot utilities, CarPlay gadget, Ghidra and Memgraph tooling |
 | [`Makefile`](Makefile) | Entry points for setup, installation, assembly, builds, bench tools, checks, tests, and Memgraph projections |
 
-## Support
+## Donate
 
-`nulz 08it` is developed and maintained independently. If this firmware platform helps your build or research, you can support ongoing development at [nulz.org/support](https://nulz.org/support/?from=08it).
+`nulz 08it` is developed and maintained independently. If this firmware platform helps your build or research, you can support ongoing development at [nulz.org/donate](https://nulz.org/donate/?from=08it).
 
 ## License
 
