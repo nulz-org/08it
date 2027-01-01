@@ -88,7 +88,9 @@ environment (`make setup`).
   preflighted loader (`ingest.py`), repeatable Cypher queries
   (`queries.cypher`), and offline provenance audits (`provenance.py`).
 - [`run_checks.py`](run_checks.py): parallel offline checks (`compileall`,
-  tracked JSON/TOML syntax, and `single_source.py --check`) for `make check`.
+  tracked JSON/TOML syntax, `[tool.file_limits]`, `single_source.py --check`,
+  `ruff`, `ruff format --check`, strict `ty`, `deptry`, `vulture`,
+  `actionlint`, `shellcheck`, and offline `tombi`) for `make check`.
 - [`single_source.py`](single_source.py): enforces Memgraph image/port pins,
   Ghidra release pin, `defs/mfd-abi.toml` slot invariants, and projection-lock
   consistency.

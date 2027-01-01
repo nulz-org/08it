@@ -96,9 +96,10 @@ uv run python tools/bench_serial_flash.py --reboot work/app-mfd-persistent-bundl
 
 ## 3. Dumping any 08IT build over USB CDC
 
-[`tools/bench_dump.py`](../tools/bench_dump.py) (`make dump`) and
-`tools/install.py --backup-only` back up `APP.BIN`, `APP.BAK`, or NOR Flash
-(`BOT`) from any 08IT build without hardcoded `X2J92044` addresses.
+[`tools/bench_dump.py`](../tools/bench_dump.py) (`make dump`) backs up
+`APP.BIN`, `APP.BAK`, or NOR Flash (`BOT`), and
+`tools/install.py --backup-only` backs up `APP.BIN`, from any 08IT build
+without hardcoded `X2J92044` addresses.
 
 The host reads the live header and VxWorks boot chain over `xanavi>` `d` to
 locate `malloc`/`free`, `ioLib`, `cacheTextUpdate`, and the firmware family,
